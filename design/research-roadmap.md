@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*12 December 2026 · Research roadmap · First experiment accepted*
+*12 December 2026 · First experiment accepted · Navigation trial active*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -217,6 +217,35 @@ decision and a user-chosen default. Check that the discussion can continue
 after a refusal and can end without a calculation. Keep accepting a proposed
 rule separate from allowing a read.
 
+**Can an interpretation itself become an explicitly identified input?**
+The [maintainer's review](../.spiral/sources/SRC-20261212-N7ZGG-6.md)
+revisited the two actual AI exchanges. A clarification question exposed
+the need for discussion. Three independent changes to the opening note
+also expose the limits of counting unused numbers. Replaying the changes
+locally with the accepted calculation code reproduced all three previews.
+
+| Change after recapture | Preview | Expected | Unused input warning |
+|---|---:|---:|---|
+| 20 visitors arrive by bus | €250 | €250 | Yes |
+| 20 visitors get in free | €250 | €150 | Yes |
+| Tickets cost €5 per pair of visitors | €250 | −€50 | No |
+
+The warning tells us whether an extracted number was used. The word
+*pair* changes the unit of sale without adding a numeral. The current
+parser rejects a literal divisor of 2 because it only accepts named
+inputs. Repeating an input in a formula would hide the reason for the
+factor of two.
+
+Try selecting *pair* and giving this interpretation its own identity.
+Call it `visitorsPerTicket`, with value 2. Record the passage and its
+revision, who proposed the interpretation, who confirmed it and any
+exchange the writer chooses to keep. Can the writer follow
+`visitors / visitorsPerTicket * ticket - printing` back to that word,
+change their interpretation and still reproduce the earlier result
+offline? Replace *pair* with *group*. Does the old interpretation deserve
+review? Try 121 visitors too. Knowing how many make a pair leaves the
+price for an unpaired visitor undecided.
+
 **Decision.** Record the first hesitation, wrong answers that went unnoticed,
 corrections, help needed and whether the writer could change the rule later.
 Separate real model trials from scripted responses. If a separate value
@@ -344,7 +373,9 @@ The [image adapter][image-adapter] uses offset 1 for both the far side of
 the image and the beginning of the caption. Its last-line check rejects
 both. Test both positions separately.
 
-**Proposed trial.** Add a small editable table before the last paragraph.
+**[Navigation trial](../.spiral/cycles/CYC-20261212-N7ZGG-1.md).**
+[Try the study](../README.md#move-through-an-editable-document) with a
+small editable table before the last paragraph.
 Approach it from above and below. Enter the nearest column on the facing
 row. Move vertically through the cells and continue into prose at the
 original horizontal position. Try an empty cell, a wrapped value and a
