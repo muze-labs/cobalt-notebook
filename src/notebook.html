@@ -33,7 +33,7 @@
       <input id="cn-title" class="cn-title" data-simply-edit="title"
         placeholder="Untitled note" maxlength="70">
       <label class="cn-sr" for="cn-text">Note text</label>
-      <textarea class="cn-text" id="cn-text" data-simply-edit="text"
+      <textarea class="cn-text" id="cn-text" data-simply-field="text"
         rows="5" spellcheck="true" maxlength="6000"
         aria-describedby="cn-scope"></textarea>
       <p class="cn-muted" id="cn-scope">Select a passage or use the whole note.
@@ -44,6 +44,9 @@
             aria-hidden="true"><path d="M8 1Q9 9 16 10Q9 11 8 19Q7 11 0 10Q7 9 8 1M16 0Q16 4 20 4Q16 4 16 8Q16 4 12 4Q16 4 16 0"/></svg>
           Ask an AI</button>
         <button data-simply-command="manual">Build by hand</button>
+        <button hidden data-simply-command="meaning" data-simply-field="canInterpret"
+          data-simply-transform="attributes" data-simply-attributes="hidden">
+          Give selection a value</button>
       </div>
       <p class="cn-warning" role="alert" data-simply-field="captureError"
         data-simply-transform="escape_html"></p>
@@ -69,8 +72,10 @@
       </div>
       <div data-simply-field="panel" data-simply-transform="attributes"
         data-simply-attributes="hidden">
+        <p class="cn-warning" role="status" data-simply-field="repair"
+          data-simply-transform="escape_html"></p>
         <div class="cn-row cn-muted" aria-hidden="true">
-          <span>Name</span><span>In note</span><span>What if?</span>
+          <span>Name</span><span>Value</span><span>What if?</span>
         </div>
         <ul class="cn-list" data-simply-list="plan.inputs">
           <template>
@@ -92,6 +97,8 @@
                 <input class="cn-override" data-simply-edit="trial"
                   inputmode="decimal" maxlength="24" placeholder="—">
               </label>
+              <span class="cn-meaning" data-simply-field="explanation"
+                data-simply-transform="escape_html"></span>
             </li>
           </template>
         </ul>
@@ -162,11 +169,50 @@
       </ol>
     </section>
   </main>
+  <dialog id="cn-meaning" aria-labelledby="cn-meaning-title">
+    <h2 id="cn-meaning-title">Give selection a value</h2>
+    <p>What does “<strong data-simply-field="quote"
+      data-simply-transform="escape_html"></strong>” mean in this calculation?</p>
+    <label>Input name
+      <input maxlength="32" data-simply-edit="inputName" autofocus
+        spellcheck="false" placeholder="visitorsPerTicket">
+    </label>
+    <label>Value
+      <input inputmode="decimal" maxlength="24" data-simply-edit="inputValue"
+        placeholder="2">
+    </label>
+    <label>Why this value? (optional)
+      <textarea rows="2" maxlength="240" data-simply-edit="reason"></textarea>
+    </label>
+    <p class="cn-warning" role="alert" data-simply-field="meaningError"
+      data-simply-transform="escape_html"></p>
+    <div class="cn-tools">
+      <button class="cn-primary" data-simply-command="interpret">Confirm value</button>
+      <button hidden data-simply-command="removeValue"
+        data-simply-field="canRemoveValue" data-simply-transform="attributes"
+        data-simply-attributes="hidden">Remove value</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
   <dialog id="cn-ai" aria-labelledby="cn-ai-title">
     <h2 id="cn-ai-title">Ask an AI</h2>
     <p>Nothing is sent automatically. Paste the brief into an assistant
       of your choice only if you want to share the excerpt with that provider.
       Use synthetic material for this study.</p>
+    <fieldset hidden class="cn-share" data-simply-field="hasChoices"
+      data-simply-transform="attributes" data-simply-attributes="hidden">
+      <legend>Include in this brief</legend>
+      <div data-simply-list="choices">
+        <template>
+          <label>
+            <input type="checkbox" data-simply-edit="include">
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+          </label>
+        </template>
+      </div>
+      <p class="cn-muted">Reasons stay private. Changing a choice creates
+        a new brief. Copy it again before asking for a reply.</p>
+    </fieldset>
     <label>1. Review the brief
       <textarea class="cn-code" rows="7" readonly data-simply-field="prompt"
         data-simply-transform="escape_html"></textarea>
@@ -202,6 +248,14 @@
       <p>Call the new number <b>free</b>. Try
         <code>(visitors - free) * ticket - printing</code>.
         Update the assumption and keep the new rule.</p>
+    </details>
+    <details>
+      <summary>Try a word as an input</summary>
+      <p>Replace “each” with “per pair of visitors”. Review the note.
+        Select “pair” and choose <b>Give selection a value</b>.
+        Name it <b>visitorsPerTicket</b> and confirm a value of 2.
+        Try <code>visitors / visitorsPerTicket * ticket - printing</code>.
+        Select the blue 2 to find the word and change your interpretation.</p>
     </details>
     <p>Use synthetic material. This study keeps one local draft in your
       browser. There is no sync. Reset clears this study's data.</p>
