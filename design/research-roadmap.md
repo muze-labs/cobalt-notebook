@@ -46,6 +46,8 @@ make without asking us to change Notebook?
 - **Leave room for independent invention.** Someone outside the project
   should be able to contribute a new interpretation, operation or view.
   The person doing the work decides which tools can see or change it.
+  Can Notebook [discover a third use](#discover-a-third-use) for two
+  independently invented solutions?
 - **Edit embedded content in place wherever possible.** A writer should
   be able to move from prose into a view and continue writing after it
   as part of one document, even when the view was invented after Notebook
@@ -246,6 +248,27 @@ offline? Replace *pair* with *group*. Does the old interpretation deserve
 review? Try 121 visitors too. Knowing how many make a pair leaves the
 price for an unpaired visitor undecided.
 
+**Follow-up review, 12 December 2026.** Replaying Claude's reported
+cases against `0820836` exposed four separate decisions.
+
+- **Which input survived?** Swapping the first two sentences proposes
+  5 visitors and a €120 ticket. Multiplication hides the mistake at €250.
+  Swapping the ticket and printing sentences instead gives €41,995.
+  The app pauses on edit, but the review draft reuses names by position.
+  Require a supported link to the original passage or invite the writer
+  to reassign the name. Check each binding as well as the result.
+- **What counts as a number?** The extractor reads `3-4` as 3 and −4,
+  splits `2026-12-12` into three signed inputs and treats `€1,500` as
+  €1.50. Test ambiguous grouping and decimal conventions alongside
+  genuine negative amounts. Let the writer see the interpretation.
+- **Can a writer recover a draft?** In Chrome, both a malformed saved
+  record and a single failed initial read left saving paused after Reset.
+  Test retrying a read, preserving an unreadable record and checking for
+  a competing edit before an explicit reset. Keep a recoverable copy of
+  the writer's current edits during recovery.
+- **Is this a question?** The earlier clarification still reaches the
+  arithmetic parser. Test answering it before any rule exists.
+
 **Decision.** Record the first hesitation, wrong answers that went unnoticed,
 corrections, help needed and whether the writer could change the rule later.
 Separate real model trials from scripted responses. If a separate value
@@ -283,6 +306,47 @@ typing, paste, undo, composition input and a block split in the real editor.
 Cobalt 0.2.0 reports the resulting fragment. Where the operation is unknown,
 show the break in the history. Compare the cost of retaining ordered edits,
 compact changes and snapshots on the same examples.
+
+**A small test for passage identity.** The [archived resolver][ranges]
+passed all 19 tests. Its read-only example uses an in-memory fixture.
+Try running the resolver suite in `npm test` and using the second `5` in
+`5 5` as a named input. Deleting the first two characters preserves that
+input. Deleting the last two removes it. Both leave `5`. In a Chrome
+probe on the study's textarea, `beforeinput` exposed selections
+`[0,2)` and `[1,3)` respectively. Check the actual change on `input`
+before recording an edit. Test cancellation, paste, undo and composition.
+If the evidence cannot identify what survived, pause for review.
+Even an intact target can acquire a different meaning, as *pair* shows.
+
+**Passage experiment, 12 December 2026.** The
+[working trial](../README.md#keep-the-meaning-attached) now distinguishes
+the two deletions in the textarea. A cut followed by paste leaves the
+untouched numbers linked and the pasted one available for reassignment.
+Undo and composition currently cost every binding when the operation is
+uncertain. Try that interruption with a writer. Can we recover just the
+affected bindings without guessing from identical text?
+
+The [automated replay](../.spiral/evidence/EVD-20261212-8K23W-14.md)
+also follows a named divisor back to *pair* and reopens its saved trial.
+An unchanged range, an agreed interpretation and a rule for applying that
+interpretation answer different questions. With 121 visitors, the formula
+sells 60½ tickets. Ask two writers how they would charge the last visitor
+and where they would expect to record that choice.
+
+**Can an assistant propose the same interpretation as a writer?**
+In the [combined example](../.spiral/evidence/EVD-20261212-8K23W-14.md#later-exchange-reported-by-the-maintainer),
+Claude asked for a named pair size even after the writer had defined
+it. The [updated trial](../README.md#keep-the-meaning-attached) lets
+the writer include that definition in a brief. In the
+[maintainer’s retest](../.spiral/sources/SRC-20261212-8K23W-16.md),
+Claude used the writer’s `pair` alongside four names for written numbers.
+The result was −€100. Claude’s assumption allocated even a negative
+balance to drinks. Can the writer distinguish a balance, a shortfall
+and an amount available to spend? Try the reverse direction too.
+Can the assistant point to *pair* and propose a value of 2? Can the writer
+accept the interpretation while revising the proposed rule, or decline
+it and keep discussing? Check that a later brief shares only the
+interpretations the writer chooses to disclose.
 
 Let an assistant propose one link between the passage and the experiment.
 Include a plausible but unrelated result. Can the writer inspect the
@@ -331,6 +395,40 @@ Try replacing the provider and reopening without it.
 required a private API or a change to the editor, and what stayed useful
 after removal. Promote an agreement into shared infrastructure only when
 independent uses show what they actually need in common.
+
+#### Discover a third use
+
+**Can two people independently invent different solutions to different
+problems, and can the environment discover that together they constitute
+a useful solution to a third problem?**
+
+Let two people solve their own problems without seeing each other’s
+work or knowing about the third problem. Keep the versions they made.
+Ask a third person to bring a real task and say how they would recognise
+a useful answer. Give Notebook access only to material each person
+chooses to share. Leave the choice of tools and how to connect them to
+the environment.
+
+For a rehearsal, a photographer predicts daylight hours at a location.
+A musician finds gaps shared by everyone in a rehearsal calendar. A
+walking group wants a 90-minute slot when everyone can finish before
+dark. Can Notebook suggest using daylight as one more constraint on
+availability? Include a plausible distraction that returns the total
+hours of daylight. Nine hours of light tells us little about a walk
+starting at 17:00. Try a day with no suitable slot too.
+
+Compare what Notebook discovers from examples alone, from declared
+inputs and outputs, and with an assistant reading the shared explanations.
+First give it the third person’s question. Then try a separate case
+where the opportunity is only implicit in their notes. Can it surface
+a useful suggestion without being asked to combine anything?
+
+**Decision.** Before running anything, can the third person inspect the
+proposed connection, its assumptions and both sources? Check the result
+against their own examples. Record false suggestions, missed opportunities
+and every hint, manual conversion or change to either original. Repeat
+with independently made tools and a task chosen after they were built.
+The rehearsal alone would show that a known combination works.
 
 #### Editing an unforeseen view
 
@@ -396,6 +494,14 @@ For a table, distinguish selecting a cell from editing its contents.
 The notebook does not need to understand row or column geometry.
 Try this with another provider and review real IME and screen-reader use
 before settling a shared interface.
+
+**Editable column headings.** In the table implementation, let writers
+edit headings in place by keyboard or touch, just as they edit cells.
+Rename *Count* to *Birds seen*, return to the cells and reload. Check
+that the new heading persists and screen readers announce it for the
+column. If the column has a linked-data mapping, test whether the writer
+can rename it while keeping its property and datatype, then deliberately
+change the mapping in a separate step.
 
 **History across views.** The maintainer expects one chronological undo
 and redo history for the document, including edits inside embedded views.
