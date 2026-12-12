@@ -41,7 +41,13 @@ Let each view handle local movement and choose where to enter. The notebook
 passes direction and preserves horizontal intent across views, including
 shorter lines. The maintainer wants
 one document-wide history of edits across views, with selective undo and
-recoverable branches for future investigation. No deadline, migration or deployment
+recoverable branches for future investigation.
+
+The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
+lets the writer name an interpretation and selectively include it in
+a manual AI exchange. Keep the distinction between a surviving passage
+and a writer’s interpretation open for further investigation.
+No deadline, migration or deployment
 commitment has been identified. The separate Workbench
 roadmaps govern changes to that suite.
 
