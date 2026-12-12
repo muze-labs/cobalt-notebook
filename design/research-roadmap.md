@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*12 December 2026 · Research roadmap · First experiment accepted*
+*12 December 2026 · Calculation and keyboard navigation trials accepted*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -160,8 +160,8 @@ The maintainer [accepted experiment 1](../.spiral/evidence/ACC-20261212-8K23W-8.
 The assistant asked what `120` meant, and the prototype had nowhere to
 answer. This connects two questions. How can the writer and assistant
 work out the meaning together? Which parts of that discussion should
-survive a revision? The maintainer chose [navigation through an editable
-grid](#move-from-prose-through-a-grid-and-back) as the next experiment.
+survive a revision? The second cycle established a [keyboard navigation
+pattern](#move-from-prose-through-a-grid-and-back) for embedded views.
 
 [Try the study](../README.md) before reading the expected results below.
 
@@ -216,6 +216,35 @@ read the current document through a Workbench capability? Try a per-document
 decision and a user-chosen default. Check that the discussion can continue
 after a refusal and can end without a calculation. Keep accepting a proposed
 rule separate from allowing a read.
+
+**Can an interpretation itself become an explicitly identified input?**
+The [maintainer's review](../.spiral/sources/SRC-20261212-N7ZGG-6.md)
+revisited the two actual AI exchanges. A clarification question exposed
+the need for discussion. Three independent changes to the opening note
+also expose the limits of counting unused numbers. Replaying the changes
+locally with the accepted calculation code reproduced all three previews.
+
+| Change after recapture | Preview | Expected | Unused input warning |
+|---|---:|---:|---|
+| 20 visitors arrive by bus | €250 | €250 | Yes |
+| 20 visitors get in free | €250 | €150 | Yes |
+| Tickets cost €5 per pair of visitors | €250 | −€50 | No |
+
+The warning tells us whether an extracted number was used. The word
+*pair* changes the unit of sale without adding a numeral. The current
+parser rejects a literal divisor of 2 because it only accepts named
+inputs. Repeating an input in a formula would hide the reason for the
+factor of two.
+
+Try selecting *pair* and giving this interpretation its own identity.
+Call it `visitorsPerTicket`, with value 2. Record the passage and its
+revision, who proposed the interpretation, who confirmed it and any
+exchange the writer chooses to keep. Can the writer follow
+`visitors / visitorsPerTicket * ticket - printing` back to that word,
+change their interpretation and still reproduce the earlier result
+offline? Replace *pair* with *group*. Does the old interpretation deserve
+review? Try 121 visitors too. Knowing how many make a pair leaves the
+price for an unpaired visitor undecided.
 
 **Decision.** Record the first hesitation, wrong answers that went unnoticed,
 corrections, help needed and whether the writer could change the rule later.
@@ -344,7 +373,9 @@ The [image adapter][image-adapter] uses offset 1 for both the far side of
 the image and the beginning of the caption. Its last-line check rejects
 both. Test both positions separately.
 
-**Proposed trial.** Add a small editable table before the last paragraph.
+**[Navigation trial](../.spiral/cycles/CYC-20261212-N7ZGG-1.md).**
+[Try the study](../README.md#move-through-an-editable-document) with a
+small editable table before the last paragraph.
 Approach it from above and below. Enter the nearest column on the facing
 row. Move vertically through the cells and continue into prose at the
 original horizontal position. Try an empty cell, a wrapped value and a
@@ -356,6 +387,15 @@ Can the view handle local movement and ask the notebook for help only
 when leaving it? Exercise Shift+Arrow, composition, touch and keyboard
 focus. Can someone tell what typing would change, including with a screen
 reader? Record whether the notebook needed any knowledge of rows or cells.
+
+**[Accepted keyboard behaviour](../.spiral/evidence/ACC-20261212-N7ZGG-7.md).**
+Let the focused view handle movement until it reaches an edge. Hand off
+to the neighbour in document order, preserving the intended horizontal
+position through short lines. The destination chooses where to enter.
+For a table, distinguish selecting a cell from editing its contents.
+The notebook does not need to understand row or column geometry.
+Try this with another provider and review real IME and screen-reader use
+before settling a shared interface.
 
 **History across views.** The maintainer expects one chronological undo
 and redo history for the document, including edits inside embedded views.

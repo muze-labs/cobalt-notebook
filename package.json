@@ -7,9 +7,12 @@
     "dev": "npm run build && python3 -m http.server 4186 --bind 127.0.0.1 --directory dist",
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run build",
-    "test:browser": "npm run build && node test/browser.mjs"
+    "test:browser": "npm run build && node test/browser.mjs && node test/navigation-browser.mjs",
+    "dev:navigation": "npm run build && python3 -m http.server 4187 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
+    "@muze-labs/cobalt-code-note": "0.1.0",
+    "@muze-labs/cobalt-rich-text-note": "0.2.0",
     "@muze-labs/simplyflow": "0.10.7"
   },
   "devDependencies": {
