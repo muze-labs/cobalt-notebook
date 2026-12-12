@@ -1,8 +1,11 @@
 import { app } from '@muze-labs/simplyflow/app';
 import { batch, effect, untracked } from '@muze-labs/simplyflow/state';
 import {
-  brief, capture, draft, evaluate, format, initial, opening, proposal
+  brief, capture, draft, evaluate, format, initial, opening, proposal,
+  exchange, interpret, prepareRequest, upgrade
 } from './calculation.mjs';
+
+import { observedChange, paused, recordChange } from './passages.mjs';
 
 const key = 'cobalt-notebook.calculation-study.1';
 const page = document.body;
@@ -10,6 +13,8 @@ const note = page.querySelector('#cn-text');
 const dialog = name => page.querySelector('#cn-' + name);
 const show = visible => ({ hidden: visible ? null : '' });
 const copy = value => JSON.parse(JSON.stringify(value));
+let selection;
+let context;
 let request;
 let confirmation;
 let lastSaved;
@@ -23,6 +28,11 @@ function load() {
       if (typeof state.text !== 'string' || !Array.isArray(state.cases) ||
           !Array.isArray(state.plan.inputs)) {
         throw new Error('Notebook: Unreadable draft.');
+      }
+      upgrade(state.plan);
+      upgrade(state.accepted);
+      for (const trial of state.cases) {
+        upgrade(trial.plan);
       }
       return state;
     }
@@ -57,7 +67,7 @@ function signature(plan) {
 
 function display({ text, plan, cases }) {
   const active = plan.inputs.length > 0;
-  const stale = active && plan.source.text !== text;
+  const stale = paused(plan, text);
   const trying = plan.inputs.some(i => i.trial !== '');
   const kept = plan.kept === signature(plan);
   let answer = '—';
@@ -83,12 +93,21 @@ function display({ text, plan, cases }) {
     intro = 'Select text and ask an AI or build a rule by hand.';
   }
   else if (stale) {
-    intro = 'Review the edited note before using this rule.';
+    intro = plan.changes === null
+      ? 'This edit could not be tracked. Review and reassign the input names.'
+      : 'Review the edited note before using this rule.';
   }
   else if (kept) {
     intro = 'Try different values without changing the note. Edit the rule to revise it.';
   }
+  const missing = (plan.missing ?? []).filter(name =>
+    !plan.inputs.some(input => input.name === name));
+  const repair = missing.length && !stale && !kept
+    ? 'No confirmed passage for ' + missing.join(', ') +
+      '. Rename the right input, give a selection a value or revise the rule.'
+    : '';
   return {
+    repair, canInterpret: show(active && !stale),
     stale: show(stale), trying: show(trying), panel: show(active),
     blank: show(!active && text === opening), intro, warning,
     empty: cases.length ? '' : 'Keep a calculation to save and compare different assumptions.',
@@ -107,10 +126,10 @@ function selected() {
   return start === end ? capture(value) : capture(value, start, end);
 }
 
-async function prepare(view, action) {
+async function prepare(view, action, read = selected) {
   view.data.captureError = '';
   try {
-    await action(selected());
+    await action(read());
   }
   catch (error) {
     view.data.captureError = error.message;
@@ -134,6 +153,8 @@ const notebook = app({
   container: page,
   data: {
     ...state, ...display(state), captureError: '', storage: '',
+    canRemoveValue: show(false), quote: '', inputName: '', inputValue: '', reason: '', meaningError: '',
+    choices: [], hasChoices: show(false),
     reply: '', prompt: '', replyError: '', copyStatus: '', description: '',
     confirmTitle: '', confirmText: '', confirmLabel: ''
   },
@@ -155,7 +176,8 @@ const notebook = app({
       dialog('confirm').close();
       confirmation();
     },
-    reset() {
+    async reset() {
+      await this.binding.whenIdle();
       confirmAction(this, 'Reset this study?',
         'Replace this note and clear all saved trials on this device.',
         'Reset study', () => {
@@ -169,11 +191,10 @@ const notebook = app({
     async ask() {
       await this.binding.whenIdle();
       return prepare(this, async source => {
-        const token = crypto.randomUUID();
-        request = { source, token };
-        Object.assign(this.data, {
-          prompt: brief(source, token), reply: '', replyError: '', copyStatus: ''
-        });
+        context = exchange(source, copy(this.data.plan));
+        this.data.reply = '';
+        this.data.hasChoices = show(context.choices.length);
+        this.data.choices = copy(context.choices);
         // Never show a previous selection while the new brief is rendering.
         await this.binding.whenIdle();
         if (!dialog('ai').open) {
@@ -182,6 +203,7 @@ const notebook = app({
       });
     },
     async copy() {
+      await this.binding.whenIdle();
       try {
         this.data.copyStatus = 'Copying…';
         await navigator.clipboard.writeText(this.data.prompt);
@@ -198,14 +220,61 @@ const notebook = app({
         return;
       }
       try {
-        const plan = proposal(this.data.reply, request.token,
-          request.source, this.data.text);
+        const plan = proposal(this.data.reply, request, this.data.text);
         dialog('ai').close();
         this.actions.review(plan);
       }
       catch (error) {
         this.data.replyError = error.message;
       }
+    },
+    async meaning() {
+      await this.binding.whenIdle();
+      const { plan } = this.data;
+      const { selectionStart: start, selectionEnd: end } = note;
+      const quote = note.value.slice(start, end);
+      if (paused(plan, note.value) || !plan.inputs.length) {
+        this.data.captureError = 'Build or review the calculation first.';
+        note.focus();
+        return;
+      }
+      if (!quote.trim() || quote.length > 80 ||
+          start < plan.source.start || end > plan.source.end) {
+        this.data.captureError =
+          'Select a word or phrase in the calculation passage (up to 80 characters).';
+        note.focus();
+        return;
+      }
+      const existing = plan.inputs.find(input => input.meaning &&
+        input.target.range[0] === start && input.target.range[1] === end);
+      selection = { start, end, id: existing?.id };
+      Object.assign(this.data, {
+        captureError: '', quote, meaningError: '',
+        canRemoveValue: show(existing),
+        inputName: existing?.name ?? '', inputValue: existing?.raw ?? '',
+        reason: existing?.meaning.reason ?? ''
+      });
+      await this.binding.whenIdle();
+      dialog('meaning').showModal();
+    },
+    async interpret() {
+      await this.binding.whenIdle();
+      const { plan, inputName, inputValue, reason } = this.data;
+      try {
+        const updated = interpret(plan, selection.start, selection.end,
+          inputName.trim(), inputValue.trim(), reason.trim());
+        dialog('meaning').close();
+        this.actions.review(updated);
+      }
+      catch (error) {
+        this.data.meaningError = error.message;
+      }
+    },
+    removeValue() {
+      const { plan } = this.data;
+      const inputs = plan.inputs.filter(input => input.id !== selection.id);
+      dialog('meaning').close();
+      this.actions.review({ ...plan, inputs, kept: false, origin: 'By hand' });
     },
     async manual() {
       await this.binding.whenIdle();
@@ -220,17 +289,21 @@ const notebook = app({
         note.focus();
         return;
       }
-      return prepare(this, source => this.actions.review(draft(source, this.data.plan)));
+      // Undo or selecting a word can leave a selection in a whole-note rule.
+      const read = usedExcerpt ? selected : () => capture(note.value);
+      return prepare(this, next => {
+        this.actions.review(draft(next, this.data.plan));
+      }, read);
     },
     locate(button, id) {
       const { plan, text } = this.data;
-      if (plan.source.text !== text) {
+      if (paused(plan, text)) {
         page.querySelector('[data-simply-command="rebind"]').focus();
         return;
       }
       const input = plan.inputs.find(i => i.id === id);
       note.focus();
-      note.setSelectionRange(Number(id), Number(id) + input.raw.length);
+      note.setSelectionRange(...input.target.range);
     },
     async keep() {
       await this.binding.whenIdle();
@@ -238,6 +311,7 @@ const notebook = app({
       if (this.data.keepState.disabled !== null) {
         return;
       }
+      plan.missing = [];
       plan.kept = signature(plan);
       this.data.accepted = copy(plan);
       focusRule();
@@ -276,7 +350,10 @@ const notebook = app({
     async record() {
       await this.binding.whenIdle();
       const { title, text, plan, description, answer } = this.data;
-      const inputs = plan.inputs.map(i => i.name + ' = ' + (i.trial || i.raw));
+      const inputs = plan.inputs.map(i => {
+        const quote = i.meaning ? ' (“' + i.meaning.quote + '”)' : '';
+        return i.name + quote + ' = ' + (i.trial || i.raw);
+      });
       if (!this.data.canSaveTrial || !dialog('save').open) {
         return;
       }
@@ -288,7 +365,8 @@ const notebook = app({
       dialog('save').close();
       page.querySelector('.cn-history h2').focus();
     },
-    restore(button, id) {
+    async restore(button, id) {
+      await this.binding.whenIdle();
       const saved = this.data.cases.find(entry => entry.id === id);
       confirmAction(this, 'Reopen this trial?',
         'Replace the working note and calculation with this saved trial.',
@@ -300,6 +378,50 @@ const notebook = app({
           focusRule();
         });
     }
+  }
+});
+
+// Use a one-way SimplyFlow field here. A delayed second write of the text
+// can restore a pre-reset note without its edits.
+// Let native editing handle selection, undo and composition. Pair events
+// in the same task only, so a cancelled beforeinput cannot explain a later
+// change. Save the edit evidence and its resulting text together.
+let pending;
+note.addEventListener('beforeinput', event => {
+  const before = {
+    text: note.value, start: note.selectionStart, end: note.selectionEnd,
+    inputType: event.inputType, data: event.data, composing: event.isComposing
+  };
+  pending = before;
+  setTimeout(() => {
+    if (pending === before) {
+      pending = null;
+    }
+  }, 0);
+});
+note.addEventListener('input', event => {
+  const before = pending;
+  pending = null;
+  const { plan, accepted, text } = notebook.data;
+  const change = before?.text === text && !event.isComposing
+    ? observedChange(before, note.value, event.inputType) : null;
+  batch(() => {
+    recordChange(plan, text, change);
+    recordChange(accepted, text, change);
+    notebook.data.text = note.value;
+  });
+}, { capture: true });
+
+// A change of disclosure invalidates any reply to the previous brief.
+effect(() => {
+  const choices = notebook.data.choices;
+  if (context) {
+    request = prepareRequest(context, choices);
+    untracked(() => {
+      Object.assign(notebook.data, {
+        prompt: brief(request), replyError: '', copyStatus: ''
+      });
+    });
   }
 });
 

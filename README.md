@@ -65,6 +65,47 @@ The in-page **Guide** has a hint. Record your predictions, any surprises,
 where you needed the guide or another tool, and which route made the
 calculation easier to explain. The study collects no feedback automatically.
 
+### Keep the meaning attached
+
+In the [current study](.spiral/cycles/CYC-20261212-8K23W-10.md),
+try changing just “each” to “per pair of visitors” in the opening note.
+Choose **Review updated note**. All three numbers survived. Does the
+€250 preview still answer the question?
+
+1. Select **pair** in the note. Choose **Give selection a value**,
+   enter `visitorsPerTicket` and `2`, and confirm. Add a reason if useful.
+2. Enter `visitors / visitorsPerTicket * ticket - printing` as the rule.
+   Update the assumption. Keep the calculation and save a trial.
+3. Choose the blue **2** to locate its source. Use **Give selection
+   a value** again to revise or remove it. Try changing the word in
+   the note to “group” instead. Review, then reopen the saved trial.
+4. Try 121 visitors. What happens to someone who comes alone?
+
+**Try the same interpretation with an assistant.** For the combined
+example, include “20 visitors get in for free.” after the first sentence
+and use “Tickets cost €5 per pair.” Name the interpretation `pair`.
+Select the whole note, choose **Ask an AI**, then check **pair = 2**
+under **Include in this brief**. Review and copy the new brief. A change
+of choice gives it a new request ID. Earlier replies will be rejected.
+
+The reply should give four names for 120, 20, 5 and 350. The formula can
+also use `pair`, for example `(visitors - free) / pair * ticket - printing`.
+Check for −€100 and follow the 2 back to the original word. Only confirmed
+interpretations within the excerpt can be included. Reasons and what-if
+values stay local. The checkboxes start clear for every request.
+
+A second test uses just `5 5`. Choose **Build by hand**, rename the second
+input to `price` and enter `price` as the rule. Delete the first digit
+and space and review. Repeat from the original setup, this time deleting
+the space and last digit. Which input is left?
+
+Review follows surviving passages. Replacing a value, even with the same
+text, can require reassigning its name. For example, after replacing 5
+with 6, type `ticket` in the name field beside 6. Native undo, redo or
+composition can invalidate all links. Check the names and the assumption
+before keeping the reviewed rule. Working edit evidence is stored locally
+and can include earlier wording until review and confirmation.
+
 ## Scope and checks
 
 Use up to twelve plain numbers, with a decimal point or comma and no
@@ -73,7 +114,7 @@ point arithmetic, rounds displayed currency to two decimal places and
 does no conversion. Keep one rule at a time. Save a trial before replacing
 it. A trial keeps a copy of the entire note, including unselected text.
 
-Run `npm run check` for arithmetic and proposal tests plus the build.
+Run `npm run check` for arithmetic, proposals, passage tracking and the build.
 Run `npm run test:browser` with Chrome installed. Set `CHROME` to the browser
 executable if it differs from `/usr/bin/google-chrome`. Set `SHOTS` to an
 existing directory to capture the test screens.
