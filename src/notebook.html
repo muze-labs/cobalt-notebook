@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>Working calculations · Cobalt Notebook</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header class="cn-bar">
+    <div class="cn-brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="#94baff" d="M1 7h23v24H1z"/>
+        <path fill="#144dcd" d="M6 1h25v25H6z"/>
+        <path stroke="white" stroke-width="2" d="M12 9h13M12 14h13M12 19h8"/>
+      </svg>
+      Cobalt Notebook
+    </div>
+    <div class="cn-tools">
+      <span class="cn-muted" role="status" data-simply-field="storage"
+        data-simply-transform="escape_html"></span>
+      <button data-simply-command="guide">Guide</button>
+      <button data-simply-command="reset">Reset</button>
+    </div>
+  </header>
+  <main class="cn-sheet">
+    <article class="cn-page">
+      <label class="cn-label" for="cn-title">Working note</label>
+      <input id="cn-title" class="cn-title" data-simply-edit="title"
+        placeholder="Untitled note" maxlength="70">
+      <label class="cn-sr" for="cn-text">Note text</label>
+      <textarea class="cn-text" id="cn-text" data-simply-edit="text"
+        rows="5" spellcheck="true" maxlength="6000"
+        aria-describedby="cn-scope"></textarea>
+      <p class="cn-muted" id="cn-scope">Select a passage or use the whole note.
+        Use plain numbers without thousands separators.</p>
+      <div class="cn-tools">
+        <button class="cn-primary" data-simply-command="ask">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"
+            aria-hidden="true"><path d="M8 1Q9 9 16 10Q9 11 8 19Q7 11 0 10Q7 9 8 1M16 0Q16 4 20 4Q16 4 16 8Q16 4 12 4Q16 4 16 0"/></svg>
+          Ask an AI</button>
+        <button data-simply-command="manual">Build by hand</button>
+      </div>
+      <p class="cn-warning" role="alert" data-simply-field="captureError"
+        data-simply-transform="escape_html"></p>
+      <section hidden data-simply-field="stale" data-simply-transform="attributes"
+        data-simply-attributes="hidden" class="cn-notice">
+        <strong>The note changed. Results are paused.</strong>
+        <p>Review the numbers and the assumption. If you used part of the
+          note, select it again. Check each name against the new wording.</p>
+        <button data-simply-command="rebind">Review updated note</button>
+      </section>
+    </article>
+    <section class="cn-calculator" aria-labelledby="cn-heading">
+      <div class="cn-head">
+        <h2 id="cn-heading" tabindex="-1">Calculation</h2>
+        <span class="cn-badge" data-simply-field="origin"
+          data-simply-transform="escape_html"></span>
+      </div>
+      <p class="cn-muted" data-simply-field="intro"
+        data-simply-transform="escape_html"></p>
+      <div hidden data-simply-field="blank" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <button data-simply-command="sample">Review example</button>
+      </div>
+      <div data-simply-field="panel" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <div class="cn-row cn-muted" aria-hidden="true">
+          <span>Name</span><span>In note</span><span>What if?</span>
+        </div>
+        <ul class="cn-list" data-simply-list="plan.inputs">
+          <template>
+            <li class="cn-row">
+              <label><span class="cn-sr">Input name for
+                  <span data-simply-field="raw" data-simply-transform="escape_html"></span>
+                </span>
+                <input data-simply-edit="name" maxlength="32" spellcheck="false">
+              </label>
+              <button class="cn-number" data-simply-command="locate"
+                data-simply-value=":value.id" title="Select in note">
+                <span data-simply-field="raw" data-simply-transform="escape_html"></span>
+                <span class="cn-sr"> Select in note</span>
+              </button>
+              <label>
+                <span class="cn-sr">Try another value for
+                  <span data-simply-field="name" data-simply-transform="escape_html"></span>
+                </span>
+                <input class="cn-override" data-simply-edit="trial"
+                  inputmode="decimal" maxlength="24" placeholder="—">
+              </label>
+            </li>
+          </template>
+        </ul>
+        <div class="cn-formula">
+          <label>Rule
+            <textarea rows="2" data-simply-edit="plan.formula" class="cn-code"
+              maxlength="240" spellcheck="false" placeholder="n1 * n2 - n3"></textarea>
+          </label>
+          <label>Unit
+            <select data-simply-edit="plan.unit">
+              <option value="">None</option><option>€</option>
+              <option>$</option><option>£</option>
+            </select>
+          </label>
+        </div>
+        <p class="cn-muted cn-help">Use names with + − × ÷ and parentheses.</p>
+        <label>Assumption
+          <textarea data-simply-edit="plan.assumption" rows="2" maxlength="240"
+            placeholder="What are you assuming?"></textarea>
+        </label>
+        <p class="cn-warning" role="status" data-simply-field="warning"
+          data-simply-transform="escape_html"></p>
+        <div class="cn-answer" aria-live="polite" aria-atomic="true">
+          <div>
+            <span class="cn-label" data-simply-field="answerLabel"
+              data-simply-transform="escape_html"></span>
+            <output class="cn-total" data-simply-field="answer"
+              data-simply-transform="escape_html"></output>
+          </div>
+          <div hidden data-simply-field="trying" data-simply-transform="attributes"
+            data-simply-attributes="hidden">
+            <span>Original</span>
+            <strong class="cn-total-small" data-simply-field="original"
+              data-simply-transform="escape_html"></strong>
+            <button data-simply-command="clearTrial" class="cn-link">Restore original</button>
+          </div>
+        </div>
+        <div class="cn-tools">
+          <button class="cn-primary" data-simply-command="keep"
+            data-simply-field="keepState" data-simply-transform="attributes"
+            data-simply-attributes="disabled,hidden">Keep calculation</button>
+          <button class="cn-primary" data-simply-command="saveTrial"
+            data-simply-field="saveState" data-simply-transform="attributes"
+            data-simply-attributes="disabled,hidden">Save trial</button>
+          <button class="cn-link" data-simply-command="remove"
+            data-simply-field="removeLabel" data-simply-transform="escape_html"></button>
+        </div>
+      </div>
+    </section>
+    <section class="cn-history">
+      <h2 tabindex="-1">Saved trials</h2>
+      <p data-simply-field="empty" data-simply-transform="escape_html"
+        class="cn-muted"></p>
+      <ol data-simply-list="cases" class="cn-list">
+        <template>
+          <li class="cn-case">
+            <strong class="cn-total-small" data-simply-field="result"
+              data-simply-transform="escape_html"></strong>
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            <button data-simply-command="restore" data-simply-value=":value.id">
+              Reopen</button>
+            <details class="cn-details">
+              <summary>Show inputs and rule</summary>
+              <p data-simply-field="summary" data-simply-transform="escape_html"></p>
+            </details>
+          </li>
+        </template>
+      </ol>
+    </section>
+  </main>
+  <dialog id="cn-ai" aria-labelledby="cn-ai-title">
+    <h2 id="cn-ai-title">Ask an AI</h2>
+    <p>Nothing is sent automatically. Paste the brief into an assistant
+      of your choice only if you want to share the excerpt with that provider.
+      Use synthetic material for this study.</p>
+    <label>1. Review the brief
+      <textarea class="cn-code" rows="7" readonly data-simply-field="prompt"
+        data-simply-transform="escape_html"></textarea>
+    </label>
+    <button data-simply-command="copy">Copy brief</button>
+    <span role="status" data-simply-field="copyStatus" data-simply-transform="escape_html"></span>
+    <label>2. Paste the JSON reply
+      <textarea class="cn-code" rows="5" maxlength="4096"
+        data-simply-edit="reply" spellcheck="false"></textarea>
+    </label>
+    <p class="cn-warning" role="alert" data-simply-field="replyError"
+      data-simply-transform="escape_html"></p>
+    <div class="cn-tools">
+      <button class="cn-primary" data-simply-command="preview">Review proposal</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="cn-guide" aria-labelledby="cn-guide-title">
+    <h2 id="cn-guide-title">Try a working calculation</h2>
+    <p>The opening proposal is a prepared example. Choose <b>Ask an AI</b>
+      to use a real assistant by copy and paste, or build a rule by hand.
+      The panel holds one working rule. Save a trial before replacing it.</p>
+    <ol>
+      <li>Check each blue number against the note. Read the assumption.
+        Keep the calculation if you agree.</li>
+      <li>Add “20 visitors get in free.” to the note. Review the updated
+        note. Which part of the rule needs to change?</li>
+      <li>Try 80 visitors in <b>What if?</b> and save your trial. Restore
+        the original numbers. Try a different ticket price offline.</li>
+    </ol>
+    <details>
+      <summary>Show a possible correction</summary>
+      <p>Call the new number <b>free</b>. Try
+        <code>(visitors - free) * ticket - printing</code>.
+        Update the assumption and keep the new rule.</p>
+    </details>
+    <p>Use synthetic material. This study keeps one local draft in your
+      browser. There is no sync. Reset clears this study's data.</p>
+    <button data-simply-command="close">Close</button>
+  </dialog>
+  <dialog id="cn-confirm" aria-labelledby="cn-confirm-title">
+    <h2 id="cn-confirm-title" data-simply-field="confirmTitle"
+      data-simply-transform="escape_html"></h2>
+    <p data-simply-field="confirmText" data-simply-transform="escape_html"></p>
+    <div class="cn-tools">
+      <button autofocus data-simply-command="close">Cancel</button>
+      <button class="cn-primary" data-simply-command="confirm"
+        data-simply-field="confirmLabel" data-simply-transform="escape_html"></button>
+    </div>
+  </dialog>
+  <dialog id="cn-save" aria-labelledby="cn-save-title">
+    <h2 id="cn-save-title">Save trial</h2>
+    <p>Keep this note, rule and set of values together on this device.</p>
+    <label>Description (optional)
+      <input data-simply-edit="description" maxlength="160" autofocus>
+    </label>
+    <div class="cn-tools">
+      <button class="cn-primary" data-simply-command="record">Save trial</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
+  <script>/* script */</script>
+</body>
+</html>
