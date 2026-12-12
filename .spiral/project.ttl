@@ -5,4 +5,9 @@
 project:CTX-20261212-8K23W-2 a sd:ProjectContext ;
     dcterms:identifier "CTX-20261212-8K23W-2" ;
     sd:repositoryPath ".spiral/project-context.md" ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261212-8K23W-9 ;
+        sd:gitCommit "162e1cb6ad6630676148f25287291af99cd379db"
+    ] ;
     sd:status sd:Active .

@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*12 December 2026 · Discussion draft · Spiral Developer, Analyze*
+*12 December 2026 · Research roadmap · First experiment accepted*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -26,6 +26,11 @@ make without asking us to change Notebook?
 - **A document is an experience.** Someone can read, write and rearrange
   material as a continuous whole. How it is stored, distributed or shared
   is a separate concern. A document can refer to all of its contents.
+- **Plain text is a valid Cobalt document.** Keep it readable in an
+  ordinary text editor. Give unannotated text a useful default
+  interpretation. Use annotations for exceptions and additional meaning.
+  [Paragraph breaks](#paragraph-breaks-and-cursor-positions) give us a
+  small test of this principle.
 - **Let meaning arrive late.** People can recognise a significant moment
   after it has passed. Keep enough working history to reconsider it.
   Let them mark a revision, optionally explain why, and compact the rest.
@@ -41,6 +46,10 @@ make without asking us to change Notebook?
 - **Leave room for independent invention.** Someone outside the project
   should be able to contribute a new interpretation, operation or view.
   The person doing the work decides which tools can see or change it.
+- **Edit embedded content in place wherever possible.** A writer should
+  be able to move from prose into a view and continue writing after it
+  as part of one document, even when the view was invented after Notebook
+  shipped. [Test this with an independent contributor](#editing-an-unforeseen-view).
 - **Work within Solid and target Solid Workbench.** Use stable URLs to find
   resources and persistent identifiers to recognise what they describe.
   Reuse Cobalt in its various forms as experimental material. Keep the
@@ -99,6 +108,36 @@ and a person's private return point change independently? Can a tool be
 lent without its author's material? Can it be replaced without having to
 recreate the work?
 
+### Paragraph breaks and cursor positions
+
+Can we preserve both the blank line a reader sees in plain text and the
+writer's choice between Enter and Shift+Enter? Try the following convention.
+Enter creates one paragraph break stored as two newlines. Shift+Enter
+creates one line break stored as one newline. Offer derived paragraphs to
+queries just like explicit annotations.
+
+| Writer's actions between A and B | Plain text | Cursor positions between A and B |
+|---|---|---|
+| Enter | `A\n\nB` | Before and after the break |
+| Shift+Enter twice | `A\n\nB` | Also between the two breaks |
+| Enter twice | `A\n\n\n\nB` | Also inside the empty paragraph |
+
+**Candidate encoding.** Read unmarked newlines in pairs from the left,
+with a final single newline interpreted as a line break. If this would
+change the writer's intent, mark the individual line breaks in that run
+with an annotation. A marked newline cannot form part of a pair. This
+also distinguishes Shift+Enter followed by Enter from the reverse order.
+The pairing rule is a hypothesis. Plain text alone cannot recover every
+choice once the exception annotations are removed.
+
+**Test the edit that creates ambiguity.** Type `A`, Shift+Enter, `X`,
+Shift+Enter, `B`. Delete only `X`. Neither original line break needed
+an exception, but now they touch. Can the cursor stay at `A\n|\nB`
+through save, reload and undo? Compare with pressing Enter once between
+`A` and `B`, where the cursor should cross the whole break in one step.
+Try this with both flat ranges and a rope. Check the rendered caret,
+plain text and paragraph query results separately.
+
 ## Where we are starting
 
 Three observations from the initial investigation help narrow the search.
@@ -117,8 +156,14 @@ Three observations from the initial investigation help narrow the search.
 
 ## First experiments
 
-The suggested starting point is **1**. The others are candidates. Choose
-the next one based on the most consequential uncertainty that remains.
+The maintainer [accepted experiment 1](../.spiral/evidence/ACC-20261212-8K23W-8.md).
+The assistant asked what `120` meant, and the prototype had nowhere to
+answer. This connects two questions. How can the writer and assistant
+work out the meaning together? Which parts of that discussion should
+survive a revision? The maintainer chose [navigation through an editable
+grid](#move-from-prose-through-a-grid-and-back) as the next experiment.
+
+[Try the study](../README.md) before reading the expected results below.
 
 ### 1. Keep that calculation working
 
@@ -164,6 +209,14 @@ apply a write. Exercise a stale selection and a missing provider. Distinguish
 an AI-authored calculation that runs locally from a request that needs a
 model every time.
 
+**Follow-up from the [first exchange](../.spiral/sources/SRC-20261212-8K23W-7.md).**
+Start an interactive discussion about `120`. Let the assistant ask what
+it means. Can the writer answer directly, or allow the named provider to
+read the current document through a Workbench capability? Try a per-document
+decision and a user-chosen default. Check that the discussion can continue
+after a refusal and can end without a calculation. Keep accepting a proposed
+rule separate from allowing a read.
+
 **Decision.** Record the first hesitation, wrong answers that went unnoticed,
 corrections, help needed and whether the writer could change the rule later.
 Separate real model trials from scripted responses. If a separate value
@@ -180,6 +233,21 @@ Change both, then go back and mark the earlier failed attempt. Offer
 **Make this a revision** with an optional description. Try keeping just the
 selection as an alternative gesture. Leave tags and additional links for
 later interpretation.
+
+**Keep the discussion that explains a change.** Test remembering the
+conversation by default while work is in progress. Let the writer see
+what is being kept, turn that off and resume after a reload. At **Make
+this a revision**, offer an explicit choice alongside the optional
+description. Try keeping no conversation, selected exchanges or the
+whole discussion. Show what will survive compaction before it happens.
+
+For the budget, keep the exchange establishing that 20 visitors enter
+free. Leave out an unrelated exchange. After compaction, can the writer
+explain the change from €250 to €150 with the assistant disconnected?
+Repeat with just the description. In both cases the calculation should
+still run. Check whether the writer can tell what remains in the working
+draft, what the revision retains privately and what a published view
+reveals. Remembering a conversation grants no other provider access to it.
 
 Use the [revision demo][demo] and [range tests][ranges] as controls. Exercise
 typing, paste, undo, composition input and a block split in the real editor.
@@ -234,6 +302,69 @@ Try replacing the provider and reopening without it.
 required a private API or a change to the editor, and what stayed useful
 after removal. Promote an agreement into shared infrastructure only when
 independent uses show what they actually need in common.
+
+#### Editing an unforeseen view
+
+Keep Notebook unchanged. Ask a contributor to supply an editable view
+through [Workbench capabilities][views]. For example, put a seating plan
+between the opening budget and a paragraph about the venue. Write up to
+the plan, move a table, then continue typing after the plan. Repeat from
+the other direction. Can someone do this on a phone and by keyboard,
+and tell where focus went with a screen reader?
+
+Try treating the view as one item when selecting across it. Inside it,
+let the provider decide what a selection means. Test whether a writer
+can select the plan as a whole, enter it directly and leave it without
+losing their place. Avoid requiring a seating plan to implement text
+offsets, word selection or paragraph splitting.
+
+Change the surrounding prose while the plan has an unfinished edit.
+Check that the edit survives. Ask what Undo should affect, where the
+change will be saved and whether removing the view would delete the
+source. Compare a plan owned by the note with a view onto a shared plan.
+Try a read-only source and an unavailable provider. The surrounding
+prose and the reference must remain usable.
+
+Record which interactions needed cooperation from the provider. Compare
+with [Presenter's embedded editor][regions], which can return a draft to
+its host. Keep the choice of editing surface open.
+
+#### Move from prose through a grid and back
+
+The [Cobalt Note example][mixed] already moves between rich text, code,
+an image and its caption. Its [controller][movement] remembers the
+horizontal position the writer is aiming for across short lines. Preserve
+that behaviour when a table or spreadsheet is in the way.
+
+**Observed on 12 December 2026.** In a local Chrome run at 1080 × 960,
+repeated Down from offset 15 in the first note passed through all three
+code lines and the image, then stayed at caption offset 0. From offset 55
+it reached caption offset 8 and continued into the following prose.
+The [image adapter][image-adapter] uses offset 1 for both the far side of
+the image and the beginning of the caption. Its last-line check rejects
+both. Test both positions separately.
+
+**Proposed trial.** Add a small editable table before the last paragraph.
+Approach it from above and below. Enter the nearest column on the facing
+row. Move vertically through the cells and continue into prose at the
+original horizontal position. Try an empty cell, a wrapped value and a
+row much taller than its neighbour. Reverse direction and check the route.
+
+Compare moving between cells with moving the caret inside a cell. In the
+same cell, Left might move to the previous cell or move one character.
+Can the view handle local movement and ask the notebook for help only
+when leaving it? Exercise Shift+Arrow, composition, touch and keyboard
+focus. Can someone tell what typing would change, including with a screen
+reader? Record whether the notebook needed any knowledge of rows or cells.
+
+**History across views.** The maintainer expects one chronological undo
+and redo history for the document, including edits inside embedded views.
+In a later trial, change a cell, write a sentence and undo twice. Then
+undo just the cell change while keeping the sentence. After undoing and
+taking a different direction, find and recover the earlier branch. What
+if the sentence refers to the previous cell value, or the shared source
+has since changed? Record which consequences need review. The navigation
+trial can proceed independently of this history experiment.
 
 ### 5. Publish a form from a private document
 
@@ -342,6 +473,11 @@ observations and human acceptance distinct.
 [revisions]: cobalt-revisions-source.zip
 [compare]: compare-a-change-source.zip
 [cycles]: ../.spiral-core/docs/cycles.md
+[views]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/design/solid-workbench-embedded-app-views-design.md
+[regions]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/apps/presenter/src/components/regions.mjs
+[mixed]: https://github.com/muze-labs/cobalt-note/blob/570179c73d4c6fca5044dede4d606a8f14bf1196/packages/example-app/notebook.html
+[movement]: https://github.com/muze-labs/cobalt-note/blob/570179c73d4c6fca5044dede4d606a8f14bf1196/packages/notebook/src/notebook.ts
+[image-adapter]: https://github.com/muze-labs/cobalt-note/blob/570179c73d4c6fca5044dede4d606a8f14bf1196/packages/image-note/src/index.ts#L222-L247
 [rename]: https://github.com/poef/programming-for-wizards/commit/0d7f183a7a91304c1de555cbc6b62d3ad9bdf4d5
 [wizards]: https://github.com/poef/programming-for-wizards/tree/0a517b3265caaf413fd8a38655d51514b9cffb14/content/chapters
 [formality]: https://people.engr.tamu.edu/shipman/formality-paper/harmful.html

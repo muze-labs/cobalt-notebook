@@ -33,9 +33,12 @@ disclosure, running behaviour, applying edits and collecting responses
 separate choices.
 
 **Future direction.** The [research roadmap](../design/research-roadmap.md)
-contains five proposals. It suggests starting with an AI-assisted calculation
-in prose. We are in Analyze, before cycle selection. No deadline, migration
-or deployment commitment has been identified. The separate Workbench
+contains five proposals. The maintainer [accepted the first experiment](evidence/ACC-20261212-8K23W-8.md)
+on 12 December 2026. The trial raised questions about interactive discussion,
+permission to read a document and retaining selected exchanges with a revision.
+The maintainer chose continuous cursor navigation through independently
+developed views for the next experiment. No deadline, migration or deployment
+commitment has been identified. The separate Workbench
 roadmaps govern changes to that suite.
 
 ## Adopted defaults from Solid Workbench
@@ -78,18 +81,20 @@ Distinguish observations, controlled examples, automated evidence and
 human acceptance. Use synthetic material for initial experiments.
 
 **Integration.** Keep standalone research and its records in Cobalt
-Notebook. Local `main` is the authoritative integration target. There is no
-configured remote or merge queue. Agree one goal, verify the dedicated
+Notebook. Local `main` is the authoritative integration target and `origin`
+is the GitHub remote. Agree one goal, verify the dedicated
 `spiral/<CYC-id>-<short-goal>` branch and record scope, evidence, evaluation
-and maintainer review. Before a normal merge of an accepted cycle, validate
-the prospective integration against current `main` and repeat if it moves.
-Leave remote setup and delivery authorization separate. Workbench changes
-follow Workbench's own cycle and delivery rules.
+and maintainer review. [Human acceptance authorizes delivery](../AGENTS.md#accepted-cycles)
+under the [standing Workbench-style rule](sources/SRC-20261212-8K23W-9.md).
+Validate the prospective integration against current main immediately
+before a normal merge. Repeat if the target moves. Verify the push to
+origin before cleaning up merged cycle branches. Workbench changes follow
+Workbench's own cycle and delivery rules.
 
 ## Initial assessment, 12 December 2026
 
-The following questions await maintainer prioritisation. They are separate
-from the confirmed intake decisions.
+These questions informed cycle selection. The first cycle tests the first
+two together and uses explicit references while the third remains open.
 
 1. **Can a writer notice and repair a stale assumption?** An in-memory
    probe of the [Solid Design example][budget] ran its five opening budget
