@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*12 December 2026 · First experiment accepted · Navigation trial active*
+*12 December 2026 · Calculation and keyboard navigation trials accepted*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -160,8 +160,8 @@ The maintainer [accepted experiment 1](../.spiral/evidence/ACC-20261212-8K23W-8.
 The assistant asked what `120` meant, and the prototype had nowhere to
 answer. This connects two questions. How can the writer and assistant
 work out the meaning together? Which parts of that discussion should
-survive a revision? The maintainer chose [navigation through an editable
-grid](#move-from-prose-through-a-grid-and-back) as the next experiment.
+survive a revision? The second cycle established a [keyboard navigation
+pattern](#move-from-prose-through-a-grid-and-back) for embedded views.
 
 [Try the study](../README.md) before reading the expected results below.
 
@@ -387,6 +387,15 @@ Can the view handle local movement and ask the notebook for help only
 when leaving it? Exercise Shift+Arrow, composition, touch and keyboard
 focus. Can someone tell what typing would change, including with a screen
 reader? Record whether the notebook needed any knowledge of rows or cells.
+
+**[Accepted keyboard behaviour](../.spiral/evidence/ACC-20261212-N7ZGG-7.md).**
+Let the focused view handle movement until it reaches an edge. Hand off
+to the neighbour in document order, preserving the intended horizontal
+position through short lines. The destination chooses where to enter.
+For a table, distinguish selecting a cell from editing its contents.
+The notebook does not need to understand row or column geometry.
+Try this with another provider and review real IME and screen-reader use
+before settling a shared interface.
 
 **History across views.** The maintainer expects one chronological undo
 and redo history for the document, including edits inside embedded views.

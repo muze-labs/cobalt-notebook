@@ -36,8 +36,10 @@ separate choices.
 contains five proposals. The maintainer [accepted the first experiment](evidence/ACC-20261212-8K23W-8.md)
 on 12 December 2026. The trial raised questions about interactive discussion,
 permission to read a document and retaining selected exchanges with a revision.
-The [current cycle](cycles/CYC-20261212-N7ZGG-1.md) tests continuous cursor
-navigation through independently developed views. The maintainer wants
+The maintainer also [accepted continuous keyboard navigation](evidence/ACC-20261212-N7ZGG-7.md).
+Let each view handle local movement and choose where to enter. The notebook
+passes direction and preserves horizontal intent across views, including
+shorter lines. The maintainer wants
 one document-wide history of edits across views, with selective undo and
 recoverable branches for future investigation. No deadline, migration or deployment
 commitment has been identified. The separate Workbench
