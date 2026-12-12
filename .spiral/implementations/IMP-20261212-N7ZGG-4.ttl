@@ -1,0 +1,15 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261212-N7ZGG-4 a sd:Implementation ;
+    dcterms:identifier "IMP-20261212-N7ZGG-4" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261212-N7ZGG-4.md" ;
+    dcterms:isPartOf project:CYC-20261212-N7ZGG-1 ;
+    sd:implementationLocation "src/navigation/movement.mjs", "src/navigation/table.mjs", "src/navigation/navigation.mjs" ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261212-N7ZGG-3 ;
+        sd:gitCommit "8e9a0c802feb08137ab5d7e84a248f5ab1b9cb52"
+    ] ;
+    sd:status sd:Active .

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>Morning count · Cobalt Notebook</title>
+  <style>/* styles */</style>
+</head>
+<body>
+<div class="cn-scroll">
+  <header class="cn-bar">
+    <strong>
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="#94baff" d="M1 7h23v24H1z"/>
+        <path fill="#144dcd" d="M6 1h25v25H6z"/>
+        <path stroke="white" stroke-width="2" d="M12 9h13M12 14h13M12 19h8"/>
+      </svg>Cobalt Notebook
+    </strong>
+    <div class="cn-actions">
+      <span class="cn-save" role="status" data-simply-field="storage"
+        data-simply-transform="escape_html"></span>
+      <button data-simply-command="guide">Guide</button>
+      <button data-simply-command="reset">Reset</button>
+    </div>
+  </header>
+  <main>
+    <div class="cn-kicker">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"
+        fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3M3.5 7l2 2M20.5 7l-2 2"/>
+      </svg>Field notes <span>/</span> Alder Lake
+    </div>
+    <h1>Morning bird count</h1>
+    <div class="cn-prose" id="cn-opening" role="textbox"
+      aria-multiline="true" aria-label="Opening paragraph"></div>
+    <div class="cn-code">
+      <span aria-hidden="true">JS</span>
+      <textarea id="cn-program" rows="3" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+    <figure>
+      <img tabindex="0" alt="At sunrise, birds cross the lake between two wooded ridges."
+        src="data:image/svg+xml;base64,ILLUSTRATION">
+      <figcaption class="cn-prose" role="textbox" aria-multiline="true"
+        aria-label="Image caption" id="cn-caption"></figcaption>
+    </figure>
+    <table aria-label="Observations" aria-describedby="cn-instructions">
+      <colgroup><col><col><col></colgroup>
+      <thead>
+        <tr><th scope="col">Species</th><th scope="col">Count</th>
+          <th scope="col">Location</th></tr>
+      </thead>
+      <tbody data-simply-list="rows">
+        <template>
+          <tr>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="species"></textarea></td>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="count"></textarea></td>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="place"></textarea></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <div class="cn-prose" id="cn-ending" role="textbox"
+      aria-multiline="true" aria-label="Closing paragraph"></div>
+  </main>
+</div>
+  <footer>
+    <div id="cn-instructions">
+      <strong data-simply-field="where" data-simply-transform="escape_html"></strong>
+      <span data-simply-field="hint" data-simply-transform="escape_html"></span>
+    </div>
+    <span class="cn-sr" role="status" data-simply-field="mode"
+      data-simply-transform="escape_html"></span>
+  </footer>
+  <dialog id="cn-guide" aria-labelledby="cn-guide-title">
+    <h2 id="cn-guide-title">Try a round trip</h2>
+    <p>Click or tap in the opening paragraph. Use ↓ to travel through
+      code, the picture, its caption and the table. Use ↑ to return.
+      Compare the route from the left and right sides of the page.</p>
+    <p>Left and Right cross at the ends of text. Inside the table, arrows
+      move between cells. At the end of a row, Right continues to the
+      next row. Tab leaves the table.</p>
+    <p>Tap a cell or press Enter or F2 to edit it. Typing in a selected cell
+      replaces its contents. Enter keeps your edit, Escape cancels it.
+      Shift and the arrows select text within an editor.</p>
+    <p>The sample code is editable and never runs. This trial saves one
+      local draft in this browser. Use synthetic data. Document-wide
+      selection and undo are separate experiments.</p>
+    <button data-simply-command="close" autofocus>Close</button>
+  </dialog>
+  <dialog id="cn-paused" aria-labelledby="cn-paused-title">
+    <h2 id="cn-paused-title">Saving paused</h2>
+    <p>Copy your edits before reloading. Reset is unavailable while
+      another version or unavailable storage prevents a safe save.</p>
+    <button data-simply-command="close" autofocus>Close</button>
+  </dialog>
+  <dialog id="cn-reset" aria-labelledby="cn-reset-title">
+    <h2 id="cn-reset-title">Restore the example?</h2>
+    <p>This replaces your edits to the field note on this device.</p>
+    <button data-simply-command="close" autofocus>Cancel</button>
+    <button class="cn-primary" data-simply-command="restore">Restore example</button>
+  </dialog>
+  <script>/* script */</script>
+</body>
+</html>
