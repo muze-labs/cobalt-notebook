@@ -7,5 +7,5 @@ project:SRC-20261212-8K23W-3 a sd:Source ;
     sd:repositoryPath ".spiral/sources/SRC-20261212-8K23W-3.md" ;
     sd:sourceAvailability sd:Retained ;
     sd:provenanceConfidence sd:Explicit ;
-    sd:forCycle project:CYC-20261212-8K23W-1 ;
+    dcterms:isPartOf project:CYC-20261212-8K23W-1 ;
     sd:status sd:Active .

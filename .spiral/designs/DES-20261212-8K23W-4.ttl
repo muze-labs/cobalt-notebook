@@ -5,5 +5,10 @@
 project:DES-20261212-8K23W-4 a sd:Design ;
     dcterms:identifier "DES-20261212-8K23W-4" ;
     sd:repositoryPath ".spiral/designs/DES-20261212-8K23W-4.md" ;
-    sd:forCycle project:CYC-20261212-8K23W-1 ;
+    dcterms:isPartOf project:CYC-20261212-8K23W-1 ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:CYC-20261212-8K23W-1 ;
+        sd:gitCommit "cb72301fe22a44870492f48cfcb53733f469b949"
+    ] ;
     sd:status sd:Active .

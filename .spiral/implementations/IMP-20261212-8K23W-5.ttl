@@ -5,5 +5,11 @@
 project:IMP-20261212-8K23W-5 a sd:Implementation ;
     dcterms:identifier "IMP-20261212-8K23W-5" ;
     sd:repositoryPath ".spiral/implementations/IMP-20261212-8K23W-5.md" ;
-    sd:forCycle project:CYC-20261212-8K23W-1 ;
+    dcterms:isPartOf project:CYC-20261212-8K23W-1 ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261212-8K23W-4 ;
+        sd:gitCommit "cb72301fe22a44870492f48cfcb53733f469b949"
+    ] ;
+    sd:implementationLocation "src/notebook.mjs", "src/calculation.mjs" ;
     sd:status sd:Active .

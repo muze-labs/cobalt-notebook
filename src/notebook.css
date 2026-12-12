@@ -1,0 +1,223 @@
+@layer base, components, layout;
+@layer base {
+  :root {
+    --cn-blue: #154ecb;
+    --cn-ink: #162841;
+    --cn-muted: #52657e;
+    --cn-line: #c7d4e5;
+    --cn-tint: #e6efff;
+    font: 16px/1.45 system-ui, sans-serif;
+    color: var(--cn-ink);
+    background: #edf2f9;
+  }
+  * { box-sizing: border-box; }
+  body, h2, p { margin: 0; }
+  h2 { font-size: 1.25rem; letter-spacing: -.025em; }
+  button, input, textarea, select {
+    font: inherit;
+    min-block-size: 44px;
+    color: inherit;
+    background: white;
+    padding: .5rem .7rem;
+    border: 1px solid var(--cn-line);
+    border-radius: 2px;
+  }
+  label {
+    display: block;
+    font-size: .9rem;
+    font-weight: 600;
+    min-inline-size: 0;
+  }
+  input, textarea, select {
+    display: block;
+    inline-size: 100%;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  textarea { resize: vertical; }
+  button, summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--cn-blue);
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    font-size: .9375rem;
+  }
+  button:hover { background: var(--cn-tint); }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #2966de; outline-offset: 2px; }
+  ::selection { background: #bad4ff; color: #0c2551; }
+  [hidden] { display: none; }
+  dialog {
+    color: inherit;
+    border: 0;
+    padding: 1.5rem;
+    inline-size: min(32rem, 94vw);
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop { background: #0f244774; }
+  dialog > * + * { margin-block-start: 1rem; }
+  li + li { margin-block-start: .5rem; }
+}
+@layer components {
+  .cn-primary { color: white; background: var(--cn-blue); border-color: var(--cn-blue); }
+  .cn-primary:hover { background: #113993; }
+  .cn-link { border-color: transparent; background: transparent; padding-inline: .35rem; }
+  .cn-label {
+    text-transform: uppercase;
+    color: var(--cn-blue);
+    letter-spacing: .12em;
+    font-size: .75rem;
+    font-weight: 700;
+  }
+  .cn-badge {
+    color: #1645a1;
+    background: var(--cn-tint);
+    padding: .25rem .55rem;
+    font-size: .81rem;
+    font-weight: 600;
+  }
+  .cn-tools, .cn-bar, .cn-head, .cn-brand, .cn-answer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+  .cn-bar, .cn-head, .cn-answer { justify-content: space-between; }
+  .cn-bar {
+    background: white;
+    padding: .75rem 4vw;
+    border-block-end: 1px solid var(--cn-line);
+  }
+  .cn-brand { font-size: 1.15rem; font-weight: 700; letter-spacing: -.04em; }
+  .cn-muted, .cn-warning, .cn-details {
+    font-size: .89rem;
+    color: var(--cn-muted);
+    margin-block: .7rem;
+  }
+  .cn-tools .cn-muted { margin: 0; }
+  .cn-warning { color: #9c3d04; overflow-wrap: anywhere; }
+  :is(.cn-muted, .cn-warning):empty { display: none; }
+  .cn-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cn-title {
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    font-weight: 660;
+    letter-spacing: -.045em;
+    border: 0;
+    padding: .15rem 0;
+    margin-block-end: 1.25rem;
+  }
+  .cn-text {
+    padding: 0;
+    border: 0;
+    line-height: 1.8;
+    font-size: clamp(1.21rem, 1.8vw, 1.46rem);
+    font-family: Georgia, serif;
+    background: repeating-linear-gradient(transparent 0 calc(1.8em - 1px),
+      #e0e8f4 calc(1.8em - 1px) 1.8em);
+  }
+  .cn-text:focus, .cn-title:focus { outline-offset: 5px; }
+  .cn-history {
+    border-block-start: 1px solid var(--cn-line);
+    min-inline-size: 0;
+    padding-block: 1rem 2rem;
+    margin-inline: clamp(1rem, 3.2vw, 2.75rem);
+  }
+  .cn-notice {
+    margin-block-start: 1rem;
+    background: #fff4dc;
+    padding: 1rem;
+    border-inline-start: 3px solid #b65b00;
+  }
+  .cn-notice p { margin-block: .5rem; }
+  .cn-list { list-style: none; padding: 0; margin-block: .5rem; }
+  .cn-case {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .cn-details { grid-column: 1 / -1; margin: 0; }
+  .cn-row, .cn-formula {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24% 26%;
+    gap: .5rem;
+  }
+  .cn-row.cn-muted { margin-block: 1.25rem .3rem; font-weight: 600; }
+  .cn-number {
+    font-variant-numeric: tabular-nums;
+    background: var(--cn-tint);
+    border-color: #bed4fa;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .cn-number:hover { background: #d7e5ff; }
+  .cn-override { text-align: center; }
+  .cn-formula {
+    margin-block-start: 1.25rem;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+  }
+  .cn-code { font-family: ui-monospace, monospace; }
+  .cn-formula textarea { field-sizing: content; }
+  .cn-help { margin-block-start: .3rem; }
+  .cn-answer {
+    margin-block: 1rem;
+    padding: .85rem 1rem;
+    background: var(--cn-tint);
+    border-inline-start: .25rem solid var(--cn-blue);
+    overflow-wrap: anywhere;
+  }
+  .cn-total, .cn-total-small { color: #133fa4; font-weight: 650; display: block; }
+  .cn-total { font-size: 2.5rem; letter-spacing: -.04em; line-height: 1.2; }
+  .cn-total-small { font-size: 1.2rem; }
+}
+@layer layout {
+  .cn-sheet {
+    display: grid;
+    max-inline-size: 70rem;
+    margin: 0 auto;
+    background: white;
+  }
+  .cn-page, .cn-calculator {
+    min-inline-size: 0;
+    padding: clamp(1rem, 3.2vw, 2.75rem);
+  }
+  .cn-calculator {
+    border-block-start: 1px solid var(--cn-line);
+    background: #f7faff;
+  }
+  @media (min-width: 56rem) {
+    .cn-sheet {
+      grid-template-columns: 1.15fr 1fr;
+      grid-template-rows: auto 1fr;
+      inline-size: 92%;
+      margin-block: 3.5rem;
+      border: 1px solid var(--cn-line);
+      box-shadow: 0 12px 32px #24466f0a;
+    }
+    .cn-calculator {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      border: 0;
+      border-inline-start: 1px solid var(--cn-line);
+    }
+    .cn-bar { padding-inline: max(4vw, (100% - 70rem) / 2); }
+  }
+  @media (max-width: 35rem) {
+    .cn-bar .cn-tools { inline-size: 100%; }
+    .cn-tools .cn-muted { flex: 1; font-size: .81rem; }
+    .cn-row { gap: .35rem; }
+  }
+}
