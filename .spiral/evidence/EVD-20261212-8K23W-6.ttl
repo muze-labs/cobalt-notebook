@@ -1,0 +1,9 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:EVD-20261212-8K23W-6 a sd:VerificationEvidence ;
+    dcterms:identifier "EVD-20261212-8K23W-6" ;
+    sd:repositoryPath ".spiral/evidence/EVD-20261212-8K23W-6.md" ;
+    sd:forCycle project:CYC-20261212-8K23W-1 ;
+    sd:status sd:Active .

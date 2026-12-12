@@ -1,0 +1,8 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:CTX-20261212-8K23W-2 a sd:ProjectContext ;
+    dcterms:identifier "CTX-20261212-8K23W-2" ;
+    sd:repositoryPath ".spiral/project-context.md" ;
+    sd:status sd:Active .

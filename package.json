@@ -1,0 +1,19 @@
+{
+  "name": "cobalt-notebook-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && python3 -m http.server 4186 --bind 127.0.0.1 --directory dist",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm test && npm run build",
+    "test:browser": "npm run build && node test/browser.mjs"
+  },
+  "dependencies": {
+    "@muze-labs/simplyflow": "0.10.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7",
+    "playwright-core": "1.57.0"
+  }
+}
