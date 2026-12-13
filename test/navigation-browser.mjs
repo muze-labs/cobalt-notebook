@@ -228,7 +228,7 @@ try {
     localStorage.setItem(key, JSON.stringify(data));
   });
   await page.getByLabel('Code note').fill('Still here');
-  await page.getByText(/Changed elsewhere/).waitFor();
+  await page.getByRole('alert').filter({ hasText: /Changed elsewhere/ }).waitFor();
   assert.equal(await page.getByLabel('Code note').inputValue(), 'Still here');
   await page.getByRole('button', { name: 'Reset' }).click();
   await page.getByRole('heading', { name: 'Saving paused' }).waitFor();

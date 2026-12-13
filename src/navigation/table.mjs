@@ -13,13 +13,27 @@ export function validObservations(rows) {
     rows.every(row => fields.every(name => typeof row[name] === 'string'));
 }
 
+// Only this view knows how cell identities map to the fixed sample rows.
+export function observationParts(rows) {
+  const parts = {};
+  rows.forEach((row, index) => {
+    fields.forEach((field, column) => {
+      const address = String.fromCharCode(65 + column) + (index + 1);
+      parts[address] = { row: index, field, value: row[field] };
+    });
+  });
+  return parts;
+}
+
 // Cells own their two modes. A readonly textarea is a navigation stop.
 // The same control becomes a native text editor without losing focus.
-export function tableView(element, data, describe, save) {
+export function tableView(element, data, bindings, describe, changes) {
   const rows = Array.from(element.tBodies[0].rows, row =>
     Array.from(row.querySelectorAll('textarea')));
   const cells = rows.flat();
   const columns = Array.from(element.tHead.rows[0].cells, th => th.textContent);
+  const parts = observationParts(data);
+  const addresses = Object.keys(parts);
   let original;
   let active = cells[0];
 
@@ -30,8 +44,7 @@ export function tableView(element, data, describe, save) {
     };
   }
   function report(cell) {
-    const { row, column } = location(cell);
-    const address = String.fromCharCode(65 + column) + (row + 1);
+    const address = addresses[cells.indexOf(cell)];
     if (cell.readOnly) {
       describe('Cell ' + address, 'Arrows move · Enter edits · Tab leaves', 'Selected');
     }
@@ -41,6 +54,7 @@ export function tableView(element, data, describe, save) {
   }
   function edit(cell, select = false) {
     if (cell.readOnly) {
+      changes.finish();
       original = cell.value;
       cell.readOnly = false;
       if (select) {
@@ -54,6 +68,7 @@ export function tableView(element, data, describe, save) {
       cell.setRangeText(original, 0, cell.value.length, 'end');
       cell.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    changes.finish();
     cell.readOnly = true;
     cell.setSelectionRange(0, 0);
     if (document.activeElement === cell) {
@@ -78,8 +93,12 @@ export function tableView(element, data, describe, save) {
       cell.focus();
     });
     cell.addEventListener('input', () => {
-      data[row][fields[column]] = cell.value;
-      save();
+      // Update the projection and history together. A delayed second
+      // DOM read can otherwise write an old value back after Undo.
+      const field = fields[column];
+      bindings[row][field] = cell.value;
+      data[row][field] = cell.value;
+      changes.record(addresses[cells.indexOf(cell)], cell.value, true);
     });
     cell.addEventListener('keydown', event => {
       if (event.isComposing || event.keyCode === 229 ||
@@ -108,6 +127,20 @@ export function tableView(element, data, describe, save) {
 
   return {
     element,
+    apply(values, focusPart) {
+      for (const address of addresses) {
+        const { row, field } = parts[address];
+        const cell = cells[addresses.indexOf(address)];
+        if (!cell.readOnly) {
+          finish(cell);
+        }
+        data[row][field] = values[address];
+        bindings[row][field] = values[address];
+        if (address === focusPart) {
+          cell.focus();
+        }
+      }
+    },
     caretX() {
       const rect = active.getBoundingClientRect();
       return rect.left + rect.width / 2;
