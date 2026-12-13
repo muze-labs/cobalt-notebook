@@ -274,7 +274,7 @@ async function trackColours() {
 
 async function resetExample() {
   await button('Reset').tap();
-  await Promise.all([page.waitForEvent('load'), button('Restore example').tap()]);
+  await Promise.all([page.waitForEvent('load'), button('Reset everything').tap()]);
   await ready();
 }
 

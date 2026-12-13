@@ -1,3 +1,5 @@
+import { notePreference } from './local-writers.mjs';
+import { authorName } from './authors.mjs';
 import { effect, untracked } from '@muze-labs/simplyflow/state';
 import { edit } from '@muze-labs/cobalt-rich-text-note';
 import {
@@ -12,10 +14,9 @@ import { boundaries } from './paragraphs.mjs';
 // A display preference belongs to this browser, outside the document save.
 function connectNotePreference(app) {
   // Keep the choice made when the setting applied only to the margin.
-  const key = 'cobalt-notebook.show-resolved-in-margin';
   let previous = false;
   try {
-    previous = localStorage.getItem(key) === 'true';
+    previous = localStorage.getItem(notePreference) === 'true';
   }
   catch {
     // The control still works in this tab when storage is disabled.
@@ -26,7 +27,7 @@ function connectNotePreference(app) {
     if (show !== previous) {
       previous = show;
       try {
-        localStorage.setItem(key, String(show));
+        localStorage.setItem(notePreference, String(show));
       }
       catch {
         // A preference failure must not pause document saves.
@@ -85,12 +86,15 @@ function threadView(thread, steps, selected, active) {
   function display(item) {
     return {
       content: referenceProse(item.body.fragment),
-      time: new Date(item.created).toLocaleString(undefined, {
-        dateStyle: 'medium', timeStyle: 'short'
+      time: authorName(item.author) + ' · ' + new Date(item.created).toLocaleString(undefined, {
+        dateStyle: 'short', timeStyle: 'short'
       })
     };
   }
   const links = [buttonFor(original, 'Original')];
+  if (thread.proposal) {
+    links.push(buttonFor(steps.get(thread.proposal), 'Proposed'));
+  }
   if (thread.resolved) {
     links.push(buttonFor(steps.get(thread.resolved), 'Resolved at'));
   }
@@ -102,7 +106,8 @@ function threadView(thread, steps, selected, active) {
       'data-cn-linked': thread.body.id === active ? '' : null,
       'aria-label': 'Discussion on ' + target.label
     },
-    status: thread.resolved ? 'Resolved' : 'Open',
+    status: thread.resolved ? 'Resolved' +
+      (thread.resolvedBy ? ' · ' + authorName(thread.resolvedBy) : '') : 'Open',
     action: thread.resolved ? 'Reopen discussion' : 'Resolve at #' + selected.id,
     replies: thread.replies.map(item => ({
       ...display(item), ...buttonFor(steps.get(item.step), 'Reply at')
@@ -427,7 +432,7 @@ export const conversations = {
       }
       let post;
       try {
-        post = message(composer.getValue(), composingAt.uid);
+        post = message(composer.getValue(), composingAt.uid, timeline.writer);
       }
       catch (error) {
         this.data.noteError = error.message.replace('discussions: ', '');
@@ -470,7 +475,8 @@ export const conversations = {
         if (thread.body.id !== id) {
           return thread;
         }
-        return { ...thread, resolved: thread.resolved ? null : selectedStep.uid };
+        return { ...thread, resolved: thread.resolved ? null : selectedStep.uid,
+          resolvedBy: thread.resolved ? undefined : this.note.timeline.writer };
       });
       if (this.actions.cnCommitThreads(next)) {
         const visible = this.note.visibleThreads;

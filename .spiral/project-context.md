@@ -53,7 +53,12 @@ paragraph identities, exchanging copies offline and browsing History
 beside the note. The maintainer then
 [accepted private conversations](evidence/ACC-20261213-8K23W-72.md).
 A writer can follow a local discussion from a selected passage to a
-later correction. Sharing notes and live collaboration remain open.
+later correction. The maintainer then
+[accepted selective sharing](evidence/ACC-20261213-8K23W-85.md).
+Two simulated writers can share a snapshot, offer a correction,
+exchange questions and responses, follow the source of an edit and
+update an independent working copy. Real inbox delivery, editorial
+approval and live collaboration remain open.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in

@@ -1,3 +1,4 @@
+import { validAuthor } from './authors.mjs';
 import { render } from '@muze-labs/cobalt-rich-text-note';
 import { names, validPart } from './field-note.mjs';
 import { validId } from './history.mjs';
@@ -71,7 +72,7 @@ function supported(fragment) {
     /^<\/?(strong|em|u)>$/.test(item.tag));
 }
 
-export function message(fragment, step) {
+export function message(fragment, step, author) {
   if (!supported(fragment)) {
     throw new Error('discussions: Use bold, italic or underline only.');
   }
@@ -80,7 +81,7 @@ export function message(fragment, step) {
   }
   const id = crypto.randomUUID();
   const body = { version: 1, id, fragment, html: render(fragment) };
-  return { body, step, created: new Date().toISOString() };
+  return { body, step, ...(author && { author }), created: new Date().toISOString() };
 }
 
 export function readThreads(layer, notebook) {
@@ -94,7 +95,7 @@ export function readThreads(layer, notebook) {
       return false;
     }
     ids.add(body.id);
-    return body.version === 1 && validId(step) && supported(body.fragment) &&
+    return validAuthor(item.author) && body.version === 1 && validId(step) && supported(body.fragment) &&
       typeof created === 'string' && Number.isFinite(Date.parse(created));
   }
   function validThread(root) {
@@ -105,7 +106,8 @@ export function readThreads(layer, notebook) {
     }
     const knownPart = Object.hasOwn(names, part) || /^[ABC][123]$/.test(part) ||
       part === 'title' || part === 'image';
-    return knownPart && Number.isSafeInteger(start) && start >= 0 &&
+    return (root.proposal === undefined || validId(root.proposal)) &&
+      validAuthor(root.resolvedBy) && knownPart && Number.isSafeInteger(start) && start >= 0 &&
       (end === undefined || (Number.isSafeInteger(end) && end > start)) &&
       validMessage(root) && typeof part === 'string' &&
       typeof label === 'string' && typeof quote === 'string' &&
@@ -131,6 +133,9 @@ export function discussionLinks(threads) {
       links.get(step).add(thread.body.id);
     }
     link(thread.step);
+    if (thread.proposal) {
+      link(thread.proposal);
+    }
     for (const reply of thread.replies) {
       link(reply.step);
     }
@@ -141,10 +146,10 @@ export function discussionLinks(threads) {
   return links;
 }
 
-export function linkedSteps(timeline, threads) {
+export function linkedSteps(timeline, threads, shares = new Set()) {
   const links = discussionLinks(threads);
   return timeline.data.entries.filter(entry =>
-    links.has(entry.uid) && !entry.revision && entry.id !== timeline.data.current);
+    (links.has(entry.uid) || shares.has(entry.uid)) && !entry.revision && entry.id !== timeline.data.current);
 }
 
 // Restrict relocation to the same part and, in prose, the surviving

@@ -45,7 +45,7 @@ button.cn-primary { background: var(--cn-blue); color: white; }
   border-bottom: 1px solid var(--cn-line);
 }
 .cn-bar strong { letter-spacing: -.04em; font-size: 1.15rem; }
-.cn-actions { flex: 1 1 21rem; }
+.cn-actions { flex: 1 1 26rem; flex-wrap: wrap; }
 .cn-save { flex: 1; font-size: .82rem; color: var(--cn-muted); }
 main, .cn-reference {
   padding: 1.25rem 1rem 2rem;
@@ -287,6 +287,30 @@ footer {
   inset-block-end: calc(100% - 1.45rem - 3px);
   border-block-end: 6px solid;
   border-end-end-radius: var(--cn-indent);
+}
+/* Borrowed changes share the source colour but leave the track open. */
+.cn-join[data-link="take"] { border-inline-end-style: dashed; }
+.cn-transfers:not(:has(button)) { display: none; }
+.cn-transfers button {
+  display: block;
+  padding: .2rem;
+  border: 0;
+  font-size: .84rem;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  background: transparent;
+}
+.cn-transfers button::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.5rem;
+  margin-inline-end: .45rem;
+  border-top: 4px dashed var(--cn-incoming);
+}
+.cn-change:has(.cn-transfers :focus) {
+  box-shadow: inset 0 0 0 2px var(--cn-track);
 }
 .cn-line::after {
   z-index: 1;
@@ -924,7 +948,7 @@ body:has([data-cn-preview]) {
 .cn-notes > .cn-step-meta { margin: .45rem 0 1rem; }
 .cn-thread {
   scroll-margin-block: 11rem .5rem;
-  padding: .8rem .55rem;
+  padding: .5rem .55rem;
   cursor: pointer;
   border-top: 1px solid var(--cn-line);
 }
@@ -950,9 +974,9 @@ body:has([data-cn-preview]) {
 }
 .cn-note-quote {
   border-inline-start: 3px solid #7836a7;
-  padding: .55rem .7rem;
+  padding: .3rem .6rem;
   background: #f7f3fc;
-  margin: .55rem 0;
+  margin: .2rem 0;
   font-size: .93rem;
   white-space: pre-wrap;
   max-height: 20dvh;
@@ -961,7 +985,7 @@ body:has([data-cn-preview]) {
 }
 .cn-note-context { font-size: .86rem; color: var(--cn-muted); }
 .cn-note-empty:empty, .cn-note-context:empty { display: none; }
-.cn-note-text { white-space: pre-wrap; margin-block: .6rem .15rem; }
+.cn-note-text { white-space: pre-wrap; margin-block: .3rem .1rem; }
 .cn-note-reply {
   margin-block: .8rem;
   border-inline-start: 2px solid var(--cn-line);
@@ -971,7 +995,7 @@ body:has([data-cn-preview]) {
   padding: .35rem .55rem;
   font-size: .83rem;
 }
-.cn-note-links { margin-block-start: .5rem; }
+.cn-note-links { margin-block-start: .2rem; }
 .cn-target-picker summary {
   color: var(--cn-blue);
   font-size: .85rem;
@@ -1106,3 +1130,88 @@ td[data-cn-located] { outline-offset: -2px; }
 @media (forced-colors: active) {
   [data-cn-linked], [data-cn-located] { outline: 3px double Highlight; }
 }
+
+/* Local exchange uses the same dialog and action rows as History. */
+.cn-share {
+  width: min(94vw, 36rem);
+  max-height: 92dvh;
+  padding-block-start: 0;
+  overflow-wrap: anywhere;
+}
+.cn-share section {
+  border-block-start: 1px solid var(--cn-line);
+  padding-block-start: .75rem;
+  margin-block-start: .65rem;
+}
+.cn-share .cn-writer summary { color: var(--cn-ink); }
+.cn-writer span { font-size: .82rem; }
+.cn-share h3, .cn-share p { margin-block: .35rem; }
+.cn-share summary {
+  padding-block: .75rem;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--cn-blue);
+}
+.cn-writer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-block-start: .75rem;
+  font-size: .9rem;
+}
+.cn-receipt { color: #17613e; font-weight: 600; }
+.cn-share label { font-size: .9rem; }
+.cn-dispatch {
+  padding: .65rem .8rem;
+  background: #f1f5fc;
+  border-inline-start: 3px solid var(--cn-blue);
+  margin-block: .5rem;
+}
+.cn-dispatch strong { display: block; }
+.cn-book-list { display: grid; gap: .35rem; }
+.cn-book-list button, .cn-offer { text-align: start; }
+.cn-offer { display: block; width: 100%; margin-top: .5rem; }
+.cn-offer small {
+  display: block;
+  font-weight: 400;
+  color: var(--cn-ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cn-excerpt, .cn-share pre {
+  font-size: .92rem;
+  white-space: pre-wrap;
+  max-height: 32dvh;
+  overflow: auto;
+  margin-block: .45rem;
+}
+.cn-excerpt:empty, .cn-share p:empty { display: none; }
+@media (width < 30rem) {
+  .cn-writer { margin-block-start: .25rem; }
+  .cn-writer button { padding-inline: .5rem; }
+  .cn-share h2 { font-size: 1.15rem; }
+  .cn-share .cn-step-actions { gap: .25rem; }
+  .cn-share .cn-step-actions button { padding-inline: .35rem; }
+  .cn-actions { gap: .35rem; }
+  .cn-actions button { padding-inline: .5rem; }
+  .cn-save { flex-basis: 3.5rem; }
+}
+.cn-local-status {
+  color: #692894;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.cn-response-option:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .45rem;
+  cursor: pointer;
+}
+.cn-response-option input { accent-color: var(--cn-blue); }
+.cn-share .cn-book-list { margin-block-end: .6rem; }
+.cn-share .cn-primary:disabled { background: var(--cn-muted); cursor: default; }

@@ -1,3 +1,5 @@
+import { sharedSteps } from './local-writers.mjs';
+import { authorName } from './authors.mjs';
 import { discussionLinks, linkedSteps } from './discussions.mjs';
 import { sameValue } from './history.mjs';
 import { lineage } from './paragraphs.mjs';
@@ -20,6 +22,9 @@ function title(step) {
   }
   if (step.taken) {
     return 'Took change from #' + step.taken;
+  }
+  if (step.snapshot) {
+    return 'Shared update';
   }
   if (step.reopened) {
     return 'Reopened #' + step.reopened;
@@ -102,9 +107,11 @@ function historyList(timeline, folded, view, reveal, links) {
     }
     const blocked = part && path.has(id) && !reversible.has(id);
     return {
-      id, title: title(step), change, identity,
-      revision: revision ? 'Revision · ' + revisionNames(step) : '',
-      detail,
+      id, change, identity,
+      title: step.taken ? (part ? partName(part) : 'Document change') : title(step),
+      revision: revision ? 'Revision · ' + revisionNames(step) +
+        (step.markedBy ? ' · ' + authorName(step.markedBy) : '') : '',
+      detail, credit: ' · ' + authorName(step.author),
       reason: blocked ? 'A later edit or restore affects this part.' : '',
       style: {
         'aria-current': here ? 'step' : null,
@@ -250,7 +257,9 @@ export const historyControls = {
     },
     cnCompaction() {
       const timeline = this.note.timeline;
-      const linked = linkedSteps(timeline, this.note.threads);
+      const shared = sharedSteps(timeline);
+      const linked = linkedSteps(timeline, this.note.threads, shared);
+      const invitations = linked.some(step => shared.has(step.uid));
       const keep = this.note.retainLinked;
       const retained = new Set(keep ? linked.map(step => step.uid) : []);
       this.note.compacted = timeline.compact(retained);
@@ -268,6 +277,11 @@ export const historyControls = {
         this.data.linkedWarning = 'Private notes refer to ' + labels +
           '. Choose whether to keep these extra steps in future copies. ' +
           'Releasing them leaves messages and excerpts without links.';
+      }
+      if (invitations && !keep) {
+        this.data.linkedWarning = 'Notes or shared snapshots refer to ' + labels +
+          '. Releasing shared steps prevents reviewing later offers against them. ' +
+          'Already sent snapshots stay in the local inbox.';
       }
       this.data.retained = kept.map(entry => {
         const here = entry.id === timeline.data.current ? ' (current)' : '';
@@ -361,6 +375,26 @@ export const historyControls = {
       const dialog = this.container.querySelector('#cn-history');
       dialog.showModal();
       dialog.scrollTop = 0;
+    },
+    async cnFollowChange(button, id) {
+      const destination = Number(id);
+      const origin = button.dataset.cnFrom;
+      const list = this.note.branchList;
+      const folded = new Set(list.state.options.folded);
+      if (folded.size) {
+        const parents = new Map(this.note.timeline.data.entries.map(step =>
+          [step.id, step.parent]));
+        for (let step = destination; step; step = parents.get(step)) {
+          folded.delete(step);
+        }
+        list.state.options.folded = [...folded];
+        this.data.historyRows = list.view.current;
+        await this.binding.whenIdle();
+      }
+      const reverse = '[data-cn-from="' + destination + '"][data-cn-to="' + origin + '"]';
+      const target = this.container.querySelector(reverse);
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'center' });
     },
     async cnBranch(button, id) {
       const list = this.note.branchList;

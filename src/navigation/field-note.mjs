@@ -65,7 +65,7 @@ export function validPart(key, value) {
 
 // The original single draft is still directly readable. Never replace
 // a newer draft with a replay from a stale or damaged history.
-export function readNote(saved) {
+export function readNote(saved, writer, fresh = false) {
   const { history, ...draft } = saved;
   if (!validObservations(draft.rows) || !validPart(null, partsOf(draft))) {
     throw new Error('field-note: invalid draft');
@@ -73,7 +73,7 @@ export function readNote(saved) {
   const parts = partsOf(draft);
   if (history !== undefined) {
     try {
-      const timeline = documentHistory(history, validPart);
+      const timeline = documentHistory(history, validPart, writer);
       if (sameValue(timeline.stateAt(), parts)) {
         return { draft, timeline };
       }
@@ -84,7 +84,7 @@ export function readNote(saved) {
   }
   return {
     draft,
-    timeline: documentHistory(beginHistory(parts), validPart),
+    timeline: documentHistory(beginHistory(parts, fresh ? writer : undefined), validPart, writer),
     warning: history === undefined ? '' : 'History mismatch. Saving paused.'
   };
 }

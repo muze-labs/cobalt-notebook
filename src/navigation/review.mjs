@@ -81,8 +81,16 @@ export const review = {
       this.data.reviewTitle = 'Bring #' + plan.reference + ' into #' + plan.current;
       this.data.takeMode = option(take, !plan.parent);
       this.data.mergeMode = option(!take);
-      this.data.reviewText = summary(plan);
-      this.data.reviewAction = take ? 'Apply change' : 'Merge tracks';
+      const source = timeline.data.entries.find(step => step.id === plan.reference);
+      if (source.snapshot && !take && plan.baseId !== plan.reference) {
+        this.data.reviewAction = 'Update my copy';
+        this.data.reviewText = 'Merge this snapshot into your branch. ' +
+          'The original stays unchanged. Undo returns to #' + plan.current + '.';
+      }
+      else {
+        this.data.reviewAction = take ? 'Apply change' : 'Merge tracks';
+        this.data.reviewText = summary(plan);
+      }
       this.data.reviewRows = plan.rows.map(choice);
       this.actions.cnResult();
     },
@@ -114,7 +122,7 @@ export const review = {
       const { timeline, comparison } = this.note;
       const source = timeline.data.entries.find(step => step.id === comparison.id);
       this.note.previews = {};
-      this.actions.cnReview(Boolean(source.parent) && !comparison.returned);
+      this.actions.cnReview(Boolean(source.parent) && !source.snapshot && !comparison.returned);
       const dialog = this.container.querySelector('#cn-review');
       dialog.querySelector('details').open = false;
       dialog.showModal();

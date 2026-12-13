@@ -213,7 +213,7 @@ export function candidate(timeline, plan) {
       plan.baseId === plan.reference || plan.current === plan.reference) {
     return;
   }
-  const copy = documentHistory(structuredClone(timeline.data), validPart);
+  const copy = documentHistory(structuredClone(timeline.data), validPart, timeline.writer);
   if (plan.take) {
     const changed = plan.rows.filter(row => !sameValue(row.result, row.mine));
     if (!plan.baseId || !changed.length) {
