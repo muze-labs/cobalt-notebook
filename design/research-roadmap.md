@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*13 December 2026 · Version comparison accepted*
+*13 December 2026 · Merge study accepted · Collaboration questions open*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -17,6 +17,7 @@ make without asking us to change Notebook?
 
 [Question inherited assumptions](#question-inherited-assumptions) ·
 [First experiments](#first-experiments) ·
+[Collaboration](#can-we-collaborate-without-agreeing-on-one-version) ·
 [Public views](#5-publish-a-form-from-a-private-document) ·
 [How we decide](#how-we-decide) ·
 [Research trail](#research-trail)
@@ -92,6 +93,19 @@ what identity to expect there? Two copies can identify the same work and
 contain different revisions. What tells a reader which one to follow, and
 an editor where to write? Try this without a global resolver. A matching
 identifier alone cannot establish ancestry or authority.
+
+**When does a copy become a separate work?** Could an author decide
+this after working independently for some time? Try giving the derived
+notebook a new identity while recording which revision it came from.
+[Follow the authors through a split](#whose-work-am-i-continuing)
+and through a subsequent contribution back to the source.
+
+[Keep the identities of the contents](../.spiral/sources/SRC-20261213-8K23W-62.md)
+when the notebook acquires a new identity. A paragraph or calculation
+can have different revisions in each notebook. Keep its identity through
+ordinary edits until a material change. For a [paragraph split or join](#what-should-a-link-to-a-paragraph-follow),
+give each result a new identity and trace it to its predecessors.
+What other changes warrant a new identity for the element itself?
 
 **Observation and interpretation.** An editor may know which characters
 were replaced. A reader decides whether the change addresses an objection.
@@ -188,6 +202,10 @@ in the middle, insert a table, select across it, move it and join the
 paragraphs again. Undo and reload. Check the caret and selection alongside
 the link destination. Can a reader tell what happened to the reference?
 What did Notebook need to know about each editor to make that work?
+
+What happens to a [comment on a passage](#can-a-conversation-explain-a-revision)
+when the paragraph splits or disappears? Can the reader still visit
+the original without assuming the comment applies to both successors?
 
 #### When does an empty paragraph need an identity?
 
@@ -384,6 +402,10 @@ still run. Check whether the writer can tell what remains in the working
 draft, what the revision retains privately and what a published view
 reveals. Remembering a conversation grants no other provider access to it.
 
+Repeat with a question from a colleague. Can the writer follow the
+[conversation in both directions](#can-a-conversation-explain-a-revision),
+from the question to the change and from the change to its reason?
+
 Use the [revision demo][demo] and [range tests][ranges] as controls. Exercise
 typing, paste, undo, composition input and a block split in the real editor.
 Cobalt 0.2.0 reports the resulting fragment. Where the operation is unknown,
@@ -454,6 +476,13 @@ Then put two diverging copies at different URLs. Try a moved resource, a
 different document at the expected URL, a missing revision and denied access.
 Begin locally. A later trial with separate Solid identities can establish
 what happens across real access boundaries.
+
+Repeat with the budget. Give one copy a new notebook identity.
+Correct the calculation in the original. Can the other writer inspect
+the correction before deciding whether to take it? Then split a shared
+paragraph in just one notebook.
+Can the reader follow the original paragraph in one and both successors
+in the other? Can they predict which version a link will open?
 
 **Decision.** Ask the participant to predict the edit destination and the
 effect of removing an entry. Preserve unresolved references and drafts.
@@ -709,16 +738,143 @@ Can the recipient bring the work together without a shared service?
    conflicts. Then return one further edit. Can the writer see just
    the new work and keep decisions already made?
 
+#### Can we collaborate without agreeing on one version?
+
+[Workspace discussion, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-61.md).
+Can two people stay aware of relevant developments and borrow useful
+work while each decides when their own draft changes? They might want
+one shared result, or they might keep adapting different notebooks
+for years. Try both outcomes.
+
+Compare three ways of working in the same workspace. Can someone move
+from watching to reviewing to contributing without choosing a permanent
+role in advance?
+
+| Situation | What to try | What to watch for |
+| --- | --- | --- |
+| Live session | One person edits a track. Others chat, point or follow along. Pass control to a reviewer. | Can each person tell who can edit, leave the shared view and return? What happens on disconnect? |
+| Review | Leave a question on an entry at a particular revision. Let the author reply later. | Can both people recover the context after the author edits it? |
+| Independent work | Start a copy at the revision under discussion and offer an alternative through the conversation. | Can the author try just that contribution and leave both drafts intact? |
+
+**Who controls what becomes visible?** Test three choices separately.
+May I learn that a revision exists? May I read it? Do I want any of it
+in my draft? Try a quiet indication beside a paragraph, with the other
+writer's consent. Use Compare to inspect the change, then take it, defer
+it or leave it alone. Can a writer keep an unfinished idea private,
+including the fact that they are working on it?
+
+**How small can an exchange be?** Borrow a calculation, adapt the
+surrounding notebook and later receive a correction to the original.
+Can I see what it changes in my results, recall an earlier decision
+and keep following that calculation alone? Offer an improvement back.
+The [copy trial](#can-i-merge-a-returned-notebook-copy) currently shares
+all retained history, including abandoned drafts. What evidence would
+let a recipient review one contribution without disclosing the rest?
+
+Compare live editing, occasional copies and optional notices on two
+tasks. Take meeting notes together, then independently revise a rule
+that affects a result and a conclusion. Where does isolation help?
+Record interruptions, duplicated work, missed corrections and time
+spent reviewing conflicts. Can people explain whose work changed and
+why, even when they choose to keep different results?
+
+#### Whose work am I continuing?
+
+[Maintainer proposal, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-70.md).
+Try **Continue in my Pod** as the default way to start editing someone
+else's notebook. Leave reading available without copying. Start at a
+chosen revision, keep a local working copy through disconnects and
+show where it will be saved on reconnect. Keep the notebook identity
+until the writer explicitly starts a separate work.
+
+Follow one observation through three people. Ada publishes a count
+of 13. Ben copies the notebook to his Pod and changes the count to 12.
+Can he leave the two versions apart, offer a correction or later decide
+to turn his fieldwork into a separate notebook?
+
+| Action | What should History tell the reader? |
+| --- | --- |
+| Ben continues in his Pod | Ada started the notebook. Ben authored the correction. The storage location changed without reassigning the earlier work. |
+| Ada merges Ben's offer | The merge records Ada's decision and links to both parent revisions. Each parent keeps its own author and origin. |
+| Ben explicitly splits off a new notebook | Ben starts a new work with a new identity and a link to the source revision. Inherited revisions retain their attribution. Surviving paragraphs and calculations keep their identities. |
+| Cara reviews Ben's notebook | Cara can distinguish Ben, the author of the derived work, from Ada, the source author. Which one should receive a question about an inherited calculation? |
+
+Try recording a WebID for the author of each revision, merge, note and
+reply, and the founding author of each notebook. What evidence backs an
+attribution in a returned copy? Test an offline author without a WebID,
+a later sign-in and an account change. Can we retain an unknown author
+without crediting whoever imported the file? After compaction, can
+readers still follow the parts of the chain the writers chose to share?
+
+**Save, share and send.** Follow the [Documents layer proposal](https://github.com/muze-labs/solid-workbench/blob/62cf90c/design/solid-document-viewer-design.md#read-and-reply).
+Default to a private note on the reviewer's Pod. Let the reviewer explicitly
+write to a shared layer. Separately offer **Send note** or **Offer revision**
+to the author through a Solid inbox. Show the proposed recipient's WebID
+and exactly what they could read, including the quotation and any
+history. Try sending a reference to a deliberately shared copy. Can
+the recipient review one note without gaining access to the private
+layer, or one correction without reading abandoned drafts?
+
+Investigate Workbench's [existing inbox client](https://github.com/muze-labs/solid-workbench/blob/62cf90c/packages/solid-app-data/README.md#L83-L84)
+before choosing a delivery mechanism. Try an unavailable inbox, a
+recipient who cannot read the linked revision, an interrupted send and
+a duplicate offer. Can the sender distinguish local save, Pod save,
+delivery and acceptance? Can the recipient compare, take one edit,
+merge or decline without disturbing either writer's independent draft?
+
+#### Can a conversation explain a revision?
+
+[The private trial](../.spiral/cycles/CYC-20261213-8K23W-64.md) is open
+for review. [Try it on the bird count](../README.md#why-did-the-count-change).
+In the [Documents and Margin Notes investigation](notebook-annotations.md),
+rich text travelled between editors in a local test.
+The complete annotations refer to different kinds of targets. Can
+Notebook reuse the editor and preserve a question at the original step
+while showing the later change that answered it?
+
+Try this first as a private note to a future self, then with a reviewer
+and finally in a live session. Compare with the
+[assistant discussion](#2-recover-the-thought-that-changed-my-mind).
+Can the same tools serve a writer, a colleague and an assistant while
+keeping clear who said what and who could read it?
+
+1. In the [budget](#1-keep-that-calculation-working), ask whether all
+   120 visitors pay. Start in chat. Later attach that remark to the
+   original calculation. Can the same message become a comment on a
+   passage, a review of a change or a proposal by acquiring a link?
+2. The author accounts for 20 free admissions and links their reply
+   to the revision where €250 became €150. Starting at either result,
+   can a reader find the original question, the reasoning and the
+   change? Can History show the discussions relevant at that step?
+3. Let the author mark the issue resolved while the reviewer still
+   disagrees. Could the reviewer keep the annotation on their own Pod,
+   choose whom to share it with and annotate a public notebook without
+   joining its workspace? Who decides what appears in the author's view?
+4. Let the reviewer open the disputed revision, try a different rule
+   in a copy and attach that revision to their reply. Can the author
+   compare results, take just the rule and trace it back to the question?
+5. Split the paragraph, join it again, then compact a copy. Ask which
+   successor the comment concerns. What must survive to show the original
+   passage? If access or history is lost, can the reader tell what can
+   no longer be checked? Try undoing the edit without undoing a reply.
+
+Test whether a workspace can bring people, documents, edit history and
+conversations together while letting each have its own lifetime. When
+a session ends, which remarks can become lasting evidence, who decides,
+and what stays private when the notebook is shared?
+
 #### Does this history help or hinder collaborative editing?
 
 [Maintainer question, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-39.md).
 A shared starting point, visible forks and comparison could help two
 writers explain their choices and recover work. The current local
 history numbers steps independently on each device. Two offline edits
-can both become step 7. A step replaces a whole part, so even edits to
-different words of the same paragraph can overwrite one another.
-A branch alone cannot tell us whether the writers intended alternatives
-or were working together on one draft.
+can both become step 7. The [merge study](#should-two-tracks-meet-again)
+uses stable identities across copies and can combine independent word
+edits during review. What changes if both writers can type on the same
+track at once? Compare this with handing over control in a live session.
+How can the participants tell whether a fork was an intentional
+alternative or the result of losing their connection?
 
 Try the same note with two people. Test live edits, then disconnect one
 writer and let both continue. Change separate cells, different words in
@@ -840,6 +996,9 @@ observations and human acceptance distinct.
 
 ## Research trail
 
+- [Upwelling](https://www.inkandswitch.com/upwelling/) explored private
+  drafts, live writing and review for a common publication. Compare its
+  findings with the case where two notebooks stay different.
 - [Programming for Wizards, chapters 11–16][wizards] asks which assumptions
   cross a boundary, who makes a choice and when it needs to be made.
 - [Formality Considered Harmful][formality] and [LAPIS][lapis] explore the

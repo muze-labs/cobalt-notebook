@@ -1,0 +1,32 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261213-8K23W-67 a sd:Implementation ;
+    dcterms:identifier "IMP-20261213-8K23W-67" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261213-8K23W-67.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-64 ;
+    dcterms:references project:SRC-20261213-8K23W-65, project:SRC-20261213-8K23W-63 ;
+    dcterms:references project:SRC-20261213-8K23W-69 ;
+    dcterms:references project:SRC-20261213-8K23W-71 ;
+    dcterms:references project:DES-20261213-8K23W-66 ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261213-8K23W-47 ;
+        sd:gitCommit "5d4d5754407482ee2d805b7721569fb8179f69aa"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-60 ;
+        sd:gitCommit "5d4d5754407482ee2d805b7721569fb8179f69aa"
+    ] ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:implementationLocation "src/navigation/conversations.mjs",
+        "src/navigation/note-selection.mjs", "src/navigation/comparison.mjs",
+        "src/navigation/discussions.mjs", "src/navigation/history-controls.mjs",
+        "src/navigation/history.mjs", "src/navigation/inline-changes.mjs",
+        "src/navigation/table.mjs", "src/navigation/exchange.mjs",
+        "src/navigation/navigation.mjs", "src/navigation/navigation.html",
+        "src/navigation/navigation.css", "test/conversations-browser.mjs",
+        "test/discussions.test.mjs", "package.json" ;
+    sd:status sd:Active .

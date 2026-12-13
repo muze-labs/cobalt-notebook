@@ -1,3 +1,4 @@
+import { discussionLinks, linkedSteps } from './discussions.mjs';
 import { sameValue } from './history.mjs';
 import { lineage } from './paragraphs.mjs';
 import { model } from '@muze-labs/simplyflow/model';
@@ -51,7 +52,7 @@ function summary(previous, value) {
   return excerpt(before) + ' → ' + excerpt(after);
 }
 
-function historyList(timeline, folded, view, reveal) {
+function historyList(timeline, folded, view, reveal, links) {
   const reference = view?.id;
   const { path, reversible } = timeline.choices();
   const { entries, current, redo } = timeline.data;
@@ -114,6 +115,7 @@ function historyList(timeline, folded, view, reveal) {
         'aria-label': 'Preview #' + id + ' · ' + title(step),
         'aria-pressed': String(compared)
       },
+      noteLink: { hidden: links.has(step.uid) ? null : '' },
       compare: { hidden: compared && !view.preview ? '' : null },
       open: { hidden: here ? '' : null },
       reverse: { hidden: reversible.has(id) ? null : '' },
@@ -182,7 +184,8 @@ export const historyControls = {
     undoState: { disabled: '' }, redoState: { disabled: '' },
     historyMessage: '', historyRows: [], description: '',
     revisionTitle: '', compaction: '', retained: '', compactState: {},
-    historyWarning: '', branchSummary: '', jumpLabel: '', branches: {}
+    historyWarning: '', branchSummary: '', jumpLabel: '', branches: {},
+    linkedWarning: '', linkOptions: {}, keepSteps: {}, releaseSteps: {}, confirmCompact: {}
   },
   shortcuts: {
     'Control+z': undo, 'Meta+z': undo, 'Control+y': redo,
@@ -191,7 +194,10 @@ export const historyControls = {
   actions: {
     cnRefresh() {
       const timeline = this.note.timeline;
+      this.actions.cnClearLocation();
       this.actions.cnDifferences();
+      this.actions.cnNoteMarkers();
+      this.actions.cnSyncNotes();
       if (docked(this.container)) {
         this.actions.cnList();
       }
@@ -206,7 +212,7 @@ export const historyControls = {
       const folded = previous && !reset ? [...previous.state.options.folded] : [];
       previous?.destroy();
       const { list, count } = historyList(
-        timeline, folded, this.note.comparison, reveal
+        timeline, folded, this.note.comparison, reveal, discussionLinks(this.note.threads)
       );
       this.note.branchList = list;
       this.data.historyRows = list.view.current;
@@ -214,7 +220,8 @@ export const historyControls = {
       this.data.jumpLabel = count === 1 ? 'Jump to ' : 'Jump to first of ';
       this.data.branches = { hidden: count ? null : '' };
       this.data.historyWarning = this.note.warning || '';
-      const hasSteps = timeline.data.entries.some(step => step.parent !== null);
+      const hasSteps = timeline.data.entries.some(step =>
+        step.parent !== null || (!step.revision && step.id !== timeline.data.current));
       this.data.compactState = { disabled: hasSteps ? null : '' };
     },
     async cnInspectStep(id, focus = true) {
@@ -240,6 +247,40 @@ export const historyControls = {
         await this.binding.whenIdle();
         this.container.querySelector('.cn-scroll').scrollTop = this.note.draftScroll;
       }
+    },
+    cnCompaction() {
+      const timeline = this.note.timeline;
+      const linked = linkedSteps(timeline, this.note.threads);
+      const keep = this.note.retainLinked;
+      const retained = new Set(keep ? linked.map(step => step.uid) : []);
+      this.note.compacted = timeline.compact(retained);
+      const kept = this.note.compacted.entries;
+      const pending = linked.length && keep === undefined;
+      this.data.linkOptions = { hidden: linked.length ? null : '' };
+      this.data.keepSteps = { 'aria-pressed': String(keep === true) };
+      this.data.releaseSteps = { 'aria-pressed': String(keep === false) };
+      this.data.confirmCompact = { disabled: pending ? '' : null };
+      const labels = linked.map(step => '#' + step.id).join(', ');
+      this.data.linkedWarning = keep
+        ? 'Also keeping ' + labels + '. Future copies will include these steps.'
+        : 'Private notes will lose links to ' + labels + '. Their messages will remain.';
+      if (pending) {
+        this.data.linkedWarning = 'Private notes refer to ' + labels +
+          '. Choose whether to keep these extra steps in future copies. ' +
+          'Releasing them leaves messages and excerpts without links.';
+      }
+      this.data.retained = kept.map(entry => {
+        const here = entry.id === timeline.data.current ? ' (current)' : '';
+        return '#' + entry.id + ' ' + (revisionNames(entry) || 'Draft') + here;
+      }).join(' · ');
+      const reference = this.note.comparison?.id;
+      this.data.comparisonWarning = reference && !kept.some(step => step.id === reference)
+        ? 'Reference #' + reference + ' will be removed. Cancel and make it ' +
+          'a revision to keep it.' : '';
+      const lost = timeline.data.entries.length - kept.length;
+      const states = lost === 1 ? 'state' : 'states';
+      this.data.compaction = lost + ' unmarked ' + states + ' will be removed. ' +
+        'All undo and redo steps and branch connections will be lost.';
     },
     async cnTravel(operation, id) {
       if (this.note.composing || (this.note.comparison?.preview &&
@@ -370,29 +411,22 @@ export const historyControls = {
         this.container.querySelector('#cn-paused').showModal();
       }
     },
-    cnPreview() {
+    async cnPreview() {
       if (this.note.warning) {
         this.container.querySelector('#cn-paused').showModal();
         return;
       }
-      const timeline = this.note.timeline;
-      const kept = timeline.compact().entries;
-      this.data.retained = kept.map(entry => {
-        const here = entry.id === timeline.data.current ? ' (current)' : '';
-        return '#' + entry.id + ' ' + (revisionNames(entry) || 'Draft') + here;
-      }).join(' · ');
-      const reference = this.note.comparison?.id;
-      this.data.comparisonWarning = reference && !kept.some(step => step.id === reference)
-        ? 'Reference #' + reference + ' will be removed. Cancel and make it ' +
-          'a revision to keep it.' : '';
-      const lost = timeline.data.entries.length - kept.length;
-      const states = lost === 1 ? 'state' : 'states';
-      this.data.compaction = lost + ' unmarked ' + states + ' will be removed. ' +
-        'All undo and redo steps and branch connections will be lost.';
+      this.note.retainLinked = undefined;
+      this.actions.cnCompaction();
+      await this.binding.whenIdle();
       this.container.querySelector('#cn-compact').showModal();
     },
+    cnRetainLinked(button, choice) {
+      this.note.retainLinked = choice === 'keep';
+      this.actions.cnCompaction();
+    },
     cnCompact(button) {
-      const compacted = this.note.timeline.compact();
+      const compacted = this.note.compacted;
       button.closest('dialog').close();
       if (!this.note.replace(this.note.draft, compacted)) {
         this.container.querySelector('#cn-paused').showModal();

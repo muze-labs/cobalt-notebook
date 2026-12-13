@@ -1,5 +1,46 @@
 # Cobalt Notebook
 
+## Why did the count change?
+
+[Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
+[local setup](#reconsider-an-edit-across-views).
+[Private conversations](.spiral/cycles/CYC-20261213-8K23W-64.md) are ready
+for review.
+
+Open **Notes** on a wide screen. Select “east bank” in the unchanged
+opening paragraph, then choose **Add note** in the sidebar. The editor
+quotes the selection. Save a question and scroll down the page. Click
+the note to bring its marker and the highlighted words into view.
+Click the marker to scroll back to the note in the sidebar. On a
+phone, select the words first and tap the speech bubble with a plus
+beside Notes. Tap the saved note to return to the passage.
+
+1. Change the heron count to **13**. Choose **Add note**.
+   Check the excerpt, ask “Did we count one twice?” and save.
+2. Change the count to **12** with the sidebar still open.
+   Reply “One bird circled back.” Post the reply and resolve at this step.
+3. Check **Show resolved notes**. Choose **Original** and follow
+   **Resolved at**. Does the draft stay at 12? Go back to the draft
+   and try Undo. Can you still find the reply?
+
+The number beside Notes counts open discussions. Wide screens with
+CSS anchor positioning show open notes beside their section or row.
+**Show resolved notes** includes resolved discussions in both Notes
+and the margin. The browser remembers this setting. Grey markers with
+a check mark mean every discussion there is resolved.
+
+If the words have changed or become ambiguous, the notebook points
+to the surrounding part. If a split or join removed the paragraph,
+the excerpt stays in Notes. Use **Original** to see the exact passage
+while that version is still available.
+
+The browser stores saved messages and excerpts locally with this notebook.
+Anyone with access to that browser profile can read them. Reset and clearing
+browser storage remove them. Document Undo and downloaded copies leave
+them alone. Compaction asks whether to keep extra steps linked from
+discussions. Keeping them includes those document versions in future
+copies. Releasing them keeps the local messages and excerpts.
+
 ## Bring work from another version into your draft
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the

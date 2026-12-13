@@ -18,6 +18,7 @@
       <div class="cn-preview-bar">
         <strong>Preview <span data-simply-field="referenceNumber"
           data-simply-transform="escape_html"></span></strong>
+        <button data-simply-command="cnNotes">Notes</button>
         <button data-simply-command="cnBackToDraft">Back to draft
           <span data-simply-field="currentNumber"
             data-simply-transform="escape_html"></span></button>
@@ -99,25 +100,28 @@
         <path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3M3.5 7l2 2M20.5 7l-2 2"/>
       </svg>Field notes <span>/</span> Alder Lake
     </div>
-    <h1 id="cn-heading" tabindex="-1">Morning bird count</h1>
+    <h1 id="cn-heading" tabindex="-1" data-simply-field="titleMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-located">Morning bird count</h1>
     <div class="cn-prose" id="cn-opening"
       data-simply-field="openingMark"
-      data-simply-transform="attributes" data-simply-attributes="data-cn-changed"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-located"
       role="textbox" aria-multiline="true" aria-label="Opening paragraph"></div>
     <div class="cn-code" data-simply-field="codeMark"
-      data-simply-transform="attributes" data-simply-attributes="data-cn-changed">
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-located">
       <span aria-hidden="true">JS</span>
       <pre class="cn-mirror cobalt-code-note" aria-hidden="true"
         data-simply-field="codeMirror" data-simply-transform="escape_html"></pre>
       <textarea id="cn-program" rows="3" autocapitalize="off" autocomplete="off"></textarea>
     </div>
     <figure>
-      <img tabindex="0" alt="At sunrise, birds cross the lake between two wooded ridges."
+      <img tabindex="0" data-simply-field="imageMark"
+        data-simply-transform="attributes" data-simply-attributes="data-cn-located"
+        alt="At sunrise, birds cross the lake between two wooded ridges."
         src="data:image/svg+xml;base64,ILLUSTRATION">
       <figcaption class="cn-prose" role="textbox" aria-multiline="true"
         aria-label="Image caption" id="cn-caption"
         data-simply-field="captionMark"
-        data-simply-transform="attributes" data-simply-attributes="data-cn-changed"></figcaption>
+        data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-located"></figcaption>
     </figure>
     <table aria-label="Observations" aria-describedby="cn-instructions">
       <colgroup><col><col><col></colgroup>
@@ -129,21 +133,21 @@
         <template>
           <tr>
             <td data-simply-field="speciesMark" data-simply-transform="attributes"
-              data-simply-attributes="data-cn-changed">
+              data-simply-attributes="data-cn-changed,data-cn-located">
               <div class="cn-mirror" aria-hidden="true"
                 data-simply-field="speciesMirror" data-simply-transform="escape_html"></div>
               <textarea rows="1" readonly tabindex="-1"
                 data-simply-field="species"></textarea>
             </td>
             <td data-simply-field="countMark" data-simply-transform="attributes"
-              data-simply-attributes="data-cn-changed">
+              data-simply-attributes="data-cn-changed,data-cn-located">
               <div class="cn-mirror" aria-hidden="true"
                 data-simply-field="countMirror" data-simply-transform="escape_html"></div>
               <textarea rows="1" readonly tabindex="-1"
                 data-simply-field="count"></textarea>
             </td>
             <td data-simply-field="placeMark" data-simply-transform="attributes"
-              data-simply-attributes="data-cn-changed">
+              data-simply-attributes="data-cn-changed,data-cn-located">
               <div class="cn-mirror" aria-hidden="true"
                 data-simply-field="placeMirror" data-simply-transform="escape_html"></div>
               <textarea rows="1" readonly tabindex="-1"
@@ -155,8 +159,23 @@
     </table>
     <div class="cn-prose" id="cn-ending"
       data-simply-field="endingMark"
-      data-simply-transform="attributes" data-simply-attributes="data-cn-changed"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-located"
       role="textbox" aria-multiline="true" aria-label="Closing paragraph"></div>
+    <div class="cn-pins" data-simply-list="notePins">
+      <template>
+        <button class="cn-pin" data-simply-command="cnNotes" data-simply-value=":value.id"
+          data-simply-field="attrs" data-simply-transform="attributes"
+          data-simply-attributes="style,aria-label,data-resolved,data-cn-linked">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4h18v13H9l-6 4z"/>
+            <path class="cn-pin-lines" d="M7 9h10M7 13h6"/>
+            <path class="cn-pin-check" d="m7 10 3 3 6-6"/>
+          </svg>
+          <span data-simply-field="count" data-simply-transform="escape_html"></span>
+        </button>
+      </template>
+    </div>
   </main>
   <aside class="cn-reference" aria-label="Read-only reference">
     <div class="cn-kicker">
@@ -165,23 +184,23 @@
         <path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3M3.5 7l2 2M20.5 7l-2 2"/>
       </svg>Field notes <span>/</span> Alder Lake
     </div>
-    <h2 class="cn-note-title">Morning bird count</h2>
+    <h2 class="cn-note-title" data-cn-part="title">Morning bird count</h2>
     <div class="cn-prose" data-simply-field="openingMark"
       data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
-      <div data-simply-field="referenceOpening"></div>
+      <div data-cn-part="opening" data-simply-field="referenceOpening"></div>
     </div>
     <div class="cn-code" data-simply-field="codeMark"
       data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
       <span aria-hidden="true">JS</span>
-      <pre class="cobalt-code-note" data-simply-field="referenceCode"
+      <pre class="cobalt-code-note" data-cn-part="code" data-simply-field="referenceCode"
         data-simply-transform="escape_html"></pre>
     </div>
     <figure>
-      <img alt="At sunrise, birds cross the lake between two wooded ridges."
+      <img data-cn-part="image" alt="At sunrise, birds cross the lake between two wooded ridges."
         src="data:image/svg+xml;base64,ILLUSTRATION">
       <figcaption class="cn-prose" data-simply-field="captionMark"
         data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
-        <div data-simply-field="referenceCaption"></div>
+        <div data-cn-part="caption" data-simply-field="referenceCaption"></div>
       </figcaption>
     </figure>
     <table aria-label="Reference observations">
@@ -211,7 +230,7 @@
     </table>
     <div class="cn-prose" data-simply-field="endingMark"
       data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
-      <div data-simply-field="referenceEnding"></div>
+      <div data-cn-part="ending" data-simply-field="referenceEnding"></div>
     </div>
   </aside>
   </div>
@@ -238,6 +257,19 @@
       <button data-simply-command="cnRedo" data-simply-field="redoState"
         data-simply-transform="attributes" data-simply-attributes="disabled"
         aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled>Redo</button>
+      <div class="cn-notes-buttons">
+        <button data-simply-command="cnNotes" title="Notes · number of open discussions">
+          <span data-simply-field="notesLabel" data-simply-transform="escape_html"></span>
+        </button>
+        <button data-simply-command="cnNotes" aria-label="Add note here"
+          title="Add note here" class="cn-add-here">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4h18v13H9l-6 4zM8 10.5h8M12 6.5v8"/>
+          </svg>
+          <span>Add note</span>
+        </button>
+      </div>
       <button class="cn-primary" data-simply-command="cnHistory">History</button>
     </div>
     <strong class="cn-warning" role="alert" data-simply-field="historyWarning"
@@ -245,6 +277,128 @@
     <span class="cn-sr" role="status" data-simply-field="historyMessage"
       data-simply-transform="escape_html"></span>
   </footer>
+  <dialog id="cn-notes" class="cn-history cn-notes" aria-labelledby="cn-notes-title">
+    <div class="cn-history-head">
+      <h2 id="cn-notes-title">Private notes</h2>
+      <button data-simply-command="cnCloseNotes">Close</button>
+      <div class="cn-note-tools">
+        <strong data-simply-field="notesAt" data-simply-transform="escape_html"></strong>
+        <button class="cn-primary" data-simply-command="cnWriteNote">Add note</button>
+      </div>
+      <label class="cn-show-resolved">
+        <input type="checkbox" data-simply-edit="showResolvedNotes">
+        Show resolved notes
+      </label>
+    </div>
+    <dialog id="cn-compose" aria-labelledby="cn-compose-title">
+      <h3 id="cn-compose-title" data-simply-field="composeTitle"
+        data-simply-transform="escape_html"></h3>
+      <blockquote class="cn-note-quote" data-simply-field="composeContext"
+        data-simply-transform="escape_html"></blockquote>
+      <details class="cn-target-picker" data-simply-field="targetChoice"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <summary>Change target</summary>
+        <div data-simply-list="noteTargets">
+          <template>
+            <button class="cn-target" data-simply-command="cnChooseTarget"
+              data-simply-value=":value.index">
+              <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+              <span data-simply-field="quote" data-simply-transform="escape_html"></span>
+            </button>
+          </template>
+        </div>
+      </details>
+      <div class="cn-prose cn-note-editor" role="textbox" aria-multiline="true"
+        aria-label="Private message"></div>
+      <div class="cn-warning" role="alert" data-simply-field="noteError"
+        data-simply-transform="escape_html"></div>
+      <div class="cn-step-actions">
+        <button data-simply-command="cnCancelPost">Cancel</button>
+        <button class="cn-primary" data-simply-command="cnPost">
+          <span data-simply-field="composeAction" data-simply-transform="escape_html"></span>
+        </button>
+      </div>
+    </dialog>
+    <p class="cn-step-meta">Saved in this browser only. Notebook copies exclude these notes.</p>
+    <p class="cn-warning" role="alert" data-simply-field="notesWarning"
+      data-simply-transform="escape_html"></p>
+    <p class="cn-note-empty" role="status" data-simply-field="noteEmpty"
+      data-simply-transform="escape_html"></p>
+    <div data-simply-list="discussions">
+      <template>
+        <article class="cn-thread" tabindex="-1" data-simply-field="card"
+          data-simply-command="cnLocateNote" data-simply-value=":value.id"
+          data-simply-transform="attributes"
+          data-simply-attributes="data-thread,data-resolved,data-cn-linked,aria-label">
+          <div class="cn-note-tools">
+            <button class="cn-locate" data-simply-command="cnLocateNote"
+              data-simply-value=":value.id" title="Show in notebook">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="7"/>
+                <path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>
+              </svg>
+              <span class="cn-sr">Show in notebook</span>
+              <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            </button>
+            <span class="cn-note-status" data-simply-field="status"
+              data-simply-transform="escape_html"></span>
+          </div>
+          <blockquote class="cn-note-quote" data-simply-field="quote"
+            data-simply-transform="escape_html"></blockquote>
+          <div class="cn-note-context" data-simply-field="context"
+            data-simply-transform="escape_html"></div>
+          <div class="cn-note-links" data-simply-list="links">
+            <template>
+              <button data-simply-command="cnVisitNote" data-simply-value=":value.id"
+                data-simply-field="attributes" data-simply-transform="attributes"
+                data-simply-attributes="disabled">
+                <span data-simply-field="label" data-simply-transform="escape_html"></span>
+              </button>
+            </template>
+          </div>
+          <div class="cn-note-text" data-simply-field="content"></div>
+          <div class="cn-step-meta" data-simply-field="time"
+            data-simply-transform="escape_html"></div>
+          <div data-simply-list="replies">
+            <template>
+              <div class="cn-note-reply">
+                <div class="cn-note-text" data-simply-field="content"></div>
+                <div class="cn-note-tools">
+                  <div class="cn-step-meta" data-simply-field="time"
+                    data-simply-transform="escape_html"></div>
+                  <button data-simply-command="cnVisitNote" data-simply-value=":value.id"
+                    data-simply-field="attributes" data-simply-transform="attributes"
+                    data-simply-attributes="disabled">
+                    <span data-simply-field="label" data-simply-transform="escape_html"></span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="cn-step-actions">
+            <button data-simply-command="cnWriteNote" data-simply-value=":value.id">Reply</button>
+            <button data-simply-command="cnResolve" data-simply-value=":value.id">
+              <span data-simply-field="action" data-simply-transform="escape_html"></span>
+            </button>
+            <button data-simply-command="cnCheckDelete"
+              data-simply-value=":value.id">Delete…</button>
+          </div>
+        </article>
+      </template>
+    </div>
+  </dialog>
+  <dialog id="cn-delete-note" aria-labelledby="cn-delete-title">
+    <h2 id="cn-delete-title">Delete this discussion?</h2>
+    <blockquote class="cn-note-quote" data-simply-field="deleteMessage"
+      data-simply-transform="escape_html"></blockquote>
+    <p>This permanently removes the private note and all its replies from this
+      browser. The document and its history will stay as they are.</p>
+    <div class="cn-step-actions">
+      <button data-simply-command="close" autofocus>Cancel</button>
+      <button data-simply-command="cnDeleteNote">Delete discussion</button>
+    </div>
+  </dialog>
   <dialog class="cn-history" id="cn-history" aria-labelledby="cn-history-title">
     <div class="cn-history-head">
       <h2 tabindex="-1" id="cn-history-title">History</h2>
@@ -312,6 +466,9 @@
             <span data-simply-field="change" data-simply-transform="escape_html"></span>
             <span class="cn-step-meta" data-simply-field="reason"
               data-simply-transform="escape_html"></span>
+            <button class="cn-thread-link" data-simply-command="cnNotes"
+              data-simply-value=":value.id" hidden data-simply-field="noteLink"
+              data-simply-transform="attributes" data-simply-attributes="hidden">Private notes</button>
             <div class="cn-step-actions">
               <button data-simply-command="cnUndoOnly" data-simply-value=":value.id"
                 data-simply-field="reverse" data-simply-transform="attributes"
@@ -380,16 +537,31 @@
   </dialog>
   <dialog id="cn-compact" aria-labelledby="cn-compact-title">
     <h2 id="cn-compact-title">Compact history?</h2>
-    <p>Keep these complete notes on this device</p>
+    <p>Document versions to keep</p>
     <strong class="cn-revision" data-simply-field="retained"
       data-simply-transform="escape_html"></strong>
     <p data-simply-field="compaction" data-simply-transform="escape_html"></p>
     <p class="cn-warning" data-simply-field="comparisonWarning"
       data-simply-transform="escape_html"></p>
+    <div hidden data-simply-field="linkOptions" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <p role="status" data-simply-field="linkedWarning"
+        data-simply-transform="escape_html"></p>
+      <div class="cn-step-actions">
+        <button data-simply-command="cnRetainLinked" data-simply-value="keep"
+          data-simply-field="keepSteps" data-simply-transform="attributes"
+          data-simply-attributes="aria-pressed">Keep linked steps</button>
+        <button data-simply-command="cnRetainLinked" data-simply-value="release"
+          data-simply-field="releaseSteps" data-simply-transform="attributes"
+          data-simply-attributes="aria-pressed">Release linked steps</button>
+      </div>
+    </div>
     <p>This cannot be undone.</p>
     <div class="cn-step-actions">
       <button data-simply-command="close" autofocus>Cancel</button>
-      <button class="cn-primary" data-simply-command="cnCompact">Compact now</button>
+      <button class="cn-primary" data-simply-command="cnCompact"
+        data-simply-field="confirmCompact" data-simply-transform="attributes"
+        data-simply-attributes="disabled">Compact now</button>
     </div>
   </dialog>
   <dialog class="cn-history" id="cn-review" aria-labelledby="cn-review-title">
@@ -516,6 +688,13 @@
       then open History to find both paths.
       Reopen moves to an existing step. Undo then goes to its parent.
       Make a revision before compacting to keep an earlier note.</p>
+    <p>Click a part or select text, then use the speech bubble with a plus
+      beside Notes. You can also use Notes → Add note → Change target.
+      A note can refer to any part, including one you haven’t changed.
+      The number beside Notes counts open discussions. Choose a note to
+      locate its passage, or a margin marker to find its discussion.
+      Show resolved notes includes them in both places. Original and reply links
+      open a preview. Private notes stay in this browser.</p>
     <p>History → Keep open puts the map beside or below the note.
       Use the slider to adjust its height on a phone. Choose Preview
       and use Up and Down to visit visible steps. The numbered arrows
@@ -550,7 +729,7 @@
   </dialog>
   <dialog id="cn-reset" aria-labelledby="cn-reset-title">
     <h2 id="cn-reset-title">Restore the example?</h2>
-    <p>This removes your edits, branches and saved revisions on this device.</p>
+    <p>This removes your edits, branches, revisions and private notes on this device.</p>
     <button data-simply-command="close" autofocus>Cancel</button>
     <button class="cn-primary" data-simply-command="restore">Restore example</button>
   </dialog>

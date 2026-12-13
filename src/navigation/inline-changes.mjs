@@ -82,6 +82,7 @@ export function clearHighlights() {
   CSS.highlights?.delete('cn-draft-change');
   CSS.highlights?.delete('cn-reference-change');
   CSS.highlights?.delete('cn-step-change');
+  CSS.highlights?.delete('cn-note-selection');
 }
 
 export function paintHighlights(container, changes) {
@@ -118,6 +119,65 @@ function revealStep(scroller, block, text, range) {
       text.scrollLeft += box.left - code.left - code.width / 3;
     }
   }
+}
+
+// Keep the passage visible when focus leaves prose for the sidebar.
+// Textarea contents cannot host a Range. The quoted text is always shown.
+export function highlightPassage(container, target, reference) {
+  CSS.highlights?.delete('cn-note-selection');
+  if (!target.end || !CSS.highlights) {
+    return;
+  }
+  const selector = reference ? '.cn-reference [data-cn-part="' + target.part + '"]'
+    : '#cn-' + target.part;
+  const block = container.querySelector(selector);
+  if (block) {
+    const ranges = new Highlight();
+    addRanges(ranges, block, [[target.start, target.end]]);
+    ranges.priority = 2;
+    CSS.highlights.set('cn-note-selection', ranges);
+  }
+}
+
+// A note can point somewhere other than the edit shown in History.
+// In the draft, a bound attribute locates the block and its native field
+// mirror. In previews the text is already available in the reference.
+export function revealTarget(container, view, target) {
+  const reference = container.querySelector('.cn-reference');
+  const cell = view?.cells[target.part];
+  let block;
+  if (!view) {
+    block = container.querySelector('main [data-cn-located]');
+  }
+  else if (cell) {
+    const row = reference.querySelector('tbody').rows[cell.row];
+    block = row.querySelector('[data-simply-field$=".' + cell.field + '"]');
+  }
+  else {
+    block = reference.querySelector('[data-cn-part="' + target.part + '"]');
+  }
+  if (!block) {
+    return;
+  }
+  const text = block.querySelector('.cn-mirror') ?? block;
+  const field = block.querySelector('textarea');
+  if (field) {
+    text.scrollLeft = field.scrollLeft;
+  }
+  const ranges = new Set();
+  addRanges(ranges, text, [[target.start, target.end ?? target.start]]);
+  const first = ranges.values().next().value;
+  revealStep(container.querySelector('.cn-scroll'), block, text, first);
+  if (field && target.end) {
+    field.scrollLeft = text.scrollLeft;
+  }
+  CSS.highlights?.delete('cn-note-selection');
+  if (first && target.end && CSS.highlights) {
+    const selection = new Highlight(first);
+    selection.priority = 2;
+    CSS.highlights.set('cn-note-selection', selection);
+  }
+  return first;
 }
 
 export function paintStep(container, step, reveal) {

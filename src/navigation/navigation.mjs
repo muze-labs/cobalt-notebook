@@ -1,3 +1,5 @@
+import { readThreads } from './discussions.mjs';
+import { conversations, connectNotes } from './conversations.mjs';
 import { exchange } from './exchange.mjs';
 import { watchWriting } from './writing.mjs';
 import { app } from '@muze-labs/simplyflow/app';
@@ -18,26 +20,41 @@ let lastSaved;
 function load() {
   try {
     lastSaved = localStorage.getItem(key);
-    return readNote(lastSaved === null ? example() : JSON.parse(lastSaved));
+    const saved = lastSaved === null ? example() : JSON.parse(lastSaved);
+    const { privateNotes, ...document } = saved;
+    const loaded = readNote(document);
+    try {
+      loaded.threads = readThreads(privateNotes, loaded.timeline.data.notebook);
+    }
+    catch {
+      loaded.warning = 'Cannot read private notes. Saving paused.';
+    }
+    return loaded;
   }
   catch {
     return { ...readNote(example()), warning: 'Cannot read note. Saving paused.' };
   }
 }
 
-const note = { ...load(), save, replace, apply, composing: false };
+const note = { threads: [], ...load(), save, replace, apply, composing: false };
 const { draft } = note;
 const editors = new Map();
 let table;
 let applying = false;
 
-function save(data = note.timeline.data, document = draft) {
+function save(data = note.timeline.data, document = draft, threads = note.threads) {
   try {
     if (!note.warning && localStorage.getItem(key) !== lastSaved) {
       note.warning = 'Changed elsewhere. Copy edits before reloading.';
     }
     if (!note.warning) {
-      const next = JSON.stringify({ ...document, history: data });
+      // Only the local envelope contains private discussions. Copy exchange
+      // serializes the timeline alone. Reset starts a fresh notebook.
+      const local = { ...document, history: data };
+      if (threads.length && data.notebook === note.timeline.data.notebook) {
+        local.privateNotes = { notebook: data.notebook, threads };
+      }
+      const next = JSON.stringify(local);
       localStorage.setItem(key, next);
       lastSaved = next;
     }
@@ -47,7 +64,10 @@ function save(data = note.timeline.data, document = draft) {
   }
   notebook.data.storage = note.warning ? 'Saving paused' : 'Saved locally';
   notebook.data.historyWarning = note.warning || '';
-  notebook.actions.cnRefresh();
+  // A discussion-only save refreshes its own markers after committing.
+  if (threads === note.threads) {
+    notebook.actions.cnRefresh();
+  }
   return !note.warning;
 }
 
@@ -66,7 +86,7 @@ const notebook = app({
   note,
   components: {
     cnHistory: historyControls, cnComparison: comparison, cnReview: review,
-    cnExchange: exchange
+    cnExchange: exchange, cnConversations: conversations
   },
   data: {
     rows: structuredClone(draft.rows), storage: note.warning ? 'Saving paused' : 'Local draft',
@@ -166,13 +186,17 @@ async function start() {
     describe('Lake illustration', 'Up to code · Down to caption');
   });
   table = tableView(find('table'), draft.rows, notebook.data.rows, describe, {
-    record, finish: () => note.timeline.finish()
+    record, finish: () => note.timeline.finish(),
+    select(part, start, end) {
+      note.focus = { part, start, end, step: note.timeline.current().uid };
+    }
   });
   const main = find('main');
   connectViews(main, [
     writing('opening'), writing('code'), imageView(image), writing('caption'),
     table, writing('ending')
   ]);
+  connectNotes(notebook, editors);
   main.addEventListener('compositionstart', () => {
     note.composing = true;
   }, true);
