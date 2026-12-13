@@ -1,11 +1,14 @@
+import { exchange } from './exchange.mjs';
+import { watchWriting } from './writing.mjs';
 import { app } from '@muze-labs/simplyflow/app';
-import { edit, RICH_TEXT_NOTE_CHANGE_EVENT } from '@muze-labs/cobalt-rich-text-note';
+import { edit } from '@muze-labs/cobalt-rich-text-note';
 import { editCodeNote } from '@muze-labs/cobalt-code-note';
 import { connectViews, imageView, textView } from './movement.mjs';
 import { tableView } from './table.mjs';
 import { example, names, readNote } from './field-note.mjs';
+import { review } from './review.mjs';
 import { comparison } from './comparison.mjs';
-import { historyControls } from './history-controls.mjs';
+import { connectHistory, historyControls } from './history-controls.mjs';
 import { sameValue } from './history.mjs';
 
 const key = 'cobalt-notebook.navigation.1';
@@ -61,7 +64,10 @@ function replace(document, history) {
 const notebook = app({
   container: page,
   note,
-  components: { cnHistory: historyControls, cnComparison: comparison },
+  components: {
+    cnHistory: historyControls, cnComparison: comparison, cnReview: review,
+    cnExchange: exchange
+  },
   data: {
     rows: structuredClone(draft.rows), storage: note.warning ? 'Saving paused' : 'Local draft',
     historyWarning: note.warning || '',
@@ -105,6 +111,10 @@ function apply(values, focusPart, offset) {
   applying = true;
   try {
     for (const [part, editor] of editors) {
+      delete draft[part].paragraphs;
+      if (values[part].paragraphs) {
+        draft[part].paragraphs = structuredClone(values[part].paragraphs);
+      }
       if (!sameValue(editor.getValue(), values[part])) {
         editor.setValue(values[part]);
       }
@@ -140,51 +150,15 @@ function writing(part) {
   element.addEventListener('focus', () => {
     describe(names[part], 'Use arrows to move between views');
   });
-  let lastEdit;
-  let pending;
-  function separate() {
-    note.timeline.finish();
-    lastEdit = undefined;
-    pending = undefined;
-  }
-  element.addEventListener('blur', separate);
-  element.addEventListener('pointerdown', separate);
-  element.addEventListener('keydown', event => {
-    const typingKey = event.key.length === 1 ||
-      ['Shift', 'Backspace', 'Delete', 'Unidentified'].includes(event.key);
-    if (!typingKey || event.ctrlKey || event.metaKey) {
-      separate();
-    }
-  }, true);
-  // Cobalt can handle clipboard and keyboard actions directly, before
-  // the browser sends beforeinput. Only group known text operations.
-  element.addEventListener('cut', separate, true);
-  element.addEventListener('paste', separate, true);
-  element.addEventListener('compositionstart', separate, true);
-  element.addEventListener('beforeinput', event => {
-    const selection = editor.getSelection();
-    const typing = !event.isComposing && [
-      'insertText', 'deleteContentBackward', 'deleteContentForward'
-    ].includes(event.inputType);
-    if (!selection || selection.start !== selection.end) {
-      separate();
-    }
-    pending = { before: selection?.start, typing };
-  }, true);
-  element.addEventListener(code ? 'input' : RICH_TEXT_NOTE_CHANGE_EVENT, () => {
-    const now = performance.now();
-    const before = pending?.before;
-    const after = editor.getSelection()?.end;
-    const combine = pending?.typing && lastEdit && before === lastEdit.after &&
-      now - lastEdit.time < 3000;
-    lastEdit = pending?.typing ? { time: now, after } : undefined;
-    pending = undefined;
-    record(part, editor.getValue(), combine, { before, after });
+  watchWriting(element, editor, part, {
+    read: () => note.timeline.valueAt(note.timeline.data.current, part),
+    record, finish: () => note.timeline.finish(), applying: () => applying
   });
   return textView(element, editor);
 }
 
 async function start() {
+  connectHistory(notebook);
   notebook.actions.cnRefresh();
   await notebook.binding.whenIdle();
   const image = find('figure img');

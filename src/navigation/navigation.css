@@ -203,7 +203,7 @@ footer {
 }
 .cn-history-head {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   inset-block-start: 0;
   padding-block: .8rem;
   background: var(--cn-paper);
@@ -232,7 +232,7 @@ footer {
   --cn-track-ink: color-mix(in srgb, var(--cn-track) 75%, black);
   --cn-offset: calc(.5rem + var(--cn-level, 0) * var(--cn-indent));
   position: relative;
-  padding-inline-start: calc(var(--cn-offset) + 1.1rem);
+  padding-inline-start: calc(1.6rem + var(--cn-outer, 0) * var(--cn-indent));
   font-size: .95rem;
   color: var(--cn-track, var(--cn-muted));
 }
@@ -260,7 +260,36 @@ footer {
   border-end-end-radius: var(--cn-indent);
 }
 
+/* The same lane spans consecutive rows of any height. Bend at the
+   centre of the endpoint marker and keep the marker in front. */
+.cn-join {
+  position: absolute;
+  pointer-events: none;
+  inset-block: 0;
+  inset-inline-start: calc(var(--cn-offset) - 3px);
+  width: calc((var(--cn-lane) - var(--cn-level)) * var(--cn-indent) + 6px);
+  color: var(--cn-incoming);
+  border-inline-end: 6px solid;
+}
+/* Let a bend cross an older line without suggesting a junction. */
+.cn-join[data-bend="through"]:has(~ .cn-join:not([data-bend="through"])) {
+  --cn-above: calc(1.45rem - 5px);
+  --cn-below: calc(1.45rem + 5px);
+  clip-path: polygon(0 0, 100% 0, 100% var(--cn-above), 0 var(--cn-above),
+    0 var(--cn-below), 100% var(--cn-below), 100% 100%, 0 100%);
+}
+.cn-join[data-bend="top"] {
+  inset-block-start: calc(1.45rem - 3px);
+  border-block-start: 6px solid;
+  border-start-end-radius: var(--cn-indent);
+}
+.cn-join[data-bend="bottom"] {
+  inset-block-end: calc(100% - 1.45rem - 3px);
+  border-block-end: 6px solid;
+  border-end-end-radius: var(--cn-indent);
+}
 .cn-line::after {
+  z-index: 1;
   content: "";
   position: absolute;
   top: calc(1.45rem - 7px);
@@ -275,7 +304,11 @@ footer {
   background: currentColor;
   box-shadow: 0 0 0 2px var(--cn-paper), 0 0 0 4px currentColor;
 }
-.cn-step[data-kind="branch"] .cn-line::after { border-radius: 2px; }
+/* An expanded heading is just a button. Keep the parallel rails
+   painted by the line box, with no station or stub of its own. */
+.cn-step[data-kind="branch"]:not([data-tip]) .cn-line::before,
+.cn-step[data-kind="branch"]:not([data-tip]) .cn-line::after { content: none; }
+.cn-step[data-kind="branch"][data-tip] .cn-line::after { border-radius: 2px; }
 .cn-change {
   display: grid;
   gap: .22rem;
@@ -658,4 +691,171 @@ td .cn-mirror {
   color: #251039;
   background-color: #e4c1ff;
   text-decoration: underline double #522177;
+}
+
+/* Review choices share the History dialog and button layout. */
+.cn-choice {
+  min-inline-size: 0;
+  border: 1px solid var(--cn-line);
+  margin: 1rem 0;
+  padding: .8rem;
+}
+.cn-choice legend { font-weight: 700; padding-inline: .35rem; }
+.cn-values { margin-block: .5rem; }
+.cn-values dt, .cn-result strong {
+  color: var(--cn-muted);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.cn-values dd { margin: 0 0 .45rem; }
+.cn-values dd div, .cn-preview dd { white-space: pre-wrap; }
+.cn-choice small { color: var(--cn-muted); }
+.cn-result {
+  margin-block-start: .7rem;
+  border-inline-start: .25rem solid #008259;
+  padding: .45rem .7rem;
+  background: #edf9f4;
+}
+.cn-result div { white-space: pre-wrap; }
+.cn-formatted:not(:empty) + div, .cn-preview:has(dl:empty) { display: none; }
+.cn-step-actions [aria-pressed="true"] {
+  color: var(--cn-blue);
+  border-color: currentColor;
+  background: #eaf1ff;
+  box-shadow: inset 0 -3px;
+}
+.cn-preview summary { color: var(--cn-blue); cursor: pointer; padding-block: .6rem; }
+.cn-description { width: 100%; }
+@media (max-width: 34rem) {
+  .cn-step-hint { display: none; }
+}
+@media (forced-colors: active) {
+  .cn-step-actions [aria-pressed="true"] { border: 3px solid Highlight; }
+}
+.cn-file {
+  display: block;
+  width: 100%;
+  margin-block: .4rem .8rem;
+  font: inherit;
+}
+.cn-export {
+  max-block-size: 30dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  padding: .5rem;
+  background: #edf2f8;
+}
+.cn-exchange { overflow-wrap: anywhere; }
+@media (max-width: 34rem) {
+  .cn-history-head h2 { font-size: 1.12rem; }
+}
+
+/* Keep the same map in the document grid when the dialog is nonmodal. */
+#cn-height, .cn-inspect, .cn-preview-bar { display: none; }
+#cn-history-title { margin-inline-end: auto; font-size: 1.15rem; }
+#cn-history .cn-history-head button { padding-inline: .5rem; }
+body:has(#cn-history[open]:not(:modal)) {
+  footer { grid-row: 3; }
+  grid-template-rows: auto minmax(0, 1fr) auto var(--cn-history-height, 43dvh);
+  grid-template-columns: minmax(0, 1fr);
+}
+#cn-history[open]:not(:modal) {
+  grid-row: 4;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding-inline: .8rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 -3px 12px #17294112;
+
+  .cn-history-head { padding-block: .35rem; }
+  [data-simply-command="cnDock"], .cn-change > strong { display: none; }
+  #cn-height {
+    display: block;
+    width: 38%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--cn-blue);
+  }
+  .cn-steps { --cn-indent: 16px; margin-block-start: .5rem; }
+  .cn-change {
+    padding: .6rem .5rem;
+    gap: .1rem;
+    scroll-margin-block: 3.75rem .4rem;
+  }
+  .cn-inspect {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem;
+    color: var(--cn-ink);
+    text-align: start;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    scroll-margin-block: 5.5rem 1rem;
+  }
+  .cn-inspect:hover strong { text-decoration: underline; }
+  .cn-inspect:focus:not(:focus-visible) { outline: none; }
+  .cn-inspect span { color: #692894; font-size: .82rem; }
+  .cn-inspect[aria-pressed="true"] span { visibility: hidden; }
+  .cn-step:not([data-reference]) .cn-step-actions,
+  .cn-step:not([data-reference]) .cn-step-meta:not(:first-child) {
+    display: none;
+  }
+  .cn-step-actions button, .cn-history-tools button {
+    padding-inline: .4rem;
+    font-size: .81rem;
+  }
+}
+body:has([data-cn-preview]) {
+  .cn-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #692894;
+    gap: .5rem;
+  }
+  .cn-compare-bar { grid-template-columns: minmax(0, 1fr); }
+  .cn-compare-bar > :is(.cn-panes, .cn-pane-title, .cn-compare-actions),
+  .cn-reference-tools > :not(.cn-reference-steps),
+  .cn-bar, main, footer :is(.cn-history-bar, #cn-instructions) { display: none; }
+  footer { padding: 0; border: 0; }
+  .cn-reference { display: block; }
+}
+@media (width < 52rem) {
+  body:has(#cn-history[open]:not(:modal)) #cn-instructions { display: none; }
+  #cn-history[open]:not(:modal) .cn-history-tools {
+    margin-block-start: .4rem;
+    button:not(.cn-jump) span { display: none; }
+    .cn-jump svg { display: none; }
+  }
+  body:has([data-cn-preview]) .cn-reference-steps {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    max-width: 100%;
+    button { flex-shrink: 0; max-width: 9rem; }
+  }
+}
+@media (height < 32rem) {
+  body:has([data-cn-preview]) .cn-step-note { display: none; }
+}
+@media (width >= 52rem) {
+  body:has(#cn-history[open]:not(:modal)) {
+    grid-template-columns: clamp(21rem, 34vw, 29rem) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #cn-history[open]:not(:modal) {
+    grid-area: 1 / 1 / -1;
+    #cn-height { display: none; }
+  }
+  body:has([data-cn-preview]) .cn-compare-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
 }

@@ -1,0 +1,147 @@
+import { documentHistory, sameValue, validId } from './history.mjs';
+import { example, partsOf, validPart } from './field-note.mjs';
+
+const format = 'cobalt-field-note-1';
+const links = ['parent', 'merged', 'taken', 'reversed', 'reopened'];
+export const copyLimit = 4 * 1024 * 1024;
+
+function check(ok) {
+  if (!ok) {
+    throw new Error('copies: Invalid or unsupported history. Your draft is unchanged.');
+  }
+}
+
+function keys(object, allowed) {
+  check(object && typeof object === 'object' && !Array.isArray(object));
+  check(Object.keys(object).every(key => allowed.includes(key)));
+}
+
+// Restrict every retained value, including branches outside the current
+// path. Even an old edit can be reopened in the live Cobalt editor.
+function checkValue(part, value) {
+  if (typeof value === 'string') {
+    return;
+  }
+  keys(value, part === 'code' ? ['text'] : ['text', 'annotations', 'paragraphs']);
+  for (const paragraph of value.paragraphs ?? []) {
+    keys(paragraph, ['id', 'start']);
+  }
+  for (const item of value.annotations ?? []) {
+    keys(item, ['tag', 'range', 'order']);
+    if (!/^<\/?(strong|em|u)>$/.test(item.tag)) {
+      throw new Error('copies: Only bold, italic and underline are supported. ' +
+        'Check the history for links or other formatting.');
+    }
+  }
+}
+
+function checkedHistory(data) {
+  keys(data, ['notebook', 'entries', 'current', 'redo']);
+  check(validId(data.notebook) && Array.isArray(data.entries));
+  for (const entry of data.entries) {
+    keys(entry, ['id', 'uid', ...links, 'revision', 'names', 'caret',
+      'document', 'part', 'value']);
+    check(validId(entry.uid));
+    if (entry.caret !== undefined) {
+      keys(entry.caret, ['before', 'after']);
+      check(Object.values(entry.caret).every(n => Number.isSafeInteger(n) && n >= 0));
+    }
+    if (entry.document) {
+      check(entry.part === undefined && entry.value === undefined);
+      for (const [part, value] of Object.entries(entry.document)) {
+        checkValue(part, value);
+      }
+    }
+    else {
+      check(entry.document === undefined);
+      checkValue(entry.part, entry.value);
+    }
+  }
+  return documentHistory(data, validPart);
+}
+
+export function writeCopy(timeline) {
+  const serialized = JSON.stringify({ format, history: timeline.data }, null, 2);
+  if (new Blob([serialized]).size > copyLimit) {
+    throw new Error('copies: This copy exceeds the 4 MiB trial limit.');
+  }
+  checkedHistory(JSON.parse(serialized).history);
+  return serialized;
+}
+
+function readCopy(text) {
+  try {
+    const file = JSON.parse(text);
+    keys(file, ['format', 'history']);
+    check(file.format === format);
+    return checkedHistory(file.history);
+  }
+  catch (error) {
+    if (error.message.startsWith('copies:')) {
+      throw error;
+    }
+    check(false);
+  }
+}
+
+function preserveNames(local, incoming) {
+  const names = new Set([local.revision, ...(local.names ?? []),
+    incoming.revision, ...(incoming.names ?? [])].filter(Boolean));
+  if (names.size) {
+    const [first, ...others] = names;
+    local.revision = first;
+    if (others.length) {
+      local.names = others;
+    }
+  }
+}
+
+export function receive(timeline, text) {
+  const incoming = readCopy(text);
+  const local = structuredClone(timeline.data);
+  if (local.notebook !== incoming.data.notebook) {
+    const pristine = local.entries.length === 1 && !local.entries[0].revision &&
+      local.current === 1 && sameValue(timeline.stateAt(), partsOf(example()));
+    if (!pristine) {
+      throw new Error('copies: Different notebook. Open it in a fresh browser ' +
+        'profile to keep this notebook intact.');
+    }
+    return { open: true, timeline: incoming, added: incoming.data.entries.length };
+  }
+
+  // Local numbers are labels. Only the durable identities travel between
+  // copies. Translate every edge, including citations and selective undo.
+  const byId = new Map(local.entries.map(entry => [entry.uid, entry]));
+  const numbers = new Map([[null, null]]);
+  let added = 0;
+  for (const entry of incoming.data.entries) {
+    const copy = { ...entry };
+    for (const link of links) {
+      if (Object.hasOwn(entry, link)) {
+        copy[link] = numbers.get(entry[link]);
+      }
+    }
+    const known = byId.get(entry.uid);
+    if (known) {
+      // A compacted root can prove its value but has lost its links.
+      if (known.parent === null || copy.parent === null) {
+        check(sameValue(timeline.stateAt(known.id), incoming.stateAt(entry.id)));
+      }
+      else {
+        check(links.every(link => known[link] === copy[link]) &&
+          known.part === copy.part && sameValue(known.value, copy.value) &&
+          sameValue(known.document, copy.document));
+      }
+      preserveNames(known, copy);
+      numbers.set(entry.id, known.id);
+    }
+    else {
+      copy.id = local.entries.at(-1).id + 1;
+      local.entries.push(copy);
+      numbers.set(entry.id, copy.id);
+      added++;
+    }
+  }
+  return { timeline: documentHistory(local, validPart), added,
+    reference: numbers.get(incoming.data.current) };
+}

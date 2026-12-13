@@ -3,13 +3,14 @@ import {
   clearHighlights, inlineChanges, paintHighlights, paintStep
 } from './inline-changes.mjs';
 import { referenceSteps } from './branches.mjs';
+import { lineage } from './paragraphs.mjs';
 import { names, partsOf } from './field-note.mjs';
 import { sameValue } from './history.mjs';
 import { observationParts } from './table.mjs';
 
 // Keep emphasis in the reference. Never activate links or pass arbitrary
 // tags from a saved annotation to the rich text renderer.
-function referenceProse(fragment) {
+export function referenceProse(fragment) {
   const annotations = fragment.annotations.filter(item =>
     /^<\/?(strong|em|u)>$/.test(item.tag));
   return render({ text: fragment.text, annotations });
@@ -73,15 +74,34 @@ export function differenceText(draft, fixed) {
 // while the writer edits the other sheet or approaches from another fork.
 export function stepChange(timeline, id) {
   const entry = timeline.data.entries.find(step => step.id === id);
-  if (!entry?.part || entry.parent === null) {
+  if (!entry?.parent) {
     return null;
   }
-  const { parent, part, value } = entry;
-  const before = timeline.valueAt(parent, part);
+  if (entry.part) {
+    const before = timeline.valueAt(entry.parent, entry.part);
+    return partChange(id, entry.part, before, entry.value);
+  }
+  const before = timeline.stateAt(entry.parent);
+  const changes = [];
+  for (const [part, value] of Object.entries(entry.document)) {
+    if (!sameValue(value, before[part])) {
+      changes.push(partChange(id, part, before[part], value));
+    }
+  }
+  const label = 'Step #' + id + ' · ' + (entry.merged ? 'Merge' : 'Restored note');
+  if (changes.length === 1) {
+    return changes[0];
+  }
+  const summary = changes.length ? changes.map(change =>
+    names[change.part] || 'Cell ' + change.part).join(' · ') : 'Draft unchanged';
+  return { label, summary, changes };
+}
+
+function partChange(id, part, before, value) {
   const pair = excerpts(before, value);
   const label = 'Step #' + id + ' · ' + (names[part] || 'Cell ' + part);
   const summary = pair ? '“' + pair.left + '” → “' + pair.right + '”'
-    : 'Formatting changed';
+    : lineage(part, before, value) || 'Formatting changed';
   const ranges = Intl.Segmenter ? inlineChanges(value, before).draft : [];
   // A deletion leaves a position but no new words to paint.
   return { part, label, summary, ranges, offset: pair?.offset ?? 0 };
@@ -91,7 +111,8 @@ function markChanges(data, cells, changed, step) {
   function mark(part) {
     return {
       'data-cn-changed': changed.includes(part) ? part : null,
-      'data-cn-step': step?.part === part ? part : null
+      'data-cn-step': step?.part === part ||
+        step?.changes?.some(change => change.part === part) ? part : null
     };
   }
   for (const part of Object.keys(names)) {
@@ -113,9 +134,9 @@ function mirrorValues(data, cells, draft, changed) {
   }
 }
 
-function stepButton({ step, direction, colour }) {
+function stepButton({ step, direction, colour, source }) {
   const previous = direction === 'previous';
-  const label = '#' + step.id + (step.revision ? ' · ' + step.revision : '');
+  const label = (source ? source + ' ' : '') + '#' + step.id + (step.revision ? ' · ' + step.revision : '');
   const title = (previous ? 'Previous step ' : 'Next step ') + label;
   return {
     id: step.id, label,
@@ -141,15 +162,20 @@ export const comparison = {
       timeline.finish();
       const parts = timeline.stateAt(id);
       const cells = observationParts(this.note.draft.rows);
-      const show = this.note.comparison?.show ?? true;
+      const preview = side === 'preview';
+      const previous = this.note.comparison;
+      const returned = previous?.id === id && previous.returned;
+      const show = previous?.show ?? true;
       if (this.note.comparison) {
         this.actions.cnEndComparison();
       }
       const step = stepChange(timeline, id);
-      if (show && step && id !== timeline.data.current) {
+      if (!preview && show && step && id !== timeline.data.current) {
         side = 'reference';
       }
-      this.note.comparison = { id, parts, cells, show, step, reveal: true };
+      this.note.comparison = {
+        id, parts, cells, show, step, preview, returned, reveal: true
+      };
       Object.assign(this.data, referenceView(parts, cells));
       this.data.comparisonBar = { hidden: null };
       this.data.referenceNumber = '#' + id;
@@ -167,7 +193,10 @@ export const comparison = {
     },
     cnSide(side) {
       this.note.comparison.side = side;
-      this.data.spread = { 'data-cn-side': side };
+      this.data.spread = {
+        'data-cn-side': side === 'preview' ? null : side,
+        'data-cn-preview': side === 'preview' ? '' : null
+      };
       this.data.draftTab = { 'aria-pressed': String(side === 'draft') };
       this.data.referenceTab = { 'aria-pressed': String(side === 'reference') };
     },
@@ -214,8 +243,9 @@ export const comparison = {
       this.data.differenceLabel = '';
       this.data.differenceText = '';
       const draft = partsOf(this.note.draft);
-      const changed = view.show ? changedParts(draft, view.parts, view.cells) : [];
-      const step = view.show ? view.step : null;
+      const changed = view.show && !view.preview
+        ? changedParts(draft, view.parts, view.cells) : [];
+      const step = view.preview || view.show ? view.step : null;
       if (!sameValue(view.changed, changed)) {
         view.changed = changed;
         view.last = null;
@@ -240,7 +270,7 @@ export const comparison = {
       markChanges(this.data, cells, []);
       this.note.comparison = null;
       this.data.comparisonBar = { hidden: '' };
-      this.data.spread = { 'data-cn-side': null };
+      this.data.spread = { 'data-cn-side': null, 'data-cn-preview': null };
       this.data.referenceRows = [];
       this.data.referenceSteps = [];
       this.data.stepLabel = '';
@@ -260,7 +290,12 @@ export const comparison = {
     },
     async cnBrowseReference(button, id) {
       const direction = button.dataset.direction;
-      this.actions.cnCompareStep(Number(id), 'reference');
+      if (this.note.comparison.preview) {
+        await this.actions.cnInspectStep(Number(id), false);
+      }
+      else {
+        this.actions.cnCompareStep(Number(id), 'reference');
+      }
       const view = this.note.comparison;
       this.data.historyMessage = 'Read-only #' + id;
       await this.binding.whenIdle();

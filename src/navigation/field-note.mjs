@@ -1,3 +1,4 @@
+import { validParagraphs } from './paragraphs.mjs';
 import { initialObservations, observationParts, validObservations } from './table.mjs';
 import { beginHistory, documentHistory, sameValue } from './history.mjs';
 
@@ -38,7 +39,7 @@ export function partsOf(draft) {
 }
 
 const keys = Object.keys(partsOf(example()));
-function validPart(key, value) {
+export function validPart(key, value) {
   if (key === null) {
     return Object.keys(value).length === keys.length &&
       keys.every(part => validPart(part, value[part]));
@@ -49,7 +50,7 @@ function validPart(key, value) {
   if (!Object.hasOwn(names, key)) {
     return typeof value === 'string';
   }
-  if (typeof value?.text !== 'string') {
+  if (typeof value?.text !== 'string' || !validParagraphs(key, value)) {
     return false;
   }
   if (key === 'code') {
@@ -86,4 +87,13 @@ export function readNote(saved) {
     timeline: documentHistory(beginHistory(parts), validPart),
     warning: history === undefined ? '' : 'History mismatch. Saving paused.'
   };
+}
+
+export function draftFrom(parts) {
+  const { opening, caption, ending, code } = parts;
+  const rows = initialObservations();
+  for (const [address, { row, field }] of Object.entries(observationParts(rows))) {
+    rows[row][field] = parts[address];
+  }
+  return structuredClone({ opening, caption, ending, code, rows });
 }
