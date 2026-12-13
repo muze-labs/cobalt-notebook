@@ -4,7 +4,7 @@
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
 [local setup](#reconsider-an-edit-across-views). Use the sample note.
-[Cycle in review](.spiral/cycles/CYC-20261213-8K23W-44.md).
+[Accepted merge study](.spiral/cycles/CYC-20261213-8K23W-44.md).
 
 **Take an edit.** Replace “east” with “west” in the opening sentence.
 Undo. Replace “sunrise” with “noon”. Find the west edit in **History**

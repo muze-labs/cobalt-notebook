@@ -604,8 +604,9 @@ moves to the original step. An edit there creates a new branch. Can they recover
 both explanations after a branch, a revision and compaction? The
 [automated observations](../.spiral/evidence/EVD-20261213-8K23W-22.md)
 document recovery. The [maintainer accepted the full trial](../.spiral/evidence/ACC-20261213-8K23W-28.md).
-How other writers understand those choices remains open. Paragraph
-identity remains a later trial.
+How other writers understand those choices remains open. The later
+[merge study](#should-two-tracks-meet-again) tested paragraph identity
+in the opening and closing prose.
 
 #### Compare two versions while writing
 
@@ -669,8 +670,17 @@ For a full merge, try a new step with both versions as parents. Let
 Undo follow the track the writer was editing. Then make a further
 change on the other track and bring it in again. Can the notebook
 distinguish new work from decisions already made at the first merge?
-The current history stores one parent and compaction can remove the
-common ancestor. What evidence must survive to support a later merge?
+Compaction can remove the common ancestor.
+What evidence must survive to support a later merge?
+
+**[Accepted merge study](../.spiral/evidence/ACC-20261213-8K23W-60.md),
+13 December 2026.** [Try the field note](../README.md#bring-work-from-another-version-into-your-draft).
+Taking a change records its source. A full merge retains both parents
+and the open History panel lets the writer visit each one. The study
+also covers paragraph identity and offline exchange of returned copies.
+The [automated checks](../.spiral/evidence/EVD-20261213-8K23W-48.md)
+leave open how well other writers understand these choices and how
+much history to retain for [empty paragraphs](#when-does-an-empty-paragraph-need-an-identity).
 
 #### Can I merge a returned notebook copy?
 
