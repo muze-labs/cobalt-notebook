@@ -17,7 +17,8 @@ export const exchange = {
       timeline.finish();
       const { entries, current } = timeline.data;
       this.data.copyInfo = 'Current #' + current + ' · ' + entries.length +
-        ' retained steps, including all branches, revisions and deleted text.';
+        ' retained steps, including all branches, revisions and deleted text. ' +
+        'Private discussions stay in this browser.';
       this.data.copyWarning = '';
       this.data.copyStatus = '';
       this.data.importAction = { hidden: '' };
@@ -72,6 +73,12 @@ export const exchange = {
           return;
         }
         const incoming = receive(this.note.timeline, text);
+        if (incoming.open && this.note.threads.length) {
+          this.data.copyStatus = '';
+          this.data.copyWarning =
+            'This example has private notes. Open the copy in a fresh browser profile.';
+          return;
+        }
         this.note.incoming = { ...incoming, file };
         const count = incoming.added;
         const steps = count === 1 ? ' step' : ' steps';

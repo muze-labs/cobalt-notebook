@@ -231,10 +231,10 @@ export function documentHistory(data, validPart) {
   }
 
   // Build a separate candidate so a failed save cannot erase history.
-  function compact() {
+  function compact(retain = new Set()) {
     const kept = [];
     for (const { id, uid, revision, names } of data.entries) {
-      if (revision || id === data.current) {
+      if (revision || id === data.current || retain.has(uid)) {
         kept.push({ id, uid, revision, names, parent: null, document: stateAt(id) });
       }
     }

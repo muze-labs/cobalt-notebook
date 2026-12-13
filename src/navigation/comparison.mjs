@@ -192,7 +192,9 @@ export const comparison = {
       this.data.referenceSteps = referenceSteps(entries, view.id).map(stepButton);
     },
     cnSide(side) {
+      this.actions.cnClearLocation();
       this.note.comparison.side = side;
+      this.actions.cnSyncNotes();
       this.data.spread = {
         'data-cn-side': side === 'preview' ? null : side,
         'data-cn-preview': side === 'preview' ? '' : null
@@ -264,11 +266,13 @@ export const comparison = {
       this.actions.cnHighlightWords(draft, changed, step);
     },
     cnEndComparison() {
+      this.actions.cnClearLocation();
       const { cells } = this.note.comparison;
       clearHighlights();
       mirrorValues(this.data, cells, null, []);
       markChanges(this.data, cells, []);
       this.note.comparison = null;
+      this.actions.cnSyncNotes();
       this.data.comparisonBar = { hidden: '' };
       this.data.spread = { 'data-cn-side': null, 'data-cn-preview': null };
       this.data.referenceRows = [];

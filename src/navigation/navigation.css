@@ -189,7 +189,7 @@ footer {
   justify-content: space-evenly;
   align-items: center;
 }
-.cn-history-bar { gap: .45rem; }
+.cn-history-bar { gap: .35rem; }
 .cn-history {
   width: min(94vw, 42rem);
   padding-block-start: 0;
@@ -354,7 +354,7 @@ footer {
   scroll-margin-block: 5rem 1rem;
 }
 .cn-step-meta { font-size: .84rem; color: var(--cn-muted); }
-.cn-step-meta:first-child {
+.cn-step .cn-step-meta:first-child {
   color: var(--cn-track-ink);
   font-weight: 600;
 }
@@ -858,4 +858,251 @@ body:has([data-cn-preview]) {
     flex-wrap: wrap;
     justify-content: space-between;
   }
+}
+
+/* Private discussions stay separate from the editable selection. */
+.cn-notes { width: min(100%, 36rem); }
+@media (width < 38rem) {
+  .cn-notes:modal { max-width: 100%; max-height: 100%; height: 100%; }
+}
+.cn-notes .cn-history-head { padding-block: .6rem; gap: .25rem; }
+.cn-note-tools, .cn-note-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+.cn-note-tools { justify-content: space-between; }
+.cn-notes .cn-history-head .cn-note-tools { width: 100%; }
+#cn-compose {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin: 0;
+  padding: .75rem 0;
+  border: none;
+  border-bottom: 1px solid var(--cn-line);
+}
+#cn-compose-title { margin: 0; font-size: 1rem; }
+.cn-notes:has(#cn-compose[open]) {
+  .cn-history-head :is(button, .cn-note-tools, .cn-show-resolved),
+  .cn-note-empty, .cn-thread button { display: none; }
+}
+.cn-notes .cn-history-head h2 { font-size: 1.16rem; }
+.cn-notes:has(#cn-compose[open]) .cn-history-head { position: static; }
+.cn-notes[open]:not(:modal) {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding-inline: 1rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: -2px 0 12px #17294112;
+  z-index: 3;
+}
+@media (width >= 60rem) {
+  body:has(#cn-notes[open]:not(:modal)) {
+    --cn-notes-width: clamp(21rem, 30vw, 25rem);
+    grid-template-columns: minmax(0, 1fr) var(--cn-notes-width);
+    #cn-notes[open] {
+      position: relative;
+      grid-area: 1 / -2 / -1 / -1;
+    }
+    .cn-add-here { display: none; }
+    .cn-bar { padding-inline: 1rem; }
+    &:has(#cn-history[open]:not(:modal)) {
+      grid-template-columns: clamp(19rem, 26vw, 25rem) minmax(0, 1fr) var(--cn-notes-width);
+      main, .cn-reference { padding-inline: 1rem; }
+      #cn-instructions, .cn-pins { display: none; }
+      .cn-history-bar { gap: .2rem; }
+      .cn-history-bar button { padding-inline: .35rem; }
+    }
+  }
+}
+.cn-notes > .cn-step-meta { margin: .45rem 0 1rem; }
+.cn-thread {
+  scroll-margin-block: 11rem .5rem;
+  padding: .8rem .55rem;
+  cursor: pointer;
+  border-top: 1px solid var(--cn-line);
+}
+.cn-thread:focus { outline-offset: 0; }
+.cn-thread:focus:not(:focus-visible) { outline: none; }
+.cn-thread-link {
+  justify-self: start;
+  padding: .3rem .6rem;
+  font-size: .82rem;
+  color: #692894;
+  background: #fcfaff;
+  border-color: #d7bee9;
+}
+.cn-note-status {
+  font-size: .8rem;
+  font-weight: 650;
+  color: #692894;
+}
+[data-resolved] .cn-note-status { color: #686e78; }
+[data-resolved] .cn-note-quote {
+  border-inline-start-color: #9298a0;
+  background: #f4f5f6;
+}
+.cn-note-quote {
+  border-inline-start: 3px solid #7836a7;
+  padding: .55rem .7rem;
+  background: #f7f3fc;
+  margin: .55rem 0;
+  font-size: .93rem;
+  white-space: pre-wrap;
+  max-height: 20dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.cn-note-context { font-size: .86rem; color: var(--cn-muted); }
+.cn-note-empty:empty, .cn-note-context:empty { display: none; }
+.cn-note-text { white-space: pre-wrap; margin-block: .6rem .15rem; }
+.cn-note-reply {
+  margin-block: .8rem;
+  border-inline-start: 2px solid var(--cn-line);
+  padding-inline-start: .8rem;
+}
+.cn-note-tools button, .cn-note-links button {
+  padding: .35rem .55rem;
+  font-size: .83rem;
+}
+.cn-note-links { margin-block-start: .5rem; }
+.cn-target-picker summary {
+  color: var(--cn-blue);
+  font-size: .85rem;
+  font-weight: 600;
+  padding-block: .6rem;
+  cursor: pointer;
+}
+.cn-target-picker > div { max-height: 32dvh; overflow: auto; padding: 5px; }
+.cn-target {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: start;
+  margin-block-end: .4rem;
+}
+.cn-target span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-weight: 400; color: var(--cn-muted); }
+.cn-note-editor {
+  margin-block: .65rem;
+  padding: .7rem;
+  min-height: 6rem;
+  max-height: 35dvh;
+  overflow: auto;
+  font: 1rem/1.5 system-ui, sans-serif;
+  border: 1px solid var(--cn-line);
+}
+.cn-history-bar button { padding-inline: .5rem; }
+@media (width < 25rem) {
+  .cn-history-bar button { padding-inline: .35rem; font-size: .81rem; }
+  .cn-preview-bar { font-size: .83rem; }
+  .cn-notes .cn-history-head h2, #cn-compose-title { font-size: 1.15rem; }
+}
+footer .cn-notes-buttons { flex-wrap: nowrap; gap: 0; }
+.cn-notes-buttons span { color: inherit; }
+.cn-add-here {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-width: 40px;
+  margin-left: -1px;
+}
+@media (width < 38rem) { .cn-add-here span { display: none; } }
+::highlight(cn-note-selection) {
+  background: #ffe083;
+  color: #172941;
+  text-decoration: underline;
+}
+.cn-notes-buttons button:focus { z-index: 1; }
+.cn-show-resolved {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: .88rem;
+}
+.cn-show-resolved input { width: 1.1rem; height: 1.1rem; accent-color: var(--cn-blue); }
+.cn-pins, .cn-pin-check, .cn-pin[data-resolved] .cn-pin-lines { display: none; }
+.cn-pin[data-resolved] .cn-pin-check { display: inline; }
+.cn-pin[data-resolved] { color: #686e78; }
+@supports (position-anchor: --cn-opening) {
+  @media (width >= 60rem) {
+    .cn-spread:not([data-cn-side]) main { position: relative; }
+    .cn-spread:not([data-cn-side]) .cn-pins { display: block; }
+    #cn-heading { anchor-name: --cn-title; }
+    main figure img { anchor-name: --cn-image; }
+    #cn-opening { anchor-name: --cn-opening; }
+    main .cn-code { anchor-name: --cn-code; }
+    #cn-caption { anchor-name: --cn-caption; }
+    #cn-ending { anchor-name: --cn-ending; }
+    main tbody tr:nth-of-type(1) { anchor-name: --cn-row1; }
+    main tbody tr:nth-of-type(2) { anchor-name: --cn-row2; }
+    main tbody tr:nth-of-type(3) { anchor-name: --cn-row3; }
+    .cn-pin {
+      position: absolute;
+      inset-inline-end: .3rem;
+      top: anchor(top);
+      scroll-margin-block: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .15rem;
+      padding: .15rem;
+      min-width: 40px;
+      color: #692894;
+      border-color: transparent;
+      font-size: .78rem;
+    }
+  }
+}
+
+/* A matching highlight connects the selected discussion and its marker. */
+.cn-thread .cn-note-tools .cn-locate {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding-inline: 0 .45rem;
+  scroll-margin-block-start: 11rem;
+  color: var(--cn-ink);
+  font-size: 1rem;
+  border-color: transparent;
+  background: transparent;
+}
+.cn-locate svg { color: #692894; flex-shrink: 0; }
+[data-resolved] .cn-locate svg { color: #686e78; }
+.cn-locate:hover strong { text-decoration: underline; }
+.cn-thread[data-cn-linked] {
+  background: #fff8df;
+  box-shadow: inset 4px 0 #c88100;
+}
+.cn-pin[data-cn-linked] {
+  background: #ffe083;
+  border-color: #a26b00;
+  box-shadow: 0 0 0 2px #fff1be;
+}
+[data-cn-located] {
+  outline: 2px solid #bc7900;
+  outline-offset: 2px;
+}
+td[data-cn-located] { outline-offset: -2px; }
+[data-cn-located] > .cn-mirror:not(:empty) { display: block; }
+:is(td, .cn-code)[data-cn-located], [data-cn-located] > textarea { position: relative; }
+.cn-code[data-cn-located] { background: #162e4b; }
+.cn-code[data-cn-located] textarea { background: transparent; }
+.cn-code ::highlight(cn-note-selection) {
+  background-color: #975510;
+  color: transparent;
+  text-decoration-color: #ffe083;
+}
+.cn-reference .cn-code ::highlight(cn-note-selection) { color: white; }
+@media (forced-colors: active) {
+  [data-cn-linked], [data-cn-located] { outline: 3px double Highlight; }
 }

@@ -83,10 +83,16 @@ export function tableView(element, data, bindings, describe, changes) {
     cell.addEventListener('focus', () => {
       active.tabIndex = -1;
       active = cell;
+      changes.select(addresses[cells.indexOf(cell)]);
       active.tabIndex = 0;
       report(cell);
     });
-    cell.addEventListener('blur', () => finish(cell));
+    cell.addEventListener('blur', () => {
+      if (!cell.readOnly) {
+        changes.select(addresses[cells.indexOf(cell)], cell.selectionStart, cell.selectionEnd);
+      }
+      finish(cell);
+    });
     // A neighbouring wrapped value can make the row taller than the field.
     cell.closest('td').addEventListener('click', () => {
       edit(cell);
