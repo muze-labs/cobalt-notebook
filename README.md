@@ -1,5 +1,57 @@
 # Cobalt Notebook
 
+## Reconsider an edit across views
+
+Open [Morning bird count](http://127.0.0.1:4187/navigation.html) after
+running `npm ci` and `npm run dev:navigation`. For offline reloads open
+[dist/navigation.html](dist/navigation.html) directly after building.
+Use synthetic notes. Each location has its own draft and history in
+browser storage. History can include deleted text. A reset clears both.
+
+1. Change the first count from 2 to 13. Press Enter. Add “Thirteen herons.”
+   to the last paragraph. Undo twice, then redo twice. Predict where the
+   caret will go each time. Use the buttons, Ctrl or ⌘ + Z, and add Shift
+   to redo. Try the code and caption too.
+2. Open **History**. On the count change, choose **Undo only this**.
+   What does the sentence claim now? You decide which related statements
+   need review. A later change to the same cell, paragraph, code or
+   caption blocks this shortcut. You can still reopen the whole note.
+3. Undo that reversal and undo the sentence. Enter a different count.
+   Reload. In History find the sentence on the other branch. Choose
+   **Make revision** and add an optional explanation. Check that the
+   working draft stays put.
+4. **Reopen** the sentence. Undo should take you to the count of 13
+   before you wrote the sentence. Redo, then change the count again.
+   Check the new edit's parent in History. Find and reopen the other
+   count you left in step 3.
+5. Try **Compact history…** and review what will survive. Confirm only
+   if you can lose the remaining steps. Reload offline and reopen the
+   marked revision. Can you explain the two different counts?
+
+**Reading branches.** At a fork, each path gets its own colour, distinct
+from the shared line below. A run of edits keeps one colour. Switching
+paths leaves the colours in place. The leftmost line follows the selected
+path, and a double circle marks your current position.
+Select the branch count to jump to the first alternative. Follow each
+coloured line down to its shared starting point. The branch button names
+that step and counts the edits on the branch, including nested branches.
+Tap it or press Enter or Space to fold or expand. Folding only changes
+the view. Reload expands all branches.
+
+Rapid typing in one place groups into a step. Each cell edit is one
+step and Escape cancels it. Reopen moves to an existing step. Undo follows
+its parent. Redo follows the selected path. On a different branch it
+follows a single continuation and stops at an undecided fork. Use History
+to choose a path. Your next edit starts from the step you reopened.
+
+Compaction keeps the entire current note and each marked note, including
+formatting. Each retained state starts a separate history with no parent.
+It discards other states, branch connections and undo/redo steps. It
+runs only on request. There is no backup or cross-tab merge. Copy edits
+out before reloading if saving pauses.
+
+[Active history study](.spiral/cycles/CYC-20261213-8K23W-18.md)
+
 ## Move through an editable document
 
 The [navigation study](.spiral/cycles/CYC-20261212-N7ZGG-1.md) asks
@@ -21,8 +73,8 @@ after building. Each location has its own local draft.
    where it surprised you and what you expected typing or Undo to do.
 
 The example code never runs. The table stores plain text. Text selection
-stays inside the active editor. Document-wide undo, spreadsheet formulas
-and remote providers remain future work. Use synthetic data. Copy your
+stays inside the active editor. Spreadsheet formulas and remote
+providers remain future work. Use synthetic data. Copy your
 edits before reloading if saving pauses.
 
 ## Keep that calculation working
@@ -114,7 +166,8 @@ point arithmetic, rounds displayed currency to two decimal places and
 does no conversion. Keep one rule at a time. Save a trial before replacing
 it. A trial keeps a copy of the entire note, including unselected text.
 
-Run `npm run check` for arithmetic, proposals, passage tracking and the build.
+Run `npm run check` for arithmetic, proposals, passage tracking,
+history and the build.
 Run `npm run test:browser` with Chrome installed. Set `CHROME` to the browser
 executable if it differs from `/usr/bin/google-chrome`. Set `SHOTS` to an
 existing directory to capture the test screens.

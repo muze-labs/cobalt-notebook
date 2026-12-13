@@ -2,74 +2,68 @@ import { app } from '@muze-labs/simplyflow/app';
 import { edit, RICH_TEXT_NOTE_CHANGE_EVENT } from '@muze-labs/cobalt-rich-text-note';
 import { editCodeNote } from '@muze-labs/cobalt-code-note';
 import { connectViews, imageView, textView } from './movement.mjs';
-import { initialObservations, validObservations, tableView } from './table.mjs';
+import { tableView } from './table.mjs';
+import { example, names, readNote } from './field-note.mjs';
+import { historyControls } from './history-controls.mjs';
+import { sameValue } from './history.mjs';
 
 const key = 'cobalt-notebook.navigation.1';
 const page = document.body;
 const find = selector => page.querySelector(selector);
-function prose(text, phrase) {
-  const start = text.indexOf(phrase);
-  const annotations = phrase ? [
-    { range: [start, start + phrase.length], tag: '<strong>', order: 1 }
-  ] : [];
-  return { text, annotations };
-}
-function example() {
-  return {
-    opening: prose('We reached the east bank just before sunrise. For ten minutes, ' +
-      'we counted every bird that crossed the water.', 'east bank'),
-    code: { text: 'const mins = 10;\nconst n = 24;\nconst rate = n / mins;' },
-    caption: prose('First light over the north shore.'),
-    rows: initialObservations(),
-    ending: prose('Next time, start at the footbridge and follow the western path. ' +
-      'Will we see the same birds from the other side?')
-  };
-}
-
 let lastSaved;
-let warning = '';
 function load() {
   try {
     lastSaved = localStorage.getItem(key);
-    if (lastSaved) {
-      const data = JSON.parse(lastSaved);
-      const paragraphs = [data.opening, data.caption, data.ending];
-      if (paragraphs.every(item => typeof item.text === 'string' &&
-          Array.isArray(item.annotations)) && typeof data.code.text === 'string' &&
-          validObservations(data.rows)) {
-        return data;
-      }
-      warning = 'Unreadable saved note. Saving paused.';
-    }
+    return readNote(lastSaved === null ? example() : JSON.parse(lastSaved));
   }
   catch {
-    warning = 'Storage unavailable. Saving paused.';
+    return { ...readNote(example()), warning: 'Cannot read note. Saving paused.' };
   }
-  return example();
 }
 
-const draft = load();
-function save() {
+const note = { ...load(), save, replace, apply, composing: false };
+const { draft } = note;
+const editors = new Map();
+let table;
+let applying = false;
+
+function save(data = note.timeline.data, document = draft) {
   try {
-    if (!warning && localStorage.getItem(key) !== lastSaved) {
-      warning = 'Changed elsewhere. Copy edits before reloading.';
+    if (!note.warning && localStorage.getItem(key) !== lastSaved) {
+      note.warning = 'Changed elsewhere. Copy edits before reloading.';
     }
-    if (!warning) {
-      const next = JSON.stringify(draft);
+    if (!note.warning) {
+      const next = JSON.stringify({ ...document, history: data });
       localStorage.setItem(key, next);
       lastSaved = next;
     }
   }
   catch {
-    warning = 'Could not save. Copy edits before reloading.';
+    note.warning = 'Could not save. Copy edits before reloading.';
   }
-  notebook.data.storage = warning || 'Saved locally';
+  notebook.data.storage = note.warning ? 'Saving paused' : 'Saved locally';
+  notebook.data.historyWarning = note.warning || '';
+  notebook.actions.cnRefresh();
+  return !note.warning;
+}
+
+function replace(document, history) {
+  const candidate = readNote({ ...document, history });
+  if (candidate.warning || !save(candidate.timeline.data, document)) {
+    return false;
+  }
+  note.timeline = candidate.timeline;
+  notebook.actions.cnRefresh();
+  return true;
 }
 
 const notebook = app({
   container: page,
+  note,
+  components: { cnHistory: historyControls },
   data: {
-    rows: structuredClone(draft.rows), storage: warning || 'Local draft',
+    rows: structuredClone(draft.rows), storage: note.warning ? 'Saving paused' : 'Local draft',
+    historyWarning: note.warning || '',
     where: 'Try the arrow keys', hint: 'Start in the opening paragraph', mode: ''
   },
   commands: {
@@ -77,23 +71,18 @@ const notebook = app({
       find('#cn-guide').showModal();
     },
     reset() {
-      if (warning) {
-        find('#cn-paused').showModal();
-        return;
-      }
-      find('#cn-reset').showModal();
+      find(note.warning ? '#cn-paused' : '#cn-reset').showModal();
     },
     close(button) {
       button.closest('dialog').close();
     },
     restore(button) {
       button.closest('dialog').close();
-      if (!warning) {
-        Object.assign(draft, example());
-        save();
-        if (!warning) {
-          location.reload();
-        }
+      if (replace(example())) {
+        location.reload();
+      }
+      else {
+        find('#cn-paused').showModal();
       }
     }
   }
@@ -103,44 +92,118 @@ function describe(where, hint, mode = '') {
   Object.assign(notebook.data, { where, hint, mode });
 }
 
-function writing(element, editor, name) {
+function record(part, value, combine, caret) {
+  if (!applying) {
+    note.timeline.record(part, value, combine, caret);
+    notebook.data.historyMessage = '';
+    save();
+  }
+}
+
+function apply(values, focusPart, offset) {
+  applying = true;
+  try {
+    for (const [part, editor] of editors) {
+      if (!sameValue(editor.getValue(), values[part])) {
+        editor.setValue(values[part]);
+      }
+    }
+    table.apply(values, focusPart);
+    const editor = editors.get(focusPart);
+    if (editor) {
+      const end = editor.getLength();
+      const position = Number.isInteger(offset) ? Math.min(offset, end) : end;
+      editor.focus(Math.max(0, position));
+    }
+    else if (!focusPart) {
+      find('#cn-heading').focus();
+    }
+    document.activeElement.scrollIntoView({ block: 'nearest' });
+  }
+  finally {
+    applying = false;
+  }
+}
+
+function writing(part) {
+  const code = part === 'code';
+  const element = find(code ? '#cn-program' : '#cn-' + part);
+  const editor = code ? editCodeNote(element, draft.code) : edit(element, draft[part]);
+  editors.set(part, editor);
   element.addEventListener('focus', () => {
-    describe(name, 'Use arrows to move between views');
+    describe(names[part], 'Use arrows to move between views');
+  });
+  let lastEdit = 0;
+  let lastType;
+  let before;
+  function separate() {
+    note.timeline.finish();
+    before = undefined;
+    lastType = undefined;
+  }
+  element.addEventListener('blur', separate);
+  element.addEventListener('pointerdown', separate);
+  element.addEventListener('keydown', event => {
+    if ((event.key.length > 1 && event.key !== 'Shift') ||
+        event.ctrlKey || event.metaKey) {
+      separate();
+    }
+  });
+  element.addEventListener('beforeinput', event => {
+    if (event.inputType !== lastType || event.inputType !== 'insertText') {
+      separate();
+    }
+    lastType = event.inputType;
+    before = editor.getSelection()?.start;
+  }, true);
+  element.addEventListener(code ? 'input' : RICH_TEXT_NOTE_CHANGE_EVENT, () => {
+    const now = performance.now();
+    const caret = { before, after: editor.getSelection()?.end };
+    record(part, editor.getValue(), now - lastEdit < 1200, caret);
+    before = undefined;
+    lastEdit = now;
   });
   return textView(element, editor);
 }
 
-function paragraph(id, name) {
-  const element = find('#cn-' + id);
-  const editor = edit(element, draft[id]);
-  element.addEventListener(RICH_TEXT_NOTE_CHANGE_EVENT, save);
-  return writing(element, editor, name);
-}
-
 async function start() {
+  notebook.actions.cnRefresh();
   await notebook.binding.whenIdle();
-  const code = find('#cn-program');
-  const program = editCodeNote(code, draft.code);
-  code.addEventListener('input', save);
   const image = find('figure img');
   image.addEventListener('focus', () => {
     describe('Lake illustration', 'Up to code · Down to caption');
   });
-  const table = tableView(find('table'), draft.rows, describe, save);
-  connectViews(find('main'), [
-    paragraph('opening', 'Opening paragraph'),
-    writing(code, program, 'Code'),
-    imageView(image),
-    paragraph('caption', 'Image caption'),
-    table,
-    paragraph('ending', 'Closing paragraph')
+  table = tableView(find('table'), draft.rows, notebook.data.rows, describe, {
+    record, finish: () => note.timeline.finish()
+  });
+  const main = find('main');
+  connectViews(main, [
+    writing('opening'), writing('code'), imageView(image), writing('caption'),
+    table, writing('ending')
   ]);
+  main.addEventListener('compositionstart', () => {
+    note.composing = true;
+  }, true);
+  main.addEventListener('compositionend', () => {
+    note.composing = false;
+  }, true);
+  main.addEventListener('beforeinput', event => {
+    if (event.isComposing || note.composing || !event.cancelable) {
+      return;
+    }
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      event.preventDefault();
+      event.stopPropagation();
+      notebook.commands.call(event.inputType === 'historyUndo' ? 'cnUndo' : 'cnRedo');
+    }
+  }, true);
 }
 
 window.addEventListener('storage', event => {
   if ((event.key === key || event.key === null) && event.newValue !== lastSaved) {
-    warning = 'Changed elsewhere. Copy edits before reloading.';
-    notebook.data.storage = warning;
+    note.warning = 'Changed elsewhere. Copy edits before reloading.';
+    notebook.data.storage = 'Saving paused';
+    notebook.data.historyWarning = note.warning;
   }
 });
 

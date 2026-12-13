@@ -34,7 +34,7 @@
         <path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3M3.5 7l2 2M20.5 7l-2 2"/>
       </svg>Field notes <span>/</span> Alder Lake
     </div>
-    <h1>Morning bird count</h1>
+    <h1 id="cn-heading" tabindex="-1">Morning bird count</h1>
     <div class="cn-prose" id="cn-opening" role="textbox"
       aria-multiline="true" aria-label="Opening paragraph"></div>
     <div class="cn-code">
@@ -56,9 +56,9 @@
       <tbody data-simply-list="rows">
         <template>
           <tr>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="species"></textarea></td>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="count"></textarea></td>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-edit="place"></textarea></td>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="species"></textarea></td>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="count"></textarea></td>
+            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="place"></textarea></td>
           </tr>
         </template>
       </tbody>
@@ -74,7 +74,110 @@
     </div>
     <span class="cn-sr" role="status" data-simply-field="mode"
       data-simply-transform="escape_html"></span>
+    <div class="cn-history-bar" role="group" aria-label="Document history">
+      <button data-simply-command="cnUndo" data-simply-field="undoState"
+        data-simply-transform="attributes" data-simply-attributes="disabled"
+        aria-keyshortcuts="Control+z Meta+z" disabled>Undo</button>
+      <button data-simply-command="cnRedo" data-simply-field="redoState"
+        data-simply-transform="attributes" data-simply-attributes="disabled"
+        aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled>Redo</button>
+      <button class="cn-primary" data-simply-command="cnHistory">History</button>
+    </div>
+    <strong class="cn-warning" role="alert" data-simply-field="historyWarning"
+      data-simply-transform="escape_html"></strong>
+    <span class="cn-sr" role="status" data-simply-field="historyMessage"
+      data-simply-transform="escape_html"></span>
   </footer>
+  <dialog class="cn-history" id="cn-history" aria-labelledby="cn-history-title">
+    <div class="cn-history-head">
+      <h2 tabindex="-1" id="cn-history-title">History</h2>
+      <button data-simply-command="close" autofocus>Close</button>
+    </div>
+    <strong class="cn-warning" role="alert" data-simply-field="historyWarning"
+      data-simply-transform="escape_html"></strong>
+    <div class="cn-history-tools">
+      <button class="cn-jump" data-simply-command="cnFindBranch"
+        data-simply-field="branches" data-simply-transform="attributes"
+        data-simply-attributes="hidden" hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"
+          stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M5 5v10M5 13c0-6 10-1 10-8"/>
+          <circle cx="5" cy="3" r="2"/><circle cx="5" cy="17" r="2"/>
+          <circle cx="15" cy="3" r="2"/>
+        </svg>
+        <span class="cn-sr" data-simply-field="jumpLabel"
+          data-simply-transform="escape_html"></span>
+        <span data-simply-field="branchSummary" data-simply-transform="escape_html"></span>
+      </button>
+      <button data-simply-command="cnPreview" data-simply-field="compactState"
+        data-simply-transform="attributes" data-simply-attributes="disabled">
+        Compact history…</button>
+    </div>
+    <ol class="cn-steps" data-simply-list="historyRows">
+      <template>
+        <li class="cn-step" data-simply-field="style"
+          data-simply-transform="attributes"
+          data-simply-attributes="aria-current,data-kind,data-track,data-tip,data-end,style">
+          <span class="cn-line" aria-hidden="true"></span>
+          <button class="cn-branch" data-simply-value=":value.id"
+            data-simply-command="cnBranch" data-simply-field="toggle"
+            data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded,data-cn-branch">
+            <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            <span data-simply-field="origin" data-simply-transform="escape_html"></span>
+          </button>
+          <div class="cn-change">
+            <span class="cn-step-meta" data-simply-field="detail"
+              data-simply-transform="escape_html"></span>
+            <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
+            <span class="cn-revision" data-simply-field="revision"
+              data-simply-transform="escape_html"></span>
+            <span data-simply-field="change" data-simply-transform="escape_html"></span>
+            <span class="cn-step-meta" data-simply-field="reason"
+              data-simply-transform="escape_html"></span>
+            <div class="cn-step-actions">
+              <button data-simply-command="cnUndoOnly" data-simply-value=":value.id"
+                data-simply-field="reverse" data-simply-transform="attributes"
+                data-simply-attributes="hidden">Undo only this</button>
+              <button data-simply-command="cnReopen" data-simply-value=":value.id"
+                data-simply-field="open" data-simply-transform="attributes"
+                data-simply-attributes="hidden">Reopen</button>
+              <button data-simply-command="cnMark" data-simply-value=":value.id"
+                data-simply-field="mark" data-simply-transform="attributes"
+                data-simply-attributes="hidden">Make revision</button>
+            </div>
+          </div>
+        </li>
+      </template>
+    </ol>
+    <p>Reopen moves you to that step. Your next edit starts there.
+      Other paths stay in History. After undoing one change, check any
+      sentences that depend on it.</p>
+  </dialog>
+  <dialog id="cn-mark" aria-labelledby="cn-mark-title">
+    <h2 id="cn-mark-title" data-simply-field="revisionTitle"
+      data-simply-transform="escape_html"></h2>
+    <p>Keep the whole note at this step, even after compaction.</p>
+    <label for="cn-description">Name or explanation (optional)</label>
+    <textarea class="cn-description" id="cn-description" rows="3" data-simply-edit="description"
+      autofocus></textarea>
+    <div class="cn-step-actions">
+      <button class="cn-primary" data-simply-command="cnKeep">Keep revision</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="cn-compact" aria-labelledby="cn-compact-title">
+    <h2 id="cn-compact-title">Compact history?</h2>
+    <p>Keep these complete notes on this device</p>
+    <strong class="cn-revision" data-simply-field="retained"
+      data-simply-transform="escape_html"></strong>
+    <p data-simply-field="compaction" data-simply-transform="escape_html"></p>
+    <p>This cannot be undone.</p>
+    <div class="cn-step-actions">
+      <button data-simply-command="close" autofocus>Cancel</button>
+      <button class="cn-primary" data-simply-command="cnCompact">Compact now</button>
+    </div>
+  </dialog>
   <dialog id="cn-guide" aria-labelledby="cn-guide-title">
     <h2 id="cn-guide-title">Try a round trip</h2>
     <p>Click or tap in the opening paragraph. Use ↓ to travel through
@@ -87,19 +190,24 @@
       replaces its contents. Enter keeps your edit, Escape cancels it.
       Shift and the arrows select text within an editor.</p>
     <p>The sample code is editable and never runs. This trial saves one
-      local draft in this browser. Use synthetic data. Document-wide
-      selection and undo are separate experiments.</p>
+      local draft and its history, including deleted text and other branches.
+      Use synthetic data.</p>
+    <p>Undo (Ctrl or ⌘ + Z) follows edits across the note. Add Shift to
+      redo. Try editing after undo, then open History to find both paths.
+      Reopen moves to an existing step. Undo then goes to its parent.
+      Make a revision before compacting to keep an earlier note.</p>
     <button data-simply-command="close" autofocus>Close</button>
   </dialog>
   <dialog id="cn-paused" aria-labelledby="cn-paused-title">
     <h2 id="cn-paused-title">Saving paused</h2>
-    <p>Copy your edits before reloading. Reset is unavailable while
-      another version or unavailable storage prevents a safe save.</p>
+    <p>Recent changes and new revisions may only be in memory. Copy your
+      edits before reloading. Reset and compaction are unavailable while
+      saving is paused.</p>
     <button data-simply-command="close" autofocus>Close</button>
   </dialog>
   <dialog id="cn-reset" aria-labelledby="cn-reset-title">
     <h2 id="cn-reset-title">Restore the example?</h2>
-    <p>This replaces your edits to the field note on this device.</p>
+    <p>This removes your edits, branches and saved revisions on this device.</p>
     <button data-simply-command="close" autofocus>Cancel</button>
     <button class="cn-primary" data-simply-command="restore">Restore example</button>
   </dialog>
