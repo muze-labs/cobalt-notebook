@@ -50,7 +50,10 @@ corrections together. On the same day the maintainer
 [accepted bringing divergent work together](evidence/ACC-20261213-8K23W-60.md).
 The field note now supports taking a change, merging tracks, following
 paragraph identities, exchanging copies offline and browsing History
-beside the note. Live collaboration remains open.
+beside the note. The maintainer then
+[accepted private conversations](evidence/ACC-20261213-8K23W-72.md).
+A writer can follow a local discussion from a selected passage to a
+later correction. Sharing notes and live collaboration remain open.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in

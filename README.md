@@ -4,8 +4,7 @@
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
 [local setup](#reconsider-an-edit-across-views).
-[Private conversations](.spiral/cycles/CYC-20261213-8K23W-64.md) are ready
-for review.
+[Accepted private conversations trial](.spiral/evidence/ACC-20261213-8K23W-72.md).
 
 Open **Notes** on a wide screen. Select “east bank” in the unchanged
 opening paragraph, then choose **Add note** in the sidebar. The editor

@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*13 December 2026 · Merge study accepted · Collaboration questions open*
+*13 December 2026 · Private conversations accepted · Shared review open*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -824,8 +824,23 @@ merge or decline without disturbing either writer's independent draft?
 
 #### Can a conversation explain a revision?
 
-[The private trial](../.spiral/cycles/CYC-20261213-8K23W-64.md) is open
-for review. [Try it on the bird count](../README.md#why-did-the-count-change).
+The maintainer [accepted the private trial](../.spiral/evidence/ACC-20261213-8K23W-72.md).
+[Try it on the bird count](../README.md#why-did-the-count-change).
+A writer can follow a question back to its original passage and forward
+to the revision that resolved it. Notes stay local when exchanging copies.
+
+**How much of a discussion fits on screen?** Try a more compact sidebar
+and phone view. Can readers see several notes and replies together
+without losing the passage, resolution status or easy access to actions?
+Try moving repeated dates and revision details behind a disclosure
+while keeping controls easy to tap and reach by keyboard.
+
+**Who wrote each note and reply?** Try a short author name on the same
+line as the message heading, with the full identity and WebID available
+on demand. Can readers distinguish two people with the same name,
+recognise their own replies and tell the reviewer from the author of the
+revision? Check what remains clear offline when profiles are unavailable.
+
 In the [Documents and Margin Notes investigation](notebook-annotations.md),
 rich text travelled between editors in a local test.
 The complete annotations refer to different kinds of targets. Can
