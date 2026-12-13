@@ -189,6 +189,18 @@ paragraphs again. Undo and reload. Check the caret and selection alongside
 the link destination. Can a reader tell what happened to the reference?
 What did Notebook need to know about each editor to make that work?
 
+#### When does an empty paragraph need an identity?
+
+[Open question for a later trial](../.spiral/sources/SRC-20261213-8K23W-59.md).
+Would waiting until the first text or link to assign an identity reduce
+the history worth keeping? Try pressing Enter at the end of A and then
+Backspace. Can A keep its identity and the writer still undo each action
+without recording a new paragraph and a join in the retained history?
+
+Compare a newly inserted blank with an existing, linked paragraph whose
+text the writer deletes. When would delaying or losing an identity make
+it harder to follow the link, undo an edit or merge two copies?
+
 ## Where we are starting
 
 Three observations from the initial investigation help narrow the search.
