@@ -42,8 +42,11 @@ passes direction and preserves horizontal intent across views, including
 shorter lines. The maintainer [accepted document-wide history](evidence/ACC-20261213-8K23W-28.md)
 on 13 December 2026. The field note now supports undo and redo across
 views, selective undo, recoverable branches and retrospective revisions.
-Compaction keeps the current draft and marked versions. Comparing and
-merging versions remain research questions.
+Compaction keeps the current draft and marked versions. The maintainer also
+[accepted version comparison](evidence/ACC-20261213-8K23W-43.md).
+A writer can follow a read-only reference across branches beside the
+editable draft, distinguish the selected step's own edit and undo quick
+corrections together. Merging and collaborative editing remain open.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in

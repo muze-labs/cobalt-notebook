@@ -43,7 +43,7 @@ Toggle **Show differences** to hide or restore the marks. Your choice
 holds when switching references. **Done** or a reload ends comparison.
 The next comparison starts with the marks on. Select any retained step
 again in History. To keep it through compaction choose **Make revision** first.
-[Active comparison study](.spiral/cycles/CYC-20261213-8K23W-29.md)
+[Accepted comparison study](.spiral/cycles/CYC-20261213-8K23W-29.md)
 
 ## Reconsider an edit across views
 

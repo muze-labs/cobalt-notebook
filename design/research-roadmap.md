@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*13 December 2026 · Comparing versions after the accepted history trial*
+*13 December 2026 · Version comparison accepted*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -626,14 +626,17 @@ another branch. Keep comparison separate from reopening and marking a
 revision. If compaction would discard the reference, let the writer see
 that consequence and decide whether to keep it.
 
-**[Active comparison trial](../.spiral/cycles/CYC-20261213-8K23W-29.md),
+**[Accepted comparison trial](../.spiral/cycles/CYC-20261213-8K23W-29.md),
 13 December 2026.** [Try the two versions](../README.md#compare-two-versions-while-writing).
 The reference stays fixed even when the writer reopens another track.
 What does the writer notice with the ordinary views, and what becomes
 clearer when highlighting is on? Check whether seeing one changed cell
 leads the writer to review the sentence about thirteen herons.
 [Browser observations](../.spiral/evidence/EVD-20261213-8K23W-33.md)
-leave that question for human evaluation.
+leave that question for human evaluation. The maintainer found the
+selected step distinctive and [accepted the full cycle](../.spiral/evidence/ACC-20261213-8K23W-43.md).
+The double bar is one way of distinguishing the step from the rest of
+the changes. Other treatments remain possible.
 
 #### Should two tracks meet again?
 
