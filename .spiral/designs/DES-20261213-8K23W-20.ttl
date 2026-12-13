@@ -1,0 +1,54 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:DES-20261213-8K23W-20 a sd:Design ;
+    dcterms:identifier "DES-20261213-8K23W-20" ;
+    sd:repositoryPath ".spiral/designs/DES-20261213-8K23W-20.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-18 ;
+    dcterms:references project:SRC-20261213-8K23W-27 ;
+    dcterms:references project:SRC-20261213-8K23W-26 ;
+    dcterms:references project:SRC-20261213-8K23W-25 ;
+    dcterms:references project:SRC-20261213-8K23W-24 ;
+    dcterms:references project:SRC-20261213-8K23W-19, project:SRC-20261213-8K23W-23 ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261212-N7ZGG-2 ;
+        sd:gitCommit "fbe834adc9bf2b4de093bed4423c2b1d83ab0b10"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:CYC-20261213-8K23W-18 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-19 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-23 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-24 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-25 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-26 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-27 ;
+        sd:gitCommit "5517013506b90c963e0a3ca21eb764f439398666"
+    ] ;
+    sd:status sd:Active .
