@@ -11,6 +11,61 @@
   <style>/* styles */</style>
 </head>
 <body>
+  <section class="cn-compare" aria-label="Compare versions" hidden
+    data-simply-field="comparisonBar" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div class="cn-compare-bar">
+      <div class="cn-panes">
+        <button data-simply-command="cnChooseSide" data-cn-pane="draft"
+          data-simply-field="draftTab" data-simply-transform="attributes"
+          data-simply-attributes="aria-pressed">
+          Editing <span data-simply-field="currentNumber"
+            data-simply-transform="escape_html"></span>
+        </button>
+        <button data-simply-command="cnChooseSide" data-cn-pane="reference"
+          data-simply-field="referenceTab" data-simply-transform="attributes"
+          data-simply-attributes="aria-pressed">
+          Read-only <span data-simply-field="referenceNumber"
+            data-simply-transform="escape_html"></span>
+        </button>
+      </div>
+      <strong class="cn-pane-title">Editing <span data-simply-field="currentNumber"
+        data-simply-transform="escape_html"></span></strong>
+      <div class="cn-compare-actions">
+        <button id="cn-differences" data-simply-command="cnToggleDifferences"
+          data-simply-field="differences" data-simply-transform="attributes"
+          data-simply-attributes="aria-pressed">Show differences</button>
+        <button class="cn-next" data-simply-command="cnNextDifference"
+          data-simply-field="nextDifference" data-simply-transform="attributes"
+          data-simply-attributes="disabled,hidden" hidden>
+          <span data-simply-field="differenceCount"
+            data-simply-transform="escape_html"></span>
+        </button>
+        <button data-simply-command="cnStopComparing">Done</button>
+      </div>
+      <div class="cn-reference-tools">
+        <strong class="cn-pane-title cn-reference-title">Read-only
+          <span data-simply-field="referenceNumber"
+            data-simply-transform="escape_html"></span>
+        </strong>
+        <span class="cn-step-hint">Compare with</span>
+        <div class="cn-reference-steps" role="group" aria-label="Browse read-only steps"
+          data-simply-list="referenceSteps">
+          <template>
+            <button data-simply-command="cnBrowseReference" data-simply-value=":value.id"
+              data-simply-field="attributes" data-simply-transform="attributes"
+              data-simply-attributes="aria-label,title,data-direction,style">
+              <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </div>
+    <div class="cn-step-note" role="status" aria-atomic="true">
+      <strong data-simply-field="stepLabel" data-simply-transform="escape_html"></strong>
+      <span data-simply-field="stepSummary" data-simply-transform="escape_html"></span>
+    </div>
+  </section>
 <div class="cn-scroll">
   <header class="cn-bar">
     <strong>
@@ -27,6 +82,8 @@
       <button data-simply-command="reset">Reset</button>
     </div>
   </header>
+  <div class="cn-spread" data-simply-field="spread" data-simply-transform="attributes"
+    data-simply-attributes="data-cn-side">
   <main>
     <div class="cn-kicker">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"
@@ -35,17 +92,24 @@
       </svg>Field notes <span>/</span> Alder Lake
     </div>
     <h1 id="cn-heading" tabindex="-1">Morning bird count</h1>
-    <div class="cn-prose" id="cn-opening" role="textbox"
-      aria-multiline="true" aria-label="Opening paragraph"></div>
-    <div class="cn-code">
+    <div class="cn-prose" id="cn-opening"
+      data-simply-field="openingMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed"
+      role="textbox" aria-multiline="true" aria-label="Opening paragraph"></div>
+    <div class="cn-code" data-simply-field="codeMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed">
       <span aria-hidden="true">JS</span>
+      <pre class="cn-mirror cobalt-code-note" aria-hidden="true"
+        data-simply-field="codeMirror" data-simply-transform="escape_html"></pre>
       <textarea id="cn-program" rows="3" autocapitalize="off" autocomplete="off"></textarea>
     </div>
     <figure>
       <img tabindex="0" alt="At sunrise, birds cross the lake between two wooded ridges."
         src="data:image/svg+xml;base64,ILLUSTRATION">
       <figcaption class="cn-prose" role="textbox" aria-multiline="true"
-        aria-label="Image caption" id="cn-caption"></figcaption>
+        aria-label="Image caption" id="cn-caption"
+        data-simply-field="captionMark"
+        data-simply-transform="attributes" data-simply-attributes="data-cn-changed"></figcaption>
     </figure>
     <table aria-label="Observations" aria-describedby="cn-instructions">
       <colgroup><col><col><col></colgroup>
@@ -56,21 +120,106 @@
       <tbody data-simply-list="rows">
         <template>
           <tr>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="species"></textarea></td>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="count"></textarea></td>
-            <td><textarea rows="1" readonly tabindex="-1" data-simply-field="place"></textarea></td>
+            <td data-simply-field="speciesMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed">
+              <div class="cn-mirror" aria-hidden="true"
+                data-simply-field="speciesMirror" data-simply-transform="escape_html"></div>
+              <textarea rows="1" readonly tabindex="-1"
+                data-simply-field="species"></textarea>
+            </td>
+            <td data-simply-field="countMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed">
+              <div class="cn-mirror" aria-hidden="true"
+                data-simply-field="countMirror" data-simply-transform="escape_html"></div>
+              <textarea rows="1" readonly tabindex="-1"
+                data-simply-field="count"></textarea>
+            </td>
+            <td data-simply-field="placeMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed">
+              <div class="cn-mirror" aria-hidden="true"
+                data-simply-field="placeMirror" data-simply-transform="escape_html"></div>
+              <textarea rows="1" readonly tabindex="-1"
+                data-simply-field="place"></textarea>
+            </td>
           </tr>
         </template>
       </tbody>
     </table>
-    <div class="cn-prose" id="cn-ending" role="textbox"
-      aria-multiline="true" aria-label="Closing paragraph"></div>
+    <div class="cn-prose" id="cn-ending"
+      data-simply-field="endingMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed"
+      role="textbox" aria-multiline="true" aria-label="Closing paragraph"></div>
   </main>
+  <aside class="cn-reference" aria-label="Read-only reference">
+    <div class="cn-kicker">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"
+        fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3M3.5 7l2 2M20.5 7l-2 2"/>
+      </svg>Field notes <span>/</span> Alder Lake
+    </div>
+    <h2 class="cn-note-title">Morning bird count</h2>
+    <div class="cn-prose" data-simply-field="openingMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
+      <div data-simply-field="referenceOpening"></div>
+    </div>
+    <div class="cn-code" data-simply-field="codeMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
+      <span aria-hidden="true">JS</span>
+      <pre class="cobalt-code-note" data-simply-field="referenceCode"
+        data-simply-transform="escape_html"></pre>
+    </div>
+    <figure>
+      <img alt="At sunrise, birds cross the lake between two wooded ridges."
+        src="data:image/svg+xml;base64,ILLUSTRATION">
+      <figcaption class="cn-prose" data-simply-field="captionMark"
+        data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
+        <div data-simply-field="referenceCaption"></div>
+      </figcaption>
+    </figure>
+    <table aria-label="Reference observations">
+      <colgroup><col><col><col></colgroup>
+      <thead>
+        <tr><th scope="col">Species</th><th scope="col">Count</th>
+          <th scope="col">Location</th></tr>
+      </thead>
+      <tbody data-simply-list="referenceRows">
+        <template>
+          <tr>
+            <td data-simply-field="speciesMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed,data-cn-step">
+              <span data-simply-field="species" data-simply-transform="escape_html"></span>
+            </td>
+            <td data-simply-field="countMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed,data-cn-step">
+              <span data-simply-field="count" data-simply-transform="escape_html"></span>
+            </td>
+            <td data-simply-field="placeMark" data-simply-transform="attributes"
+              data-simply-attributes="data-cn-changed,data-cn-step">
+              <span data-simply-field="place" data-simply-transform="escape_html"></span>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <div class="cn-prose" data-simply-field="endingMark"
+      data-simply-transform="attributes" data-simply-attributes="data-cn-changed,data-cn-step">
+      <div data-simply-field="referenceEnding"></div>
+    </div>
+  </aside>
+  </div>
 </div>
   <footer>
     <div id="cn-instructions">
       <strong data-simply-field="where" data-simply-transform="escape_html"></strong>
       <span data-simply-field="hint" data-simply-transform="escape_html"></span>
+    </div>
+    <div class="cn-difference">
+      <strong data-simply-field="differenceLabel"
+        data-simply-transform="escape_html"></strong>
+      <span data-simply-field="differenceText" data-simply-transform="escape_html"></span>
+    </div>
+    <div class="cn-reading">
+      <strong>Read-only</strong><span>Undo and Redo change the draft</span>
     </div>
     <span class="cn-sr" role="status" data-simply-field="mode"
       data-simply-transform="escape_html"></span>
@@ -117,7 +266,7 @@
       <template>
         <li class="cn-step" data-simply-field="style"
           data-simply-transform="attributes"
-          data-simply-attributes="aria-current,data-kind,data-track,data-tip,data-end,style">
+          data-simply-attributes="aria-current,data-kind,data-track,data-tip,data-end,data-reference,style">
           <span class="cn-line" aria-hidden="true"></span>
           <button class="cn-branch" data-simply-value=":value.id"
             data-simply-command="cnBranch" data-simply-field="toggle"
@@ -142,6 +291,9 @@
               <button data-simply-command="cnReopen" data-simply-value=":value.id"
                 data-simply-field="open" data-simply-transform="attributes"
                 data-simply-attributes="hidden">Reopen</button>
+              <button data-simply-command="cnCompare" data-simply-value=":value.id"
+                data-simply-field="compare" data-simply-transform="attributes"
+                data-simply-attributes="hidden">Compare</button>
               <button data-simply-command="cnMark" data-simply-value=":value.id"
                 data-simply-field="mark" data-simply-transform="attributes"
                 data-simply-attributes="hidden">Make revision</button>
@@ -150,9 +302,9 @@
         </li>
       </template>
     </ol>
-    <p>Reopen moves you to that step. Your next edit starts there.
-      Other paths stay in History. After undoing one change, check any
-      sentences that depend on it.</p>
+    <p>Compare keeps a step in view while you edit. Reopen moves you to
+      that step. Your next edit starts there. Other paths stay in History.
+      After undoing one change, check sentences that depend on it.</p>
   </dialog>
   <dialog id="cn-mark" aria-labelledby="cn-mark-title">
     <h2 id="cn-mark-title" data-simply-field="revisionTitle"
@@ -172,6 +324,8 @@
     <strong class="cn-revision" data-simply-field="retained"
       data-simply-transform="escape_html"></strong>
     <p data-simply-field="compaction" data-simply-transform="escape_html"></p>
+    <p class="cn-warning" data-simply-field="comparisonWarning"
+      data-simply-transform="escape_html"></p>
     <p>This cannot be undone.</p>
     <div class="cn-step-actions">
       <button data-simply-command="close" autofocus>Cancel</button>
@@ -193,9 +347,21 @@
       local draft and its history, including deleted text and other branches.
       Use synthetic data.</p>
     <p>Undo (Ctrl or ⌘ + Z) follows edits across the note. Add Shift to
-      redo. Try editing after undo, then open History to find both paths.
+      redo. Typing and quick corrections stay together until you move
+      the caret or pause for three seconds. Try editing after undo,
+      then open History to find both paths.
       Reopen moves to an existing step. Undo then goes to its parent.
       Make a revision before compacting to keep an earlier note.</p>
+    <p>Compare keeps a read-only step beside your draft. On narrow screens
+      switch between Editing and Read-only. Each comparison starts with
+      changed parts and words highlighted. Toggle Show differences to hide
+      or restore the marks. Next diff visits each changed part.
+      The arrows move the read-only version one step. At a fork choose
+      a path by its number and track colour. Done or reload ends comparison.</p>
+    <p>The violet double bar shows what the read-only step changed
+      from its parent, even if it matches the draft. The strip above
+      the note shows a short before and after. A starting note has
+      no parent to compare with.</p>
     <button data-simply-command="close" autofocus>Close</button>
   </dialog>
   <dialog id="cn-paused" aria-labelledby="cn-paused-title">

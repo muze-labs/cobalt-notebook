@@ -16,8 +16,11 @@ async function bundle(source, name) {
   const illustration = name === 'navigation'
     ? (await readFile('src/navigation/alder-lake.svg')).toString('base64')
     : '';
+  const notice = name === 'navigation'
+    ? await readFile('node_modules/diff/LICENSE', 'utf8') : '';
   const html = (await readFile(source + '.html', 'utf8'))
-    .replace('ILLUSTRATION', illustration)
+    .replaceAll('ILLUSTRATION', illustration)
+    .replace('</head>', () => notice ? '<!-- diff\n' + notice + '-->\n</head>' : '</head>')
     .replace('/* styles */', () => css)
     .replace('/* script */', () => script);
   await writeFile('dist/' + name + '.html', html);

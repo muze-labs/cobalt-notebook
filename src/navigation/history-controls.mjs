@@ -39,7 +39,7 @@ function summary(previous, value) {
   return excerpt(before) + ' → ' + excerpt(after);
 }
 
-function historyList(timeline, folded) {
+function historyList(timeline, folded, reference) {
   const { path, reversible } = timeline.choices();
   const { entries, current, redo } = timeline.data;
 
@@ -66,6 +66,10 @@ function historyList(timeline, folded) {
     if (parent && id === branch && !path.has(id)) {
       detail = 'First step · #' + id;
     }
+    const compared = id === reference;
+    if (compared) {
+      detail += ' · Reference';
+    }
     let change = '';
     if (part) {
       change = summary(timeline.valueAt(parent, part), step.value);
@@ -76,14 +80,19 @@ function historyList(timeline, folded) {
       revision: revision ? 'Revision · ' + revision : '',
       detail,
       reason: blocked ? 'A later edit or restore affects this part.' : '',
-      style: { 'aria-current': here ? 'step' : null },
+      style: {
+        'aria-current': here ? 'step' : null,
+        'data-reference': compared ? '' : null
+      },
+      compare: { hidden: compared ? '' : null },
       open: { hidden: here ? '' : null },
       reverse: { hidden: reversible.has(id) ? null : '' },
       mark: { hidden: revision ? '' : null }
     };
   }
   const list = model({ data: entries, options: { folded } });
-  list.addEffect(input => effect(() => branchMap(raw(input.current), path, redo)));
+  list.addEffect(input => effect(() =>
+    branchMap(raw(input.current), path, redo, reference)));
   const count = list.view.current.count;
   list.addEffect(input => effect(() => {
     const closed = new Set(list.state.options.folded);
@@ -118,6 +127,7 @@ export const historyControls = {
   actions: {
     cnRefresh() {
       const timeline = this.note.timeline;
+      this.actions.cnDifferences();
       this.data.undoState = {
         disabled: timeline.current().parent === null ? '' : null
       };
@@ -128,7 +138,7 @@ export const historyControls = {
       const previous = this.note.branchList;
       const folded = previous && !reset ? [...previous.state.options.folded] : [];
       previous?.destroy();
-      const { list, count } = historyList(timeline, folded);
+      const { list, count } = historyList(timeline, folded, this.note.comparison?.id);
       this.note.branchList = list;
       this.data.historyRows = list.view.current;
       this.data.branchSummary = count === 1 ? '1 branch' : count + ' branches';
@@ -138,7 +148,7 @@ export const historyControls = {
       const hasSteps = timeline.data.entries.some(step => step.parent !== null);
       this.data.compactState = { disabled: hasSteps ? null : '' };
     },
-    cnTravel(operation, id) {
+    async cnTravel(operation, id) {
       if (this.note.composing) {
         return;
       }
@@ -149,6 +159,11 @@ export const historyControls = {
       }
       this.container.querySelector('#cn-history').close();
       const offset = operation === 'undo' ? step.caret?.before : step.caret?.after;
+      if (this.note.comparison?.side === 'reference') {
+        this.actions.cnSide('draft');
+        // Restore visibility before an editor tries to place its caret.
+        await this.binding.whenIdle();
+      }
       this.note.apply(timeline.stateAt(), step.part, offset);
       this.note.save();
       const labels = {
@@ -208,6 +223,7 @@ export const historyControls = {
       await this.binding.whenIdle();
       const timeline = this.note.timeline;
       timeline.mark(this.note.marking, this.data.description);
+      this.actions.cnReferenceSteps();
       const saved = this.note.save();
       this.actions.cnList();
       button.closest('dialog').close();
@@ -228,6 +244,10 @@ export const historyControls = {
         const here = entry.id === timeline.data.current ? ' (current)' : '';
         return '#' + entry.id + ' ' + (entry.revision || 'Draft') + here;
       }).join(' · ');
+      const reference = this.note.comparison?.id;
+      this.data.comparisonWarning = reference && !kept.some(step => step.id === reference)
+        ? 'Reference #' + reference + ' will be removed. Cancel and make it ' +
+          'a revision to keep it.' : '';
       const lost = timeline.data.entries.length - kept.length;
       const states = lost === 1 ? 'state' : 'states';
       this.data.compaction = lost + ' unmarked ' + states + ' will be removed. ' +
@@ -240,6 +260,16 @@ export const historyControls = {
       if (!this.note.replace(this.note.draft, compacted)) {
         this.container.querySelector('#cn-paused').showModal();
         return;
+      }
+      const reference = this.note.comparison?.id;
+      if (reference) {
+        if (compacted.entries.some(step => step.id === reference)) {
+          // A retained revision is now a root without its previous edit.
+          this.actions.cnCompareStep(reference, this.note.comparison.side);
+        }
+        else {
+          this.actions.cnEndComparison();
+        }
       }
       this.actions.cnList(true);
       this.container.querySelector('#cn-history-title').focus();

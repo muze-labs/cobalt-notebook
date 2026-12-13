@@ -1,0 +1,66 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261213-8K23W-32 a sd:Implementation ;
+    dcterms:identifier "IMP-20261213-8K23W-32" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261213-8K23W-32.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-29 ;
+    dcterms:references project:DES-20261213-8K23W-31, project:SRC-20261213-8K23W-30 ;
+    sd:implementationLocation "src/navigation/comparison.mjs",
+        "src/navigation/inline-changes.mjs", "package.json", "package-lock.json",
+        "src/navigation/history-controls.mjs", "src/navigation/branches.mjs",
+        "src/navigation/field-note.mjs", "src/navigation/navigation.mjs",
+        "src/navigation/navigation.html", "src/navigation/navigation.css", "build.mjs" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261213-8K23W-21 ;
+        sd:gitCommit "369bde81808484f64f17ddef329d567198d7805a"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-28 ;
+        sd:gitCommit "369bde81808484f64f17ddef329d567198d7805a"
+    ] ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261213-8K23W-31 ;
+        sd:gitCommit "c69a231c7926f5d6fd0f160990d6f34070d3ad1e"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-30 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-34 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-35 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-37 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-38 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-40 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-42 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:status sd:Active .
