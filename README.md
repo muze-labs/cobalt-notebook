@@ -1,5 +1,92 @@
 # Cobalt Notebook
 
+## Can I share just one correction?
+
+[Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
+[local setup](#reconsider-an-edit-across-views). The
+[shared review trial](.spiral/cycles/CYC-20261213-8K23W-73.md) uses two
+simulated writers in one browser. Try a fresh browser profile with
+sample data. The names and WebIDs are unverified. Anyone with access
+to the profile can read both writers' drafts and all messages.
+
+1. As Ada, change the Grey heron count to **13**. Choose **Share · Ada**,
+   then **Share #2 with Ben…**. Inspect the snapshot. **Share snapshot**
+   sends just this state, including attribution. Use **Switch to Ben**.
+2. In the inbox, **Continue in my copy**. Before editing, select the
+   count of 13 and add a note asking “Did one heron fly back?” Save
+   the note and close Notes. Change the Mallard count to **777** as a
+   private experiment. Change the Grey heron count to **12**.
+3. Choose **Share · Ben**. Under **Offer to Ada**, choose **With change…**
+   on the question. Check **Inspect exact data** for 777. The offer
+   includes the whole chosen cell and the question as plain text.
+   **Question only…** omits the change. To offer a change without
+   a saved question, choose the part below the optional message field.
+   If your question is on B1 but only B2 changed, choose **Offer Cell B2…**
+   and **Use a saved note** to copy just the question text onto B2.
+   To keep the question on B1, send it separately with **Question only…**.
+4. **Send offer** and **Switch to Ada**. Choose **Review & compare**.
+   On a phone, close Notes to see the comparison. Look for Ben's 12
+   and check that Ada's draft still says 13. Choose **Bring in…**
+   and **Merge tracks**, then **Done**. Open Notes and resolve at the
+   new step. With **Show resolved notes** on, follow the original,
+   proposed and resolved versions. History credits Ben and Ada separately.
+5. Replies and resolutions stay local until you share them. Return to
+   **Share · Ada** and find Ben’s question in the inbox. Choose **Share
+   resolution…** or **Share reply or resolution…**. Select a saved reply
+   to edit its text, or write a new message. Check the resolution and
+   the value independently. The value follows the selected step. Inspect
+   the exact data, send and switch to Ben. His copy still has 777.
+6. As Ben, try **Start separate work…**. Inspect the new notebook ID,
+   founder and source. **My notebooks** lets you return to either
+   version. A separate work keeps the history and paragraph identities.
+   Private discussions stay with the earlier copy.
+
+To try a conflict, change Ada's count to 14 before reviewing Ben's
+offer. To test disclosure, change two paragraphs in one prose section.
+Offering that section includes both paragraphs. A selected quote
+narrows the question, while an offer sends a whole section, code block
+or cell. **Exchange copies** in History still shares all retained steps.
+
+The active writer and last open notebook per writer are local to the tab.
+Saved drafts and inbox items survive reopening the page. A new tab
+starts with Ada's original field notebook. To repeat the trial, choose
+**Reset → Reset everything**. This clears both writers' notebooks,
+copies, history, notes, messages and the resolved notes setting for
+this demo in this browser. You start again as Ada. Downloaded files
+and the separate calculation study are unaffected.
+
+For offline use open the built navigation HTML file in Chrome.
+Switching roles and resetting reload the document, so a hosted page
+needs its server.
+
+## Can I update my working copy and keep editing?
+
+1. Follow the first two steps above. Leave Ben’s private Mallard count
+   at **777**. In **Share · Ben**, switch to Ada.
+2. As Ada, change the third count to **33**. To try a conflict, also
+   change the Grey heron count to **16**. Use **Share · Ada** to share
+   this new snapshot with Ben. Switch back to Ben.
+3. In Ben’s working copy, **Updates from Ada** jumps to the inbox.
+   **Review update** adds the snapshot to History and opens Compare.
+   The draft stays put. **Done** lets you leave without applying anything.
+4. Choose **Bring in…**. Where both writers changed the heron count,
+   choose **Keep draft** for Ben’s 12 or **Use reference** for Ada’s 16.
+   Select **Update my copy**, then **Done**. Check for 777 and 33. Edit
+   another count, reload and look in History. Ben is still in the same
+   copy. Undoing the update returns to his earlier draft.
+
+The original writer chooses which snapshots to send. Updates identify
+earlier snapshots shared on the same path. Unshared steps and messages
+stay private. A missing shared base, a different branch without that
+base or **Start separate work** can prevent an update. A downloaded
+full copy can still be reviewed through **History → Exchange copies…**.
+
+For a single edit, try **Take this change → Apply change** in the
+review. History draws a dashed line in the source colour. Select
+**Took change from #…** to find that step, even inside a folded branch.
+**Taken into #…** takes you back. A solid connector records a merge.
+Neither action changes the other writer’s copy.
+
 ## Why did the count change?
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the

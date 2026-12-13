@@ -1,3 +1,5 @@
+import { connectSharing, sharing } from './sharing.mjs';
+import { activeWriter, demoRecords, resetDemo } from './local-writers.mjs';
 import { readThreads } from './discussions.mjs';
 import { conversations, connectNotes } from './conversations.mjs';
 import { exchange } from './exchange.mjs';
@@ -13,7 +15,7 @@ import { comparison } from './comparison.mjs';
 import { connectHistory, historyControls } from './history-controls.mjs';
 import { sameValue } from './history.mjs';
 
-const key = 'cobalt-notebook.navigation.1';
+const { writer, slot, key, inbox } = activeWriter();
 const page = document.body;
 const find = selector => page.querySelector(selector);
 let lastSaved;
@@ -21,8 +23,9 @@ function load() {
   try {
     lastSaved = localStorage.getItem(key);
     const saved = lastSaved === null ? example() : JSON.parse(lastSaved);
-    const { privateNotes, ...document } = saved;
-    const loaded = readNote(document);
+    const { privateNotes, received, ...document } = saved;
+    const loaded = readNote(document, writer, lastSaved === null);
+    loaded.received = received;
     try {
       loaded.threads = readThreads(privateNotes, loaded.timeline.data.notebook);
     }
@@ -36,7 +39,7 @@ function load() {
   }
 }
 
-const note = { threads: [], ...load(), save, replace, apply, composing: false };
+const note = { writer, slot, threads: [], ...load(), save, replace, apply, composing: false };
 const { draft } = note;
 const editors = new Map();
 let table;
@@ -51,6 +54,9 @@ function save(data = note.timeline.data, document = draft, threads = note.thread
       // Only the local envelope contains private discussions. Copy exchange
       // serializes the timeline alone. Reset starts a fresh notebook.
       const local = { ...document, history: data };
+      if (data.notebook === note.timeline.data.notebook && note.received) {
+        local.received = note.received;
+      }
       if (threads.length && data.notebook === note.timeline.data.notebook) {
         local.privateNotes = { notebook: data.notebook, threads };
       }
@@ -71,12 +77,13 @@ function save(data = note.timeline.data, document = draft, threads = note.thread
   return !note.warning;
 }
 
-function replace(document, history) {
-  const candidate = readNote({ ...document, history });
-  if (candidate.warning || !save(candidate.timeline.data, document)) {
+function replace(document, history, threads = note.threads) {
+  const candidate = readNote({ ...document, history }, writer, !history);
+  if (candidate.warning || !save(candidate.timeline.data, document, threads)) {
     return false;
   }
   note.timeline = candidate.timeline;
+  note.threads = threads;
   notebook.actions.cnRefresh();
   return true;
 }
@@ -86,11 +93,11 @@ const notebook = app({
   note,
   components: {
     cnHistory: historyControls, cnComparison: comparison, cnReview: review,
-    cnExchange: exchange, cnConversations: conversations
+    cnSharing: sharing, cnExchange: exchange, cnConversations: conversations
   },
   data: {
     rows: structuredClone(draft.rows), storage: note.warning ? 'Saving paused' : 'Local draft',
-    historyWarning: note.warning || '',
+    resetSummary: '', resetError: '', historyWarning: note.warning || '',
     where: 'Try the arrow keys', hint: 'Start in the opening paragraph', mode: ''
   },
   commands: {
@@ -98,18 +105,40 @@ const notebook = app({
       find('#cn-guide').showModal();
     },
     reset() {
-      find(note.warning ? '#cn-paused' : '#cn-reset').showModal();
+      if (note.warning) {
+        find('#cn-paused').showModal();
+        return;
+      }
+      try {
+        const { records, books, messages } = demoRecords();
+        note.resetRecords = records;
+        this.data.resetError = '';
+        this.data.resetSummary = books + ' saved notebook' + (books === 1 ? '' : 's') +
+          ' · ' + messages + ' message' + (messages === 1 ? '' : 's');
+        const dialog = find('#cn-reset');
+        dialog.addEventListener('close', () => {
+          note.resetRecords = null;
+        }, { once: true });
+        dialog.showModal();
+      }
+      catch {
+        find('#cn-paused').showModal();
+      }
     },
     close(button) {
       button.closest('dialog').close();
     },
-    restore(button) {
-      button.closest('dialog').close();
-      if (replace(example())) {
+    restore() {
+      try {
+        if (note.warning || localStorage.getItem(key) !== lastSaved ||
+            !resetDemo(note.resetRecords)) {
+          this.data.resetError = 'The demo changed elsewhere. Reload before resetting.';
+          return;
+        }
         location.reload();
       }
-      else {
-        find('#cn-paused').showModal();
+      catch {
+        this.data.resetError = 'Reset could not finish. Check browser storage and reload.';
       }
     }
   }
@@ -178,6 +207,7 @@ function writing(part) {
 }
 
 async function start() {
+  connectSharing(notebook);
   connectHistory(notebook);
   notebook.actions.cnRefresh();
   await notebook.binding.whenIdle();
@@ -197,6 +227,9 @@ async function start() {
     table, writing('ending')
   ]);
   connectNotes(notebook, editors);
+  if (inbox) {
+    notebook.commands.call('cnShare');
+  }
   main.addEventListener('compositionstart', () => {
     note.composing = true;
   }, true);

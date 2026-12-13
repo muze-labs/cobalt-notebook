@@ -1,10 +1,13 @@
+import { validAuthor } from './authors.mjs';
+
 // Each editor supplies independent, serializable parts. Edits replace one
 // part. Roots and older saved restoration steps hold complete documents.
-export function beginHistory(document) {
+export function beginHistory(document, founder) {
   return {
-    notebook: crypto.randomUUID(),
+    notebook: crypto.randomUUID(), ...(founder && { founder }),
     entries: [{
-      id: 1, uid: crypto.randomUUID(), parent: null, document: structuredClone(document)
+      id: 1, uid: crypto.randomUUID(), parent: null,
+      ...(founder && { author: founder }), document: structuredClone(document)
     }],
     current: 1,
     redo: []
@@ -26,7 +29,7 @@ export function sameValue(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-export function documentHistory(data, validPart) {
+export function documentHistory(data, validPart, writer) {
   const entries = new Map();
   requireHistory(Array.isArray(data.entries));
   // Older device histories predate file exchange. Allocate identities in
@@ -35,13 +38,18 @@ export function documentHistory(data, validPart) {
   if (legacy) {
     data.notebook = crypto.randomUUID();
   }
-  requireHistory(validId(data.notebook));
+  requireHistory(validId(data.notebook) && validAuthor(data.founder));
+  if (data.source !== undefined) {
+    requireHistory(validId(data.source.notebook) && validId(data.source.step) &&
+      data.source.notebook !== data.notebook && validAuthor(data.source.founder));
+  }
   const known = new Set();
   let previous = 0;
   for (const entry of data.entries) {
     const { id, parent, part, value, document, revision } = entry;
     requireHistory(Number.isSafeInteger(id) && id > previous && id < Number.MAX_SAFE_INTEGER);
     requireHistory(parent === null || (parent < id && entries.has(parent)));
+    requireHistory(validAuthor(entry.author) && validAuthor(entry.markedBy));
     requireHistory(revision === undefined || typeof revision === 'string');
     if (document) {
       requireHistory(!part && validPart(null, document));
@@ -58,6 +66,10 @@ export function documentHistory(data, validPart) {
       if (entry[link] !== undefined) {
         requireHistory(parent && entries.has(entry[link]));
       }
+    }
+    if (entry.snapshot !== undefined) {
+      requireHistory(entry.snapshot === true && document && parent &&
+        !entry.merged && !entry.taken && !entry.reopened && !entry.reversed);
     }
     requireHistory(!entry.merged || (document && !entry.taken));
     requireHistory(entry.names === undefined || (revision && Array.isArray(entry.names) &&
@@ -107,6 +119,9 @@ export function documentHistory(data, validPart) {
     finish();
     const id = data.entries.at(-1).id + 1;
     const entry = { id, uid: crypto.randomUUID(), parent: data.current, ...change };
+    if (writer) {
+      entry.author = writer;
+    }
     data.entries.push(entry);
     entries.set(id, entry);
     data.current = id;
@@ -227,20 +242,27 @@ export function documentHistory(data, validPart) {
 
   function mark(id, description) {
     finish();
-    entries.get(id).revision = description.trim() || 'Revision #' + id;
+    const step = entries.get(id);
+    step.revision = description.trim() || 'Revision #' + id;
+    if (writer) {
+      step.markedBy = writer;
+    }
   }
 
   // Build a separate candidate so a failed save cannot erase history.
   function compact(retain = new Set()) {
     const kept = [];
-    for (const { id, uid, revision, names } of data.entries) {
+    for (const { id, uid, revision, names, author, markedBy } of data.entries) {
       if (revision || id === data.current || retain.has(uid)) {
-        kept.push({ id, uid, revision, names, parent: null, document: stateAt(id) });
+        kept.push({
+          id, uid, revision, names, author, markedBy,
+          parent: null, document: stateAt(id)
+        });
       }
     }
-    return { notebook: data.notebook, entries: kept, current: data.current, redo: [] };
+    return { ...data, entries: kept, current: data.current, redo: [] };
   }
 
-  return { data, current, append, stateAt, valueAt, record, finish, undo, redo, choices,
+  return { data, writer, current, append, stateAt, valueAt, record, finish, undo, redo, choices,
     undoOnly, reopen, mark, compact };
 }

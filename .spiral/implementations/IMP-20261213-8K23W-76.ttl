@@ -1,0 +1,51 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261213-8K23W-76 a sd:Implementation ;
+    dcterms:identifier "IMP-20261213-8K23W-76" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261213-8K23W-76.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-73 ;
+    dcterms:references project:SRC-20261213-8K23W-74, project:DES-20261213-8K23W-75 ;
+    dcterms:references project:SRC-20261213-8K23W-78 ;
+    dcterms:references project:SRC-20261213-8K23W-79 ;
+    dcterms:references project:SRC-20261213-8K23W-81 ;
+    dcterms:references project:SRC-20261213-8K23W-83 ;
+    dcterms:references project:SRC-20261213-8K23W-84 ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261213-8K23W-67 ;
+        sd:gitCommit "c3338a964e89b73ef1fa05e035cb910c67ac95c1"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-72 ;
+        sd:gitCommit "c3338a964e89b73ef1fa05e035cb910c67ac95c1"
+    ] ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:implementationLocation "package.json",
+        "src/navigation/authors.mjs",
+        "src/navigation/branches.mjs",
+        "src/navigation/comparison.mjs",
+        "src/navigation/contributions.mjs",
+        "src/navigation/conversations.mjs",
+        "src/navigation/copies.mjs",
+        "src/navigation/discussions.mjs",
+        "src/navigation/field-note.mjs",
+        "src/navigation/history-controls.mjs",
+        "src/navigation/history.mjs",
+        "src/navigation/local-writers.mjs",
+        "src/navigation/navigation.css",
+        "src/navigation/navigation.html",
+        "src/navigation/navigation.mjs",
+        "src/navigation/reconcile.mjs",
+        "src/navigation/review.mjs",
+        "src/navigation/sharing.mjs",
+        "test/branches.test.mjs",
+        "test/comparison-browser.mjs",
+        "test/contributions.test.mjs",
+        "test/history-browser.mjs",
+        "test/merge-browser.mjs",
+        "test/navigation-browser.mjs",
+        "test/sharing-browser.mjs" ;
+    sd:status sd:Active .

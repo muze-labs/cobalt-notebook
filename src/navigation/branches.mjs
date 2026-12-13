@@ -186,18 +186,19 @@ export function branchRows(map, folded, describe) {
     // After compaction, any retained root can acquire later edits.
     line(node, []);
   }
-  connectMerges(rows, map.nodes);
+  connectSteps(rows, map.nodes);
   return rows;
 }
 
 // A folded header stands in for every step hidden inside that branch.
 // Use row positions, since reopening a branch can reverse the order of
-// the two ends of a merge on screen.
-function connectMerges(rows, nodes) {
+// the two ends of a link on screen.
+function connectSteps(rows, nodes) {
   const positions = new Map();
   for (const [index, row] of rows.entries()) {
     positions.set(row.id, index);
     row.joins = [];
+    row.transfers = [];
     // Only the ancestor tracks occupy an expanded heading.
     const expanded = row.toggle?.['aria-expanded'] === 'true';
     row.outer = expanded ? row.level - 1 : row.level;
@@ -210,31 +211,58 @@ function connectMerges(rows, nodes) {
     return positions.get(id);
   }
 
+  // Give solid merges first choice of lanes, including when a writer
+  // takes an edit first and later merges that same track.
   let lanes = 0;
+  const merges = [];
+  const takes = [];
   for (const { step } of nodes.values()) {
-    if (!step.merged) {
-      continue;
+    if (step.merged) {
+      merges.push(step);
     }
-    const source = position(step.merged);
+    else if (step.taken) {
+      takes.push(step);
+    }
+  }
+  for (const step of [...merges, ...takes]) {
+    const id = step.merged ?? step.taken;
+    const source = position(id);
     const target = position(step.id);
-    const from = rows[source];
-    const to = rows[target];
     if (source === target) {
       continue;
     }
-    if (from.toggle) {
-      from.origin += ' · #' + step.merged + ' merged into #' + step.id;
+    const from = rows[source];
+    const to = rows[target];
+    const colour = nodes.get(id).colour;
+    if (step.taken) {
+      if (from.toggle) {
+        from.origin += ' · #' + id + ' taken into #' + step.id;
+      }
+      else {
+        from.transfers.push(transfer(id, step.id, 'Taken into #', colour));
+      }
+      if (to.toggle) {
+        to.origin += ' · #' + step.id + ' took change from #' + id;
+      }
+      else {
+        to.transfers.push(transfer(step.id, id, 'Took change from #', colour));
+      }
     }
     else {
-      from.detail += ' · Merged into #' + step.id;
+      if (from.toggle) {
+        from.origin += ' · #' + id + ' merged into #' + step.id;
+      }
+      else {
+        from.detail += ' · Merged into #' + step.id;
+      }
+      if (to.toggle) {
+        to.origin += ' · #' + step.id + ' merged #' + id;
+      }
     }
-    if (to.toggle) {
-      to.origin += ' · #' + step.id + ' merged #' + step.merged;
-    }
-    const colour = nodes.get(step.merged).colour;
     const top = Math.min(source, target);
     const bottom = Math.max(source, target);
-    const lane = routeMerge(rows, top, bottom, colour);
+    const kind = step.taken ? 'take' : 'merge';
+    const lane = routeLink(rows, top, bottom, colour, kind);
     lanes = Math.max(lanes, lane);
   }
   for (const row of rows) {
@@ -246,9 +274,16 @@ function connectMerges(rows, nodes) {
   }
 }
 
-// A merge may run straight to a tip. At an earlier step the track
-// continues above its circle, so the merge needs its own lane.
-function routeMerge(rows, top, bottom, colour) {
+function transfer(from, id, label, colour) {
+  return {
+    id, label: label + id,
+    link: { 'data-cn-from': from, 'data-cn-to': id, style: '--cn-incoming:' + colour }
+  };
+}
+
+// A link may run straight to a tip. At an earlier step the track
+// continues above its circle, so the link needs its own lane.
+function routeLink(rows, top, bottom, colour, kind) {
   const last = rows[bottom];
   const extend = last.style['data-tip'] === '' && !last.joins.length;
   let lane = extend ? last.level : last.outer + 1;
@@ -261,7 +296,7 @@ function routeMerge(rows, top, bottom, colour) {
     const end = i === top ? 'top' : i === bottom ? 'bottom' : 'through';
     row.joins.push({
       line: {
-        'data-bend': end,
+        'data-bend': end, 'data-link': kind,
         style: '--cn-lane:' + lane + ';--cn-incoming:' + colour
       }
     });

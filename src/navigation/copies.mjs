@@ -35,12 +35,15 @@ function checkValue(part, value) {
   }
 }
 
-function checkedHistory(data) {
-  keys(data, ['notebook', 'entries', 'current', 'redo']);
+export function checkedHistory(data, writer) {
+  keys(data, ['notebook', 'entries', 'current', 'redo', 'founder', 'source']);
+  if (data.source !== undefined) {
+    keys(data.source, ['notebook', 'step', 'founder']);
+  }
   check(validId(data.notebook) && Array.isArray(data.entries));
   for (const entry of data.entries) {
     keys(entry, ['id', 'uid', ...links, 'revision', 'names', 'caret',
-      'document', 'part', 'value']);
+      'document', 'part', 'value', 'author', 'markedBy', 'snapshot']);
     check(validId(entry.uid));
     if (entry.caret !== undefined) {
       keys(entry.caret, ['before', 'after']);
@@ -57,7 +60,7 @@ function checkedHistory(data) {
       checkValue(entry.part, entry.value);
     }
   }
-  return documentHistory(data, validPart);
+  return documentHistory(data, validPart, writer);
 }
 
 export function writeCopy(timeline) {
@@ -89,6 +92,9 @@ function preserveNames(local, incoming) {
     incoming.revision, ...(incoming.names ?? [])].filter(Boolean));
   if (names.size) {
     const [first, ...others] = names;
+    if (!local.revision && incoming.markedBy) {
+      local.markedBy = incoming.markedBy;
+    }
     local.revision = first;
     if (others.length) {
       local.names = others;
@@ -123,8 +129,10 @@ export function receive(timeline, text) {
     }
     const known = byId.get(entry.uid);
     if (known) {
-      // A compacted root can prove its value but has lost its links.
-      if (known.parent === null || copy.parent === null) {
+      check(known.author === entry.author);
+      // A snapshot can skip private steps and a compacted root has
+      // lost its links. Both still have to prove the complete state.
+      if (known.parent === null || copy.parent === null || known.snapshot || copy.snapshot) {
         check(sameValue(timeline.stateAt(known.id), incoming.stateAt(entry.id)));
       }
       else {
@@ -142,6 +150,6 @@ export function receive(timeline, text) {
       added++;
     }
   }
-  return { timeline: documentHistory(local, validPart), added,
+  return { timeline: documentHistory(local, validPart, timeline.writer), added,
     reference: numbers.get(incoming.data.current) };
 }

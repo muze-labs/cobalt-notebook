@@ -88,7 +88,8 @@ export function stepChange(timeline, id) {
       changes.push(partChange(id, part, before[part], value));
     }
   }
-  const label = 'Step #' + id + ' · ' + (entry.merged ? 'Merge' : 'Restored note');
+  const action = entry.snapshot ? 'Shared update' : entry.merged ? 'Merge' : 'Restored note';
+  const label = 'Step #' + id + ' · ' + action;
   if (changes.length === 1) {
     return changes[0];
   }

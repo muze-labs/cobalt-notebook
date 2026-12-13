@@ -778,6 +778,16 @@ Record interruptions, duplicated work, missed corrections and time
 spent reviewing conflicts. Can people explain whose work changed and
 why, even when they choose to keep different results?
 
+The [offline two-writer trial](../.spiral/cycles/CYC-20261213-8K23W-73.md)
+is [ready to try](../README.md#can-i-share-just-one-correction).
+Can Ben predict what leaves his copy, especially when two edits
+belong to one prose section? Can Ada distinguish Ben's proposed
+revision from her own decision about it? Does Ben know that closing a
+discussion and sending a response are separate actions? The
+[Workbench investigation](../.spiral/designs/DES-20261213-8K23W-75.md#workbench-integration)
+identifies a future delivery path. Authentication, real storage
+boundaries and independent review remain open.
+
 #### Whose work am I continuing?
 
 [Maintainer proposal, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-70.md).
@@ -815,12 +825,41 @@ history. Try sending a reference to a deliberately shared copy. Can
 the recipient review one note without gaining access to the private
 layer, or one correction without reading abandoned drafts?
 
-Investigate Workbench's [existing inbox client](https://github.com/muze-labs/solid-workbench/blob/62cf90c/packages/solid-app-data/README.md#L83-L84)
-before choosing a delivery mechanism. Try an unavailable inbox, a
-recipient who cannot read the linked revision, an interrupted send and
-a duplicate offer. Can the sender distinguish local save, Pod save,
-delivery and acceptance? Can the recipient compare, take one edit,
-merge or decline without disturbing either writer's independent draft?
+#### How should a Solid inbox work across devices?
+
+[The shared review trial](../.spiral/sources/SRC-20261213-8K23W-82.md)
+raises a practical question. If Ada opens Ben's question on her phone,
+what must happen before she can safely remove the notification and
+still answer it on her laptop?
+
+Try two test Pods and two devices for Ada. Start with
+[Workbench's inbox client](https://github.com/muze-labs/solid-workbench/blob/62cf90c/packages/solid-app-data/README.md#L83-L84)
+and check the applicable protocols and permissions on each Pod.
+Follow one question, an offered revision and a reply through the trial.
+
+1. **Write.** Discover Ada's inbox. Send a reference to the shared item
+   and check what Ada can actually read. Try a missing inbox, refused
+   access and a lost response after delivery. Can Ben retry without
+   duplicating the offer or exposing private notes? Can he distinguish
+   saving locally, saving to his Pod, delivery and Ada's acceptance?
+2. **Read.** Take the laptop offline. On the phone, discover new items,
+   check the sender's claimed identity and open the exact revision.
+   Try duplicates, out-of-order replies and a link Ada cannot read.
+   Where should read status and the discussion live? Reconnect the laptop.
+   Can Ada review, take one edit, merge or decline exactly once while
+   both independent drafts remain intact?
+3. **Clean up.** Compare keeping notifications, explicit archiving and
+   removal after a durable copy is available to Ada's other devices.
+   Who may remove which item, and when? Would reading, replying or
+   resolving ever be enough? Interrupt the archive and retry. Include
+   unrelated notifications from another app and an unfamiliar message.
+   Verify that neither is touched and that the original shared revision,
+   discussion and decision remain available after cleanup.
+
+Record what each device and Pod retains at every step, how much the
+inbox grows and which failures require a person to act. Choose a
+retention policy only after the second device can recover the review
+without losing or replaying a contribution.
 
 #### Can a conversation explain a revision?
 
@@ -877,6 +916,37 @@ Test whether a workspace can bring people, documents, edit history and
 conversations together while letting each have its own lifetime. When
 a session ends, which remarks can become lasting evidence, who decides,
 and what stays private when the notebook is shared?
+
+#### When is a revision ready for editorial approval?
+
+[Maintainer proposal, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-80.md).
+Try an optional editorial process for a shared edition. Authors can
+continue working independently. Before a revision can enter the edition,
+require both of the following.
+
+- **Every change has explicit approval** from the required number of
+  distinct reviewers, one or more. Record who approved which change
+  in which version. Can an editor approve a group of changes and still
+  see exactly what that decision covers?
+- **Every review comment is resolved.** Show the decision, who made it
+  and the revision that addressed it. Should the commenter or an editor
+  also have to approve each resolution? What if the author considers a
+  question answered and the reviewer disagrees?
+
+Have Ben correct a count and a caption. Ada approves both. Cara approves
+the count but questions the caption. Under a two-reviewer rule the
+editor should be able to see both obstacles to publication. Resolve
+the question without approving the caption, then approve it. Change
+the count again or reopen the question. Which decisions still stand?
+Repeat after merging a track that changed the calculation behind the
+count. Can a reader reconstruct why the previous edition qualified?
+
+Decide who may approve, whether authors may approve their own work and
+whether to enforce the rule at merge, publication or both. Which shared
+review layers are in scope? Keep personal annotations private. If a
+required layer is unavailable offline, distinguish an incomplete check
+from a review with no open comments. Test whether deletion, filtering
+or compaction could conceal an unresolved issue or erase approval evidence.
 
 #### Does this history help or hinder collaborative editing?
 

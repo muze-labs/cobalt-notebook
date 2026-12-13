@@ -95,6 +95,11 @@ try {
   const original = await saved();
   await history.getByRole('button', { name: /Preview #5 / }).click();
   await shot('merge-panel');
+  await button('Took change from #2').press('Enter');
+  assert.ok(await button('Taken into #4').evaluate(el => el === document.activeElement));
+  await history.locator('[data-reference]').getByText('Merged #2 into #3').first().waitFor({
+    state: 'attached'
+  });
   await button('Previous step Merged #2').click();
   await history.locator('[data-reference]').getByText('2 → 13').waitFor();
   await button('Next step #5').click();
@@ -131,7 +136,7 @@ try {
   await button('Close').tap();
   console.log('Split, join, undo, insert at start and reload OK');
   await button('Reset').tap();
-  await Promise.all([page.waitForEvent('load'), button('Restore example').tap()]);
+  await Promise.all([page.waitForEvent('load'), button('Reset everything').tap()]);
   await page.locator('#cn-opening[contenteditable=true]').waitFor();
   await wordTrial();
   await exchangeTrial();
@@ -262,24 +267,30 @@ async function checkMergeLine() {
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
     context.drawImage(image, 0, 0);
     const pixel = (x, y) => context.getImageData(x, y, 1, 1).data.join(',');
-    const lines = document.querySelectorAll('.cn-join');
+    const lines = document.querySelectorAll('.cn-join[data-link="merge"]');
     const start = lines[0].getBoundingClientRect();
     const end = lines[lines.length - 1].getBoundingClientRect();
     const source = lines[lines.length - 1].closest('li');
     const rail = source.querySelector('.cn-line').getBoundingClientRect();
     const colour = pixel(rail.x + 3, rail.top + 45);
+    // A crossing deliberately cuts the older track just above and
+    // below the bend. Its centre and the rest of the rail stay painted.
+    const crossing = document.querySelector('[data-link="take"][data-bend="top"]')
+      .getBoundingClientRect().top + 3;
     let gaps = 0;
     for (let y = start.top + 26; y < end.bottom - 26; y++) {
-      if (pixel(start.right - 3, y) !== colour) {
+      if (Math.abs(y - crossing) > 6 && pixel(start.right - 3, y) !== colour) {
         gaps++;
       }
     }
-    return { gaps, colour, background: pixel(rail.x + 13, rail.top + 45),
+    return { gaps, colour, crossing: pixel(start.right - 3, crossing),
+      background: pixel(rail.x + 13, rail.top + 45),
       top: pixel(start.x + 16, start.y + 3), bottom: pixel(end.right - 10, end.bottom - 9),
-      bends: document.querySelectorAll('[data-bend="top"]').length };
+      bends: document.querySelectorAll('[data-link="merge"][data-bend="top"]').length };
   }, png.toString('base64'));
   assert.equal(result.bends, 1);
   assert.notEqual(result.colour, result.background);
+  assert.equal(result.crossing, result.colour);
   assert.equal(result.top, result.colour);
   assert.equal(result.bottom, result.colour);
   assert.equal(result.gaps, 0);
@@ -319,7 +330,23 @@ async function wordTrial() {
   await expectCount('2');
   await button('History').tap();
   await step('Took change from #3').waitFor();
-  assert.equal(await page.locator('.cn-join').count(), 0);
+  assert.equal(await page.locator('.cn-join[data-link="merge"]').count(), 0);
+  const taken = page.locator('.cn-join[data-link="take"]');
+  const source = step('Branch #2 · #3 from');
+  await source.locator('[data-link="take"][data-bend="bottom"]').waitFor();
+  assert.equal(await taken.first().evaluate(el => getComputedStyle(el).borderRightStyle),
+    'dashed');
+  const beforeJump = await saved();
+  await shot('take');
+  await page.locator('[data-cn-branch="2"]').press('Enter');
+  await page.getByText(/#3 taken into #6/).waitFor();
+  await button('Took change from #3').tap();
+  const back = button('Taken into #6');
+  assert.ok(await back.evaluate(el => document.activeElement === el));
+  await shot('source');
+  await back.press('Enter');
+  assert.ok(await button('Took change from #3').evaluate(el => document.activeElement === el));
+  assert.deepEqual(await saved(), beforeJump);
   await button('Close').tap();
   await button('Bring in…').tap();
   await button('Merge both tracks').tap();
@@ -347,7 +374,8 @@ async function wordTrial() {
   for (const [id, destination] of [[3, 7], [4, 8]]) {
     const source = step('Branch #2 · #' + id + ' from');
     await source.getByText('Merged into #' + destination).waitFor();
-    await source.locator('[data-bend="bottom"]').waitFor({ state: 'attached' });
+    await source.locator('[data-link="merge"][data-bend="bottom"]')
+      .waitFor({ state: 'attached' });
   }
   assert.equal(await marker(), 'none');
   await shot('demo-phone');
@@ -356,7 +384,7 @@ async function wordTrial() {
   await button('Close').tap();
   await page.setViewportSize({ width: 320, height: 720 });
   await button('Reset').tap();
-  await Promise.all([page.waitForEvent('load'), button('Restore example').tap()]);
+  await Promise.all([page.waitForEvent('load'), button('Reset everything').tap()]);
   await count.waitFor();
   console.log('Combined independent edits to the same sentence OK');
 }

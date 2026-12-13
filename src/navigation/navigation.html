@@ -87,6 +87,9 @@
     <div class="cn-actions">
       <span class="cn-save" role="status" data-simply-field="storage"
         data-simply-transform="escape_html"></span>
+      <button data-simply-command="cnShare">
+        <span data-simply-field="shareLabel" data-simply-transform="escape_html"></span>
+      </button>
       <button data-simply-command="guide">Guide</button>
       <button data-simply-command="reset">Reset</button>
     </div>
@@ -348,18 +351,20 @@
             data-simply-transform="escape_html"></blockquote>
           <div class="cn-note-context" data-simply-field="context"
             data-simply-transform="escape_html"></div>
-          <div class="cn-note-links" data-simply-list="links">
-            <template>
-              <button data-simply-command="cnVisitNote" data-simply-value=":value.id"
-                data-simply-field="attributes" data-simply-transform="attributes"
-                data-simply-attributes="disabled">
-                <span data-simply-field="label" data-simply-transform="escape_html"></span>
-              </button>
-            </template>
-          </div>
           <div class="cn-note-text" data-simply-field="content"></div>
-          <div class="cn-step-meta" data-simply-field="time"
-            data-simply-transform="escape_html"></div>
+          <div class="cn-note-tools">
+            <div class="cn-step-meta" data-simply-field="time"
+              data-simply-transform="escape_html"></div>
+            <div class="cn-note-links" data-simply-list="links">
+              <template>
+                <button data-simply-command="cnVisitNote" data-simply-value=":value.id"
+                  data-simply-field="attributes" data-simply-transform="attributes"
+                  data-simply-attributes="disabled">
+                  <span data-simply-field="label" data-simply-transform="escape_html"></span>
+                </button>
+              </template>
+            </div>
+          </div>
           <div data-simply-list="replies">
             <template>
               <div class="cn-note-reply">
@@ -437,7 +442,7 @@
           <span aria-hidden="true" data-simply-list="joins">
             <template>
               <span class="cn-join" data-simply-field="line"
-                data-simply-transform="attributes" data-simply-attributes="style,data-bend"></span>
+                data-simply-transform="attributes" data-simply-attributes="style,data-bend,data-link"></span>
             </template>
           </span>
           <button class="cn-branch" data-simply-value=":value.id"
@@ -448,8 +453,10 @@
             <span data-simply-field="origin" data-simply-transform="escape_html"></span>
           </button>
           <div class="cn-change">
-            <span class="cn-step-meta" data-simply-field="detail"
-              data-simply-transform="escape_html"></span>
+            <span class="cn-step-meta">
+              <span data-simply-field="detail" data-simply-transform="escape_html"></span>
+              <span data-simply-field="credit" data-simply-transform="escape_html"></span>
+            </span>
             <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
             <button class="cn-inspect" data-simply-command="cnPreviewStep"
               data-simply-value=":value.id" data-simply-field="inspect"
@@ -459,6 +466,15 @@
               <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
               <span>Preview</span>
             </button>
+            <div class="cn-transfers" data-simply-list="transfers">
+              <template>
+                <button data-simply-command="cnFollowChange" data-simply-value=":value.id"
+                  data-simply-field="link" data-simply-transform="attributes"
+                  data-simply-attributes="data-cn-from,data-cn-to,style">
+                  <span data-simply-field="label" data-simply-transform="escape_html"></span>
+                </button>
+              </template>
+            </div>
             <span class="cn-revision" data-simply-field="revision"
               data-simply-transform="escape_html"></span>
             <span class="cn-step-meta" data-simply-field="identity"
@@ -668,6 +684,209 @@
       <button data-simply-command="close">Cancel</button>
     </div>
   </dialog>
+  <dialog id="cn-sharing" class="cn-share" aria-labelledby="cn-share-title">
+    <div class="cn-history-head">
+      <h2 id="cn-share-title">Sharing</h2>
+      <button data-simply-command="close" autofocus>Close</button>
+    </div>
+    <div class="cn-writer">
+      <details>
+        <summary data-simply-field="writerLabel" data-simply-transform="escape_html"></summary>
+        <span data-simply-field="writerId" data-simply-transform="escape_html"></span>
+      </details>
+      <button data-simply-command="cnSwitchWriter">
+        <span data-simply-field="switchLabel" data-simply-transform="escape_html"></span>
+      </button>
+    </div>
+    <p class="cn-step-meta">Offline simulation · Both writers use this browser. Use sample data only.</p>
+    <p role="alert" class="cn-warning" data-simply-field="shareError"
+      data-simply-transform="escape_html"></p>
+    <p role="status" class="cn-receipt" data-simply-field="shareStatus"
+      data-simply-transform="escape_html"></p>
+    <section>
+      <strong data-simply-field="identity" data-simply-transform="escape_html"></strong>
+      <div class="cn-step-meta" data-simply-field="origin" data-simply-transform="escape_html"></div>
+      <div class="cn-step-actions">
+        <button class="cn-primary" data-simply-command="cnFindUpdate" hidden
+          data-simply-field="updateJump" data-simply-transform="attributes"
+          data-simply-attributes="hidden">
+          <span data-simply-field="updatesLabel" data-simply-transform="escape_html"></span>
+        </button>
+        <button data-simply-command="cnShareStep">
+          <span data-simply-field="snapshotLabel" data-simply-transform="escape_html"></span>
+        </button>
+        <button data-simply-command="cnSeparate">Start separate work…</button>
+      </div>
+      <details>
+        <summary>Share an earlier step</summary>
+        <div class="cn-book-list" data-simply-list="olderSteps">
+          <template>
+            <button data-simply-command="cnShareStep" data-simply-value=":value.id">
+              <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            </button>
+          </template>
+        </div>
+      </details>
+    </section>
+    <section hidden data-simply-field="offerOptions" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <h3 data-simply-field="offerLabel" data-simply-transform="escape_html"></h3>
+      <p class="cn-step-meta">“With change” appears when you edit the part you commented on.
+        For a different part, open its offer below and choose “Use a saved note”.</p>
+      <div data-simply-list="questionsToOffer">
+        <template>
+          <div class="cn-dispatch">
+            <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            <span data-simply-field="text" data-simply-transform="escape_html"></span>
+            <div class="cn-step-actions">
+              <button data-simply-command="cnPrepareOffer" data-note-only
+                data-simply-field="question" data-simply-transform="attributes"
+                data-simply-attributes="hidden" data-simply-value=":value.id">Question only…</button>
+              <button class="cn-primary" data-simply-command="cnPrepareOffer"
+                data-simply-value=":value.id" data-simply-field="change"
+                data-simply-transform="attributes" data-simply-attributes="hidden">
+                With change…</button>
+            </div>
+          </div>
+        </template>
+      </div>
+      <label>Message for a change (optional)
+        <textarea rows="2" class="cn-description" data-simply-edit="questionText"></textarea>
+      </label>
+      <div data-simply-list="changesToOffer">
+        <template>
+          <button class="cn-offer" data-simply-command="cnPrepareOffer" data-simply-value=":value.part">
+            Offer <span data-simply-field="label" data-simply-transform="escape_html"></span>…
+            <small><span data-simply-field="before" data-simply-transform="escape_html"></span>
+              → <span data-simply-field="after" data-simply-transform="escape_html"></span></small>
+          </button>
+        </template>
+      </div>
+    </section>
+    <section>
+      <h3>Inbox</h3>
+      <span class="cn-step-meta" data-simply-field="inboxEmpty" data-simply-transform="escape_html"></span>
+      <div data-simply-list="incomingMail">
+        <template>
+          <article class="cn-dispatch">
+            <div class="cn-step-meta" data-simply-field="title" data-simply-transform="escape_html"></div>
+            <strong data-simply-field="summary" data-simply-transform="escape_html"></strong>
+            <details data-simply-field="snapshot" data-simply-transform="attributes"
+              data-simply-attributes="hidden">
+              <summary>Read snapshot</summary>
+              <div class="cn-excerpt" data-simply-field="snapshotText"
+                data-simply-transform="escape_html"></div>
+            </details>
+            <div class="cn-excerpt" data-simply-field="detail" data-simply-transform="escape_html"></div>
+            <div class="cn-local-status" data-simply-field="localStatus"
+              data-simply-transform="escape_html"></div>
+            <div class="cn-step-actions">
+              <button class="cn-primary" data-update data-simply-command="cnReceive"
+                data-simply-value=":value.id" data-simply-field="update"
+                data-simply-transform="attributes" data-simply-attributes="hidden,data-pending">
+                <span data-simply-field="updateLabel" data-simply-transform="escape_html"></span>
+              </button>
+              <button data-simply-command="cnReceive" data-simply-value=":value.id"
+                data-simply-field="available" data-simply-transform="attributes"
+                data-simply-attributes="hidden,class">
+                <span data-simply-field="action" data-simply-transform="escape_html"></span>
+              </button>
+              <button data-simply-command="cnRespond" data-simply-value=":value.id"
+                data-simply-field="reply" data-simply-transform="attributes"
+                data-simply-attributes="hidden">
+                <span data-simply-field="responseLabel" data-simply-transform="escape_html"></span>
+              </button>
+            </div>
+          </article>
+        </template>
+      </div>
+    </section>
+    <details>
+      <summary>Sent on this device</summary>
+      <div data-simply-list="sentMail">
+        <template>
+          <article class="cn-dispatch">
+            <div class="cn-step-meta" data-simply-field="title" data-simply-transform="escape_html"></div>
+            <strong data-simply-field="summary" data-simply-transform="escape_html"></strong>
+            <div class="cn-excerpt" data-simply-field="detail" data-simply-transform="escape_html"></div>
+          </article>
+        </template>
+      </div>
+    </details>
+    <details>
+      <summary>My notebooks</summary>
+      <div class="cn-book-list" data-simply-list="shareBooks">
+        <template>
+          <button data-simply-command="cnOpenBook" data-simply-value=":value.slot"
+            data-simply-field="state" data-simply-transform="attributes" data-simply-attributes="disabled">
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+          </button>
+        </template>
+      </div>
+    </details>
+  </dialog>
+  <dialog id="cn-send" class="cn-share" aria-labelledby="cn-send-title">
+    <div class="cn-history-head">
+      <h2 id="cn-send-title" data-simply-field="sendTitle" data-simply-transform="escape_html"></h2>
+      <button data-simply-command="close" autofocus>Cancel</button>
+    </div>
+    <p data-simply-field="sendScope" data-simply-transform="escape_html"></p>
+    <div class="cn-excerpt" aria-live="polite" data-simply-field="sendExcerpt" data-simply-transform="escape_html"></div>
+    <details hidden data-simply-field="notePicker" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <summary>Use a saved note</summary>
+      <p class="cn-step-meta">Choose one of your notes to replace the message.
+        Only its text goes with this change. Its original location and replies stay private.</p>
+      <div class="cn-book-list" data-simply-list="savedMessages">
+        <template>
+          <button data-simply-command="cnUseMessage" data-simply-value=":value.id">
+            <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            <span data-simply-field="text" data-simply-transform="escape_html"></span>
+          </button>
+        </template>
+      </div>
+      <button data-simply-command="cnUseMessage">Undo note selection</button>
+    </details>
+    <div hidden data-simply-field="responseField" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <div hidden data-simply-field="replyChoices" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <strong>Use a saved reply</strong>
+        <p class="cn-step-meta">Choose one to copy its text into your message.</p>
+        <div class="cn-book-list" data-simply-list="savedReplies">
+          <template>
+            <button data-simply-command="cnUseReply" data-simply-value=":value.id">
+              <span data-simply-field="text" data-simply-transform="escape_html"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+      <label>Explain your decision
+        <textarea rows="3" class="cn-description" data-simply-edit="responseText"></textarea>
+      </label>
+      <label class="cn-response-option" hidden data-simply-field="resolutionChoice"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <input type="checkbox" data-simply-edit="includeResolution">
+        <span data-simply-field="resolutionLabel" data-simply-transform="escape_html"></span>
+      </label>
+      <label class="cn-response-option" hidden data-simply-field="resultChoice"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <input type="checkbox" data-simply-edit="includeResult">
+        <span data-simply-field="resultLabel" data-simply-transform="escape_html"></span>
+      </label>
+    </div>
+    <details>
+      <summary>Inspect exact data</summary>
+      <pre data-simply-field="payload" data-simply-transform="escape_html"></pre>
+    </details>
+    <p role="alert" class="cn-warning" data-simply-field="sendError"
+      data-simply-transform="escape_html"></p>
+    <button class="cn-primary" data-simply-command="cnDeliver"
+      data-simply-field="sendState" data-simply-transform="attributes"
+      data-simply-attributes="disabled">
+      <span data-simply-field="sendAction" data-simply-transform="escape_html"></span>
+    </button>
+  </dialog>
   <dialog id="cn-guide" aria-labelledby="cn-guide-title">
     <h2 id="cn-guide-title">Try a round trip</h2>
     <p>Click or tap in the opening paragraph. Use ↓ to travel through
@@ -728,10 +947,17 @@
     <button data-simply-command="close" autofocus>Close</button>
   </dialog>
   <dialog id="cn-reset" aria-labelledby="cn-reset-title">
-    <h2 id="cn-reset-title">Restore the example?</h2>
-    <p>This removes your edits, branches, revisions and private notes on this device.</p>
-    <button data-simply-command="close" autofocus>Cancel</button>
-    <button class="cn-primary" data-simply-command="restore">Restore example</button>
+    <h2 id="cn-reset-title">Reset the entire demo?</h2>
+    <p>This permanently removes Ada’s and Ben’s notebooks, working copies,
+      history, private notes and all sent and received messages in this browser.</p>
+    <strong data-simply-field="resetSummary" data-simply-transform="escape_html"></strong>
+    <p>You’ll start again as Ada with the original field notebook and default settings.</p>
+    <p class="cn-warning" role="alert" data-simply-field="resetError"
+      data-simply-transform="escape_html"></p>
+    <div class="cn-step-actions">
+      <button data-simply-command="close" autofocus>Cancel</button>
+      <button class="cn-primary" data-simply-command="restore">Reset everything</button>
+    </div>
   </dialog>
   <script>/* script */</script>
 </body>

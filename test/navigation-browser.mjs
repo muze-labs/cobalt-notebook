@@ -113,7 +113,7 @@ async function phone() {
   await page.getByRole('button', { name: 'Reset' }).tap();
   await Promise.all([
     page.waitForEvent('load'),
-    page.getByRole('button', { name: 'Restore example' }).tap()
+    page.getByRole('button', { name: 'Reset everything' }).tap()
   ]);
   await ready(page);
   assert.equal(await second.inputValue(), '17');

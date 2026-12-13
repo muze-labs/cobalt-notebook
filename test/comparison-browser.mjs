@@ -423,7 +423,7 @@ async function expectSelected(part, words) {
 async function selectedStep() {
   await page.reload();
   await button('Reset').tap();
-  await Promise.all([page.waitForEvent('load'), button('Restore example').tap()]);
+  await Promise.all([page.waitForEvent('load'), button('Reset everything').tap()]);
   await page.locator('#cn-opening[contenteditable=true]').waitFor();
   const scroller = page.locator('.cn-scroll');
   const opening = page.locator('#cn-opening');

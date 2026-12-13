@@ -103,7 +103,15 @@ test('merge paths use the source colour through folds and alternate paths', () =
   const tree = branchMap(entries, [1, 4, 5, 6, 8], []);
   const rows = branchRows(tree, new Set(), describe);
   const step = id => rows.find(row => !row.toggle && row.id === id);
-  const ends = row => row.joins.map(join => join.line['data-bend']);
+  const ends = (row, kind = 'merge') => row.joins
+    .filter(join => join.line['data-link'] === kind)
+    .map(join => join.line['data-bend']);
+  assert.deepEqual(ends(step(5), 'take'), ['top']);
+  assert.deepEqual(ends(step(7), 'take'), ['through']);
+  assert.deepEqual(ends(step(3), 'take'), ['bottom']);
+  assert.equal(step(3).transfers[0].id, 5);
+  assert.equal(step(5).transfers[0].id, 3);
+  assert.ok(step(5).joins.at(-1).line.style.endsWith(step(3).style['data-track']));
   assert.deepEqual(ends(step(8)), ['top']);
   assert.deepEqual(ends(step(6)), ['top', 'through']);
   assert.deepEqual(ends(step(5)), ['through', 'through']);
@@ -117,10 +125,13 @@ test('merge paths use the source colour through folds and alternate paths', () =
   const closed = branchRows(tree, new Set([2]), describe);
   const header = closed.find(row => row.toggle);
   assert.deepEqual(ends(header), ['bottom', 'bottom']);
+  assert.deepEqual(ends(header, 'take'), ['bottom']);
+  assert.match(header.origin, /#3 taken into #5/);
   assert.match(header.origin, /#3 merged into #6.*#7 merged into #8/);
 
   const other = branchMap(entries, [1, 2, 3, 7], []);
   const hidden = branchRows(other, new Set([4]), describe);
+  assert.match(hidden.find(row => row.toggle).origin, /#5 took change from #3/);
   assert.match(hidden.find(row => row.toggle).origin, /#6 merged #3.*#8 merged #7/);
   assert.deepEqual(ends(hidden.find(row => row.id === 7)), ['top']);
 });
