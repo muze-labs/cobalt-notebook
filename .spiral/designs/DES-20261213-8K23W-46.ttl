@@ -1,0 +1,53 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:DES-20261213-8K23W-46 a sd:Design ;
+    dcterms:identifier "DES-20261213-8K23W-46" ;
+    sd:repositoryPath ".spiral/designs/DES-20261213-8K23W-46.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-44 ;
+    dcterms:references project:SRC-20261213-8K23W-56 ;
+    dcterms:references project:SRC-20261213-8K23W-52, project:SRC-20261213-8K23W-53 ;
+    dcterms:references project:SRC-20261213-8K23W-49 ;
+    dcterms:references project:SRC-20261213-8K23W-45 ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-43 ;
+        sd:gitCommit "c2e6efe2a8cf8bb1939e35a5e3ac5d26adb504cb"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:CYC-20261213-8K23W-44 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-45 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-49 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-50 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-52 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-53 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-56 ;
+        sd:gitCommit "a0ffc7597154bf4fed64424145e2720cd04416fd"
+    ] ;
+    sd:status sd:Active .

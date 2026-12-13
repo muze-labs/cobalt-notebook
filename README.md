@@ -1,5 +1,71 @@
 # Cobalt Notebook
 
+## Bring work from another version into your draft
+
+[Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
+[local setup](#reconsider-an-edit-across-views). Use the sample note.
+[Accepted merge study](.spiral/cycles/CYC-20261213-8K23W-44.md).
+
+**Take an edit.** Replace “east” with “west” in the opening sentence.
+Undo. Replace “sunrise” with “noon”. Find the west edit in **History**
+and choose **Compare → Bring in…**. **Take this change** compares
+that step with its own parent. Check the proposed wording and choose
+**Apply change**. Can you see “west bank just before noon”? Try Undo.
+History records where the edit came from. Other work on that track
+remains separate.
+
+**Merge both tracks.** Start with 13 herons. Change the count to 4
+and add a caption. Reopen the step with 13, change it to 5 and write
+“Five herons landed.” in the closing paragraph. Compare with the other
+track's caption step. Choose **Bring in… → Merge both tracks**.
+Review the original count, your count and the reference. Choose one
+or edit the proposed value. Inspect **Preview the whole note**. Does
+the sentence still agree with the table? Check each choice, then cancel
+or merge. Edits to the proposal stay private until you apply the result.
+
+The new step has two parents. Undo follows the draft. In History, follow the
+incoming colour up to the point where both tracks meet. When expanded,
+the line starts at the circle of the step you merged. Fold the branch
+to see a square representing its hidden steps. A borrowed edit has a
+source label only. On the read-only side you can visit both parents.
+Try another edit on the other track and merge it.
+Even a decision to keep the draft counts as having reviewed that change.
+A full merge is a boundary for Undo only this. Compaction discards
+connections. With no unique shared ancestor you decide each difference.
+
+**Browse the map beside your note.** Choose **History → Keep open**.
+On a phone, adjust the height with the slider. Choose **Preview** on a
+merge. Try each numbered arrow above the note to see what the two
+parents contained. The violet marks show what the selected step changed
+from its first parent. With focus on a Preview button, Up and Down visit
+visible steps in the map. **Back to draft** resumes editing. **Reopen**
+moves the draft to that step. **Compare** puts it beside the draft.
+
+**Follow a paragraph.** In the opening or closing prose, press Enter
+at an edge, then inside a sentence. Join two paragraphs by deleting the
+break. Check the short IDs in History and try Undo and Redo. Shift+Enter
+adds a line break within the same paragraph. A split or join creates
+new identities. Try editing the old paragraph on another track.
+When identities disagree, check the whole prose section in the preview.
+You can choose a side, then edit that result before applying it.
+
+**Exchange a copy.** Under **History → Exchange copies…** inspect the
+download first. A copy includes the complete retained history, even
+deleted text and other branches. Use only trusted synthetic notes.
+Download a copy, then open it in a fresh browser profile with the
+untouched example. Choose the file, **Review file → Open copy**.
+Make different edits and mark revisions on both sides. Download the
+edited copy from the second profile and review it in the first.
+**Add to history & compare** saves the returned history locally while
+leaving the draft in place. Canceling a later merge keeps those imported
+steps. Use **Bring in…** to decide what to take. Try the same file again.
+
+This standalone experiment uses a local JSON file up to 4 MiB. It
+recognises copies by saved IDs, independent of file names or local
+numbers. It does not authenticate the sender. The copy trial supports
+bold, italic and underline. It refuses histories with links or other
+unsupported markup. No upload or live synchronisation.
+
 ## Compare two versions while writing
 
 Open [Morning bird count](http://127.0.0.1:4187/navigation.html) with
@@ -217,7 +283,7 @@ does no conversion. Keep one rule at a time. Save a trial before replacing
 it. A trial keeps a copy of the entire note, including unselected text.
 
 Run `npm run check` for arithmetic, proposals, passage tracking,
-history, comparison and the build.
+history, comparison, merging, copy exchange and the build.
 Run `npm run test:browser` with Chrome installed. Set `CHROME` to the browser
 executable if it differs from `/usr/bin/google-chrome`. Set `SHOTS` to an
 existing directory to capture the test screens.

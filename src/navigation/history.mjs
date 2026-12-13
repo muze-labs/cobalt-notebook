@@ -2,7 +2,10 @@
 // part. Roots and older saved restoration steps hold complete documents.
 export function beginHistory(document) {
   return {
-    entries: [{ id: 1, parent: null, document: structuredClone(document) }],
+    notebook: crypto.randomUUID(),
+    entries: [{
+      id: 1, uid: crypto.randomUUID(), parent: null, document: structuredClone(document)
+    }],
     current: 1,
     redo: []
   };
@@ -14,6 +17,11 @@ function requireHistory(condition) {
   }
 }
 
+export function validId(id) {
+  return typeof id === 'string' &&
+    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
+}
+
 export function sameValue(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
@@ -21,6 +29,14 @@ export function sameValue(left, right) {
 export function documentHistory(data, validPart) {
   const entries = new Map();
   requireHistory(Array.isArray(data.entries));
+  // Older device histories predate file exchange. Allocate identities in
+  // memory and persist them with the next save, including before export.
+  const legacy = data.notebook === undefined;
+  if (legacy) {
+    data.notebook = crypto.randomUUID();
+  }
+  requireHistory(validId(data.notebook));
+  const known = new Set();
   let previous = 0;
   for (const entry of data.entries) {
     const { id, parent, part, value, document, revision } = entry;
@@ -33,6 +49,19 @@ export function documentHistory(data, validPart) {
     else {
       requireHistory(parent && typeof part === 'string' && validPart(part, value));
     }
+    if (entry.uid === undefined) {
+      entry.uid = crypto.randomUUID();
+    }
+    requireHistory(validId(entry.uid) && !known.has(entry.uid));
+    known.add(entry.uid);
+    for (const link of ['merged', 'taken', 'reopened', 'reversed']) {
+      if (entry[link] !== undefined) {
+        requireHistory(parent && entries.has(entry[link]));
+      }
+    }
+    requireHistory(!entry.merged || (document && !entry.taken));
+    requireHistory(entry.names === undefined || (revision && Array.isArray(entry.names) &&
+      entry.names.every(name => typeof name === 'string')));
     entries.set(id, entry);
     previous = id;
   }
@@ -77,7 +106,7 @@ export function documentHistory(data, validPart) {
   function append(change) {
     finish();
     const id = data.entries.at(-1).id + 1;
-    const entry = { id, parent: data.current, ...change };
+    const entry = { id, uid: crypto.randomUUID(), parent: data.current, ...change };
     data.entries.push(entry);
     entries.set(id, entry);
     data.current = id;
@@ -204,14 +233,14 @@ export function documentHistory(data, validPart) {
   // Build a separate candidate so a failed save cannot erase history.
   function compact() {
     const kept = [];
-    for (const { id, revision } of data.entries) {
+    for (const { id, uid, revision, names } of data.entries) {
       if (revision || id === data.current) {
-        kept.push({ id, revision, parent: null, document: stateAt(id) });
+        kept.push({ id, uid, revision, names, parent: null, document: stateAt(id) });
       }
     }
-    return { entries: kept, current: data.current, redo: [] };
+    return { notebook: data.notebook, entries: kept, current: data.current, redo: [] };
   }
 
-  return { data, current, stateAt, valueAt, record, finish, undo, redo, choices,
+  return { data, current, append, stateAt, valueAt, record, finish, undo, redo, choices,
     undoOnly, reopen, mark, compact };
 }

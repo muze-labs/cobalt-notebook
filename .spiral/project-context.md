@@ -46,7 +46,11 @@ Compaction keeps the current draft and marked versions. The maintainer also
 [accepted version comparison](evidence/ACC-20261213-8K23W-43.md).
 A writer can follow a read-only reference across branches beside the
 editable draft, distinguish the selected step's own edit and undo quick
-corrections together. Merging and collaborative editing remain open.
+corrections together. On the same day the maintainer
+[accepted bringing divergent work together](evidence/ACC-20261213-8K23W-60.md).
+The field note now supports taking a change, merging tracks, following
+paragraph identities, exchanging copies offline and browsing History
+beside the note. Live collaboration remains open.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in

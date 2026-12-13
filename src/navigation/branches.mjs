@@ -86,7 +86,7 @@ export function branchMap(entries, path, redo, reference) {
       }
     }
   }
-  return { root, saved, count };
+  return { root, saved, count, nodes };
 }
 
 export function referenceSteps(entries, id) {
@@ -100,18 +100,29 @@ export function referenceSteps(entries, id) {
   if (parent) {
     steps.push({ step: parent.step, direction: 'previous' });
   }
+  const source = nodes.get(reference.step.merged ?? reference.step.taken);
+  if (source && source !== parent) {
+    steps.push({ step: source.step, direction: 'previous', colour: source.colour,
+      source: reference.step.merged ? 'Merged' : 'Taken from' });
+  }
   for (const { step, colour } of reference.children) {
     steps.push({ step, direction: 'next', colour });
+  }
+  for (const { step, colour } of nodes.values()) {
+    if (step.merged === id && step.parent !== id) {
+      steps.push({ step, direction: 'next', colour });
+    }
   }
   return steps;
 }
 
-function track(route, end) {
+function track(row, route, end) {
   // At deeper forks, keep the main line in place. Use the same last
   // lane with an explicit parent label rather than a misleading elbow.
   const deep = route.length > 4;
   const visible = deep ? [...route.slice(0, 3), route.at(-1)] : route;
   const colour = visible.at(-1);
+  row.level = visible.length - 1;
   const shadows = [];
   for (let i = 1; i < visible.length; i++) {
     const ink = 'var(--cn-rail-ink, ' + visible.at(-1 - i) + ')';
@@ -120,7 +131,7 @@ function track(route, end) {
   return {
     'data-end': deep && end === 'fork' ? 'deep' : end,
     'data-track': colour,
-    style: '--cn-level:' + (visible.length - 1) +
+    style: '--cn-level:' + row.level +
       ';--cn-track:' + colour +
       ';--cn-rails:' + (shadows.join(',') || 'none')
   };
@@ -145,14 +156,15 @@ export function branchRows(map, folded, describe) {
         if (closed && branch.reference) {
           origin += ' · Reference #' + branch.reference;
         }
-        rows.push({
+        const header = {
           id, label: 'Branch #' + id, origin,
-          style: {
-            ...track([...branchRails, branch.colour], closed ? 'fork' : null),
-            'data-kind': 'branch', 'data-tip': ''
-          },
           toggle: { 'aria-expanded': String(!closed), 'data-cn-branch': id }
-        });
+        };
+        header.style = {
+          ...track(header, [...branchRails, branch.colour], closed ? 'fork' : null),
+          'data-kind': 'branch', 'data-tip': closed ? '' : null
+        };
+        rows.push(header);
         if (!closed) {
           line(branch, branchRails);
         }
@@ -163,8 +175,8 @@ export function branchRows(map, folded, describe) {
       if (node === first) {
         end = route.length === 1 ? 'root' : 'fork';
       }
-      Object.assign(row.style, track(route, end), {
-        'data-kind': 'step', 'data-tip': !node.next && route.length === 1 ? '' : null
+      Object.assign(row.style, track(row, route, end), {
+        'data-kind': 'step', 'data-tip': node.next ? null : ''
       });
       rows.push(row);
     }
@@ -174,5 +186,85 @@ export function branchRows(map, folded, describe) {
     // After compaction, any retained root can acquire later edits.
     line(node, []);
   }
+  connectMerges(rows, map.nodes);
   return rows;
+}
+
+// A folded header stands in for every step hidden inside that branch.
+// Use row positions, since reopening a branch can reverse the order of
+// the two ends of a merge on screen.
+function connectMerges(rows, nodes) {
+  const positions = new Map();
+  for (const [index, row] of rows.entries()) {
+    positions.set(row.id, index);
+    row.joins = [];
+    // Only the ancestor tracks occupy an expanded heading.
+    const expanded = row.toggle?.['aria-expanded'] === 'true';
+    row.outer = expanded ? row.level - 1 : row.level;
+  }
+
+  function position(id) {
+    while (!positions.has(id)) {
+      id = nodes.get(id).step.parent;
+    }
+    return positions.get(id);
+  }
+
+  let lanes = 0;
+  for (const { step } of nodes.values()) {
+    if (!step.merged) {
+      continue;
+    }
+    const source = position(step.merged);
+    const target = position(step.id);
+    const from = rows[source];
+    const to = rows[target];
+    if (source === target) {
+      continue;
+    }
+    if (from.toggle) {
+      from.origin += ' · #' + step.merged + ' merged into #' + step.id;
+    }
+    else {
+      from.detail += ' · Merged into #' + step.id;
+    }
+    if (to.toggle) {
+      to.origin += ' · #' + step.id + ' merged #' + step.merged;
+    }
+    const colour = nodes.get(step.merged).colour;
+    const top = Math.min(source, target);
+    const bottom = Math.max(source, target);
+    const lane = routeMerge(rows, top, bottom, colour);
+    lanes = Math.max(lanes, lane);
+  }
+  for (const row of rows) {
+    row.style.style += ';--cn-outer:' + Math.max(row.level, row.outer);
+    // Keep room for the text and buttons even with many overlapping merges.
+    if (lanes > 5) {
+      row.style.style += ';--cn-indent:min(30vw / ' + lanes + ', 9rem / ' + lanes + ')';
+    }
+  }
+}
+
+// A merge may run straight to a tip. At an earlier step the track
+// continues above its circle, so the merge needs its own lane.
+function routeMerge(rows, top, bottom, colour) {
+  const last = rows[bottom];
+  const extend = last.style['data-tip'] === '' && !last.joins.length;
+  let lane = extend ? last.level : last.outer + 1;
+  for (let i = top; i < bottom; i++) {
+    lane = Math.max(lane, rows[i].outer + 1);
+  }
+  for (let i = top; i <= bottom; i++) {
+    const row = rows[i];
+    row.outer = lane;
+    const end = i === top ? 'top' : i === bottom ? 'bottom' : 'through';
+    row.joins.push({
+      line: {
+        'data-bend': end,
+        style: '--cn-lane:' + lane + ';--cn-incoming:' + colour
+      }
+    });
+  }
+  return lane;
 }

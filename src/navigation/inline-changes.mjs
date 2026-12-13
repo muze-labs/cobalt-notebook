@@ -5,7 +5,7 @@ let words;
 
 // Keep punctuation and spaces. Cobalt run boundaries also let us compare
 // emphasis without counting a shifted annotation as a formatting change.
-function tokens(value) {
+export function tokens(value) {
   words ??= new Intl.Segmenter(undefined, { granularity: 'word' });
   const text = value.text ?? value;
   const runs = value.annotations
@@ -121,20 +121,24 @@ function revealStep(scroller, block, text, range) {
 }
 
 export function paintStep(container, step, reveal) {
-  const block = container.querySelector('.cn-reference [data-cn-step]');
-  const text = block.querySelector('[data-simply-field]');
   const ranges = CSS.highlights ? new Highlight() : new Set();
-  addRanges(ranges, text, step.ranges);
+  for (const change of step.changes ?? [step]) {
+    const selector = '.cn-reference [data-cn-step="' + change.part + '"]';
+    const block = container.querySelector(selector);
+    const text = block.querySelector('[data-simply-field]');
+    addRanges(ranges, text, change.ranges);
+    if (reveal) {
+      if (!ranges.size) {
+        // A collapsed range locates a deletion even in a long paragraph.
+        addRanges(ranges, text, [[change.offset, change.offset]]);
+      }
+      const first = ranges.values().next().value;
+      revealStep(container.querySelector('.cn-scroll'), block, text, first);
+      reveal = false;
+    }
+  }
   if (CSS.highlights) {
     ranges.priority = 1;
     CSS.highlights.set('cn-step-change', ranges);
-  }
-  if (reveal) {
-    if (!ranges.size) {
-      // A collapsed range locates a deletion even in a long paragraph.
-      addRanges(ranges, text, [[step.offset, step.offset]]);
-    }
-    const first = ranges.values().next().value;
-    revealStep(container.querySelector('.cn-scroll'), block, text, first);
   }
 }

@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { branchMap, branchRows, referenceSteps } from '../src/navigation/branches.mjs';
 
 function describe({ id }) {
-  return { id, style: {} };
+  return { id, detail: 'Step #' + id, style: {} };
 }
 
 test('show the chosen path, redo and saved roots once, even with forks', () => {
@@ -90,4 +90,37 @@ test('reference travel follows direct links even on an inactive track', () => {
   }
   assert.deepEqual(referenceSteps(entries, 8), []);
   assert.deepEqual(referenceSteps(entries, 99), []);
+});
+
+test('merge paths use the source colour through folds and alternate paths', () => {
+  // 1 → 2 → 3, 1 → 4 → 5 takes 3, 6 merges 3. Continue 3 to 7, merge again.
+  const entries = [null, 1, 2, 1, 4, 5, 3, 6].map((parent, i) =>
+    ({ parent, id: i + 1 }));
+  entries[4].taken = 3;
+  entries[5].merged = 3;
+  entries[7].merged = 7;
+
+  const tree = branchMap(entries, [1, 4, 5, 6, 8], []);
+  const rows = branchRows(tree, new Set(), describe);
+  const step = id => rows.find(row => !row.toggle && row.id === id);
+  const ends = row => row.joins.map(join => join.line['data-bend']);
+  assert.deepEqual(ends(step(8)), ['top']);
+  assert.deepEqual(ends(step(6)), ['top', 'through']);
+  assert.deepEqual(ends(step(5)), ['through', 'through']);
+  assert.deepEqual(ends(step(3)), ['bottom']);
+  assert.deepEqual(ends(step(7)), ['through', 'bottom']);
+  assert.deepEqual(ends(rows.find(row => row.toggle)), ['through', 'through']);
+  assert.match(step(3).detail, /Merged into #6/);
+  assert.notEqual(step(6).joins[0].line.style, step(6).joins[1].line.style);
+  assert.ok(step(6).joins[0].line.style.endsWith(step(3).style['data-track']));
+
+  const closed = branchRows(tree, new Set([2]), describe);
+  const header = closed.find(row => row.toggle);
+  assert.deepEqual(ends(header), ['bottom', 'bottom']);
+  assert.match(header.origin, /#3 merged into #6.*#7 merged into #8/);
+
+  const other = branchMap(entries, [1, 2, 3, 7], []);
+  const hidden = branchRows(other, new Set([4]), describe);
+  assert.match(hidden.find(row => row.toggle).origin, /#6 merged #3.*#8 merged #7/);
+  assert.deepEqual(ends(hidden.find(row => row.id === 7)), ['top']);
 });

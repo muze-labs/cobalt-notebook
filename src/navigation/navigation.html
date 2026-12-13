@@ -15,6 +15,13 @@
     data-simply-field="comparisonBar" data-simply-transform="attributes"
     data-simply-attributes="hidden">
     <div class="cn-compare-bar">
+      <div class="cn-preview-bar">
+        <strong>Preview <span data-simply-field="referenceNumber"
+          data-simply-transform="escape_html"></span></strong>
+        <button data-simply-command="cnBackToDraft">Back to draft
+          <span data-simply-field="currentNumber"
+            data-simply-transform="escape_html"></span></button>
+      </div>
       <div class="cn-panes">
         <button data-simply-command="cnChooseSide" data-cn-pane="draft"
           data-simply-field="draftTab" data-simply-transform="attributes"
@@ -44,6 +51,7 @@
         <button data-simply-command="cnStopComparing">Done</button>
       </div>
       <div class="cn-reference-tools">
+        <button id="cn-bring" data-simply-command="cnBring">Bring in…</button>
         <strong class="cn-pane-title cn-reference-title">Read-only
           <span data-simply-field="referenceNumber"
             data-simply-transform="escape_html"></span>
@@ -83,7 +91,7 @@
     </div>
   </header>
   <div class="cn-spread" data-simply-field="spread" data-simply-transform="attributes"
-    data-simply-attributes="data-cn-side">
+    data-simply-attributes="data-cn-side,data-cn-preview">
   <main>
     <div class="cn-kicker">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"
@@ -240,7 +248,10 @@
   <dialog class="cn-history" id="cn-history" aria-labelledby="cn-history-title">
     <div class="cn-history-head">
       <h2 tabindex="-1" id="cn-history-title">History</h2>
-      <button data-simply-command="close" autofocus>Close</button>
+      <input id="cn-height" type="range" min="30" max="60" value="43"
+        aria-label="History panel height" title="History panel height">
+      <button data-simply-command="cnDock">Keep open</button>
+      <button data-simply-command="cnCloseHistory" autofocus>Close</button>
     </div>
     <strong class="cn-warning" role="alert" data-simply-field="historyWarning"
       data-simply-transform="escape_html"></strong>
@@ -258,9 +269,10 @@
           data-simply-transform="escape_html"></span>
         <span data-simply-field="branchSummary" data-simply-transform="escape_html"></span>
       </button>
+      <button data-simply-command="cnExchange">Exchange<span> copies</span>…</button>
       <button data-simply-command="cnPreview" data-simply-field="compactState"
         data-simply-transform="attributes" data-simply-attributes="disabled">
-        Compact history…</button>
+        Compact<span> history</span>…</button>
     </div>
     <ol class="cn-steps" data-simply-list="historyRows">
       <template>
@@ -268,6 +280,12 @@
           data-simply-transform="attributes"
           data-simply-attributes="aria-current,data-kind,data-track,data-tip,data-end,data-reference,style">
           <span class="cn-line" aria-hidden="true"></span>
+          <span aria-hidden="true" data-simply-list="joins">
+            <template>
+              <span class="cn-join" data-simply-field="line"
+                data-simply-transform="attributes" data-simply-attributes="style,data-bend"></span>
+            </template>
+          </span>
           <button class="cn-branch" data-simply-value=":value.id"
             data-simply-command="cnBranch" data-simply-field="toggle"
             data-simply-transform="attributes"
@@ -279,7 +297,17 @@
             <span class="cn-step-meta" data-simply-field="detail"
               data-simply-transform="escape_html"></span>
             <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
+            <button class="cn-inspect" data-simply-command="cnPreviewStep"
+              data-simply-value=":value.id" data-simply-field="inspect"
+              data-simply-transform="attributes"
+              data-simply-attributes="data-cn-id,aria-pressed,aria-label"
+              aria-keyshortcuts="ArrowUp ArrowDown">
+              <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
+              <span>Preview</span>
+            </button>
             <span class="cn-revision" data-simply-field="revision"
+              data-simply-transform="escape_html"></span>
+            <span class="cn-step-meta" data-simply-field="identity"
               data-simply-transform="escape_html"></span>
             <span data-simply-field="change" data-simply-transform="escape_html"></span>
             <span class="cn-step-meta" data-simply-field="reason"
@@ -305,6 +333,38 @@
     <p>Compare keeps a step in view while you edit. Reopen moves you to
       that step. Your next edit starts there. Other paths stay in History.
       After undoing one change, check sentences that depend on it.</p>
+  </dialog>
+  <dialog class="cn-exchange" id="cn-exchange" aria-labelledby="cn-exchange-title">
+    <div class="cn-history-head">
+      <h2 id="cn-exchange-title">Exchange copies</h2>
+      <button data-simply-command="close" autofocus>Close</button>
+    </div>
+    <p data-simply-field="copyInfo" data-simply-transform="escape_html"></p>
+    <details class="cn-preview">
+      <summary>Inspect everything in the download</summary>
+      <pre class="cn-export" tabindex="0" data-simply-field="copyText"
+        data-simply-transform="escape_html"></pre>
+    </details>
+    <button data-simply-command="cnDownload" data-simply-field="downloadState"
+      data-simply-transform="attributes" data-simply-attributes="disabled">Download copy</button>
+    <a id="cn-download" hidden download="morning-count.cobalt.json"></a>
+    <h3>Open or compare a copy</h3>
+    <p>Use a trusted copy of the field note. Only an untouched example
+      can open a different notebook. A returned copy adds its history
+      here. You decide what to merge.</p>
+    <label>Notebook copy
+      <input class="cn-file" type="file" accept=".json,application/json">
+    </label>
+    <button data-simply-command="cnInspect" data-simply-field="importState"
+      data-simply-transform="attributes" data-simply-attributes="disabled">Review file</button>
+    <p class="cn-warning" role="alert" data-simply-field="copyWarning"
+      data-simply-transform="escape_html"></p>
+    <p role="status" data-simply-field="copyStatus" data-simply-transform="escape_html"></p>
+    <button class="cn-primary" data-simply-command="cnImport"
+      data-simply-field="importAction" data-simply-transform="attributes"
+      data-simply-attributes="hidden" hidden>
+      <span data-simply-field="copyAction" data-simply-transform="escape_html"></span>
+    </button>
   </dialog>
   <dialog id="cn-mark" aria-labelledby="cn-mark-title">
     <h2 id="cn-mark-title" data-simply-field="revisionTitle"
@@ -332,6 +392,110 @@
       <button class="cn-primary" data-simply-command="cnCompact">Compact now</button>
     </div>
   </dialog>
+  <dialog class="cn-history" id="cn-review" aria-labelledby="cn-review-title">
+    <div class="cn-history-head">
+      <h2 id="cn-review-title" data-simply-field="reviewTitle"
+        data-simply-transform="escape_html"></h2>
+      <button data-simply-command="close" autofocus>Cancel</button>
+    </div>
+    <div class="cn-step-actions">
+      <button data-mode="take" data-simply-command="cnMode"
+        data-simply-field="takeMode" data-simply-transform="attributes"
+        data-simply-attributes="aria-pressed,hidden">Take this change</button>
+      <button data-mode="merge" data-simply-command="cnMode"
+        data-simply-field="mergeMode" data-simply-transform="attributes"
+        data-simply-attributes="aria-pressed">Merge both tracks</button>
+    </div>
+    <p data-simply-field="reviewText" data-simply-transform="escape_html"></p>
+    <div data-simply-list="reviewRows">
+      <template>
+        <fieldset class="cn-choice">
+          <legend data-simply-field="title" data-simply-transform="escape_html"></legend>
+          <strong class="cn-warning" data-simply-field="conflict"
+            data-simply-transform="escape_html"></strong>
+          <dl class="cn-values">
+            <dt>Original</dt>
+            <dd>
+              <div class="cn-formatted" data-simply-field="baseFormat"></div>
+              <div data-simply-field="base" data-simply-transform="escape_html"></div>
+              <small data-simply-field="baseIds" data-simply-transform="escape_html"></small>
+            </dd>
+            <dt>Draft</dt>
+            <dd>
+              <div class="cn-formatted" data-simply-field="mineFormat"></div>
+              <div data-simply-field="mine" data-simply-transform="escape_html"></div>
+              <small data-simply-field="mineIds" data-simply-transform="escape_html"></small>
+            </dd>
+            <dt>Reference</dt>
+            <dd>
+              <div class="cn-formatted" data-simply-field="theirsFormat"></div>
+              <div data-simply-field="theirs" data-simply-transform="escape_html"></div>
+              <small data-simply-field="theirsIds" data-simply-transform="escape_html"></small>
+            </dd>
+          </dl>
+          <div class="cn-step-actions">
+            <button data-simply-command="cnDecide" data-simply-value=":value.id"
+              data-pick="mine" data-simply-field="keep" data-simply-transform="attributes"
+              data-simply-attributes="aria-pressed">Keep draft</button>
+            <button data-simply-command="cnDecide" data-simply-value=":value.id"
+              data-pick="theirs" data-simply-field="take" data-simply-transform="attributes"
+              data-simply-attributes="aria-pressed">Use reference</button>
+            <button data-simply-command="cnDecide" data-simply-value=":value.id"
+              data-pick="suggestion" data-simply-field="combine" data-simply-transform="attributes"
+              data-simply-attributes="aria-pressed,hidden">Combine</button>
+            <button data-simply-command="cnWording"
+              data-simply-value=":value.id">Edit result…</button>
+          </div>
+          <div class="cn-result"><strong>Result</strong>
+            <div class="cn-formatted" data-simply-field="rich"></div>
+            <div data-simply-field="result" data-simply-transform="escape_html"></div>
+            <small data-simply-field="resultIds" data-simply-transform="escape_html"></small>
+          </div>
+        </fieldset>
+      </template>
+    </div>
+    <p role="status" class="cn-warning" data-simply-field="reviewStatus"
+      data-simply-transform="escape_html"></p>
+    <details class="cn-preview">
+      <summary>Preview the whole note</summary>
+      <p>Check that the counts still agree with the text.</p>
+      <dl class="cn-values" data-simply-list="reviewNote">
+        <template>
+          <div>
+            <dt data-simply-field="title" data-simply-transform="escape_html"></dt>
+            <dd data-simply-field="value" data-simply-transform="escape_html"></dd>
+          </div>
+        </template>
+      </dl>
+    </details>
+    <div class="cn-step-actions">
+      <button class="cn-primary" data-simply-command="cnAcceptChanges"
+        data-simply-field="reviewApply" data-simply-transform="attributes"
+        data-simply-attributes="disabled"><span data-simply-field="reviewAction"
+          data-simply-transform="escape_html"></span></button>
+    </div>
+  </dialog>
+  <dialog id="cn-edit-prose" aria-labelledby="cn-prose-title">
+    <h2 id="cn-prose-title" data-simply-field="editTitle"
+      data-simply-transform="escape_html"></h2>
+    <p>Edit your proposed version. Cancel keeps the previous choice.</p>
+    <div role="textbox" aria-label="Combined prose" aria-multiline="true"
+      class="cn-prose cn-description"></div>
+    <div class="cn-step-actions">
+      <button class="cn-primary" data-simply-command="cnUseWording">Use wording</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="cn-wording" aria-labelledby="cn-edit-title">
+    <h2 id="cn-edit-title" data-simply-field="editTitle" data-simply-transform="escape_html"></h2>
+    <label>Combined version
+      <textarea class="cn-description" rows="5" data-simply-edit="wording" autofocus></textarea>
+    </label>
+    <div class="cn-step-actions">
+      <button class="cn-primary" data-simply-command="cnUseWording">Use wording</button>
+      <button data-simply-command="close">Cancel</button>
+    </div>
+  </dialog>
   <dialog id="cn-guide" aria-labelledby="cn-guide-title">
     <h2 id="cn-guide-title">Try a round trip</h2>
     <p>Click or tap in the opening paragraph. Use ↓ to travel through
@@ -352,6 +516,10 @@
       then open History to find both paths.
       Reopen moves to an existing step. Undo then goes to its parent.
       Make a revision before compacting to keep an earlier note.</p>
+    <p>History → Keep open puts the map beside or below the note.
+      Use the slider to adjust its height on a phone. Choose Preview
+      and use Up and Down to visit visible steps. The numbered arrows
+      follow the branches. Back to draft returns to editing.</p>
     <p>Compare keeps a read-only step beside your draft. On narrow screens
       switch between Editing and Read-only. Each comparison starts with
       changed parts and words highlighted. Toggle Show differences to hide
@@ -362,6 +530,15 @@
       from its parent, even if it matches the draft. The strip above
       the note shows a short before and after. A starting note has
       no parent to compare with.</p>
+    <p>Use Bring in… to preview just the selected edit or merge both
+      tracks. Check the whole note for contradictions. Undo returns to
+      your previous draft. History keeps both originals until compaction.</p>
+    <p>In the opening and closing prose, Enter inside a paragraph splits
+      it. Enter at either end inserts a paragraph. Shift+Enter stays in
+      the same paragraph. See the identities in History.</p>
+    <p>History → Exchange copies… downloads a file with all retained
+      steps, including deleted text. Use a fresh browser profile to
+      edit a copy separately. Review the returned file here.</p>
     <button data-simply-command="close" autofocus>Close</button>
   </dialog>
   <dialog id="cn-paused" aria-labelledby="cn-paused-title">
