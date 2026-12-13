@@ -114,7 +114,7 @@ recreate the work?
 
 Can we preserve both the blank line a reader sees in plain text and the
 writer's choice between Enter and Shift+Enter? Try the following convention.
-Enter creates one paragraph break stored as two newlines. Shift+Enter
+In plain text, Enter creates a paragraph break stored as two newlines. Shift+Enter
 creates one line break stored as one newline. Offer derived paragraphs to
 queries just like explicit annotations.
 
@@ -139,6 +139,55 @@ through save, reload and undo? Compare with pressing Enter once between
 `A` and `B`, where the cursor should cross the whole break in one step.
 Try this with both flat ranges and a rope. Check the rendered caret,
 plain text and paragraph query results separately.
+
+### What should a link to a paragraph follow?
+
+On 13 December 2026 the maintainer proposed revisiting separate paragraphs
+for larger documents. This is a question for a later trial. Can Notebook
+order independently identified entries in a linked data graph, with Cobalt
+editing the prose and other editors responsible for tables, images or code?
+Several entries can live in one file. A table could sit between paragraphs
+without either paragraph having to represent it.
+
+In [Workbench Notebook][paragraph-keys], Enter splits a prose block.
+The [first part keeps the ID][paragraph-split] and the [second gets a
+new UUID][paragraph-graph]. Try linking to a paragraph, then pressing
+Enter at its very start. The original ID now names an empty block.
+
+**Maintainer proposal, 13 December 2026.** Keep a paragraph's identity
+for as long as it remains discernible as the same paragraph. Record each
+split or join in the history, identifying its inputs and outputs in order.
+Where to keep this history remains open.
+
+**Confirmed Enter behaviour for the proposed model.** At the start or
+end of a paragraph, Enter inserts a new empty paragraph and preserves
+the existing paragraph's identity. This keeps links stable as the writer
+adds paragraphs around it. Enter with text on both sides of the caret
+splits the paragraph and gives both parts new identities.
+
+| Action | Paragraphs afterwards | History |
+| --- | --- | --- |
+| Correct a word in A | A | The wording of A changed |
+| Press Enter at the start of A | New empty paragraph, then A | Inserted before A |
+| Press Enter at the end of A | A, then a new empty paragraph | Inserted after A |
+| Press Enter inside A | B and C, both new | A split into B and C |
+| Join B and C | D, also new | B and C merged into D |
+
+Even if D reads exactly like A, the two operations explain how D came
+about. Compare joining B and C with undoing the split. Should undo bring
+back A and redo bring back B and C?
+
+Follow a link to A and a quotation from its last sentence through these
+edits. The history identifies both successors. What evidence would let
+the reader follow the quotation into C alone? Repeat after compaction
+and check which claims the retained history still supports.
+
+Compare this with [paragraphs derived from text](#paragraph-breaks-and-cursor-positions)
+where links can name annotated ranges. In both versions, split a paragraph
+in the middle, insert a table, select across it, move it and join the
+paragraphs again. Undo and reload. Check the caret and selection alongside
+the link destination. Can a reader tell what happened to the reference?
+What did Notebook need to know about each editor to make that work?
 
 ## Where we are starting
 
@@ -512,6 +561,67 @@ if the sentence refers to the previous cell value, or the shared source
 has since changed? Record which consequences need review. The navigation
 trial can proceed independently of this history experiment.
 
+**[Active field note trial](../.spiral/cycles/CYC-20261213-8K23W-18.md),
+13 December 2026.** [Try the two counts](../README.md#reconsider-an-edit-across-views).
+A writer can reverse a cell edit while keeping a sentence that refers to
+the old count. Does the writer notice the discrepancy? Following
+[maintainer review](../.spiral/sources/SRC-20261213-8K23W-24.md), Reopen
+moves to the original step. An edit there creates a new branch. Can they recover
+both explanations after a branch, a revision and compaction? The
+[automated observations](../.spiral/evidence/EVD-20261213-8K23W-22.md)
+leave those questions for review. Paragraph identity remains a later trial.
+
+#### Compare two versions while writing
+
+On 13 December 2026 the maintainer suggested choosing a second point in
+the history tree, showing it beside the current version and optionally
+highlighting differences. Could a writer keep several working versions
+in one notebook and use the results to decide which path to pursue?
+The maintainer clarified that only one version needs to be editable.
+Keep the current note editable and the selected comparison read-only.
+
+**Proposed trial.** In History, choose **Compare** on the step with 13
+herons while working on the branch with 4. Keep that reference read-only
+and show both positions in the tree. Change the current count, undo and
+reopen another branch. Can the writer tell which side will change and
+which will stay fixed? Show both notes side by side where they fit.
+On a phone try switching versions at the same cell or passage.
+
+Try comparing the ordinary views first. Then offer **Show differences**.
+Can the writer spot both the changed count and an unchanged sentence
+that now contradicts it? A difference between two states alone cannot
+tell us which edit caused it. Test the same idea with the budget trials,
+where a reader can compare inputs, rules and results. The field note
+itself does not run code.
+
+The [earlier comparison study][compare] used a prepared passage. Here
+the writer can choose any retained step, including an unnamed one on
+another branch. Keep comparison separate from reopening and marking a
+revision. If compaction would discard the reference, let the writer see
+that consequence and decide whether to keep it.
+
+#### Should two tracks meet again?
+
+On 13 December 2026 the maintainer liked the tracks, reported that
+forking worked and raised the possibility of merging. Try two tasks
+from the same comparison. First bring just a better caption into the
+current note. Then combine the work on both tracks and continue writing.
+Can the writer explain which work they have taken in each case?
+
+Start with 13 herons. Change the count to 4 on one track and add
+“Thirteen herons landed” on the other. Compare each track with their
+last shared state. The edits affect different parts but the combined
+note contradicts itself. Repeat with two different edits to the count.
+Can the writer inspect the proposed result, resolve the disagreement
+or cancel, with both originals still available?
+
+For a full merge, try a new step with both versions as parents. Let
+Undo follow the track the writer was editing. Then make a further
+change on the other track and bring it in again. Can the notebook
+distinguish new work from decisions already made at the first merge?
+The current history stores one parent and compaction can remove the
+common ancestor. What evidence must survive to support a later merge?
+
 ### 5. Publish a form from a private document
 
 **Can the author of the opening budget give other organisers a working
@@ -635,6 +745,9 @@ observations and human acceptance distinct.
 [w3ds]: https://docs.w3ds.metastate.foundation/docs/W3DS%20Basics/W3ID
 [solid]: https://solidproject.org/TR/protocol
 [suite]: https://github.com/muze-labs/solid-workbench/blob/main/design/solid-apps-roadmap.md
+[paragraph-keys]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/apps/notebook/src/interactions.mjs#L168-L182
+[paragraph-split]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/apps/notebook/src/interactions.mjs#L362-L388
+[paragraph-graph]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/apps/notebook/src/document.mjs#L190-L213
 [moldable]: https://github.com/muze-labs/solid-workbench/blob/main/design/Moldable-Solid-Apps.md
 [assistant]: https://github.com/muze-labs/solid-workbench/blob/main/design/solid-workbench-ai-composition-design.md
 [preview]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/examples/assistant/panel.mjs
