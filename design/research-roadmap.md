@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*13 December 2026 · Private conversations accepted · Shared review open*
+*13 December 2026 · Selective sharing accepted · Solid inbox research open*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -778,8 +778,12 @@ Record interruptions, duplicated work, missed corrections and time
 spent reviewing conflicts. Can people explain whose work changed and
 why, even when they choose to keep different results?
 
-The [offline two-writer trial](../.spiral/cycles/CYC-20261213-8K23W-73.md)
-is [ready to try](../README.md#can-i-share-just-one-correction).
+The maintainer [accepted the offline two-writer trial](../.spiral/evidence/ACC-20261213-8K23W-85.md).
+Try [sharing one correction](../README.md#can-i-share-just-one-correction)
+and [updating a working copy](../README.md#can-i-update-my-working-copy-and-keep-editing).
+A dashed line in History connects a taken edit to its source.
+The two writers retain independent drafts throughout review.
+
 Can Ben predict what leaves his copy, especially when two edits
 belong to one prose section? Can Ada distinguish Ben's proposed
 revision from her own decision about it? Does Ben know that closing a
@@ -787,6 +791,33 @@ discussion and sending a response are separate actions? The
 [Workbench investigation](../.spiral/designs/DES-20261213-8K23W-75.md#workbench-integration)
 identifies a future delivery path. Authentication, real storage
 boundaries and independent review remain open.
+
+#### How can a newcomer tell what will happen?
+
+[The maintainer raised this after the sharing trial](../.spiral/sources/SRC-20261213-8K23W-86.md).
+Start with [Whose copy changes?](../README.md#whose-copy-changes).
+Build short, searchable guides around people's tasks. Include a worked
+example, pictures of the tracks, the exact buttons to use, what the
+other person sees and how to recover from a mistake. Keep the guides
+available offline and link to the relevant passage at the decision.
+
+Try an optional AI assistant that uses those same guides. If Ben asks
+“Will Ada see my other count?” while offering B1, can it point to the
+actual preview, explain what is included and show him how to check for
+B2? What if he put both numbers in the same prose section? If Ada asks
+“Why hasn't Ben seen my reply?”, can it distinguish a saved reply from
+a sent message and admit when it cannot tell whether Ben read it?
+
+Start with the guide and the current action. Let the writer inspect
+and choose any notebook context before it leaves the device. Keep
+sending, merging and resolving under the writer's control. Provide a
+route to the written answer when the assistant is unavailable or unsure.
+
+Ask newcomers to predict the result before pressing a button. Compare
+the guide alone with the guide plus assistant. Check accidental
+disclosure, recovery from a mistaken choice and whether they can
+repeat the task unaided. Where both groups stumble, try changing the
+interaction itself.
 
 #### Whose work am I continuing?
 

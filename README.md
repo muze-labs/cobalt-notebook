@@ -1,5 +1,25 @@
 # Cobalt Notebook
 
+## Whose copy changes?
+
+You work in your own copy. Sharing sends something for the other
+writer to review. Each of you decides what to bring into your draft.
+
+| I want to… | What to do | What changes |
+| --- | --- | --- |
+| Try a different count | Choose **Continue in my copy** on a shared revision. | You get a working copy. You can edit it without changing the original. |
+| Ask about a count | Add a note on the shared count. In **Share**, choose **Question only…** and check the preview. | Saving a note keeps it local. Sending shares the question and its target. |
+| Suggest one correction | Choose **Offer Cell…** and inspect the preview before sending. | The recipient gets the chosen part and any message you include. A prose part can contain several paragraphs. |
+| See what someone proposed | Choose **Review & compare**. | The proposal appears in History. Your draft stays as it was. |
+| Use one edit | Choose **Bring in… → Take this change → Apply change**. | A new step in your copy links back to the edit with a dashed line. |
+| Tell someone how I resolved a question | Reopen **Share** and choose the reply or resolution on the incoming question. | Resolving in Notes records your decision locally. You choose what to send. |
+| Keep working as the original evolves | [Review an update](#can-i-update-my-working-copy-and-keep-editing) in your working copy. | You decide how to combine changes. The other writer’s draft stays intact. |
+
+**Before sending**, check the recipient and **Inspect exact data**.
+If you applied a change by mistake, **Undo** returns to the previous
+draft. Undo cannot recall a message you already sent. In this demo
+both writers share one browser profile. Use sample data.
+
 ## Can I share just one correction?
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
