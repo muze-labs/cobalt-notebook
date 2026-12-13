@@ -50,7 +50,7 @@ It discards other states, branch connections and undo/redo steps. It
 runs only on request. There is no backup or cross-tab merge. Copy edits
 out before reloading if saving pauses.
 
-[Active history study](.spiral/cycles/CYC-20261213-8K23W-18.md)
+[Accepted history study](.spiral/cycles/CYC-20261213-8K23W-18.md)
 
 ## Move through an editable document
 

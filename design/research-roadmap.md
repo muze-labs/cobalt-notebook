@@ -561,7 +561,7 @@ if the sentence refers to the previous cell value, or the shared source
 has since changed? Record which consequences need review. The navigation
 trial can proceed independently of this history experiment.
 
-**[Active field note trial](../.spiral/cycles/CYC-20261213-8K23W-18.md),
+**[Accepted field note trial](../.spiral/cycles/CYC-20261213-8K23W-18.md),
 13 December 2026.** [Try the two counts](../README.md#reconsider-an-edit-across-views).
 A writer can reverse a cell edit while keeping a sentence that refers to
 the old count. Does the writer notice the discrepancy? Following
@@ -569,7 +569,9 @@ the old count. Does the writer notice the discrepancy? Following
 moves to the original step. An edit there creates a new branch. Can they recover
 both explanations after a branch, a revision and compaction? The
 [automated observations](../.spiral/evidence/EVD-20261213-8K23W-22.md)
-leave those questions for review. Paragraph identity remains a later trial.
+document recovery. The [maintainer accepted the full trial](../.spiral/evidence/ACC-20261213-8K23W-28.md).
+How other writers understand those choices remains open. Paragraph
+identity remains a later trial.
 
 #### Compare two versions while writing
 

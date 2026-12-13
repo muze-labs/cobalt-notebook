@@ -39,9 +39,11 @@ permission to read a document and retaining selected exchanges with a revision.
 The maintainer also [accepted continuous keyboard navigation](evidence/ACC-20261212-N7ZGG-7.md).
 Let each view handle local movement and choose where to enter. The notebook
 passes direction and preserves horizontal intent across views, including
-shorter lines. The maintainer wants
-one document-wide history of edits across views, with selective undo and
-recoverable branches for future investigation.
+shorter lines. The maintainer [accepted document-wide history](evidence/ACC-20261213-8K23W-28.md)
+on 13 December 2026. The field note now supports undo and redo across
+views, selective undo, recoverable branches and retrospective revisions.
+Compaction keeps the current draft and marked versions. Comparing and
+merging versions remain research questions.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
