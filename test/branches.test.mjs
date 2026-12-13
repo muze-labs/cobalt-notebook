@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { branchMap, branchRows } from '../src/navigation/branches.mjs';
+import { branchMap, branchRows, referenceSteps } from '../src/navigation/branches.mjs';
 
 function describe({ id }) {
   return { id, style: {} };
@@ -74,4 +74,20 @@ test('each fork keeps its colour across cursor changes and folding', () => {
   for (const [id, colour] of original) {
     assert.equal(extended.get(id), colour);
   }
+});
+
+test('reference travel follows direct links even on an inactive track', () => {
+  const entries = [null, 1, 2, 1, 2, 2, 5, null].map((parent, index) =>
+    ({ parent, id: index + 1 }));
+  const rows = branchRows(branchMap(entries, [1, 4], []), new Set(), describe);
+  const buttons = referenceSteps(entries, 2);
+  assert.deepEqual(buttons.map(item => item.step.id), [1, 3, 5, 6]);
+  assert.equal(buttons[0].direction, 'previous');
+  for (const { step, colour, direction } of buttons.slice(1)) {
+    assert.equal(direction, 'next');
+    const row = rows.find(row => row.id === step.id && !row.toggle);
+    assert.equal(colour, row.style['data-track']);
+  }
+  assert.deepEqual(referenceSteps(entries, 8), []);
+  assert.deepEqual(referenceSteps(entries, 99), []);
 });

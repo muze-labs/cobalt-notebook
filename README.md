@@ -1,5 +1,50 @@
 # Cobalt Notebook
 
+## Compare two versions while writing
+
+Open [Morning bird count](http://127.0.0.1:4187/navigation.html) with
+the [local setup below](#reconsider-an-edit-across-views). Use the sample
+note. If you already have two branches, try **History → Compare** on a
+step from the other branch. You can also try this short experiment.
+
+1. Change the first count to 13. Add “Thirteen herons landed.” to the
+   closing paragraph. Open **History** and choose **Compare** on the
+   current step. This holds that version still.
+2. Change the count to 4. **Show differences** starts on. Check the
+   full note. What would you correct? A left bar marks each changed
+   paragraph, code note, caption or cell. Green highlights show different
+   words and values in the draft and amber highlights show them in the
+   reference. Try changing two words in one paragraph. Use **Next diff** to
+   visit each changed part and read the first mismatch in the footer.
+   Unchanged text can still need attention.
+3. On a phone, switch between **Editing** and **Read-only** at the same
+   row. On a wider screen read both versions together. Use the numbered
+   arrows to step through the read-only version. At a fork, choose a
+   button for each path in turn. Its stripe matches the track in History.
+   On a phone, comparing a different step with highlights on opens its
+   read-only view when it has a parent.
+4. Try Undo and Redo, then **Reopen** a step from a different branch.
+   Which version changed? Find **Current** and **Reference** in History.
+   After compaction, use History to reach a disconnected revision.
+
+**What did this step change?** On the read-only side, a violet double
+bar and violet words show the edit from the selected step’s own parent.
+A short summary above the note also shows removed text. Try stepping
+back from a count edit to a caption edit. The caption comes into view
+if needed, even if it matches the draft. **Next diff** still counts
+only differences between the two displayed versions. Starting and
+compacted notes have no parent to compare against.
+
+The bar and excerpts also work when inline highlighting is unavailable
+or a large replacement exceeds the word comparison limit. Word matches
+do not establish which occurrence survived an edit.
+
+Toggle **Show differences** to hide or restore the marks. Your choice
+holds when switching references. **Done** or a reload ends comparison.
+The next comparison starts with the marks on. Select any retained step
+again in History. To keep it through compaction choose **Make revision** first.
+[Accepted comparison study](.spiral/cycles/CYC-20261213-8K23W-29.md)
+
 ## Reconsider an edit across views
 
 Open [Morning bird count](http://127.0.0.1:4187/navigation.html) after
@@ -38,8 +83,13 @@ that step and counts the edits on the branch, including nested branches.
 Tap it or press Enter or Space to fold or expand. Folding only changes
 the view. Reload expands all branches.
 
-Rapid typing in one place groups into a step. Each cell edit is one
-step and Escape cancels it. Reopen moves to an existing step. Undo follows
+Typing, Backspace and Delete at the same caret stay in one undo step
+as long as each edit comes less than three seconds after the last.
+Moving the caret, changing editors or pasting starts a separate step.
+The note still saves each edit immediately. Each table cell edit is one
+step and Escape cancels it.
+
+Reopen moves to an existing step. Undo follows
 its parent. Redo follows the selected path. On a different branch it
 follows a single continuation and stops at an undecided fork. Use History
 to choose a path. Your next edit starts from the step you reopened.
@@ -167,7 +217,7 @@ does no conversion. Keep one rule at a time. Save a trial before replacing
 it. A trial keeps a copy of the entire note, including unselected text.
 
 Run `npm run check` for arithmetic, proposals, passage tracking,
-history and the build.
+history, comparison and the build.
 Run `npm run test:browser` with Chrome installed. Set `CHROME` to the browser
 executable if it differs from `/usr/bin/google-chrome`. Set `SHOTS` to an
 existing directory to capture the test screens.

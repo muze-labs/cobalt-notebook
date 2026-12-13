@@ -28,7 +28,7 @@ export function example() {
   };
 }
 
-function partsOf(draft) {
+export function partsOf(draft) {
   const { opening, caption, ending, code } = draft;
   const parts = { opening, caption, ending, code };
   for (const [address, cell] of Object.entries(observationParts(draft.rows))) {

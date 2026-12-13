@@ -1,0 +1,61 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:DES-20261213-8K23W-31 a sd:Design ;
+    dcterms:identifier "DES-20261213-8K23W-31" ;
+    sd:repositoryPath ".spiral/designs/DES-20261213-8K23W-31.md" ;
+    dcterms:isPartOf project:CYC-20261213-8K23W-29 ;
+    dcterms:references project:SRC-20261213-8K23W-42 ;
+    dcterms:references project:SRC-20261213-8K23W-40 ;
+    dcterms:references project:SRC-20261213-8K23W-38 ;
+    dcterms:references project:SRC-20261213-8K23W-37 ;
+    dcterms:references project:SRC-20261213-8K23W-35 ;
+    dcterms:references project:SRC-20261213-8K23W-34 ;
+    dcterms:references project:SRC-20261213-8K23W-30 ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-28 ;
+        sd:gitCommit "369bde81808484f64f17ddef329d567198d7805a"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:CYC-20261213-8K23W-29 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-30 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-34 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-35 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-37 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-38 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-40 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261213-8K23W-42 ;
+        sd:gitCommit "e03d3c40440591507f82b2a3ce8f02f87716045f"
+    ] ;
+    sd:status sd:Active .

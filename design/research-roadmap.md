@@ -1,6 +1,6 @@
 # Cobalt Notebook research roadmap
 
-*12 December 2026 · Calculation and keyboard navigation trials accepted*
+*13 December 2026 · Version comparison accepted*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -324,6 +324,28 @@ Separate real model trials from scripted responses. If a separate value
 cell is easier to repair, keep that route. If a one-off answer suffices,
 find a repeated task where keeping the behaviour earns its cost.
 
+#### Describe and validate a marked value
+
+[Roadmap proposal, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-36.md).
+Can the writer mark `120` in “We expect 120 visitors” as a value and
+describe it later, even without a calculation? Give the marked value
+a stable identity. Try adding an integer type and an inclusive range
+from 0 to 150. Link the upper limit to the venue's capacity statement.
+Allow other linked data too, such as a unit, a description or a source.
+Can another view follow these links as the writer edits the number?
+Check that editing a rule preserves unfamiliar statements.
+
+- Change `120` to `151`. Explain that the count exceeds the limit of 150.
+  Try `12.5` and `many`. Explain that the count needs a whole number.
+- Keep what the writer typed. Can they find and understand the warning
+  with a keyboard or screen reader without losing their place? Try both
+  limits and correct the count to `135`. The warning should clear.
+- Lower the limit to 130 without editing the note. Does the warning
+  appear? Try Undo and an offline reload with the rules saved locally.
+
+What should a dependent calculation show while the value is invalid?
+Can the writer tell that case apart from a lost link to the passage?
+
 ### 2. Recover the thought that changed my mind
 
 **How little history can we retain and still answer the writer's question?**
@@ -589,7 +611,9 @@ reopen another branch. Can the writer tell which side will change and
 which will stay fixed? Show both notes side by side where they fit.
 On a phone try switching versions at the same cell or passage.
 
-Try comparing the ordinary views first. Then offer **Show differences**.
+After review, start with **Show differences** on. Try turning it off
+to read the ordinary views. Follow the read-only version back a step
+and choose each route at a fork. Keep the editable draft in place.
 Can the writer spot both the changed count and an unchanged sentence
 that now contradicts it? A difference between two states alone cannot
 tell us which edit caused it. Test the same idea with the budget trials,
@@ -601,6 +625,18 @@ the writer can choose any retained step, including an unnamed one on
 another branch. Keep comparison separate from reopening and marking a
 revision. If compaction would discard the reference, let the writer see
 that consequence and decide whether to keep it.
+
+**[Accepted comparison trial](../.spiral/cycles/CYC-20261213-8K23W-29.md),
+13 December 2026.** [Try the two versions](../README.md#compare-two-versions-while-writing).
+The reference stays fixed even when the writer reopens another track.
+What does the writer notice with the ordinary views, and what becomes
+clearer when highlighting is on? Check whether seeing one changed cell
+leads the writer to review the sentence about thirteen herons.
+[Browser observations](../.spiral/evidence/EVD-20261213-8K23W-33.md)
+leave that question for human evaluation. The maintainer found the
+selected step distinctive and [accepted the full cycle](../.spiral/evidence/ACC-20261213-8K23W-43.md).
+The double bar is one way of distinguishing the step from the rest of
+the changes. Other treatments remain possible.
 
 #### Should two tracks meet again?
 
@@ -623,6 +659,82 @@ change on the other track and bring it in again. Can the notebook
 distinguish new work from decisions already made at the first merge?
 The current history stores one parent and compaction can remove the
 common ancestor. What evidence must survive to support a later merge?
+
+#### Can I merge a returned notebook copy?
+
+[Maintainer question, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-41.md).
+Send a copy of the bird notebook to another observer. Work independently
+offline, mark revisions in both copies and send the edited copy back.
+Can the recipient bring the work together without a shared service?
+
+1. Find the last shared version. Rename the file and let both writers
+   create a step with the same local number. What evidence identifies
+   the shared revision? If compaction removed it, explain the uncertainty
+   and offer manual comparison without guessing a common ancestor.
+2. Preview independent changes together. Start at 13 herons. Change
+   the count to 4 locally and 5 in the returned copy. Edit the same
+   caption in both. Show the original and both alternatives for each
+   conflict. Keep the local count and the returned caption, then try
+   combining wording from both. Can the writer review the whole result,
+   change one decision or cancel without altering either original?
+3. Accept the merge and reload offline. Can the writer follow the
+   result back through both tracks, open named revisions from either
+   copy and recover a version they declined? Preserve both sets of
+   shared revisions, their names and origins, with the shared past
+   appearing once. Let the sender inspect which history leaves the
+   device, including deleted material.
+4. Import the same copy again. Check for duplicate steps and repeated
+   conflicts. Then return one further edit. Can the writer see just
+   the new work and keep decisions already made?
+
+#### Does this history help or hinder collaborative editing?
+
+[Maintainer question, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-39.md).
+A shared starting point, visible forks and comparison could help two
+writers explain their choices and recover work. The current local
+history numbers steps independently on each device. Two offline edits
+can both become step 7. A step replaces a whole part, so even edits to
+different words of the same paragraph can overwrite one another.
+A branch alone cannot tell us whether the writers intended alternatives
+or were working together on one draft.
+
+Try the same note with two people. Test live edits, then disconnect one
+writer and let both continue. Change separate cells, different words in
+one paragraph and finally the same count. Reconnect in either order and
+repeat a delivery. Can both writers account for each edit and reach the
+same result without losing either contribution? Which cases deserve
+an explicit choice? Try intentionally keeping two versions too.
+
+Compact one copy before the other returns. What identity, authorship
+and ancestry need to survive to recognise shared work? Which private
+branches, deleted passages and discussion must stay on the device?
+
+**Undo only my own changes.** Start with the maintainer's hypothesis
+that each writer's Undo and Redo follow their own edits. Keep browsing
+older versions private. Test the reversal as a new shared change so
+both people see the result.
+
+- I add “at dawn” and you correct “east” to “west” in the same paragraph.
+  My Undo should remove “at dawn” and keep “west”. Try Redo after another
+  correction. Restoring the previous paragraph would lose your work.
+- I change 13 to 4 and you correct 4 to 5. Can the editor explain that
+  my edit has already been replaced, preserve 5 and show what happened?
+  Try a dependent sentence and a paragraph split too.
+- I edit on a phone and laptop. Does “my last change” mean the last on
+  this device or the last by me anywhere? Try an assistant edit I accept.
+
+Two precedents to test. [Yjs UndoManager](https://docs.yjs.dev/api/undo-manager)
+can select transactions by origin. An origin can identify an editor
+binding, so deciding which edits belong to a person across devices is
+still our question. [ProseMirror's transformation guide](https://prosemirror.net/docs/guide/#transform)
+describes inverting individual steps and mapping them across other
+edits. Try those ideas against the notebook's whole-part history,
+including code, cells and formatting. No library choice is implied.
+
+Compare exchanging the existing steps with keeping a separate record
+of concurrent edits beneath the writer's history. Judge both by recovery,
+agreement after reconnection, privacy and whether the writers can
+explain the outcome. Leave the synchronisation method open.
 
 ### 5. Publish a form from a private document
 

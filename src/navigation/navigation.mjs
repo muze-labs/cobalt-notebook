@@ -4,6 +4,7 @@ import { editCodeNote } from '@muze-labs/cobalt-code-note';
 import { connectViews, imageView, textView } from './movement.mjs';
 import { tableView } from './table.mjs';
 import { example, names, readNote } from './field-note.mjs';
+import { comparison } from './comparison.mjs';
 import { historyControls } from './history-controls.mjs';
 import { sameValue } from './history.mjs';
 
@@ -60,7 +61,7 @@ function replace(document, history) {
 const notebook = app({
   container: page,
   note,
-  components: { cnHistory: historyControls },
+  components: { cnHistory: historyControls, cnComparison: comparison },
   data: {
     rows: structuredClone(draft.rows), storage: note.warning ? 'Saving paused' : 'Local draft',
     historyWarning: note.warning || '',
@@ -130,38 +131,55 @@ function writing(part) {
   const element = find(code ? '#cn-program' : '#cn-' + part);
   const editor = code ? editCodeNote(element, draft.code) : edit(element, draft[part]);
   editors.set(part, editor);
+  if (code) {
+    const mirror = element.parentElement.querySelector('.cn-mirror');
+    element.addEventListener('scroll', () => {
+      mirror.scrollLeft = element.scrollLeft;
+    });
+  }
   element.addEventListener('focus', () => {
     describe(names[part], 'Use arrows to move between views');
   });
-  let lastEdit = 0;
-  let lastType;
-  let before;
+  let lastEdit;
+  let pending;
   function separate() {
     note.timeline.finish();
-    before = undefined;
-    lastType = undefined;
+    lastEdit = undefined;
+    pending = undefined;
   }
   element.addEventListener('blur', separate);
   element.addEventListener('pointerdown', separate);
   element.addEventListener('keydown', event => {
-    if ((event.key.length > 1 && event.key !== 'Shift') ||
-        event.ctrlKey || event.metaKey) {
+    const typingKey = event.key.length === 1 ||
+      ['Shift', 'Backspace', 'Delete', 'Unidentified'].includes(event.key);
+    if (!typingKey || event.ctrlKey || event.metaKey) {
       separate();
     }
-  });
+  }, true);
+  // Cobalt can handle clipboard and keyboard actions directly, before
+  // the browser sends beforeinput. Only group known text operations.
+  element.addEventListener('cut', separate, true);
+  element.addEventListener('paste', separate, true);
+  element.addEventListener('compositionstart', separate, true);
   element.addEventListener('beforeinput', event => {
-    if (event.inputType !== lastType || event.inputType !== 'insertText') {
+    const selection = editor.getSelection();
+    const typing = !event.isComposing && [
+      'insertText', 'deleteContentBackward', 'deleteContentForward'
+    ].includes(event.inputType);
+    if (!selection || selection.start !== selection.end) {
       separate();
     }
-    lastType = event.inputType;
-    before = editor.getSelection()?.start;
+    pending = { before: selection?.start, typing };
   }, true);
   element.addEventListener(code ? 'input' : RICH_TEXT_NOTE_CHANGE_EVENT, () => {
     const now = performance.now();
-    const caret = { before, after: editor.getSelection()?.end };
-    record(part, editor.getValue(), now - lastEdit < 1200, caret);
-    before = undefined;
-    lastEdit = now;
+    const before = pending?.before;
+    const after = editor.getSelection()?.end;
+    const combine = pending?.typing && lastEdit && before === lastEdit.after &&
+      now - lastEdit.time < 3000;
+    lastEdit = pending?.typing ? { time: now, after } : undefined;
+    pending = undefined;
+    record(part, editor.getValue(), combine, { before, after });
   });
   return textView(element, editor);
 }
@@ -186,6 +204,8 @@ async function start() {
   }, true);
   main.addEventListener('compositionend', () => {
     note.composing = false;
+    // A cancelled composition can replace text nodes without a new edit.
+    notebook.actions.cnDifferences();
   }, true);
   main.addEventListener('beforeinput', event => {
     if (event.isComposing || note.composing || !event.cancelable) {

@@ -13,9 +13,9 @@ body, figure, h1, h2 { margin: 0; }
 body {
   height: 100dvh;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.cn-scroll { overflow: auto; }
+.cn-scroll { grid-row: 2; overflow: auto; }
 button, textarea { font: inherit; color: inherit; }
 button {
   background: var(--cn-paper);
@@ -47,7 +47,7 @@ button.cn-primary { background: var(--cn-blue); color: white; }
 .cn-bar strong { letter-spacing: -.04em; font-size: 1.15rem; }
 .cn-actions { flex: 1 1 21rem; }
 .cn-save { flex: 1; font-size: .82rem; color: var(--cn-muted); }
-main {
+main, .cn-reference {
   padding: 1.25rem 1rem 2rem;
   max-width: 53rem;
   margin: auto;
@@ -61,7 +61,7 @@ main {
   text-transform: uppercase;
 }
 .cn-kicker span { color: #8198b8; }
-h1 {
+h1, .cn-note-title {
   font-size: clamp(1.7rem, 5vw, 2.45rem);
   margin: .35rem 0 .75rem;
   line-height: 1.16;
@@ -125,6 +125,7 @@ th {
   padding: .44rem .5rem;
   font-size: .82rem;
 }
+.cn-reference td span { padding-inline: .5rem; }
 td textarea {
   field-sizing: content;
   min-height: 44px;
@@ -162,13 +163,13 @@ dialog {
 dialog::backdrop { background: #0c264975; }
 .cn-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 @media (min-width: 38rem) {
-  main {
+  main, .cn-reference {
     margin-block: 1.6rem;
     padding: 2rem clamp(2rem, 5vw, 3.4rem);
     border: 1px solid var(--cn-line);
     box-shadow: 0 6px 24px #1a33600b;
   }
-  th, td textarea { padding-inline: .85rem; }
+  th, td textarea, .cn-reference td span { padding-inline: .85rem; }
   .cn-save { text-align: right; margin-right: .55rem; }
   .cn-bar { padding-inline: max(4vw, (100% - 70rem)/2); }
   .cn-prose { font-size: 1.22rem; }
@@ -353,4 +354,308 @@ footer {
   }
   .cn-step[aria-current="step"] .cn-line::after { background: Highlight; }
   .cn-step[aria-current="step"] .cn-change { border: 2px solid Highlight; }
+}
+
+/* The two sheets share a scroll position and a row for each view. */
+.cn-reference, .cn-pane-title, .cn-reading, .cn-difference { display: none; }
+@media (width < 52rem) {
+  body:has([data-cn-side="reference"]) #cn-instructions { display: none; }
+  body:has([data-cn-side="reference"]) .cn-reading { display: flex; }
+}
+.cn-compare {
+  z-index: 2;
+  background: white;
+  border-block: 1px solid var(--cn-line);
+  box-shadow: 0 3px 8px #17294112;
+}
+.cn-compare-bar {
+  max-width: 100rem;
+  margin: auto;
+  padding: .45rem .6rem;
+  display: grid;
+  gap: .4rem;
+}
+.cn-panes, .cn-compare-actions {
+  display: flex;
+  gap: .35rem;
+  justify-content: center;
+  align-items: center;
+}
+.cn-compare button {
+  padding: .35rem .55rem;
+  font-size: .83rem;
+}
+.cn-panes button { flex: 1; }
+.cn-reference-tools, .cn-reference-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .35rem;
+}
+.cn-reference-tools:not(:has(button)) { display: none; }
+.cn-step-hint { font-size: .82rem; color: var(--cn-muted); }
+.cn-reference-steps {
+  max-height: max(54px, 22dvh);
+  overflow: auto;
+  padding: 5px;
+  margin: -5px 0;
+}
+.cn-reference-steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-width: 44px;
+  max-width: min(100%, 12rem);
+  color: #692894;
+}
+.cn-reference-steps span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cn-reference-steps button::before, .cn-reference-steps button::after {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.cn-reference-steps [data-direction="previous"]::before { content: "←"; }
+.cn-reference-steps [data-direction="next"]::after { content: "→"; }
+.cn-reference-steps [data-direction="next"] {
+  border-inline-start: 4px solid var(--cn-track);
+}
+@media (max-width: 22rem) {
+  .cn-compare button { padding-inline: .35rem; }
+}
+
+.cn-compare [aria-pressed="true"] {
+  box-shadow: inset 0 -4px 0 #0004;
+  color: white;
+  background: var(--cn-blue);
+  border-color: transparent;
+}
+[data-cn-pane="reference"] { color: #692894; }
+.cn-panes [data-cn-pane="reference"][aria-pressed="true"] {
+  background: #692894;
+}
+.cn-step[data-reference] .cn-change {
+  box-shadow: inset 4px 0 #692894;
+  background-color: #f3edfa;
+}
+.cn-step[data-reference] .cn-line::after {
+  outline: 2px dashed #692894;
+  outline-offset: 5px;
+}
+.cn-spread[data-cn-side] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100rem;
+  margin: auto;
+}
+/* Kicker, title, prose, code, figure, four table rows and closing prose. */
+[data-cn-side] :is(main, .cn-reference) {
+  grid-area: 1 / 1 / span 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  align-items: start;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 1rem;
+  border-top: 4px solid var(--cn-blue);
+}
+[data-cn-side] .cn-reference {
+  border-top-color: #692894;
+  background: #fcfaff;
+}
+[data-cn-side="draft"] .cn-reference,
+[data-cn-side="reference"] main { visibility: hidden; }
+/* Let a wrapped cell enlarge the same row on both sheets. */
+[data-cn-side] table {
+  grid-row: span 4;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+}
+[data-cn-side] colgroup { display: none; }
+[data-cn-side] tbody {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+[data-cn-side] tr {
+  display: grid;
+  grid-template-columns: 37% 23% 40%;
+}
+[data-cn-side] :is(th, td) {
+  border-inline-end: 0;
+  border-block-end: 0;
+}
+[data-cn-side] :is(th, td):last-child {
+  border-inline-end: 1px solid var(--cn-line);
+}
+[data-cn-side] tbody tr:last-child td {
+  border-block-end: 1px solid var(--cn-line);
+}
+.cn-reference .cn-prose { white-space: normal; }
+.cn-reference .cn-prose > div { white-space: pre-wrap; }
+.cn-reference pre {
+  margin: 0;
+  overflow-x: auto;
+}
+.cn-reference td span {
+  display: block;
+  padding-block: .65rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+/* Keep the same marker for light paper and dark code. Leave the editor's
+   own outline available for keyboard focus. */
+:is([data-cn-changed], [data-cn-step]) {
+  position: relative;
+  --cn-change-bar: #008663;
+}
+.cn-reference [data-cn-changed] { --cn-change-bar: #c46100; }
+:is([data-cn-changed], [data-cn-step])::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: -.55rem;
+  border-left: 4px solid var(--cn-change-bar);
+  pointer-events: none;
+}
+td:is([data-cn-changed], [data-cn-step])::before { left: 0; }
+.cn-reference [data-cn-step]::before {
+  border-left: 7px double #692894;
+}
+.cn-step-note {
+  background: #f3edfa;
+  color: #522177;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding: .25rem .6rem;
+  font-size: .82rem;
+  gap: .65rem;
+}
+.cn-step-note:has(strong:empty) { display: none; }
+.cn-step-note strong { flex: none; }
+.cn-step-note span {
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+@media (max-width: 34rem) {
+  .cn-step-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    text-align: center;
+  }
+}
+[data-cn-side] .cobalt-code-note {
+  border-left: 0;
+  padding-left: calc(1rem + 4px);
+}
+
+@media (min-width: 52rem) {
+  .cn-compare-bar {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-inline: 1.5rem;
+  }
+  .cn-panes { display: none; }
+  .cn-pane-title { display: block; color: var(--cn-blue); }
+  .cn-reference-title { color: #692894; white-space: nowrap; }
+  .cn-step-hint { display: none; }
+  .cn-compare-bar .cn-reference-tools {
+    display: flex;
+    justify-content: end;
+  }
+  .cn-reference-steps { justify-content: end; }
+  .cn-spread[data-cn-side] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .85rem;
+    padding: .85rem;
+  }
+  [data-cn-side] :is(main, .cn-reference) {
+    visibility: visible;
+    padding: clamp(1.2rem, 2.45vw, 2.5rem);
+  }
+  [data-cn-side] .cn-reference { grid-column: 2; }
+}
+body:has(.cn-next:focus) footer:has(.cn-difference strong:not(:empty))
+  :is(#cn-instructions, .cn-reading) { display: none; }
+body:has(.cn-next:focus) .cn-difference:has(strong:not(:empty)) {
+  display: flex;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 480px) {
+  .cn-scroll:has([data-cn-side]) + footer :is(#cn-instructions, .cn-reading) {
+    display: none;
+  }
+  .cn-compare-bar { display: flex; flex-wrap: wrap; justify-content: center; }
+  .cn-panes button { flex: auto; }
+}
+@media (forced-colors: active) {
+  .cn-compare [aria-pressed="true"] { border: 3px solid Highlight; }
+  :is([data-cn-changed], [data-cn-step])::before { border-left-color: Highlight; }
+}
+
+/* Only the backgrounds of the native field mirrors should be visible. */
+.cn-mirror {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+}
+[data-cn-changed] > .cn-mirror { display: block; }
+[data-cn-changed] > textarea { position: relative; }
+.cn-code[data-cn-changed] textarea { background: transparent; }
+.cn-code[data-cn-changed] { background: #162e4b; }
+.cn-code > span { z-index: 1; }
+td .cn-mirror {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: .65rem .5rem;
+}
+@media (min-width: 38rem) {
+  td .cn-mirror { padding-inline: .85rem; }
+}
+::highlight(cn-draft-change) {
+  background-color: #67e4b7;
+  text-decoration: underline #00664c 2px;
+}
+::highlight(cn-reference-change) {
+  background-color: #ffb84d;
+  text-decoration: underline #a44700 2px;
+}
+.cn-code ::highlight(cn-draft-change) {
+  background-color: #00684f;
+  text-decoration: underline #64fbd4 2px;
+}
+.cn-code ::highlight(cn-reference-change) {
+  background-color: #8a4000;
+  text-decoration: underline #ffc368 2px;
+}
+
+::highlight(cn-step-change) {
+  color: white;
+  background-color: #692894;
+  text-decoration: underline double white;
+}
+.cn-code ::highlight(cn-step-change) {
+  color: #251039;
+  background-color: #e4c1ff;
+  text-decoration: underline double #522177;
 }

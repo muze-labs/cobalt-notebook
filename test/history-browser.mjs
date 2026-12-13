@@ -46,9 +46,14 @@ async function expectCount(value) {
 
 async function countBirds(n) {
   await count.tap();
+  await page.waitForFunction(() => {
+    const cell = document.querySelector('[aria-label="Count, row 1"]');
+    return document.activeElement === cell && !cell.readOnly;
+  });
   await press('Control+a');
   await type(n);
   await press('Enter');
+  await expectCount(n);
 }
 
 async function history() {
@@ -281,13 +286,17 @@ async function nestedBranches() {
   await countBirds('3');
   await countBirds('4');
   await press('Control+z');
+  await expectCount('3');
   await countBirds('5');
   await press('Control+z');
   await press('Control+z');
+  await expectCount('2');
   await countBirds('6');
   await press('Control+z');
+  await expectCount('2');
   await countBirds('7');
   await press('Control+z');
+  await expectCount('2');
   await countBirds('8');
   await press('Control+z');
   await reload();
@@ -424,6 +433,84 @@ async function twoForks() {
   await page.emulateMedia({ forcedColors: 'none' });
 }
 
+async function typingGroups() {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.clock.install();
+  await resetExample();
+  const opening = page.locator('#cn-opening');
+  const original = await opening.innerText();
+  await opening.tap();
+  await press('Control+End');
+  await type(' Red bird');
+  await page.clock.fastForward(1500);
+  await type(' flies');
+  for (let i = 0; i < 3; i++) {
+    await press('Backspace');
+  }
+  const partial = (await savedHistory()).entries.at(-1);
+  assert.equal(partial.value.text, original + ' Red bird fl');
+  await type('ew');
+  const corrected = original + ' Red bird flew';
+  assert.equal(await opening.innerText(), corrected);
+  assert.equal((await savedHistory()).entries.length, 2);
+  await page.clock.fastForward(3000);
+  await type(' away');
+  await reload();
+  await press('Control+z');
+  assert.equal(await opening.innerText(), corrected);
+  await press('Control+z');
+  assert.equal(await opening.innerText(), original);
+  await press('Control+y');
+  assert.equal(await opening.innerText(), corrected);
+
+  // The caret now follows the correction. Moving it starts a fresh step.
+  await press('Control+Home');
+  await press('Delete');
+  await press('Delete');
+  assert.equal(await opening.innerText(), corrected.slice(2));
+  await press('Control+z');
+  assert.equal(await opening.innerText(), corrected);
+  await press('Control+y');
+  assert.equal(await opening.innerText(), corrected.slice(2));
+
+  const code = page.getByLabel('Code note');
+  const source = await code.inputValue();
+  await code.focus();
+  await press('Control+End');
+  await type(' testt');
+  await press('Backspace');
+  await type('!');
+  await press('ArrowLeft');
+  await type('?');
+  await press('Control+z');
+  assert.equal(await code.inputValue(), source + ' test!');
+  await press('Control+z');
+  assert.equal(await code.inputValue(), source);
+  await press('Control+y');
+  assert.equal(await code.evaluate(el => el.selectionStart), source.length + 6);
+
+  const caption = page.locator('#cn-caption');
+  const text = await caption.innerText();
+  await caption.focus();
+  await press('Control+End');
+  await type(' A');
+  await caption.evaluate(el => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', ' bird');
+    el.dispatchEvent(new ClipboardEvent('paste', {
+      clipboardData, bubbles: true, cancelable: true
+    }));
+  });
+  await type(' landed');
+  await press('Control+z');
+  assert.equal(await caption.innerText(), text + ' A bird');
+  await press('Control+z');
+  assert.equal(await caption.innerText(), text + ' A');
+  await press('Control+z');
+  assert.equal(await caption.innerText(), text);
+  console.log('Immediate corrections, pauses, forward delete, movement and paste OK');
+}
+
 async function storageFailure() {
   await history();
   await button('Compact history…').tap();
@@ -458,6 +545,8 @@ try {
   await nestedBranches();
   await storageFailure();
   await twoForks();
+  await button('Close').tap();
+  await typingGroups();
   assert.deepEqual(errors, []);
   assert.ok(requests.every(path => path === url));
 }
