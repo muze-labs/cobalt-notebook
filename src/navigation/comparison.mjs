@@ -1,3 +1,4 @@
+import { stepLabels } from './step-labels.mjs';
 import { render } from '@muze-labs/cobalt-rich-text-note';
 import {
   clearHighlights, inlineChanges, paintHighlights, paintStep
@@ -79,17 +80,17 @@ export function stepChange(timeline, id) {
   }
   if (entry.part) {
     const before = timeline.valueAt(entry.parent, entry.part);
-    return partChange(id, entry.part, before, entry.value);
+    return partChange(entry.part, before, entry.value);
   }
   const before = timeline.stateAt(entry.parent);
   const changes = [];
   for (const [part, value] of Object.entries(entry.document)) {
     if (!sameValue(value, before[part])) {
-      changes.push(partChange(id, part, before[part], value));
+      changes.push(partChange(part, before[part], value));
     }
   }
   const action = entry.snapshot ? 'Shared update' : entry.merged ? 'Merge' : 'Restored note';
-  const label = 'Step #' + id + ' · ' + action;
+  const label = action;
   if (changes.length === 1) {
     return changes[0];
   }
@@ -98,9 +99,9 @@ export function stepChange(timeline, id) {
   return { label, summary, changes };
 }
 
-function partChange(id, part, before, value) {
+function partChange(part, before, value) {
   const pair = excerpts(before, value);
-  const label = 'Step #' + id + ' · ' + (names[part] || 'Cell ' + part);
+  const label = names[part] || 'Cell ' + part;
   const summary = pair ? '“' + pair.left + '” → “' + pair.right + '”'
     : lineage(part, before, value) || 'Formatting changed';
   const ranges = Intl.Segmenter ? inlineChanges(value, before).draft : [];
@@ -135,9 +136,9 @@ function mirrorValues(data, cells, draft, changed) {
   }
 }
 
-function stepButton({ step, direction, colour, source }) {
+function stepButton({ step, direction, colour, source }, labelFor) {
   const previous = direction === 'previous';
-  const label = (source ? source + ' ' : '') + '#' + step.id + (step.revision ? ' · ' + step.revision : '');
+  const label = (source ? source + ' · ' : '') + labelFor(step.id);
   const title = (previous ? 'Previous step ' : 'Next step ') + label;
   return {
     id: step.id, label,
@@ -151,7 +152,7 @@ function stepButton({ step, direction, colour, source }) {
 export const comparison = {
   data: {
     comparisonBar: { hidden: '' }, spread: {}, draftTab: {}, referenceTab: {},
-    currentNumber: '', referenceNumber: '', differences: {}, nextDifference: {},
+    currentLabel: '', referenceLabel: '', differences: {}, nextDifference: {},
     differenceCount: '', differenceLabel: '', differenceText: '',
     comparisonWarning: '', referenceRows: [], referenceSteps: [],
     stepLabel: '', stepSummary: '',
@@ -179,7 +180,6 @@ export const comparison = {
       };
       Object.assign(this.data, referenceView(parts, cells));
       this.data.comparisonBar = { hidden: null };
-      this.data.referenceNumber = '#' + id;
       this.actions.cnSide(side);
       this.actions.cnDifferences();
     },
@@ -190,7 +190,10 @@ export const comparison = {
       }
       const { entries } = this.note.timeline.data;
       view.lastEntry = entries.at(-1);
-      this.data.referenceSteps = referenceSteps(entries, view.id).map(stepButton);
+      view.labelFor = stepLabels(entries);
+      this.data.referenceLabel = view.labelFor(view.id);
+      this.data.referenceSteps = referenceSteps(entries, view.id)
+        .map(choice => stepButton(choice, view.labelFor));
     },
     cnSide(side) {
       this.actions.cnClearLocation();
@@ -242,7 +245,7 @@ export const comparison = {
       if (view.lastEntry !== this.note.timeline.data.entries.at(-1)) {
         this.actions.cnReferenceSteps();
       }
-      this.data.currentNumber = '#' + this.note.timeline.data.current;
+      this.data.currentLabel = view.labelFor(this.note.timeline.data.current);
       this.data.differenceLabel = '';
       this.data.differenceText = '';
       const draft = partsOf(this.note.draft);
@@ -302,7 +305,7 @@ export const comparison = {
         this.actions.cnCompareStep(Number(id), 'reference');
       }
       const view = this.note.comparison;
-      this.data.historyMessage = 'Read-only #' + id;
+      this.data.historyMessage = 'Read-only · ' + this.data.referenceLabel;
       await this.binding.whenIdle();
       if (this.note.comparison !== view) {
         return;

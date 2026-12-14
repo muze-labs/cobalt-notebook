@@ -14,9 +14,11 @@ page.setDefaultTimeout(3000);
 page.on('pageerror', error => errors.push(error.message));
 await page.context().setOffline(true);
 
+const fullHistory = page.getByRole('switch', { name: 'Full history' });
 const button = name => page.getByRole('button', { name, exact: true });
 const press = key => page.keyboard.press(key);
-const step = text => page.getByRole('listitem').filter({ hasText: text });
+const step = text => page.locator('.cn-step[data-kind="step"]').filter({ hasText: text });
+const row = id => page.locator('.cn-step:has([data-cn-id="' + id + '"])');
 const count = page.getByLabel('Count, row 1');
 const saved = () => page.evaluate(() =>
   JSON.parse(localStorage.getItem('cobalt-notebook.navigation.1')));
@@ -35,9 +37,13 @@ async function changeCount(value) {
   await page.keyboard.type(value);
   await press('Enter');
 }
-async function compare(text) {
+async function compare(text, branch) {
   await button('History').tap();
-  await step(text).getByText('Compare', { exact: true }).tap();
+  if (branch) {
+    await page.locator('[data-cn-branch="' + branch + '"]').tap();
+  }
+  const target = typeof text === 'number' ? row(text) : step(text);
+  await target.getByText('Compare', { exact: true }).tap();
   await button('Bring in…').waitFor();
 }
 try {
@@ -46,7 +52,7 @@ try {
   await changeCount('13');
   await button('Undo').tap();
   await changeCount('5');
-  await compare('2 → 13');
+  await compare('2 → 13', 2);
   await shot('compare');
   const before = await saved();
   await button('Bring in…').tap();
@@ -74,16 +80,17 @@ try {
   assert.equal((await saved()).history.entries.at(-1).merged, 2);
   await page.reload();
   await button('History').tap();
-  await step('Merged #2 into #3').waitFor();
+  await row(5).getByText('Merged changes', { exact: true }).first().waitFor();
   await shot('phone-merge');
+  await page.locator('[data-cn-branch="4"]').tap();
   const history = page.locator('#cn-history');
   const fold = history.locator('[data-cn-branch="2"]');
   assert.ok(await history.evaluate(el => el.scrollWidth <= el.clientWidth));
-  await fold.press('Enter');
-  await fold.getByText(/#2 merged into #5/).waitFor();
+  assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+  await fold.getByText(/Merged into Merged changes/).waitFor();
   await shot('folded-merge');
   await fold.press('Enter');
-  await step('First step · #2 · Merged into #5').waitFor();
+  await step('First step · Merged into Merged changes').waitFor();
   await page.setViewportSize({ width: 900, height: 1900 });
   await shot('map');
   await checkMergeLine();
@@ -93,17 +100,18 @@ try {
   await page.emulateMedia({ forcedColors: 'none' });
   await button('Keep open').tap();
   const original = await saved();
-  await history.getByRole('button', { name: /Preview #5 / }).click();
+  await history.getByRole('button', { name: /Preview Merged changes/ }).click();
+  await history.locator('[data-reference] [data-cn-id="5"]:focus').waitFor();
   await shot('merge-panel');
-  await button('Took change from #2').press('Enter');
-  assert.ok(await button('Taken into #4').evaluate(el => el === document.activeElement));
-  await history.locator('[data-reference]').getByText('Merged #2 into #3').first().waitFor({
+  await button('Took change from Cell B1 · 13').press('Enter');
+  assert.ok(await button('Taken into Cell B1 · 13').evaluate(el => el === document.activeElement));
+  await history.locator('[data-reference]').getByText('Merged changes').first().waitFor({
     state: 'attached'
   });
-  await button('Previous step Merged #2').click();
+  await button('Previous step Merged · Cell B1 · 13').click();
   await history.locator('[data-reference]').getByText('2 → 13').waitFor();
-  await button('Next step #5').click();
-  await button('Previous step #3').click();
+  await button('Next step Merged changes').click();
+  await button('Previous step Cell B1 · 5').click();
   await history.locator('[data-reference]').getByText('2 → 5').waitFor();
   assert.deepEqual(await saved(), original);
   await button('Close').tap();
@@ -131,6 +139,7 @@ try {
     split.paragraphs.map(p => p.id));
   await page.reload();
   await button('History').tap();
+  await fullHistory.tap();
   await step('Split ·').waitFor();
   await step('Joined ·').waitFor();
   await button('Close').tap();
@@ -224,7 +233,7 @@ async function exchangeTrial() {
   assert.equal(final.opening.paragraphs.length, 2);
   assert.equal(await page.locator('#cn-opening strong').innerText(), 'east bank');
   await compare('Current ·');
-  await button('Read-only #' + final.history.current).tap();
+  await button('Read-only Merged changes').tap();
   await page.locator('[data-cn-step="caption"]').waitFor();
   assert.equal(await page.locator('[data-cn-step]').count(), 2);
   await button('Done').tap();
@@ -240,7 +249,7 @@ async function exchangeTrial() {
   await shot('wide');
   await button('Done').click();
   await button('Undo').click();
-  await compare('Merged #' + final.history.entries.at(-1).merged + ' into');
+  await compare(final.history.current);
   await button('Bring in…').click();
   await button('Merge both tracks').click();
   const original = await saved();
@@ -320,7 +329,7 @@ async function wordTrial() {
   await button('Undo').tap();
   await opening.focus();
   await replaceWord('sunrise', 'noon');
-  await compare('Branch #2 · #3');
+  await compare(3, 2);
   await button('Bring in…').tap();
   await page.locator('.cn-result').getByText(/west bank just before noon/).first()
     .waitFor();
@@ -329,37 +338,37 @@ async function wordTrial() {
     .textContent.includes('west bank just before noon'));
   await expectCount('2');
   await button('History').tap();
-  await step('Took change from #3').waitFor();
+  await step('Took change from Opening paragraph').waitFor();
   assert.equal(await page.locator('.cn-join[data-link="merge"]').count(), 0);
   const taken = page.locator('.cn-join[data-link="take"]');
-  const source = step('Branch #2 · #3 from');
+  const source = row(3);
   await source.locator('[data-link="take"][data-bend="bottom"]').waitFor();
   assert.equal(await taken.first().evaluate(el => getComputedStyle(el).borderRightStyle),
     'dashed');
   const beforeJump = await saved();
   await shot('take');
   await page.locator('[data-cn-branch="2"]').press('Enter');
-  await page.getByText(/#3 taken into #6/).waitFor();
-  await button('Took change from #3').tap();
-  const back = button('Taken into #6');
-  assert.ok(await back.evaluate(el => document.activeElement === el));
+  await page.getByText(/Taken into Opening paragraph/).waitFor();
+  await button(/^Took change from Opening paragraph/).tap();
+  const back = button(/^Taken into Opening paragraph/);
+  await back.and(page.locator(':focus')).waitFor();
   await shot('source');
   await back.press('Enter');
-  assert.ok(await button('Took change from #3').evaluate(el => document.activeElement === el));
+  assert.ok(await button(/^Took change from Opening paragraph/).evaluate(el => document.activeElement === el));
   assert.deepEqual(await saved(), beforeJump);
   await button('Close').tap();
   await button('Bring in…').tap();
   await button('Merge both tracks').tap();
   await button('Merge tracks').tap();
   await expectCount('13');
-  await button('Next step #4').tap();
+  await button(/^Next step Opening paragraph/).tap();
   await button('Bring in…').tap();
   await button('Merge both tracks').tap();
   await button('Merge tracks').tap();
   await button('Done').tap();
   await button('History').tap();
-  await step('Merged #3 into #6').waitFor();
-  await step('Merged #4 into #7').waitFor();
+  await row(7).getByText('Merged changes', { exact: true }).first().waitFor();
+  await row(8).getByText('Merged changes', { exact: true }).first().waitFor();
   const fold = page.locator('[data-cn-branch="2"]');
   const marker = () => fold.evaluate(el => {
     const rail = el.closest('li').querySelector('.cn-line');
@@ -367,13 +376,14 @@ async function wordTrial() {
   });
   assert.equal(await marker(), 'none');
   await fold.press('Enter');
-  await fold.getByText(/#3 merged into #7.*#4 merged into #8/).waitFor();
+  await fold.getByText(/Merged into Merged changes.*Merged into Merged changes/).waitFor();
   assert.notEqual(await marker(), 'none');
   await shot('two-folded');
   await fold.press('Enter');
   for (const [id, destination] of [[3, 7], [4, 8]]) {
-    const source = step('Branch #2 · #' + id + ' from');
-    await source.getByText('Merged into #' + destination).waitFor();
+    const source = row(id);
+    await source.getByText(/Merged into Merged changes/).waitFor();
+    assert.equal((await saved()).history.entries[destination - 1].merged, id);
     await source.locator('[data-link="merge"][data-bend="bottom"]')
       .waitFor({ state: 'attached' });
   }

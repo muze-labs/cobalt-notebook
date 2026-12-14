@@ -1,3 +1,5 @@
+import { stepLabel, stepLabels } from './step-labels.mjs';
+import { alternativeText } from './alternatives.mjs';
 import { effect } from '@muze-labs/simplyflow/state';
 import { authorName } from './authors.mjs';
 import {
@@ -30,7 +32,7 @@ function documentText(history) {
 }
 
 function resolutionLabel(options) {
-  return options.step ? 'Resolution at #' + options.step.id : 'Resolution · step unavailable';
+  return options.step ? 'Resolution · ' + stepLabel(options.step) : 'Resolution · step unavailable';
 }
 
 function describe(item, note, copies, sentCount, match) {
@@ -47,8 +49,7 @@ function describe(item, note, copies, sentCount, match) {
   if (item.kind === 'revision') {
     const opened = copies.some(copy => copy.invitation === item.id);
     const entry = item.history.entries[0];
-    result.summary = 'Shared revision · ' + entry.uid.slice(0, 8) +
-      ' · ' + authorName(entry.author);
+    result.summary = 'Shared revision · ' + authorName(entry.author);
     result.snapshotText = documentText(item.history);
     result.detail = incoming ? '' : result.snapshotText;
     if (incoming) {
@@ -58,7 +59,7 @@ function describe(item, note, copies, sentCount, match) {
         if (!match.superseded && match.parent && !match.known) {
           result.update['data-pending'] = '';
         }
-        result.updateLabel = match.known ? 'Compare update #' + match.known.id :
+        result.updateLabel = match.known ? 'Compare update · ' + stepLabel(match.known) :
           'Review update';
         if (match.superseded) {
           result.localStatus = 'Your copy includes a later snapshot.';
@@ -68,7 +69,7 @@ function describe(item, note, copies, sentCount, match) {
         }
         else {
           result.localStatus = match.parent ?
-            'Add to history and compare. Your draft stays on #' + timeline.data.current + '.' :
+            'Add to history and compare. Your draft stays in place.' :
             'Shared base unavailable in this copy.';
         }
         if (!opened) {
@@ -113,9 +114,13 @@ function describe(item, note, copies, sentCount, match) {
     if (item.result !== undefined) {
       result.summary += ' · ' + text(item.result);
     }
-    const step = item.step ? 'Step ' + item.step.slice(0, 8) : '';
+    const step = item.step ? 'Linked to the sender’s step' : '';
     result.detail = [request.text, item.text, step]
       .filter(Boolean).join('\n');
+  }
+  const alternative = sharedAlternative(item)?.alternative;
+  if (alternative) {
+    result.summary += ' · ' + alternativeText(alternative);
   }
   result.available = visible(result.action);
   result.available.class = result.update.hidden === null ? null : 'cn-primary';
@@ -138,9 +143,24 @@ function offerExcerpt(item) {
   return [item.target.quote, change, item.text].filter(Boolean).join('\n');
 }
 
+// Keep the preview and the actual delivery on one object. Turning off
+// disclosure affects this exchange only, never the saved notebook.
+function sharedAlternative(item) {
+  if (item?.kind === 'revision') {
+    return item.history.entries[0];
+  }
+  if (item?.kind === 'offer') {
+    return item;
+  }
+}
+
 function preview(app, item, title, scope, excerpt, action) {
+  const alternative = sharedAlternative(item)?.alternative;
+  app.note.sendAlternative = alternative;
   app.note.outgoing = item;
   Object.assign(app.data, {
+    includeAlternative: true, alternativeOption: visible(alternative),
+    sendAlternativeText: alternativeText(alternative),
     sendTitle: title, sendScope: scope, sendExcerpt: excerpt, sendAction: action,
     sendError: '', payload: JSON.stringify(item, null, 2),
     notePicker: visible(false), savedMessages: [],
@@ -162,6 +182,21 @@ function showError(app, error) {
 export function connectSharing(app) {
   app.data.shareLabel = 'Share · ' + authorName(app.note.writer);
   effect(() => {
+    const include = app.data.includeAlternative;
+    const { outgoing, sendAlternative } = app.note;
+    const target = sharedAlternative(outgoing);
+    if (!target || !sendAlternative) {
+      return;
+    }
+    if (include) {
+      target.alternative = sendAlternative;
+    }
+    else {
+      delete target.alternative;
+    }
+    app.data.payload = JSON.stringify(outgoing, null, 2);
+  });
+  effect(() => {
     const { responseText, includeResult, includeResolution } = app.data;
     if (app.note.outgoing?.kind === 'response') {
       app.actions.cnResponsePreview(responseText, includeResult, includeResolution);
@@ -176,6 +211,7 @@ export const sharing = {
     updateJump: visible(false), updatesLabel: '',
     offerOptions: {}, changesToOffer: [], questionsToOffer: [], shareBooks: [],
     incomingMail: [], sentMail: [], inboxEmpty: '', sendTitle: '', sendScope: '',
+    includeAlternative: true, alternativeOption: visible(false), sendAlternativeText: '',
     sendExcerpt: '', sendAction: '', sendError: '', payload: '',
     notePicker: {}, savedMessages: [], questionText: '', olderSteps: [],
     responseField: {}, responseText: '', savedReplies: [], replyChoices: {},
@@ -211,8 +247,8 @@ export const sharing = {
       }, id);
       this.note.outgoing = item;
       this.data.resultChoice = visible(step);
-      this.data.resultLabel = step ? 'Include ' + label(request.part) + ' at #' +
-        step.id + ' · ' + text(timeline.valueAt(step.id, request.part)) : '';
+      this.data.resultLabel = step ? 'Include ' + label(request.part) + ' · ' +
+        text(timeline.valueAt(step.id, request.part)) : '';
       this.data.payload = JSON.stringify(item, null, 2);
       this.data.sendState = {
         disabled: item.text || item.resolved || item.result !== undefined ? null : ''
@@ -303,11 +339,11 @@ export const sharing = {
       this.data.identity = book + ' · ' + notebook.slice(0, 8) +
         ' · Started by ' + authorName(founder);
       this.data.origin = source ? 'From ' + authorName(source.founder) +
-        ' · ' + source.notebook.slice(0, 8) + ' · step ' + source.step.slice(0, 8) : '';
-      this.data.snapshotLabel = 'Share #' + current + ' with ' + peer + '…';
+        ' · ' + source.notebook.slice(0, 8) : '';
+      const labelFor = stepLabels(entries);
+      this.data.snapshotLabel = 'Share draft with ' + peer + '…';
       this.data.olderSteps = entries.toReversed().filter(step => step.id !== current)
-        .map(step => ({ id: step.id, label: 'Share #' + step.id + ' · ' +
-          (step.revision || (step.part ? label(step.part) : 'Snapshot')) +
+        .map(step => ({ id: step.id, label: 'Share ' + labelFor(step.id) +
           ' · ' + authorName(step.author) }));
       this.data.shareError = this.note.warning || '';
       this.data.shareStatus = '';
@@ -342,7 +378,7 @@ export const sharing = {
         const item = shareRevision(timeline, step, deliveries());
         const links = item.previous ? ' Includes links to earlier snapshots shared with ' +
           authorName(item.to) + '.' : '';
-        preview(this, item, 'Share #' + (id || timeline.data.current) + ' with ' +
+        preview(this, item, 'Share snapshot with ' +
           authorName(item.to), 'One complete snapshot, including formatting and author. ' +
           'No revision names, other step contents or notes.' + links +
           ' Recipient · ' + item.to,
@@ -358,7 +394,7 @@ export const sharing = {
         'Keep this copy intact. The new notebook inherits its history and paragraph ' +
         'identities. Private discussions stay here. Nothing is sent.',
         'New author · ' + authorName(history.founder) + '\nBased on ' +
-        history.source.notebook.slice(0, 8) + ' · #' + history.current, 'Create notebook');
+        history.source.notebook.slice(0, 8), 'Create notebook');
     },
     async cnPrepareOffer(button, value) {
       await this.binding.whenIdle();
@@ -374,7 +410,7 @@ export const sharing = {
           original ? thread : undefined, noteOnly);
         const changed = item.value !== undefined;
         const title = changed ? 'Offer ' + label(part) : 'Send question';
-        const scope = (changed ? 'Only this entire part and the message.' :
+        const scope = (changed ? 'This entire part and the message.' :
           'Only this question and its original target.') +
           ' No other edits, replies or private history. Recipient · ' + item.to;
         const copied = thread && !original ? ' Your later note is copied as text.' : '';
@@ -416,7 +452,7 @@ export const sharing = {
         };
         preview(this, { kind: 'response' }, 'Respond to ' + authorName(request.from),
           'Only your message and checked items will go to ' + request.from +
-          '. A resolution or value includes its step ID.',
+          '. A resolution or value includes a reference to its step.',
           label(request.part) + ' · ' + (request.text || request.target.quote),
           'Send response');
         this.data.savedReplies = options.replies.map(reply => ({

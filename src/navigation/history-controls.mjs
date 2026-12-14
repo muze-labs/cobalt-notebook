@@ -1,3 +1,5 @@
+import { editTitle, revisionNames, stepLabel, stepLabels } from './step-labels.mjs';
+import { alternativeText, nameAlternative } from './alternatives.mjs';
 import { sharedSteps } from './local-writers.mjs';
 import { authorName } from './authors.mjs';
 import { discussionLinks, linkedSteps } from './discussions.mjs';
@@ -5,35 +7,11 @@ import { sameValue } from './history.mjs';
 import { lineage } from './paragraphs.mjs';
 import { model } from '@muze-labs/simplyflow/model';
 import { effect, raw } from '@muze-labs/simplyflow/state';
-import { branchMap, branchRows } from './branches.mjs';
+import { branchMap, historyView, revealStep, toggleHistory } from './branches.mjs';
 import { names } from './field-note.mjs';
 
 function partName(part) {
   return names[part] || 'Cell ' + part;
-}
-
-function revisionNames(step) {
-  return [step.revision, ...(step.names ?? [])].filter(Boolean).join(' · ');
-}
-
-function title(step) {
-  if (step.merged) {
-    return 'Merged #' + step.merged + ' into #' + step.parent;
-  }
-  if (step.taken) {
-    return 'Took change from #' + step.taken;
-  }
-  if (step.snapshot) {
-    return 'Shared update';
-  }
-  if (step.reopened) {
-    return 'Reopened #' + step.reopened;
-  }
-  if (step.document) {
-    return step.id === 1 ? 'Starting note' : 'Retained note';
-  }
-  const action = step.reversed ? 'Undid #' + step.reversed + ' · ' : '';
-  return action + partName(step.part);
 }
 
 // A display hint only. Similar words do not establish edit identity.
@@ -57,7 +35,11 @@ function summary(previous, value) {
   return excerpt(before) + ' → ' + excerpt(after);
 }
 
-function historyList(timeline, folded, view, reveal, links) {
+function defaultView() {
+  return { visible: [], expanded: [], full: false };
+}
+
+function historyList(timeline, options, view, reveal, links) {
   const reference = view?.id;
   const { path, reversible } = timeline.choices();
   const { entries, current, redo } = timeline.data;
@@ -65,7 +47,7 @@ function historyList(timeline, folded, view, reveal, links) {
   function describe(step, branch) {
     const { id, part, parent, revision } = step;
     const here = id === current;
-    let status = 'Branch #' + branch;
+    let status = 'Alternative';
     if (here) {
       status = 'Current';
     }
@@ -78,12 +60,9 @@ function historyList(timeline, folded, view, reveal, links) {
     else if (parent === null) {
       status = revision ? 'Saved' : 'Retained draft';
     }
-    let detail = status + ' · #' + id;
-    if (parent) {
-      detail += ' from #' + parent;
-    }
+    let detail = status;
     if (parent && id === branch && !path.has(id)) {
-      detail = 'First step · #' + id;
+      detail = 'First step';
     }
     const compared = id === reference;
     if (compared) {
@@ -108,8 +87,8 @@ function historyList(timeline, folded, view, reveal, links) {
     const blocked = part && path.has(id) && !reversible.has(id);
     return {
       id, change, identity,
-      title: step.taken ? (part ? partName(part) : 'Document change') : title(step),
-      revision: revision ? 'Revision · ' + revisionNames(step) +
+      title: editTitle(step),
+      revision: revision ? 'Revision · ' + (revisionNames(step) || 'Saved') +
         (step.markedBy ? ' · ' + authorName(step.markedBy) : '') : '',
       detail, credit: ' · ' + authorName(step.author),
       reason: blocked ? 'A later edit or restore affects this part.' : '',
@@ -119,7 +98,7 @@ function historyList(timeline, folded, view, reveal, links) {
       },
       inspect: {
         'data-cn-id': id,
-        'aria-label': 'Preview #' + id + ' · ' + title(step),
+        'aria-label': 'Preview ' + stepLabel(step),
         'aria-pressed': String(compared)
       },
       noteLink: { hidden: links.has(step.uid) ? null : '' },
@@ -129,19 +108,16 @@ function historyList(timeline, folded, view, reveal, links) {
       mark: { hidden: revision ? '' : null }
     };
   }
-  const list = model({ data: entries, options: { folded } });
+  const list = model({ data: entries, options });
   list.addEffect(input => effect(() =>
     branchMap(raw(input.current), path, redo, reference)));
-  const { count, nodes } = list.view.current;
-  if (reveal) {
-    // Following an arrow can enter a folded branch. Keep other folds.
-    list.state.options.folded = folded.filter(id => !nodes.get(id)?.reference);
+  const map = raw(list.view.current);
+  if (reveal && reference) {
+    list.state.options = revealStep(map, options, reference);
   }
-  list.addEffect(input => effect(() => {
-    const closed = new Set(list.state.options.folded);
-    return branchRows(raw(input.current), closed, describe);
-  }));
-  return { list, count };
+  list.addEffect(input => effect(() =>
+    historyView(raw(input.current), raw(list.state.options), describe)));
+  return { list, map };
 }
 
 function shortcut(command) {
@@ -158,6 +134,28 @@ const redo = shortcut('cnRedo');
 
 function docked(container) {
   return container.querySelector('#cn-history[open]:not(:modal)');
+}
+
+async function showMark(app, id, kind) {
+  app.note.timeline.finish();
+  app.note.marking = { id, kind };
+  const naming = kind === 'alternative';
+  const details = naming ? app.note.branchMap.owners.get(id)?.alternative : null;
+  Object.assign(app.data, {
+    markTitle: (naming ? 'Alternative · ' : 'Keep revision · ') +
+      app.note.branchMap.label(id),
+    markHelp: naming
+      ? 'Shared by default. Review before sending. Clear both fields to remove details.'
+      : 'Keep the whole note at this step, even after compaction.',
+    nameField: { hidden: naming ? null : '' },
+    alternativeName: details?.name ?? '',
+    markLabel: naming ? 'Description' : 'Name or explanation (optional)',
+    description: details?.description ?? '',
+    markAction: naming ? 'Save details' : 'Keep revision',
+    markError: ''
+  });
+  await app.binding.whenIdle();
+  app.container.querySelector('#cn-mark').showModal();
 }
 
 export function connectHistory(notebook) {
@@ -190,8 +188,10 @@ export const historyControls = {
   data: {
     undoState: { disabled: '' }, redoState: { disabled: '' },
     historyMessage: '', historyRows: [], description: '',
-    revisionTitle: '', compaction: '', retained: '', compactState: {},
-    historyWarning: '', branchSummary: '', jumpLabel: '', branches: {},
+    compaction: '', retained: '', compactState: {},
+    historyWarning: '', fullState: {}, branchSummary: '', branchChoices: [],
+    markTitle: '', markHelp: '', markLabel: '', markAction: '', markError: '',
+    nameField: { hidden: '' }, alternativeName: '',
     linkedWarning: '', linkOptions: {}, keepSteps: {}, releaseSteps: {}, confirmCompact: {}
   },
   shortcuts: {
@@ -213,19 +213,28 @@ export const historyControls = {
       };
       this.data.redoState = { disabled: timeline.data.redo.length ? null : '' };
     },
+    cnShowMap(options) {
+      const list = this.note.branchList;
+      if (options) {
+        list.state.options = options;
+      }
+      const { rows, choices, shown } = list.view.current;
+      this.data.fullState = { 'aria-checked': String(list.state.options.full) };
+      this.data.historyRows = rows;
+      this.data.branchChoices = choices;
+      this.data.branchSummary = shown + ' of ' + choices.length + ' visible';
+    },
     cnList(reset = false, reveal = false) {
       const timeline = this.note.timeline;
       const previous = this.note.branchList;
-      const folded = previous && !reset ? [...previous.state.options.folded] : [];
+      const options = previous && !reset ? raw(previous.state.options) : defaultView();
       previous?.destroy();
-      const { list, count } = historyList(
-        timeline, folded, this.note.comparison, reveal, discussionLinks(this.note.threads)
+      const { list, map } = historyList(
+        timeline, options, this.note.comparison, reveal, discussionLinks(this.note.threads)
       );
       this.note.branchList = list;
-      this.data.historyRows = list.view.current;
-      this.data.branchSummary = count === 1 ? '1 branch' : count + ' branches';
-      this.data.jumpLabel = count === 1 ? 'Jump to ' : 'Jump to first of ';
-      this.data.branches = { hidden: count ? null : '' };
+      this.note.branchMap = map;
+      this.actions.cnShowMap();
       this.data.historyWarning = this.note.warning || '';
       const hasSteps = timeline.data.entries.some(step =>
         step.parent !== null || (!step.revision && step.id !== timeline.data.current));
@@ -239,7 +248,7 @@ export const historyControls = {
       }
       this.actions.cnCompareStep(id, 'preview');
       this.actions.cnList(false, true);
-      this.data.historyMessage = 'Previewing step #' + id;
+      this.data.historyMessage = 'Previewing ' + this.note.branchMap.label(id);
       await this.binding.whenIdle();
       const selector = '.cn-inspect[data-cn-id="' + id + '"]';
       const target = this.container.querySelector(selector);
@@ -269,7 +278,8 @@ export const historyControls = {
       this.data.keepSteps = { 'aria-pressed': String(keep === true) };
       this.data.releaseSteps = { 'aria-pressed': String(keep === false) };
       this.data.confirmCompact = { disabled: pending ? '' : null };
-      const labels = linked.map(step => '#' + step.id).join(', ');
+      const labelFor = stepLabels(timeline.data.entries);
+      const labels = linked.map(step => labelFor(step.id)).join(', ');
       this.data.linkedWarning = keep
         ? 'Also keeping ' + labels + '. Future copies will include these steps.'
         : 'Private notes will lose links to ' + labels + '. Their messages will remain.';
@@ -285,16 +295,20 @@ export const historyControls = {
       }
       this.data.retained = kept.map(entry => {
         const here = entry.id === timeline.data.current ? ' (current)' : '';
-        return '#' + entry.id + ' ' + (revisionNames(entry) || 'Draft') + here;
+        const label = [revisionNames(entry), alternativeText(entry.alternative)]
+          .filter(Boolean).join(' · ');
+        return (label || labelFor(entry.id)) + here;
       }).join(' · ');
       const reference = this.note.comparison?.id;
       this.data.comparisonWarning = reference && !kept.some(step => step.id === reference)
-        ? 'Reference #' + reference + ' will be removed. Cancel and make it ' +
+        ? 'The reference will be removed. Cancel and make it ' +
           'a revision to keep it.' : '';
       const lost = timeline.data.entries.length - kept.length;
       const states = lost === 1 ? 'state' : 'states';
+      const hasDetails = timeline.data.entries.some(step => step.alternative);
       this.data.compaction = lost + ' unmarked ' + states + ' will be removed. ' +
-        'All undo and redo steps and branch connections will be lost.';
+        'All undo and redo steps and connections between alternatives will be lost.' +
+        (hasDetails ? ' Only the alternative details shown above will remain.' : '');
     },
     async cnTravel(operation, id) {
       if (this.note.composing || (this.note.comparison?.preview &&
@@ -321,9 +335,9 @@ export const historyControls = {
       this.note.apply(timeline.stateAt(), step.part, offset);
       this.note.save();
       const labels = {
-        undo: 'Undone', redo: 'Redone', reopen: 'Reopened #' + id, undoOnly: 'Applied'
+        undo: 'Undone', redo: 'Redone', reopen: 'Reopened', undoOnly: 'Applied'
       };
-      this.data.historyMessage = labels[operation] + ' · ' + title(step);
+      this.data.historyMessage = labels[operation] + ' · ' + stepLabel(step);
     }
   },
   commands: {
@@ -353,7 +367,7 @@ export const historyControls = {
     async cnBackToDraft() {
       await this.actions.cnLeavePreview();
       this.actions.cnList();
-      this.data.historyMessage = 'Editing draft #' + this.note.timeline.data.current;
+      this.data.historyMessage = 'Editing draft';
       this.container.querySelector('#cn-heading').focus({ preventScroll: true });
     },
     async cnCloseHistory() {
@@ -371,7 +385,7 @@ export const historyControls = {
         return this.commands.call('cnCloseHistory');
       }
       this.note.timeline.finish();
-      this.actions.cnList();
+      this.actions.cnList(false, true);
       const dialog = this.container.querySelector('#cn-history');
       dialog.showModal();
       dialog.scrollTop = 0;
@@ -379,43 +393,43 @@ export const historyControls = {
     async cnFollowChange(button, id) {
       const destination = Number(id);
       const origin = button.dataset.cnFrom;
-      const list = this.note.branchList;
-      const folded = new Set(list.state.options.folded);
-      if (folded.size) {
-        const parents = new Map(this.note.timeline.data.entries.map(step =>
-          [step.id, step.parent]));
-        for (let step = destination; step; step = parents.get(step)) {
-          folded.delete(step);
-        }
-        list.state.options.folded = [...folded];
-        this.data.historyRows = list.view.current;
-        await this.binding.whenIdle();
-      }
       const reverse = '[data-cn-from="' + destination + '"][data-cn-to="' + origin + '"]';
-      const target = this.container.querySelector(reverse);
+      let target = this.container.querySelector(reverse);
+      if (!target) {
+        const { branchList, branchMap } = this.note;
+        const options = raw(branchList.state.options);
+        this.actions.cnShowMap(revealStep(branchMap, options, destination));
+        await this.binding.whenIdle();
+        target = this.container.querySelector(reverse);
+      }
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'center' });
     },
-    async cnBranch(button, id) {
-      const list = this.note.branchList;
-      const folded = new Set(list.state.options.folded);
-      const branch = Number(id);
-      if (folded.has(branch)) {
-        folded.delete(branch);
-      }
-      else {
-        folded.add(branch);
-      }
-      list.state.options.folded = [...folded];
-      this.data.historyRows = list.view.current;
-      await this.binding.whenIdle();
-      const selector = '[data-cn-branch="' + branch + '"]';
-      this.container.querySelector(selector)?.focus();
+    cnToggleFullHistory() {
+      const { branchList, branchMap, comparison } = this.note;
+      const options = raw(branchList.state.options);
+      const next = { ...options, full: !options.full };
+      this.actions.cnShowMap(revealStep(branchMap, next, comparison?.id));
     },
-    cnFindBranch() {
-      const first = this.container.querySelector('[data-cn-branch]');
-      first?.focus();
-      first?.scrollIntoView({ block: 'center' });
+    async cnBranch(button, value) {
+      const key = String(value);
+      const { branchList, branchMap } = this.note;
+      const options = raw(branchList.state.options);
+      const { folded } = branchList.view.current;
+      const fromList = button.hasAttribute('data-cn-choice');
+      const attribute = fromList ? 'data-cn-choice' : 'data-cn-branch';
+      this.actions.cnShowMap(toggleHistory(branchMap, options, folded, key));
+      await this.binding.whenIdle();
+      const selector = '[' + attribute + '="' + key + '"]';
+      let target = this.container.querySelector(selector);
+      // A folded sibling rejoins its group. Stretch and group keys
+      // have no parent step if a later command removed the control.
+      const node = branchMap.nodes.get(Number(key));
+      if (!target && !fromList && node) {
+        const parent = node.step.parent;
+        target = this.container.querySelector('[data-cn-branch="fork-' + parent + '"]');
+      }
+      target?.focus();
     },
     cnUndoOnly(button, id) {
       this.actions.cnTravel('undoOnly', Number(id));
@@ -423,16 +437,31 @@ export const historyControls = {
     cnReopen(button, id) {
       this.actions.cnTravel('reopen', Number(id));
     },
+    cnEditAlternative(button, id) {
+      return showMark(this, Number(id), 'alternative');
+    },
     cnMark(button, id) {
-      this.note.marking = Number(id);
-      this.data.description = '';
-      this.data.revisionTitle = 'Keep #' + id + ' as a revision';
-      this.container.querySelector('#cn-mark').showModal();
+      return showMark(this, Number(id), 'revision');
     },
     async cnKeep(button) {
       await this.binding.whenIdle();
-      const timeline = this.note.timeline;
-      timeline.mark(this.note.marking, this.data.description);
+      const { marking, draft, timeline } = this.note;
+      const { id, kind } = marking;
+      if (kind === 'alternative') {
+        const next = nameAlternative(timeline.data, id,
+          this.data.alternativeName, this.data.description);
+        if (!this.note.replace(draft, next)) {
+          this.data.markError = this.note.warning ||
+            'Could not save these details. Copy your text before reloading.';
+          return;
+        }
+        this.actions.cnList();
+        button.closest('dialog').close();
+        await this.binding.whenIdle();
+        this.container.querySelector('[data-cn-name="' + id + '"]')?.focus();
+        return;
+      }
+      timeline.mark(id, this.data.description);
       this.actions.cnReferenceSteps();
       const saved = this.note.save();
       if (!docked(this.container)) {

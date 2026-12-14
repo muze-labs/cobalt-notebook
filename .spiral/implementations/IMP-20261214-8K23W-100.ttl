@@ -1,0 +1,49 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261214-8K23W-100 a sd:Implementation ;
+    dcterms:identifier "IMP-20261214-8K23W-100" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261214-8K23W-100.md" ;
+    dcterms:isPartOf project:CYC-20261214-8K23W-97 ;
+    dcterms:references project:SRC-20261214-8K23W-98, project:DES-20261214-8K23W-99 ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261213-8K23W-76 ;
+        sd:gitCommit "894cdf1255ea62b4b99d2b040f83063068591847"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:ACC-20261213-8K23W-85 ;
+        sd:gitCommit "894cdf1255ea62b4b99d2b040f83063068591847"
+    ] ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    dcterms:references project:SRC-20261214-8K23W-102 ;
+    dcterms:references project:SRC-20261214-8K23W-103 ;
+    sd:implementationLocation "package.json",
+        "src/navigation/alternatives.mjs",
+        "src/navigation/branches.mjs",
+        "src/navigation/comparison.mjs",
+        "src/navigation/contributions.mjs",
+        "src/navigation/conversations.mjs",
+        "src/navigation/copies.mjs",
+        "src/navigation/exchange.mjs",
+        "src/navigation/history-controls.mjs",
+        "src/navigation/history.mjs",
+        "src/navigation/local-writers.mjs",
+        "src/navigation/navigation.css",
+        "src/navigation/navigation.html",
+        "src/navigation/review.mjs",
+        "src/navigation/sharing.mjs",
+        "src/navigation/step-labels.mjs",
+        "test/alternatives-browser.mjs",
+        "test/alternatives.test.mjs",
+        "test/branches.test.mjs",
+        "test/comparison-browser.mjs",
+        "test/conversations-browser.mjs",
+        "test/history-browser.mjs",
+        "test/history.test.mjs",
+        "test/merge-browser.mjs",
+        "test/panel-browser.mjs",
+        "test/sharing-browser.mjs" ;
+    sd:status sd:Active .

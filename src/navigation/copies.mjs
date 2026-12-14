@@ -1,3 +1,4 @@
+import { alternativeOwners } from './alternatives.mjs';
 import { documentHistory, sameValue, validId } from './history.mjs';
 import { example, partsOf, validPart } from './field-note.mjs';
 
@@ -43,7 +44,8 @@ export function checkedHistory(data, writer) {
   check(validId(data.notebook) && Array.isArray(data.entries));
   for (const entry of data.entries) {
     keys(entry, ['id', 'uid', ...links, 'revision', 'names', 'caret',
-      'document', 'part', 'value', 'author', 'markedBy', 'snapshot']);
+      'document', 'part', 'value', 'author', 'markedBy', 'snapshot',
+      'alternative', 'continuesAlternative']);
     check(validId(entry.uid));
     if (entry.caret !== undefined) {
       keys(entry.caret, ['before', 'after']);
@@ -107,6 +109,7 @@ export function receive(timeline, text) {
   const local = structuredClone(timeline.data);
   if (local.notebook !== incoming.data.notebook) {
     const pristine = local.entries.length === 1 && !local.entries[0].revision &&
+      !local.entries[0].alternative &&
       local.current === 1 && sameValue(timeline.stateAt(), partsOf(example()));
     if (!pristine) {
       throw new Error('copies: Different notebook. Open it in a fresh browser ' +
@@ -119,6 +122,10 @@ export function receive(timeline, text) {
   // copies. Translate every edge, including citations and selective undo.
   const byId = new Map(local.entries.map(entry => [entry.uid, entry]));
   const numbers = new Map([[null, null]]);
+  const localNames = alternativeOwners(local.entries);
+  const incomingNames = alternativeOwners(incoming.data.entries);
+  const continued = new Set(local.entries.filter(step =>
+    step.continuesAlternative).map(step => step.parent));
   let added = 0;
   for (const entry of incoming.data.entries) {
     const copy = { ...entry };
@@ -141,13 +148,33 @@ export function receive(timeline, text) {
           sameValue(known.document, copy.document));
       }
       preserveNames(known, copy);
-      numbers.set(entry.id, known.id);
     }
     else {
       copy.id = local.entries.at(-1).id + 1;
       local.entries.push(copy);
-      numbers.set(entry.id, copy.id);
       added++;
+    }
+    const step = known ?? copy;
+    numbers.set(entry.id, step.id);
+    const name = incomingNames.get(entry.id)?.alternative;
+    // Keep local wording on a step we already named. A known step
+    // without details may have arrived in an earlier, unnamed snapshot.
+    if (!name || localNames.has(step.id)) {
+      continue;
+    }
+    const prior = localNames.get(step.parent);
+    if (entry.continuesAlternative && step.parent === copy.parent &&
+        !continued.has(step.parent) && sameValue(name, prior?.alternative)) {
+      step.continuesAlternative = true;
+      continued.add(step.parent);
+      localNames.set(step.id, prior);
+    }
+    else {
+      // A compacted root or an independent continuation needs to
+      // carry its own wording when the histories meet.
+      step.alternative = name;
+      delete step.continuesAlternative;
+      localNames.set(step.id, step);
     }
   }
   return { timeline: documentHistory(local, validPart, timeline.writer), added,

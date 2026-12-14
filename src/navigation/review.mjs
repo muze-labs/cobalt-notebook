@@ -1,3 +1,4 @@
+import { stepLabels } from './step-labels.mjs';
 import { edit } from '@muze-labs/cobalt-rich-text-note';
 import { watchWriting } from './writing.mjs';
 import { boundaries } from './paragraphs.mjs';
@@ -48,19 +49,18 @@ function choice(row) {
   };
 }
 
-function summary(plan) {
-  const step = '#' + plan.reference;
+function summary(plan, labelFor) {
   if (plan.take) {
-    return 'Apply only what ' + step + ' changed since #' + plan.baseId +
-      '. The rest of that track stays separate.';
+    return 'Apply only the change since “' + labelFor(plan.baseId) +
+      '”. The rest of that track stays separate.';
   }
   if (plan.baseId === plan.reference) {
-    return 'This draft already includes the history through ' + step + '.';
+    return 'This draft already includes the history through that step.';
   }
-  const ancestry = plan.baseId ? 'Shared step #' + plan.baseId + '. ' :
+  const ancestry = plan.baseId ? 'Shared step · ' + labelFor(plan.baseId) + '. ' :
     'No single shared step survives. Review each difference manually. ';
-  return ancestry + 'Join both histories through ' + step +
-    ', including decisions to keep your version. Undo returns to #' + plan.current + '.';
+  return ancestry + 'Join both histories, including decisions to keep your version. ' +
+    'Undo returns to your draft.';
 }
 
 export const review = {
@@ -78,18 +78,19 @@ export const review = {
       this.note.previews[mode] ??= propose(timeline, comparison.id, take);
       const plan = this.note.previews[mode];
       this.note.plan = plan;
-      this.data.reviewTitle = 'Bring #' + plan.reference + ' into #' + plan.current;
+      const labelFor = stepLabels(timeline.data.entries);
+      this.data.reviewTitle = 'Bring “' + labelFor(plan.reference) + '” into your draft';
       this.data.takeMode = option(take, !plan.parent);
       this.data.mergeMode = option(!take);
       const source = timeline.data.entries.find(step => step.id === plan.reference);
       if (source.snapshot && !take && plan.baseId !== plan.reference) {
         this.data.reviewAction = 'Update my copy';
-        this.data.reviewText = 'Merge this snapshot into your branch. ' +
-          'The original stays unchanged. Undo returns to #' + plan.current + '.';
+        this.data.reviewText = 'Merge this snapshot into your draft. ' +
+          'The original stays unchanged. Undo returns to your draft.';
       }
       else {
         this.data.reviewAction = take ? 'Apply change' : 'Merge tracks';
-        this.data.reviewText = summary(plan);
+        this.data.reviewText = summary(plan, labelFor);
       }
       this.data.reviewRows = plan.rows.map(choice);
       this.actions.cnResult();
@@ -199,8 +200,8 @@ export const review = {
       const changed = plan.rows.find(row => !sameValue(row.mine, row.result));
       this.note.apply(result, changed?.part);
       this.actions.cnRefresh();
-      this.data.historyMessage = (plan.take ? 'Took change from #' : 'Merged #') +
-        plan.reference + ' into a new step #' + next.data.current;
+      this.data.historyMessage = (plan.take ? 'Took change from ' : 'Merged ') +
+        stepLabels(next.data.entries)(plan.reference) + ' into your draft';
     }
   }
 };

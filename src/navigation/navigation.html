@@ -16,28 +16,26 @@
     data-simply-attributes="hidden">
     <div class="cn-compare-bar">
       <div class="cn-preview-bar">
-        <strong>Preview <span data-simply-field="referenceNumber"
+        <strong>Preview <span data-simply-field="referenceLabel"
           data-simply-transform="escape_html"></span></strong>
         <button data-simply-command="cnNotes">Notes</button>
-        <button data-simply-command="cnBackToDraft">Back to draft
-          <span data-simply-field="currentNumber"
-            data-simply-transform="escape_html"></span></button>
+        <button data-simply-command="cnBackToDraft">Back to draft</button>
       </div>
       <div class="cn-panes">
         <button data-simply-command="cnChooseSide" data-cn-pane="draft"
           data-simply-field="draftTab" data-simply-transform="attributes"
           data-simply-attributes="aria-pressed">
-          Editing <span data-simply-field="currentNumber"
+          Editing <span data-simply-field="currentLabel"
             data-simply-transform="escape_html"></span>
         </button>
         <button data-simply-command="cnChooseSide" data-cn-pane="reference"
           data-simply-field="referenceTab" data-simply-transform="attributes"
           data-simply-attributes="aria-pressed">
-          Read-only <span data-simply-field="referenceNumber"
+          Read-only <span data-simply-field="referenceLabel"
             data-simply-transform="escape_html"></span>
         </button>
       </div>
-      <strong class="cn-pane-title">Editing <span data-simply-field="currentNumber"
+      <strong class="cn-pane-title">Editing <span data-simply-field="currentLabel"
         data-simply-transform="escape_html"></span></strong>
       <div class="cn-compare-actions">
         <button id="cn-differences" data-simply-command="cnToggleDifferences"
@@ -54,7 +52,7 @@
       <div class="cn-reference-tools">
         <button id="cn-bring" data-simply-command="cnBring">Bring in…</button>
         <strong class="cn-pane-title cn-reference-title">Read-only
-          <span data-simply-field="referenceNumber"
+          <span data-simply-field="referenceLabel"
             data-simply-transform="escape_html"></span>
         </strong>
         <span class="cn-step-hint">Compare with</span>
@@ -414,22 +412,35 @@
     </div>
     <strong class="cn-warning" role="alert" data-simply-field="historyWarning"
       data-simply-transform="escape_html"></strong>
+    <details class="cn-branch-picker">
+      <summary>Alternatives · <span data-simply-field="branchSummary"
+        data-simply-transform="escape_html"></span></summary>
+      <div class="cn-branch-choices" data-simply-list="branchChoices">
+        <template>
+          <button class="cn-branch-choice" data-simply-command="cnBranch"
+            data-simply-value=":value.id" data-simply-field="control"
+            data-simply-transform="attributes"
+            data-simply-attributes="data-cn-choice,aria-pressed,disabled,style">
+            <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            <span data-simply-field="detail" data-simply-transform="escape_html"></span>
+            <strong class="cn-branch-choice-state" data-simply-field="status"
+              data-simply-transform="escape_html"></strong>
+            <span class="cn-alternative-info" data-simply-field="description"
+              data-simply-transform="escape_html"></span>
+          </button>
+        </template>
+      </div>
+    </details>
     <div class="cn-history-tools">
-      <button class="cn-jump" data-simply-command="cnFindBranch"
-        data-simply-field="branches" data-simply-transform="attributes"
-        data-simply-attributes="hidden" hidden>
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"
-          stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M5 5v10M5 13c0-6 10-1 10-8"/>
-          <circle cx="5" cy="3" r="2"/><circle cx="5" cy="17" r="2"/>
-          <circle cx="15" cy="3" r="2"/>
-        </svg>
-        <span class="cn-sr" data-simply-field="jumpLabel"
-          data-simply-transform="escape_html"></span>
-        <span data-simply-field="branchSummary" data-simply-transform="escape_html"></span>
+      <button role="switch" aria-checked="false" data-simply-command="cnToggleFullHistory"
+        data-simply-field="fullState" data-simply-transform="attributes"
+        data-simply-attributes="aria-checked">
+        <span aria-hidden="true"></span>Full history
       </button>
-      <button data-simply-command="cnExchange">Exchange<span> copies</span>…</button>
-      <button data-simply-command="cnPreview" data-simply-field="compactState"
+      <button data-simply-command="cnExchange" aria-label="Exchange copies…">
+        Exchange<span> copies</span>…</button>
+      <button data-simply-command="cnPreview" aria-label="Compact history…"
+        data-simply-field="compactState"
         data-simply-transform="attributes" data-simply-attributes="disabled">
         Compact<span> history</span>…</button>
     </div>
@@ -445,7 +456,7 @@
                 data-simply-transform="attributes" data-simply-attributes="style,data-bend,data-link"></span>
             </template>
           </span>
-          <button class="cn-branch" data-simply-value=":value.id"
+          <button class="cn-branch" data-simply-value=":value.key"
             data-simply-command="cnBranch" data-simply-field="toggle"
             data-simply-transform="attributes"
             data-simply-attributes="aria-expanded,data-cn-branch">
@@ -475,6 +486,8 @@
                 </button>
               </template>
             </div>
+            <span class="cn-alternative-info" data-simply-field="alternative"
+              data-simply-transform="escape_html"></span>
             <span class="cn-revision" data-simply-field="revision"
               data-simply-transform="escape_html"></span>
             <span class="cn-step-meta" data-simply-field="identity"
@@ -498,6 +511,11 @@
               <button data-simply-command="cnMark" data-simply-value=":value.id"
                 data-simply-field="mark" data-simply-transform="attributes"
                 data-simply-attributes="hidden">Make revision</button>
+              <button data-simply-command="cnEditAlternative" data-simply-value=":value.id"
+                hidden data-simply-field="edit" data-simply-transform="attributes"
+                data-simply-attributes="hidden,data-cn-name,aria-label">
+                <span data-simply-field="action" data-simply-transform="escape_html"></span>
+              </button>
             </div>
           </div>
         </li>
@@ -505,6 +523,7 @@
     </ol>
     <p>Compare keeps a step in view while you edit. Reopen moves you to
       that step. Your next edit starts there. Other paths stay in History.
+      Hidden steps are still saved and included in a full copy.
       After undoing one change, check sentences that depend on it.</p>
   </dialog>
   <dialog class="cn-exchange" id="cn-exchange" aria-labelledby="cn-exchange-title">
@@ -513,6 +532,8 @@
       <button data-simply-command="close" autofocus>Close</button>
     </div>
     <p data-simply-field="copyInfo" data-simply-transform="escape_html"></p>
+    <div class="cn-excerpt cn-alternative-info" data-simply-field="copyAlternatives"
+      data-simply-transform="escape_html"></div>
     <details class="cn-preview">
       <summary>Inspect everything in the download</summary>
       <pre class="cn-export" tabindex="0" data-simply-field="copyText"
@@ -524,7 +545,8 @@
     <h3>Open or compare a copy</h3>
     <p>Use a trusted copy of the field note. Only an untouched example
       can open a different notebook. A returned copy adds its history
-      here. You decide what to merge.</p>
+      here. If you both named the same step, your wording stays.
+      You decide what to merge.</p>
     <label>Notebook copy
       <input class="cn-file" type="file" accept=".json,application/json">
     </label>
@@ -540,14 +562,23 @@
     </button>
   </dialog>
   <dialog id="cn-mark" aria-labelledby="cn-mark-title">
-    <h2 id="cn-mark-title" data-simply-field="revisionTitle"
+    <h2 id="cn-mark-title" data-simply-field="markTitle"
       data-simply-transform="escape_html"></h2>
-    <p>Keep the whole note at this step, even after compaction.</p>
-    <label for="cn-description">Name or explanation (optional)</label>
-    <textarea class="cn-description" id="cn-description" rows="3" data-simply-edit="description"
-      autofocus></textarea>
+    <p data-simply-field="markHelp" data-simply-transform="escape_html"></p>
+    <label hidden data-simply-field="nameField" data-simply-transform="attributes"
+      data-simply-attributes="hidden">Name
+      <input class="cn-description" data-simply-edit="alternativeName"
+        placeholder="For example, Morning survey">
+    </label>
+    <label for="cn-description" data-simply-field="markLabel"
+      data-simply-transform="escape_html"></label>
+    <textarea class="cn-description" id="cn-description" rows="3"
+      data-simply-edit="description"></textarea>
+    <p class="cn-warning" role="alert" data-simply-field="markError"
+      data-simply-transform="escape_html"></p>
     <div class="cn-step-actions">
-      <button class="cn-primary" data-simply-command="cnKeep">Keep revision</button>
+      <button class="cn-primary" data-simply-command="cnKeep"
+        data-simply-field="markAction" data-simply-transform="escape_html"></button>
       <button data-simply-command="close">Cancel</button>
     </div>
   </dialog>
@@ -831,6 +862,14 @@
       <button data-simply-command="close" autofocus>Cancel</button>
     </div>
     <p data-simply-field="sendScope" data-simply-transform="escape_html"></p>
+    <label class="cn-response-option" hidden data-simply-field="alternativeOption"
+      data-simply-transform="attributes" data-simply-attributes="hidden">
+      <input type="checkbox" data-simply-edit="includeAlternative">
+      <span>Include alternative details<br>
+        <strong class="cn-alternative-info" data-simply-field="sendAlternativeText"
+          data-simply-transform="escape_html"></strong>
+      </span>
+    </label>
     <div class="cn-excerpt" aria-live="polite" data-simply-field="sendExcerpt" data-simply-transform="escape_html"></div>
     <details hidden data-simply-field="notePicker" data-simply-transform="attributes"
       data-simply-attributes="hidden">
@@ -899,13 +938,18 @@
       replaces its contents. Enter keeps your edit, Escape cancels it.
       Shift and the arrows select text within an editor.</p>
     <p>The sample code is editable and never runs. This trial saves one
-      local draft and its history, including deleted text and other branches.
+      local draft and its history, including deleted text and other alternatives.
       Use synthetic data.</p>
     <p>Undo (Ctrl or ⌘ + Z) follows edits across the note. Add Shift to
       redo. Typing and quick corrections stay together until you move
       the caret or pause for three seconds. Try editing after undo,
-      then open History to find both paths.
-      Reopen moves to an existing step. Undo then goes to its parent.
+      then open History. Choose an alternative to see the other work.
+      Use Add details on the latest step to name or describe an idea.
+      These details are shared by default. Review them before sending.
+      Show steps reveals earlier edits between revisions. Switch on Full
+      history to see everything. Switch it off to restore your previous view.
+      Hiding an alternative leaves it in the notebook and in full copies.</p>
+    <p>Reopen moves to an existing step. Undo then goes to its parent.
       Make a revision before compacting to keep an earlier note.</p>
     <p>Click a part or select text, then use the speech bubble with a plus
       beside Notes. You can also use Notes → Add note → Change target.
@@ -916,14 +960,14 @@
       open a preview. Private notes stay in this browser.</p>
     <p>History → Keep open puts the map beside or below the note.
       Use the slider to adjust its height on a phone. Choose Preview
-      and use Up and Down to visit visible steps. The numbered arrows
-      follow the branches. Back to draft returns to editing.</p>
+      and use Up and Down to visit visible steps. The arrows
+      follow the alternatives. Back to draft returns to editing.</p>
     <p>Compare keeps a read-only step beside your draft. On narrow screens
       switch between Editing and Read-only. Each comparison starts with
       changed parts and words highlighted. Toggle Show differences to hide
       or restore the marks. Next diff visits each changed part.
-      The arrows move the read-only version one step. At a fork choose
-      a path by its number and track colour. Done or reload ends comparison.</p>
+      The arrows move the read-only version one step. Where several edits follow,
+      choose which one to see next. Done or reload ends comparison.</p>
     <p>The violet double bar shows what the read-only step changed
       from its parent, even if it matches the draft. The strip above
       the note shows a short before and after. A starting note has

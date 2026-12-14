@@ -15,9 +15,11 @@ page.on('pageerror', error => errors.push(error.message));
 page.on('request', request => requests.push(request.url()));
 await page.context().setOffline(true);
 
+const fullHistory = page.getByRole('switch', { name: 'Full history' });
 const button = name => page.getByRole('button', { name, exact: true });
 const press = key => page.keyboard.press(key);
-const step = text => page.getByRole('listitem').filter({ hasText: text });
+const step = text => page.locator('.cn-step[data-kind="step"]').filter({ hasText: text });
+const row = id => page.locator('.cn-step:has([data-cn-id="' + id + '"])');
 const count = page.getByLabel('Count, row 1');
 const reference = page.locator('.cn-reference');
 const firstCount = reference.locator('tbody tr:first-of-type td:nth-child(2) span');
@@ -41,10 +43,14 @@ async function changeCount(value) {
   await press('Enter');
 }
 
-async function compare(text) {
+async function compare(text, { full = false } = {}) {
   await button('History').tap();
   const before = await saved();
-  await step(text).getByText('Compare', { exact: true }).tap();
+  if (full && !await fullHistory.isChecked()) {
+    await fullHistory.tap();
+  }
+  const target = typeof text === 'number' ? row(text) : step(text);
+  await target.getByText('Compare', { exact: true }).tap();
   await button('Show differences').waitFor();
   assert.equal(await saved(), before);
 }
@@ -115,7 +121,7 @@ async function phone() {
   await changeCount('13');
   await press('Control+z');
   await changeCount('4');
-  await compare('First step · #2');
+  await compare('2 → 13', { full: true });
   console.log('Offline file open through comparing branches (ms)',
     Math.round(await page.evaluate(() => performance.now())));
   await button('Next diff · 1').waitFor();
@@ -129,19 +135,19 @@ async function phone() {
   await shot('draft');
   assert.equal(await count.inputValue(), '4');
   const top = (await count.boundingBox()).y;
-  await button('Read-only #2').tap();
+  await button('Read-only Cell B1 · 13').tap();
   await shot('reference');
   assert.equal(await firstCount.innerText(), '13');
   assert.ok(Math.abs((await firstCount.boundingBox()).y - top) < 4);
-  await button('Editing #3').tap();
+  await button('Editing Cell B1 · 4').tap();
   await changeCount('5');
-  await button('Editing #4').waitFor();
+  await button('Editing Cell B1 · 5').waitFor();
   await expectWords('draft', 'B1', ['5']);
   await press('Control+z');
-  await button('Editing #3').waitFor();
+  await button('Editing Cell B1 · 4').waitFor();
   await button('History').tap();
   await shot('map');
-  await step('First step · #2 · Reference').waitFor();
+  await step('First step · Reference').filter({ hasText: '2 → 13' }).waitFor();
   await button('Close').tap();
 }
 
@@ -162,8 +168,8 @@ async function checkAlignment() {
 async function browseSteps() {
   // Draft #3 has a redo to #4. Both #2 and #3 start at #1.
   const before = await saved();
-  await button('Previous step #1').tap();
-  await button('Read-only #1').waitFor();
+  await button('Previous step Starting note').tap();
+  await button('Read-only Starting note').waitFor();
   await expectWords('reference', 'B1', ['2']);
   assert.equal(await firstCount.innerText(), '2');
   const group = page.getByRole('group', { name: 'Browse read-only steps' });
@@ -172,22 +178,22 @@ async function browseSteps() {
     buttons.map(button => getComputedStyle(button).borderLeftColor));
   assert.notEqual(stripes[0], stripes[1]);
   await shot('phone-fork');
-  await button('Next step #3').press('Enter');
+  await button('Next step Cell B1 · 4').press('Enter');
   await button('Matches draft').waitFor();
-  await button('Next step #4').waitFor();
+  await button('Next step Cell B1 · 5').waitFor();
   await expectSelected('B1', '4');
-  assert.ok(await button('Next step #4').evaluate(el => el === document.activeElement));
+  assert.ok(await button('Next step Cell B1 · 5').evaluate(el => el === document.activeElement));
   await press('Enter');
-  await button('Read-only #4').waitFor();
+  await button('Read-only Cell B1 · 5').waitFor();
   await expectWords('reference', 'B1', ['5']);
   assert.equal(await group.getByRole('button').count(), 1);
-  await button('Previous step #3').press('Space');
+  await button('Previous step Cell B1 · 4').press('Space');
   await button('Matches draft').waitFor();
-  await button('Previous step #1').press('Enter');
-  await button('Next step #2').tap();
-  await button('Read-only #2').waitFor();
+  await button('Previous step Starting note').press('Enter');
+  await button('Next step Cell B1 · 13').tap();
+  await button('Read-only Cell B1 · 13').waitFor();
   await expectWords('reference', 'B1', ['13']);
-  await button('Editing #3').tap();
+  await button('Editing Cell B1 · 4').tap();
   assert.equal(await count.inputValue(), '4');
   assert.equal(await saved(), before);
   console.log('Both forks, a redo step and keyboard travel leave the draft intact');
@@ -195,37 +201,38 @@ async function browseSteps() {
 
 async function branches() {
   await button('History').tap();
-  const fold = page.getByRole('button', { name: /Branch #2/ });
+  const fold = page.locator('[data-cn-branch="2"]');
   await fold.press('Space');
-  await fold.getByText(/Reference #2/).waitFor();
+  await fold.getByText(/Contains reference/).waitFor();
   await fold.press('Enter');
-  await step('First step · #2 · Reference').getByText('Reopen').tap();
+  await step('First step · Reference').filter({ hasText: '2 → 13' }).getByText('Reopen').tap();
   await button('Matches draft').waitFor();
   await button('History').tap();
-  await step('Current · #2 from #1 · Reference').waitFor();
-  await step('First step · #3').getByText('Reopen').tap();
-  await button('Editing #3').waitFor();
+  await step('Current · Reference').waitFor();
+  await page.locator('[data-cn-branch="3"]').tap();
+  await step('First step').filter({ hasText: '2 → 4' }).getByText('Reopen').tap();
+  await button('Editing Cell B1 · 4').waitFor();
   assert.equal(await count.inputValue(), '4');
-  await button('Read-only #2').tap();
+  await button('Read-only Cell B1 · 13').tap();
   await button('Undo').tap();
-  await button('Editing #1').waitFor();
+  await button('Editing Starting note').waitFor();
   assert.equal(await count.inputValue(), '2');
   assert.equal(await count.evaluate(el => el === document.activeElement), true);
   await press('Control+y');
-  await button('Editing #3').waitFor();
-  await button('Read-only #2').tap();
+  await button('Editing Cell B1 · 4').waitFor();
+  await button('Read-only Cell B1 · 13').tap();
   assert.equal(await firstCount.innerText(), '13');
-  await button('Editing #3').tap();
+  await button('Editing Cell B1 · 4').tap();
   await button('Show differences').tap();
   await button('Next diff · 1').waitFor({ state: 'hidden' });
   await shot('phone');
-  await compare('Earlier · #1');
+  await compare('Starting note');
   assert.equal(await button('Show differences').getAttribute('aria-pressed'), 'false');
   assert.equal(await page.locator('[data-cn-changed]').count(), 0);
-  await button('Read-only #1').tap();
+  await button('Read-only Starting note').tap();
   assert.equal(await firstCount.innerText(), '2');
-  await button('Next step #2').tap();
-  await button('Read-only #2').waitFor();
+  await button('Next step Cell B1 · 13').tap();
+  await button('Read-only Cell B1 · 13').waitFor();
   assert.equal(await button('Show differences').getAttribute('aria-pressed'), 'false');
   assert.equal(await page.locator('[data-cn-changed]').count(), 0);
   await button('Done').tap();
@@ -251,25 +258,25 @@ async function writing() {
   await ending.focus();
   await press('Control+End');
   await page.keyboard.type(' Suf');
-  await button('Next step #7').waitFor();
+  await button(/^Next step /).waitFor();
   await press('Backspace');
   await page.keyboard.type('n');
-  await button('Editing #7').waitFor();
+  await button(/^Editing Closing paragraph/).waitFor();
   await expectWords('draft', 'ending', [' Sun']);
   for (let i = 0; i < 4; i++) {
     await press('Backspace');
   }
-  await button('Editing #6').waitFor();
-  await button('Next step #7').waitFor({ state: 'hidden' });
+  await button(/^Editing Closing paragraph/).waitFor();
+  await button(/^Next step /).waitFor({ state: 'hidden' });
   await button('Matches draft').waitFor();
   await count.tap();
   await count.fill('9');
-  await button('Next step #7').waitFor();
+  await button(/^Next step /).waitFor();
   await press('Escape');
-  await button('Next step #7').waitFor({ state: 'hidden' });
+  await button(/^Next step /).waitFor({ state: 'hidden' });
   await button('Matches draft').waitFor();
   await changeCount('4');
-  await button('Next step #7').waitFor();
+  await button(/^Next step /).waitFor();
   await button('Next diff · 1').press('Enter');
   assert.match(await ending.innerText(), /Thirteen herons landed/);
   assert.equal(await ending.getAttribute('data-cn-changed'), null);
@@ -349,19 +356,19 @@ async function writing() {
 }
 
 async function compaction() {
-  await compare('First step · #2');
+  await compare('2 → 13', { full: true });
   await button('History').tap();
   await button('Compact history…').tap();
-  await page.getByText(/Reference #2 will be removed/).waitFor();
+  await page.getByText(/reference will be removed/).waitFor();
   await shot('warning');
   await button('Cancel').tap();
-  await step('First step · #2 · Reference').getByText('Make revision').tap();
+  await step('First step · Reference').filter({ hasText: '2 → 13' }).getByText('Make revision').tap();
   await page.getByLabel('Name or explanation').fill('Revisit the original count');
   await button('Keep revision').tap();
   await button('Close').tap();
   await page.setViewportSize({ width: 1200, height: 900 });
-  await button('Previous step #1').click();
-  const named = button('Next step #2 · Revisit the original count');
+  await button('Previous step Starting note').click();
+  const named = button('Next step Revisit the original count');
   await named.waitFor();
   await expectWords('reference', 'B1', ['2']);
   await shot('desktop-fork');
@@ -369,12 +376,12 @@ async function compaction() {
   await expectWords('reference', 'B1', ['13']);
   await page.setViewportSize({ width: 320, height: 720 });
   await button('History').tap();
-  await step('First step · #2 · Reference').waitFor();
+  await step('First step · Reference').filter({ hasText: '2 → 13' }).waitFor();
   await button('Compact history…').tap();
-  assert.equal(await page.getByText(/Reference #2 will be removed/).count(), 0);
+  assert.equal(await page.getByText(/reference will be removed/).count(), 0);
   await button('Compact now').tap();
   await button('Close').tap();
-  await button('Read-only #2').tap();
+  await button('Read-only Revisit the original count').tap();
   assert.equal(await firstCount.innerText(), '13');
   assert.equal(await page.locator('.cn-reference-steps button').count(), 0);
   assert.equal(await reference.locator('[data-cn-step]').count(), 0);
@@ -385,19 +392,19 @@ async function compaction() {
   await compare('4 → 8');
   await button('History').tap();
   await button('Compact history…').tap();
-  await page.getByText(/Reference #\d+ will be removed/).waitFor();
+  await page.getByText(/reference will be removed/).waitFor();
   await button('Compact now').tap();
   await button('Close').tap();
   await button('Show differences').waitFor({ state: 'hidden' });
-  await compare('Revisit the original count');
+  await compare('Revisit the original count', { full: true });
   const before = await saved();
   await page.reload();
   await count.waitFor();
   assert.equal(await count.inputValue(), '9');
   assert.equal(await saved(), before);
   assert.equal(await reference.isVisible(), false);
-  await compare('Revisit the original count');
-  await button('Read-only #2').tap();
+  await compare('Revisit the original count', { full: true });
+  await button('Read-only Revisit the original count').tap();
   assert.equal(await firstCount.innerText(), '13');
   console.log('Cancel, retention, explicit removal, offline reload and reselect OK');
 }
@@ -450,22 +457,22 @@ async function selectedStep() {
   await append(code, ' farther');
   await append(opening, ' Later.');
   const before = await saved();
-  await compare('Earlier · #5 from #4');
+  await compare(5);
   await expectSelected('B1', '9');
   assert.equal(await firstCount.innerText(), '9');
   assert.equal(await reference.locator('[data-cn-changed="B1"]').count(), 0);
 
   await scroller.evaluate(el => { el.scrollTop = 0; });
-  await button('Previous step #4').press('Enter');
+  await button(/^Previous step Image caption/).press('Enter');
   await expectSelected('caption', ' West.');
   await expectWords('draft', 'caption', [' Evening.']);
   await shot('selected-caption');
   const scroll = await scroller.evaluate(el => el.scrollTop);
-  await button('Next step #5').press('Enter');
+  await button('Next step Cell B1 · 9').press('Enter');
   await expectSelected('B1', '9');
   assert.equal(await scroller.evaluate(el => el.scrollTop), scroll);
-  await button('Previous step #4').tap();
-  await button('Previous step #3').tap();
+  await button(/^Previous step Image caption/).tap();
+  await button(/^Previous step Code/).tap();
   await expectSelected('code', ' // watch');
   await button('Show differences').tap();
   await page.locator('[data-cn-step]').waitFor({ state: 'detached' });
@@ -474,15 +481,15 @@ async function selectedStep() {
   await expectSelected('code', ' // watch');
 
   await page.setViewportSize({ width: 1120, height: 640 });
-  await compare('Earlier · #8 from #7');
+  await compare(8);
   await expectSelected('ending', ' Sunset');
   await shot('selected-long');
   await scroller.evaluate(el => { el.scrollTop = 0; });
-  await button('Next step #9').click();
+  await button(/^Next step Closing paragraph/).click();
   await expectSelected('ending', '');
   await page.locator('.cn-step-note').getByText(/Sunset/).waitFor();
   await shot('selected-removal');
-  await compare('Earlier · #11 from #10');
+  await compare(11);
   await expectSelected('code', ' farther');
   assert.ok(await reference.locator('pre').evaluate(el => el.scrollLeft > 0));
   await checkAlignment();
@@ -506,7 +513,7 @@ async function failedCompaction() {
   const before = await saved();
   await button('History').tap();
   await button('Compact history…').tap();
-  await page.getByText(/Reference #\d+ will be removed/).waitFor();
+  await page.getByText(/reference will be removed/).waitFor();
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('Full', 'QuotaExceededError');

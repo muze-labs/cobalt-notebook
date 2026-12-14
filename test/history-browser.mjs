@@ -11,14 +11,15 @@ const page = await browser.newPage({
 const requests = [];
 const errors = [];
 page.setDefaultTimeout(3000);
-page.on('pageerror', error => errors.push(error.message));
+page.on('pageerror', error => errors.push(error.stack));
 page.on('request', request => requests.push(request.url()));
 await page.context().setOffline(true);
 
+const fullHistory = page.getByRole('switch', { name: 'Full history' });
 const button = name => page.getByRole('button', { name, exact: true });
 const count = page.getByLabel('Count, row 1');
 const ending = page.locator('#cn-ending');
-const step = text => page.getByRole('listitem').filter({ hasText: text });
+const step = text => page.locator('.cn-step[data-kind="step"]').filter({ hasText: text });
 const press = key => page.keyboard.press(key);
 const type = text => page.keyboard.type(text);
 
@@ -109,15 +110,17 @@ async function roundTrip() {
   await countBirds('4');
   await reload();
   await history();
-  await step('First step · #3').filter({ hasText: 'Thirteen' }).waitFor();
+  const branch = page.getByRole('button', { name: /From Original count.*2 steps/ });
+  assert.equal(await branch.getAttribute('aria-expanded'), 'false');
+  assert.equal(await step('Closing paragraph').count(), 0);
   await shot('fork');
-  const branch = page.getByRole('button', { name: /Branch #3.*From #2.*2 steps/ });
-  await button('Jump to 1 branch').press('Enter');
-  assert.equal(await branch.evaluate(el => el === document.activeElement), true);
+  await branch.press('Enter');
+  await step('First step').filter({ hasText: 'Thirteen' }).waitFor();
+  await branch.and(page.locator(':focus')).waitFor();
   await press('Space');
   await step('Closing paragraph').waitFor({ state: 'hidden' });
   assert.equal(await branch.getAttribute('aria-expanded'), 'false');
-  assert.equal(await branch.evaluate(el => el === document.activeElement), true);
+  await branch.and(page.locator(':focus')).waitFor();
   await shot('folded');
   await press('Enter');
   await step('Closing paragraph').waitFor();
@@ -143,19 +146,21 @@ async function roundTrip() {
   assert.equal(fork.entries.at(-1).parent, 3);
   assert.equal(fork.entries.length, before.entries.length + 1);
   await history();
-  await step('Current · #6 from #3').waitFor();
+  await step('13 → 6').waitFor();
   await shot('reopened');
+  await fullHistory.tap();
   await step('13 → 4').getByText('Reopen').tap();
   await expectCount('4');
   assert.doesNotMatch(await ending.textContent(), /Thirteen/);
   await history();
+  assert.ok(await fullHistory.isChecked());
   await keep(step('Closing paragraph'), 'Why the estimate changed');
   await button('Compact history…').tap();
   await page.locator('#cn-compact').getByText(/Original count/).waitFor();
   await shot('compact');
   await button('Cancel').tap();
   assert.equal((await savedHistory()).entries.length, 6);
-  await step('Current · #5').waitFor();
+  await step('13 → 4').waitFor();
   await button('Compact history…').tap();
   await button('Compact now').tap();
   await reload();
@@ -163,6 +168,7 @@ async function roundTrip() {
   assert.ok(await button('Undo').isDisabled());
   assert.ok(await button('Redo').isDisabled());
   await history();
+  await fullHistory.tap();
   assert.equal(await page.getByRole('listitem').count(), 3);
   await step('Original count').getByText('Reopen').tap();
   await expectCount('13');
@@ -175,6 +181,7 @@ async function roundTrip() {
   assert.ok(await button('Undo').isDisabled());
   assert.equal((await savedHistory()).current, 3);
   await history();
+  await fullHistory.tap();
   await step('13 → 11').getByText('Reopen').tap();
   await expectCount('11');
   await press('Control+z');
@@ -278,6 +285,69 @@ async function resetExample() {
   await ready();
 }
 
+async function olderStretches() {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await resetExample();
+  for (const value of ['3', '4', '5', '6', '7', '8', '9']) {
+    await countBirds(value);
+  }
+  await history();
+  await keep(step('3 → 4'), 'First total');
+  await keep(step('7 → 8'), 'Checked total');
+  const before = await savedHistory();
+  const gap = page.locator('[data-cn-branch="gap-4"]');
+  await gap.getByText('Show 3 steps').waitFor();
+  assert.equal(await step('5 → 6').count(), 0);
+  await shot('revisions');
+  await gap.press('Enter');
+  await step('5 → 6').waitFor();
+  await gap.getByText('Hide 3 steps').waitFor();
+  assert.equal(await step('2 → 3').count(), 0);
+  await gap.press('Space');
+  await step('5 → 6').waitFor({ state: 'hidden' });
+  assert.ok(!await fullHistory.isChecked());
+  await fullHistory.press('Space');
+  await step('2 → 3').waitFor();
+  assert.ok(await fullHistory.isChecked());
+  assert.ok(await fullHistory.evaluate(el => el === document.activeElement));
+  await shot('full-history');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await shot('full-contrast');
+  await fullHistory.press('Enter');
+  await shot('short-contrast');
+  await page.emulateMedia({ forcedColors: 'none' });
+  await gap.getByText('Show 3 steps').waitFor();
+  // Switch before the stretch can restore focus after the list redraw.
+  await gap.evaluate(button => {
+    const toggle = button.closest('dialog').querySelector('[role="switch"]');
+    button.click();
+    toggle.focus();
+    toggle.click();
+  });
+  await step('2 → 3').waitFor();
+  assert.ok(await fullHistory.evaluate(el => el === document.activeElement));
+  await fullHistory.tap();
+  await gap.getByText('Hide 3 steps').waitFor();
+  assert.equal(await step('2 → 3').count(), 0);
+  await gap.press('Space');
+  await button('Keep open').tap();
+  await fullHistory.tap();
+  await page.locator('[data-cn-id="7"]').tap();
+  await button('Previous step Cell B1 · 7').press('Enter');
+  await page.locator('[data-reference] [data-cn-id="6"]').waitFor();
+  await fullHistory.tap();
+  await step('2 → 3').waitFor({ state: 'hidden' });
+  await page.locator('[data-reference] [data-cn-id="6"]').waitFor();
+  await step('5 → 6').waitFor();
+  assert.deepEqual(await savedHistory(), before);
+  await button('Close').tap();
+  await reload();
+  await history();
+  await gap.getByText('Show 3 steps').waitFor();
+  await button('Close').tap();
+  console.log('Individual stretches, full history, reference travel and reload OK');
+}
+
 async function nestedBranches() {
   await page.setViewportSize({ width: 320, height: 720 });
   await resetExample();
@@ -304,12 +374,45 @@ async function nestedBranches() {
   const saved = () => page.evaluate(() =>
     localStorage.getItem('cobalt-notebook.navigation.1'));
   const before = await saved();
-  const branch = id => page.getByRole('button', { name: 'Branch #' + id + ' ' });
-  await step('Redo · #7').waitFor();
-  await step('Current · #1').waitFor();
-  await branch(2).getByText('From #1 · 3 steps').waitFor();
-  await branch(4).getByText('From #2 · 1 step').waitFor();
-  await branch(5).getByText('From #1 · 1 step').waitFor();
+  const branch = id => page.locator('[data-cn-branch="' + id + '"]');
+  await step('Redo').waitFor();
+  await step('Current').waitFor();
+  const picker = page.locator('.cn-branch-picker summary');
+  const choice = id => page.locator('[data-cn-choice="' + id + '"]');
+  const group = page.locator('[data-cn-branch="fork-1"]');
+  await group.getByText('3 alternatives from Starting note').waitFor();
+  assert.equal(await page.locator('.cn-step[data-kind="branch"]').count(), 1);
+  await picker.press('Enter');
+  await picker.getByText('1 of 5 visible').waitFor();
+  assert.ok(await choice(1).isDisabled());
+  await choice(4).getByText('Hidden').waitFor();
+  await shot('branch-list');
+  await choice(4).press('Space');
+  await picker.getByText('3 of 5 visible').waitFor();
+  await choice(4).and(page.locator(':focus')).waitFor();
+  await choice(2).getByText('Visible').waitFor();
+  await choice(4).getByText('Visible').waitFor();
+  await choice(5).getByText('Hidden').waitFor();
+  await fullHistory.tap();
+  await picker.getByText('5 of 5 visible').waitFor();
+  await fullHistory.tap();
+  await picker.getByText('3 of 5 visible').waitFor();
+  await choice(5).getByText('Hidden').waitFor();
+  await step('3 → 5').waitFor();
+  await choice(2).tap();
+  await choice(4).getByText('Hidden').waitFor();
+  await choice(4).tap();
+  await picker.press('Enter');
+  await group.press('Enter');
+  await step('2 → 6').waitFor();
+  await group.press('Enter');
+  await step('3 → 5').waitFor({ state: 'hidden' });
+  await group.press('Space');
+  await step('3 → 5').waitFor();
+  assert.equal(await saved(), before);
+  await branch(2).getByText('From Starting note · 3 steps').waitFor();
+  await branch(4).getByText('From Cell B1 · 3 · 1 step').waitFor();
+  await branch(5).getByText('From Starting note · 1 step').waitFor();
   const colours = await trackColours();
   assert.equal(new Set(colours).size, 5);
   const stripe = await branch(2).evaluate(el =>
@@ -324,11 +427,13 @@ async function nestedBranches() {
   await branch(6).tap();
   await step('2 → 7').waitFor({ state: 'hidden' });
   await shot('tracks');
-  await branch(5).tap();
-  await branch(6).tap();
-  await step('Redo · #7').waitFor();
-  await step('Current · #1').waitFor();
-  await branch(2).press('Enter');
+  await group.tap();
+  await step('2 → 7').waitFor();
+  await branch(2).tap();
+  await branch(4).waitFor({ state: 'hidden' });
+  await step('Redo').waitFor();
+  await step('Current').waitFor();
+  await group.press('Enter');
   await branch(4).waitFor();
   assert.equal(await branch(4).getAttribute('aria-expanded'), 'false');
   await branch(4).press('Space');
@@ -337,14 +442,20 @@ async function nestedBranches() {
   assert.equal(await saved(), before);
   await shot('nested');
   await page.emulateMedia({ forcedColors: 'active' });
-  await branch(4).getByText('From #2 · 1 step').waitFor();
+  await branch(4).getByText('From Cell B1 · 3 · 1 step').waitFor();
   await shot('contrast');
   await page.emulateMedia({ forcedColors: 'none' });
   await step('3 → 5').getByRole('button', { name: 'Reopen' }).tap();
   await expectCount('5');
   await reload();
   await history();
+  await fullHistory.tap();
   assert.deepEqual(await trackColours(), colours);
+  await branch(5).tap();
+  await step('2 → 6').waitFor({ state: 'hidden' });
+  assert.ok(!await fullHistory.isChecked());
+  await step('3 → 5').waitFor();
+  await step('2 → 7').waitFor();
   await button('Close').tap();
   await press('Control+z');
   await expectCount('3');
@@ -366,8 +477,7 @@ async function paintedTracks() {
     context.drawImage(image, 0, 0);
     const colours = {};
     for (const row of document.querySelectorAll('.cn-step[data-kind="step"]')) {
-      const label = row.querySelector('.cn-step-meta').textContent;
-      const id = label.match(/· #(\d+)/)[1];
+      const id = row.querySelector('.cn-inspect').dataset.cnId;
       const rect = row.querySelector('.cn-line').getBoundingClientRect();
       const x = rect.x + rect.width / 2;
       const y = rect.y + rect.height / 2;
@@ -405,11 +515,13 @@ async function twoForks() {
     await countBirds(value);
   }
   await history();
+  await fullHistory.tap();
   await step('4 → 2').getByText('Reopen').tap();
   await expectCount('2');
   await countBirds('13');
   await history();
-  await step('Current · #9 from #4').waitFor();
+  assert.ok(await fullHistory.isChecked());
+  await step('Current').waitFor();
   await shot('two-forks');
   const tracks = await paintedTracks();
   const segments = [3, 4, 5, 6, 9].map(id => tracks[id]);
@@ -513,6 +625,7 @@ async function typingGroups() {
 
 async function storageFailure() {
   await history();
+  await fullHistory.tap();
   await button('Compact history…').tap();
   const stored = await page.evaluate(() => {
     const saved = localStorage.getItem('cobalt-notebook.navigation.1');
@@ -533,6 +646,7 @@ async function storageFailure() {
     localStorage.getItem('cobalt-notebook.navigation.1')), stored);
   await reload();
   await history();
+  await fullHistory.tap();
   assert.equal(await page.getByRole('listitem').count(), size);
   await button('Close').tap();
   console.log('Failed compaction preserves memory and persisted history OK');
@@ -542,6 +656,7 @@ try {
   await roundTrip();
   await editorHistory();
   await immediateUndo();
+  await olderStretches();
   await nestedBranches();
   await storageFailure();
   await twoForks();
