@@ -1,3 +1,4 @@
+import { alternativeOwners, validAlternative } from './alternatives.mjs';
 import { ada, ben } from './authors.mjs';
 import { checkedHistory } from './copies.mjs';
 import { message, targets, selectedPassage, sameTarget } from './discussions.mjs';
@@ -19,10 +20,14 @@ function requireOffer(ok) {
 export function snapshot(timeline, id = timeline.data.current) {
   const { notebook, founder, source } = timeline.data;
   const { uid, author } = timeline.data.entries.find(entry => entry.id === id);
+  const alternative = alternativeOwners(timeline.data.entries).get(id)?.alternative;
   const data = {
     notebook, founder, source, current: 1, redo: [],
     entries: [{ id: 1, parent: null, uid, author, document: timeline.stateAt(id) }]
   };
+  if (alternative) {
+    data.entries[0].alternative = structuredClone(alternative);
+  }
   return checkedHistory(data).data;
 }
 
@@ -152,6 +157,7 @@ export function reviewUpdate(timeline, original, id, mail) {
   // are intentionally absent, even when the full copy exists elsewhere.
   data.entries.push({
     id: reference, parent: parent.id, uid: incoming.uid, author: incoming.author,
+    ...(incoming.alternative && { alternative: incoming.alternative }),
     snapshot: true, document: structuredClone(incoming.document)
   });
   return { timeline: documentHistory(data, validPart, timeline.writer), reference };
@@ -204,6 +210,10 @@ export function offer(timeline, invitation, part, text, thread, noteOnly = false
   };
   if (change) {
     proposal.value = value;
+    const owner = alternativeOwners(timeline.data.entries).get(timeline.data.current);
+    if (owner) {
+      proposal.alternative = structuredClone(owner.alternative);
+    }
   }
   checkOffer(proposal, invitation);
   return proposal;
@@ -216,10 +226,11 @@ export function checkOffer(item, invitation) {
     item.notebook === invitation.history.notebook && item.to === invitation.from &&
     item.from === invitation.to && typeof item.text === 'string' &&
     typeof item.created === 'string' && Number.isFinite(Date.parse(item.created)));
+  requireOffer(validAlternative(item.alternative));
   const target = sharedTarget(base.document, item.part, item.target);
   requireOffer(sameValue(target, item.target));
   if (item.value === undefined) {
-    requireOffer(item.text.trim());
+    requireOffer(!item.alternative && item.text.trim());
     return;
   }
   const history = structuredClone(invitation.history);
@@ -249,6 +260,7 @@ export function reviewOffer(timeline, threads, item, invitation) {
   else if (item.value !== undefined) {
     step = {
       id: data.entries.at(-1).id + 1, uid: item.id, parent: base.id,
+      ...(item.alternative && { alternative: item.alternative }),
       part: item.part, value: item.value, author: item.from
     };
     data.entries.push(step);

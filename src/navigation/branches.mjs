@@ -1,3 +1,6 @@
+import { stepLabels } from './step-labels.mjs';
+import { alternativeOwners, alternativeText } from './alternatives.mjs';
+
 // Alternate bright and dark metro lines so hue is only one cue.
 const trackColours = [
   'var(--cn-blue)', '#e76600', '#55249d', '#009957', '#ba0041',
@@ -44,13 +47,19 @@ function trackNodes(entries) {
 // Lay out the path backwards from its tip, inserting alternate routes just
 // above their shared parent. A saved root has no line to any other root.
 export function branchMap(entries, path, redo, reference) {
-  const active = new Set([...path, ...redo]);
+  const past = new Set(path);
+  const active = new Set([...past, ...redo]);
+  let current;
   const nodes = trackNodes(entries);
   const saved = [];
   let root;
   let count = 0;
   for (const node of nodes.values()) {
     const { step } = node;
+    // Parents precede children, so the last path entry is the draft.
+    if (past.has(step.id)) {
+      current = node;
+    }
     node.size = 1;
     node.branches = [];
     if (step.id === reference) {
@@ -86,7 +95,12 @@ export function branchMap(entries, path, redo, reference) {
       }
     }
   }
-  return { root, saved, count, nodes };
+  const owners = alternativeOwners(entries);
+  return {
+    root, saved, count, nodes, lines: indexLines(nodes, root),
+    owners, label: stepLabels(entries, owners),
+    gaps: earlierStretches(nodes, current)
+  };
 }
 
 export function referenceSteps(entries, id) {
@@ -137,40 +151,246 @@ function track(row, route, end) {
   };
 }
 
-export function branchRows(map, folded, describe) {
+// The active route follows the draft and its selected Redo. Every other
+// line is identified by its first step, even inside a hidden branch.
+function indexLines(nodes, root) {
+  const lines = new Map();
+  for (const node of nodes.values()) {
+    const parent = nodes.get(node.step.parent);
+    if (parent?.next === node) {
+      node.line = parent.line;
+    }
+    else {
+      node.line = node.step.id;
+      lines.set(node.line, {
+        first: node, parent: parent?.line, current: node === root
+      });
+    }
+    lines.get(node.line).head = node.step;
+  }
+  return lines;
+}
+
+// Older stretches stop at every landmark. A gap uses its oldest ID so
+// first-parent lookup also finds the marker for a link into that stretch.
+function earlierStretches(nodes, current) {
+  const gaps = new Map();
+  let older = false;
+  let stretch = [];
+  for (let node = current; node; node = nodes.get(node.step.parent)) {
+    const { step, branches } = node;
+    const id = step.id;
+    if (older && step.parent && !step.revision && !branches.length) {
+      stretch.push(id);
+    }
+    else if (stretch.length) {
+      for (const member of stretch) {
+        gaps.set(member, stretch);
+      }
+      stretch = [];
+    }
+    if (step.revision) {
+      older = true;
+    }
+  }
+  return gaps;
+}
+
+export function revealStep(map, options, id) {
+  const node = map.nodes.get(id);
+  if (options.full || !node) {
+    return options;
+  }
+  const visible = new Set(options.visible);
+  let line = map.lines.get(node.line);
+  while (line && !line.current) {
+    visible.add(line.first.step.id);
+    line = map.lines.get(line.parent);
+  }
+  const expanded = new Set(options.expanded);
+  const gap = map.gaps.get(id);
+  if (gap) {
+    expanded.add(gap.at(-1));
+  }
+  return { ...options, visible: [...visible], expanded: [...expanded] };
+}
+
+function toggleKeys(values, keys, show) {
+  const selected = new Set(values);
+  for (const key of keys) {
+    if (show) {
+      selected.add(key);
+    }
+    else {
+      selected.delete(key);
+    }
+  }
+  return [...selected];
+}
+
+export function toggleHistory(map, options, folded, key) {
+  // Folding from full history changes only the chosen path. Keep
+  // the other paths and older stretches open in the custom view.
+  if (options.full) {
+    options = {
+      full: false,
+      visible: [...map.lines.keys()],
+      expanded: [...map.gaps.keys()]
+    };
+  }
+  if (key.startsWith('gap-')) {
+    const id = Number(key.slice(4));
+    const show = !options.expanded.includes(id);
+    return { ...options, expanded: toggleKeys(options.expanded, [id], show) };
+  }
+  if (key.startsWith('fork-')) {
+    const point = map.nodes.get(Number(key.slice(5)));
+    const ids = point.branches.map(node => node.step.id);
+    const show = ids.some(id => folded.has(id));
+    return { ...options, visible: toggleKeys(options.visible, ids, show) };
+  }
+  const id = Number(key);
+  if (folded.has(id)) {
+    return revealStep(map, options, id);
+  }
+  return { ...options, visible: options.visible.filter(value => value !== id) };
+}
+
+export function historyView(map, options, describe) {
+  const visible = new Set(options.visible);
+  const folded = new Set();
+  const choices = [];
+  for (const [id, line] of map.lines) {
+    const { first, current, head, parent } = line;
+    const shown = options.full || current || (visible.has(id) && !folded.has(parent));
+    if (!shown) {
+      folded.add(id);
+    }
+    const start = first.step.parent;
+    const alternative = map.owners.get(head.id)?.alternative;
+    const label = alternative?.name || alternative?.description || map.label(head.id);
+    const origin = start ? 'From ' + map.label(start) : '';
+    const revision = head.revision && alternative ? map.label(head.id) : '';
+    const detail = [origin, revision].filter(Boolean).join(' · ');
+    choices.push({
+      id, label, detail, description: alternative?.name ? alternative.description : '',
+      status: current ? 'Current' : shown ? 'Visible' : 'Hidden',
+      control: {
+        'data-cn-choice': id, 'aria-pressed': String(shown),
+        disabled: current ? '' : null, style: '--cn-track:' + first.colour
+      }
+    });
+  }
+  const expanded = options.full ? null : new Set(options.expanded);
+  const rows = branchRows(map, folded, describe, expanded);
+  return { rows, choices, folded, shown: choices.length - folded.size };
+}
+
+function marker(id, label, origin, key, closed, rails, end) {
+  const row = {
+    id, label, origin, key,
+    toggle: { 'aria-expanded': String(!closed), 'data-cn-branch': key }
+  };
+  row.style = {
+    ...track(row, rails, end),
+    'data-kind': 'branch', 'data-tip': end === 'fork' ? '' : null
+  };
+  return row;
+}
+
+function stepCount(size) {
+  return size + (size === 1 ? ' step' : ' steps');
+}
+
+function gapMarker(gap, route, closed) {
+  const oldest = gap.at(-1);
+  const range = 'Earlier edits';
+  const label = (closed ? 'Show ' : 'Hide ') + stepCount(gap.length);
+  const row = marker(oldest, label, range, 'gap-' + oldest, closed, route, null);
+  row.style['data-kind'] = 'gap';
+  return row;
+}
+
+export function branchRows(map, folded, describe, expanded) {
   const rows = [];
+
+  function alternatives(node, ancestors) {
+    // When just one of many siblings is requested, the others still
+    // share one marker. Hidden links terminate there until expanded.
+    const { branches, step } = node;
+    const through = node.next?.colour ?? node.colour;
+    const rails = [...ancestors, through];
+    if (branches.length > 1) {
+      const hidden = branches.filter(branch => folded.has(branch.step.id));
+      const count = branches.reduce((sum, branch) => sum + branch.size, 0);
+      const key = 'fork-' + step.id;
+      const label = branches.length + ' alternatives from ' + map.label(step.id);
+      const shown = branches.length - hidden.length;
+      const origin = shown + ' visible · ' + stepCount(count);
+      const header = marker(key, label, origin, key, hidden.length > 0,
+        [...rails, node.colour], hidden.length ? 'fork' : null);
+      header.members = hidden.map(branch => branch.step.id);
+      rows.push(header);
+    }
+    for (const branch of branches) {
+      const { id, parent } = branch.step;
+      const closed = folded.has(id);
+      if (closed && branches.length > 1) {
+        continue;
+      }
+      let origin = 'From ' + map.label(parent) + ' · ' + stepCount(branch.size);
+      if (closed && branch.reference) {
+        origin += ' · Contains reference';
+      }
+      const { head } = map.lines.get(id);
+      const alternative = map.owners.get(head.id)?.alternative;
+      const label = alternative?.name || alternative?.description || map.label(head.id);
+      if (alternative?.name && alternative.description) {
+        origin = alternative.description + ' · ' + origin;
+      }
+      rows.push(marker(id, label, origin, id, closed,
+        [...rails, branch.colour], closed ? 'fork' : null));
+      if (!closed) {
+        line(branch, rails);
+      }
+    }
+  }
+
   function line(first, ancestors) {
     const steps = [];
     for (let node = first; node; node = node.next) {
       steps.push(node);
     }
     for (const node of steps.reverse()) {
-      // Continue the line from above until it meets the shared parent.
-      const through = node.next?.colour ?? node.colour;
-      for (const branch of node.branches) {
-        const { id, parent } = branch.step;
-        const branchRails = [...ancestors, through];
-        const closed = folded.has(id);
-        const size = branch.size + (branch.size === 1 ? ' step' : ' steps');
-        let origin = 'From #' + parent + ' · ' + size;
-        if (closed && branch.reference) {
-          origin += ' · Reference #' + branch.reference;
+      const route = [...ancestors, node.colour];
+      const gap = expanded && map.gaps.get(node.step.id);
+      if (gap) {
+        const closed = !expanded.has(gap.at(-1));
+        if (node.step.id === gap[0]) {
+          rows.push(gapMarker(gap, route, closed));
         }
-        const header = {
-          id, label: 'Branch #' + id, origin,
-          toggle: { 'aria-expanded': String(!closed), 'data-cn-branch': id }
-        };
-        header.style = {
-          ...track(header, [...branchRails, branch.colour], closed ? 'fork' : null),
-          'data-kind': 'branch', 'data-tip': closed ? '' : null
-        };
-        rows.push(header);
-        if (!closed) {
-          line(branch, branchRails);
+        if (closed) {
+          continue;
         }
       }
-      const route = [...ancestors, node.colour];
+      if (node.branches.length) {
+        alternatives(node, ancestors);
+      }
       const row = describe(node.step, first.step.id);
+      const owner = map.owners.get(node.step.id);
+      if (!node.next || row.style['aria-current'] || row.style['data-reference'] === '') {
+        row.alternative = alternativeText(owner?.alternative);
+      }
+      if (!node.next) {
+        row.action = owner ? 'Edit details' : 'Add details';
+        row.edit = {
+          hidden: null, 'data-cn-name': node.step.id,
+          'aria-label': row.action + ' for ' + map.label(node.step.id)
+        };
+      }
+      else {
+        row.edit = { hidden: '' };
+      }
       let end = null;
       if (node === first) {
         end = route.length === 1 ? 'root' : 'fork';
@@ -184,19 +404,24 @@ export function branchRows(map, folded, describe) {
   line(map.root, []);
   for (const node of map.saved.toReversed()) {
     // After compaction, any retained root can acquire later edits.
-    line(node, []);
+    if (!folded.has(node.step.id)) {
+      line(node, []);
+    }
   }
-  connectSteps(rows, map.nodes);
+  connectSteps(rows, map.nodes, map.label);
   return rows;
 }
 
 // A folded header stands in for every step hidden inside that branch.
 // Use row positions, since reopening a branch can reverse the order of
 // the two ends of a link on screen.
-function connectSteps(rows, nodes) {
+function connectSteps(rows, nodes, label) {
   const positions = new Map();
   for (const [index, row] of rows.entries()) {
     positions.set(row.id, index);
+    for (const id of row.members ?? []) {
+      positions.set(id, index);
+    }
     row.joins = [];
     row.transfers = [];
     // Only the ancestor tracks occupy an expanded heading.
@@ -205,7 +430,7 @@ function connectSteps(rows, nodes) {
   }
 
   function position(id) {
-    while (!positions.has(id)) {
+    while (id && !positions.has(id)) {
       id = nodes.get(id).step.parent;
     }
     return positions.get(id);
@@ -235,29 +460,34 @@ function connectSteps(rows, nodes) {
     const to = rows[target];
     const colour = nodes.get(id).colour;
     if (step.taken) {
-      if (from.toggle) {
-        from.origin += ' · #' + id + ' taken into #' + step.id;
+      if (from?.toggle) {
+        from.origin += ' · Taken into ' + label(step.id);
       }
       else {
-        from.transfers.push(transfer(id, step.id, 'Taken into #', colour));
+        from?.transfers.push(transfer(id, step.id, 'Taken into ' + label(step.id), colour));
       }
-      if (to.toggle) {
-        to.origin += ' · #' + step.id + ' took change from #' + id;
+      if (to?.toggle) {
+        to.origin += ' · Took change from ' + label(id);
       }
       else {
-        to.transfers.push(transfer(step.id, id, 'Took change from #', colour));
+        to?.transfers.push(transfer(step.id, id, 'Took change from ' + label(id), colour));
       }
     }
     else {
-      if (from.toggle) {
-        from.origin += ' · #' + id + ' merged into #' + step.id;
+      if (from?.toggle) {
+        from.origin += ' · Merged into ' + label(step.id);
       }
-      else {
-        from.detail += ' · Merged into #' + step.id;
+      else if (from) {
+        from.detail += ' · Merged into ' + label(step.id);
       }
-      if (to.toggle) {
-        to.origin += ' · #' + step.id + ' merged #' + id;
+      if (to?.toggle) {
+        to.origin += ' · Merged ' + label(id);
       }
+    }
+    // A hidden saved root has no visible fork. Keep the jump at the
+    // other end but wait until both are on the map to draw the line.
+    if (!from || !to) {
+      continue;
     }
     const top = Math.min(source, target);
     const bottom = Math.max(source, target);
@@ -276,7 +506,7 @@ function connectSteps(rows, nodes) {
 
 function transfer(from, id, label, colour) {
   return {
-    id, label: label + id,
+    id, label,
     link: { 'data-cn-from': from, 'data-cn-to': id, style: '--cn-incoming:' + colour }
   };
 }

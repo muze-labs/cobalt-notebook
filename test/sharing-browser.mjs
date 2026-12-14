@@ -46,7 +46,7 @@ async function checkSavedMessage() {
   await page.keyboard.press('Enter');
   await press('Notes · 1');
   await press('Add note', notes);
-  await page.getByText('Cell B2 · 777').waitFor();
+  await notes.getByText('Cell B2 · 777', { exact: true }).waitFor();
   await page.getByLabel('Private message').tap();
   await page.keyboard.type('Double check the counts');
   await press('Save note');
@@ -134,7 +134,7 @@ async function checkDesktop(copy) {
   await other.goto(url);
   await other.getByRole('button', { name: 'Share · Ada' }).waitFor();
   await keyboard('Share · Ada');
-  await keyboard('Share #7 with Ben…');
+  await keyboard('Share draft with Ben…');
   const amount = () => page.evaluate(() =>
     Object.keys(localStorage).filter(key => key.includes('.trial.mail.')).length);
   const sent = await amount();
@@ -153,7 +153,7 @@ async function checkUpdate(copy) {
   await page.reload();
   await count('33', 3);
   await press('Share · Ada');
-  await press(/^Share #.* with Ben…/);
+  await press('Share draft with Ben…');
   await send.getByText(/links to earlier snapshots/).waitFor();
   await press('Share snapshot');
   const sent = await saved(original);
@@ -183,7 +183,7 @@ async function checkUpdate(copy) {
   await press('Done');
   await page.reload();
   await press('Share · Ben');
-  await button('Compare update #' + incoming.id).press('Enter');
+  await button('Compare update · Shared update').press('Enter');
   assert.deepEqual((await saved(copy)).history, review.history);
   await button('Bring in…').press('Enter');
   await button('Keep draft', dialog.getByRole('group', { name: 'Cell B1' })).press('Enter');
@@ -272,7 +272,7 @@ try {
   await shot('phone');
   await press('Share · Ada');
   await fit(share);
-  await press('Share #2 with Ben…');
+  await press('Share draft with Ben…');
   await fit(send);
   await press('Share snapshot');
   await share.getByText('Delivered to Ben on this device.').waitFor();
@@ -289,7 +289,7 @@ try {
   await page.keyboard.press('Enter');
   await press('Notes');
   await press('Add note', notes);
-  await page.getByText('Cell B1 · 13').waitFor();
+  await notes.getByText('Cell B1 · 13', { exact: true }).waitFor();
   await page.getByLabel('Private message').tap();
   await page.keyboard.type('One heron flew back?');
   await press('Save note');
@@ -352,16 +352,16 @@ try {
   await page.getByLabel('Private message').tap();
   await page.keyboard.type('Agreed. Counted once.');
   await press('Post reply');
-  await press('Resolve at #4');
+  await press('Resolve here');
   await press('Close', notes);
   await press('Share · Ada');
-  await share.getByText('2 saved replies · Resolution at #4').waitFor();
+  await share.getByText('2 saved replies · Resolution · Merged changes').waitFor();
   await shot('inbox-replies');
   await press('Share reply or resolution…');
   assert.ok(await button('Send response').isDisabled());
   await press('Agreed. Counted once.', send);
-  await send.getByLabel('Resolution at #4').check();
-  await send.getByLabel('Include Cell B1 at #4').check();
+  await send.getByLabel('Resolution · Merged changes').check();
+  await send.getByLabel('Include Cell B1 ·').check();
   await fit(send);
   await shot('response');
   await page.waitForFunction(() => {

@@ -17,6 +17,7 @@ make without asking us to change Notebook?
 
 [Question inherited assumptions](#question-inherited-assumptions) ·
 [First experiments](#first-experiments) ·
+[History timestamps](#when-was-this-step-written) ·
 [Collaboration](#can-we-collaborate-without-agreeing-on-one-version) ·
 [Public views](#5-publish-a-form-from-a-private-document) ·
 [How we decide](#how-we-decide) ·
@@ -636,6 +637,26 @@ document recovery. The [maintainer accepted the full trial](../.spiral/evidence/
 How other writers understand those choices remains open. The later
 [merge study](#should-two-tracks-meet-again) tested paragraph identity
 in the opening and closing prose.
+
+#### When was this step written?
+
+On 14 December 2026 the maintainer asked to put timestamps for
+History steps on the roadmap. Today, notes and deliveries record a
+time. The notebook cannot tell when a past edit was made.
+
+Try finding “the count I corrected yesterday” among two similar edits.
+Record when the writer makes a new step, including offline. For a run
+of typing that becomes one step, test whether the start or the last
+edit matches what the writer remembers. Leave the time unknown for
+older steps where it was never recorded.
+
+Have two writers work offline with clocks that disagree. Send a
+snapshot the next day, bring a change into the other copy and compact
+its history. Can both writers distinguish when the original edit was
+made, when it was sent and when it was incorporated? Keep the original
+time with a surviving step across reload and exchange. Use UUIDs for
+identity and history links for ancestry even if the clocks disagree.
+Check what the sharing preview reveals about someone’s working hours.
 
 #### Compare two versions while writing
 

@@ -59,11 +59,13 @@ try {
   await slider.press('ArrowRight');
   assert.ok((await panel.boundingBox()).height > height);
   await shot('phone-panel');
+  assert.equal(await preview(2).count(), 0);
+  await panel.locator('[data-cn-branch="2"]').tap();
   await preview(2).tap();
   await checkStep(2);
   console.log('Offline file open through fork and preview (ms)', Date.now() - start);
   await shot('phone-preview');
-  assert.match(await current.textContent(), /Current · #1/);
+  assert.match(await current.textContent(), /Current\s+· Ada/);
   const mark = reference.locator('[data-cn-step="B1"]');
   assert.equal(await mark.innerText(), '13');
   assert.ok(await mark.evaluate(el => {
@@ -76,10 +78,10 @@ try {
   await checkStep(1);
   assert.equal(await reference.locator('[data-cn-step]').count(), 0);
   await panel.locator('[data-cn-branch="2"]').tap();
-  await page.getByRole('button', { name: 'Next step #2' }).tap();
+  await page.getByRole('button', { name: 'Next step Cell B1 · 13' }).tap();
   await checkStep(2);
   assert.deepEqual(await saved(), before);
-  await button('Back to draft #1').tap();
+  await button('Back to draft').tap();
   await count.waitFor();
   assert.equal(await count.inputValue(), '2');
   await button('Redo').tap();
@@ -88,7 +90,7 @@ try {
   await current.getByText('5 → 8').waitFor();
   await preview(2).tap();
   await selected.getByText('Reopen').tap();
-  await current.getByText(/Current · #2/).waitFor();
+  await current.getByText('2 → 13').waitFor();
   assert.equal(await count.inputValue(), '13');
   await panel.getByText('Close', { exact: true }).tap();
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -96,6 +98,7 @@ try {
   await shot('wide-panel');
   const paper = await page.locator('main').boundingBox();
   assert.ok((await panel.boundingBox()).width <= paper.x);
+  await panel.locator('[data-cn-branch="3"]').press('Enter');
   await preview(3).press('Enter');
   await checkStep(3);
   await shot('wide-preview');

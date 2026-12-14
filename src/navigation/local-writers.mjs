@@ -1,3 +1,4 @@
+import { stepLabels } from './step-labels.mjs';
 import { ada, ben, authorName } from './authors.mjs';
 import { documentHistory, validId } from './history.mjs';
 import { draftFrom, validPart } from './field-note.mjs';
@@ -68,7 +69,8 @@ export function notebooks(writer) {
     const label = copy ? 'Working copy' : history.source ? 'Separate work' : 'Field notebook';
     list.push({
       slot, invitation: copy ? received : undefined,
-      label: label + ' · ' + history.notebook.slice(0, 8) + ' · #' + history.current
+      label: label + ' · ' + history.notebook.slice(0, 8) +
+        ' · ' + stepLabels(history.entries)(history.current)
     });
   }
   return list;

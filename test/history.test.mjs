@@ -14,10 +14,10 @@ test('grouping ends at a mark, undo or cancellation, including redo', () => {
   h.mark(2, '');
   h.record('A', 'three', true);
   h.undo();
-  assert.equal(h.current().revision, 'Revision #2');
+  assert.equal(h.current().revision, 'Saved revision');
   h.record('B', 'temporary', true);
   h.record('B', 'second', true);
-  assert.equal(h.current().revision, 'Revision #2');
+  assert.equal(h.current().revision, 'Saved revision');
   assert.equal(h.data.entries.length, 3);
   assert.equal(h.stateAt().A, 'one two');
   const loaded = history(h.data);

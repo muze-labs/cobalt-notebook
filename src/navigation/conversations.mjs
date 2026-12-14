@@ -1,3 +1,4 @@
+import { stepLabels } from './step-labels.mjs';
 import { notePreference } from './local-writers.mjs';
 import { authorName } from './authors.mjs';
 import { effect, untracked } from '@muze-labs/simplyflow/state';
@@ -66,7 +67,7 @@ export function connectNotes(app, editors) {
 function buttonFor(entry, label) {
   return {
     id: entry?.id,
-    label: label + (entry ? ' #' + entry.id : ' · Step unavailable'),
+    label: label + ' · ' + (entry ? entry.label : 'Step unavailable'),
     attributes: { disabled: entry ? null : '' }
   };
 }
@@ -77,11 +78,11 @@ function threadView(thread, steps, selected, active) {
   const match = selected.targets.find(item => sameTarget(target, item));
   let context = '';
   if (!match) {
-    context = 'Original paragraph absent at #' + selected.id;
+    context = 'Original paragraph absent here';
   }
   else if (thread.step !== selected.uid && target.quote !== match.quote &&
            !(target.end && match.quote.includes(target.quote))) {
-    context = 'At #' + selected.id + ' · ' + match.quote;
+    context = 'Here · ' + match.quote;
   }
   function display(item) {
     return {
@@ -96,7 +97,7 @@ function threadView(thread, steps, selected, active) {
     links.push(buttonFor(steps.get(thread.proposal), 'Proposed'));
   }
   if (thread.resolved) {
-    links.push(buttonFor(steps.get(thread.resolved), 'Resolved at'));
+    links.push(buttonFor(steps.get(thread.resolved), 'Resolved'));
   }
   return {
     ...display(thread), id: thread.body.id, label: target.label, context,
@@ -108,9 +109,9 @@ function threadView(thread, steps, selected, active) {
     },
     status: thread.resolved ? 'Resolved' +
       (thread.resolvedBy ? ' · ' + authorName(thread.resolvedBy) : '') : 'Open',
-    action: thread.resolved ? 'Reopen discussion' : 'Resolve at #' + selected.id,
+    action: thread.resolved ? 'Reopen discussion' : 'Resolve here',
     replies: thread.replies.map(item => ({
-      ...display(item), ...buttonFor(steps.get(item.step), 'Reply at')
+      ...display(item), ...buttonFor(steps.get(item.step), 'Reply')
     }))
   };
 }
@@ -270,9 +271,11 @@ export const conversations = {
     },
     cnThreads() {
       const { timeline, threads, visibleThreads, selectedStep } = this.note;
-      const steps = new Map(timeline.data.entries.map(step => [step.uid, step]));
+      const labelFor = stepLabels(timeline.data.entries);
+      const steps = new Map(timeline.data.entries.map(step =>
+        [step.uid, { id: step.id, label: labelFor(step.id) }]));
       this.data.notesAt = (timeline.data.current === selectedStep.id
-        ? 'Draft #' : 'Step #') + selectedStep.id;
+        ? 'Draft · ' : 'Reference · ') + labelFor(selectedStep.id);
       this.data.noteEmpty = threads.length ? '' :
         'Select text in the notebook before adding a note, or write about a whole part.';
       if (threads.length && !visibleThreads.length) {
@@ -387,7 +390,7 @@ export const conversations = {
       const reply = threads.find(t => t.body.id === id);
       this.note.reply = reply;
       this.data.noteError = '';
-      this.data.composeTitle = (reply ? 'Reply at #' : 'New note at #') + selectedStep.id;
+      this.data.composeTitle = (reply ? 'Reply · ' : 'New note · ') + this.data.notesAt;
       this.data.composeAction = reply ? 'Post reply' : 'Save note';
       this.data.targetChoice = { hidden: reply || selectedStep.passage ? '' : null };
       if (reply) {

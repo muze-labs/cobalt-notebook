@@ -1,3 +1,5 @@
+import { stepLabels } from './step-labels.mjs';
+import { alternativeText } from './alternatives.mjs';
 import { copyLimit, receive, writeCopy } from './copies.mjs';
 import { draftFrom } from './field-note.mjs';
 
@@ -8,7 +10,7 @@ function message(error) {
 
 export const exchange = {
   data: {
-    copyInfo: '', copyText: '', copyWarning: '', copyStatus: '', copyAction: '',
+    copyInfo: '', copyAlternatives: '', copyText: '', copyWarning: '', copyStatus: '', copyAction: '',
     downloadState: {}, importState: {}, importAction: {}
   },
   commands: {
@@ -16,9 +18,17 @@ export const exchange = {
       const timeline = this.note.timeline;
       timeline.finish();
       const { entries, current } = timeline.data;
-      this.data.copyInfo = 'Current #' + current + ' · ' + entries.length +
-        ' retained steps, including all branches, revisions and deleted text. ' +
+      this.data.copyInfo = 'Current · ' + stepLabels(entries)(current) + ' · ' + entries.length +
+        ' retained steps, including all alternatives, revisions and deleted text. ' +
         'Private discussions stay in this browser.';
+      const details = [];
+      for (const step of entries) {
+        if (step.alternative) {
+          details.push(alternativeText(step.alternative));
+        }
+      }
+      this.data.copyAlternatives = details.length
+        ? 'Alternative details in this copy\n' + details.join('\n') : '';
       this.data.copyWarning = '';
       this.data.copyStatus = '';
       this.data.importAction = { hidden: '' };
@@ -84,7 +94,8 @@ export const exchange = {
         const steps = count === 1 ? ' step' : ' steps';
         this.data.copyStatus = file.name + ' · ' + count + steps +
           (incoming.open ? '. Open in place of the untouched example.' :
-            ' to add. Compare with #' + incoming.reference + ' and keep your draft.');
+            ' to add. Compare with “' + stepLabels(incoming.timeline.data.entries)(incoming.reference) +
+            '” and keep your draft.');
         this.data.copyAction = incoming.open ? 'Open copy' : 'Add to history & compare';
         this.data.importAction = { hidden: null };
         await this.binding.whenIdle();

@@ -20,6 +20,32 @@ If you applied a change by mistake, **Undo** returns to the previous
 draft. Undo cannot recall a message you already sent. In this demo
 both writers share one browser profile. Use sample data.
 
+## How do I name an alternative?
+
+Open **History** and choose **Add details** on the latest step of
+the path you want to name. If the path is hidden, reveal it at the
+point where it starts or in **Alternatives**. Give it a name like
+“Count once”, explain “Ignore the return flight”, or use both.
+Choose **Edit details** on the latest step to change or clear them.
+The details start at the latest step and follow your next edits.
+An earlier step keeps its original context. Making a different edit
+after Undo starts a fresh alternative. To keep a particular step
+through compaction, use **Make revision**.
+
+When you share a snapshot or offer a correction, the preview shows
+the relevant details. Clear **Include alternative details** to leave
+them out of this delivery. Questions sent alone and responses omit
+the details. Renaming an alternative leaves past deliveries unchanged.
+
+**History → Exchange copies…** lists all retained details before
+download, including hidden alternatives. When you import a copy,
+your own wording wins if you both named the same step.
+
+Steps appear by name or by what changed, such as **Cell B1 · 13**.
+Two writers can use the same name. The notebook matches steps across
+copies by UUID. The local links and UUIDs are visible in **Inspect
+exact data** and in downloaded files.
+
 ## Can I share just one correction?
 
 [Open Morning bird count](http://127.0.0.1:4187/navigation.html) with the
@@ -30,7 +56,7 @@ sample data. The names and WebIDs are unverified. Anyone with access
 to the profile can read both writers' drafts and all messages.
 
 1. As Ada, change the Grey heron count to **13**. Choose **Share · Ada**,
-   then **Share #2 with Ben…**. Inspect the snapshot. **Share snapshot**
+   then **Share draft with Ben…**. Inspect the snapshot. **Share snapshot**
    sends just this state, including attribution. Use **Switch to Ben**.
 2. In the inbox, **Continue in my copy**. Before editing, select the
    count of 13 and add a note asking “Did one heron fly back?” Save
@@ -97,14 +123,14 @@ needs its server.
 
 The original writer chooses which snapshots to send. Updates identify
 earlier snapshots shared on the same path. Unshared steps and messages
-stay private. A missing shared base, a different branch without that
+stay private. A missing shared base, a different path without that
 base or **Start separate work** can prevent an update. A downloaded
 full copy can still be reviewed through **History → Exchange copies…**.
 
 For a single edit, try **Take this change → Apply change** in the
 review. History draws a dashed line in the source colour. Select
-**Took change from #…** to find that step, even inside a folded branch.
-**Taken into #…** takes you back. A solid connector records a merge.
+**Took change from…** to find that step, even inside a hidden alternative.
+**Taken into…** takes you back. A solid connector records a merge.
 Neither action changes the other writer’s copy.
 
 ## Why did the count change?
@@ -126,7 +152,7 @@ beside Notes. Tap the saved note to return to the passage.
 2. Change the count to **12** with the sidebar still open.
    Reply “One bird circled back.” Post the reply and resolve at this step.
 3. Check **Show resolved notes**. Choose **Original** and follow
-   **Resolved at**. Does the draft stay at 12? Go back to the draft
+   **Resolved**. Does the draft stay at 12? Go back to the draft
    and try Undo. Can you still find the reply?
 
 The number beside Notes counts open discussions. Wide screens with
@@ -154,9 +180,9 @@ copies. Releasing them keeps the local messages and excerpts.
 [Accepted merge study](.spiral/cycles/CYC-20261213-8K23W-44.md).
 
 **Take an edit.** Replace “east” with “west” in the opening sentence.
-Undo. Replace “sunrise” with “noon”. Find the west edit in **History**
-and choose **Compare → Bring in…**. **Take this change** compares
-that step with its own parent. Check the proposed wording and choose
+Undo. Replace “sunrise” with “noon”. Open **History**, expand the
+alternative containing the west edit and choose **Compare → Bring in…**.
+**Take this change** compares that step with its own parent. Check the proposed wording and choose
 **Apply change**. Can you see “west bank just before noon”? Try Undo.
 History records where the edit came from. Other work on that track
 remains separate.
@@ -172,7 +198,7 @@ or merge. Edits to the proposal stay private until you apply the result.
 
 The new step has two parents. Undo follows the draft. In History, follow the
 incoming colour up to the point where both tracks meet. When expanded,
-the line starts at the circle of the step you merged. Fold the branch
+the line starts at the circle of the step you merged. Hide the alternative
 to see a square representing its hidden steps. A borrowed edit has a
 source label only. On the read-only side you can visit both parents.
 Try another edit on the other track and merge it.
@@ -182,7 +208,7 @@ connections. With no unique shared ancestor you decide each difference.
 
 **Browse the map beside your note.** Choose **History → Keep open**.
 On a phone, adjust the height with the slider. Choose **Preview** on a
-merge. Try each numbered arrow above the note to see what the two
+merge. Try each arrow above the note to see what the two
 parents contained. The violet marks show what the selected step changed
 from its first parent. With focus on a Preview button, Up and Down visit
 visible steps in the map. **Back to draft** resumes editing. **Reopen**
@@ -198,7 +224,7 @@ You can choose a side, then edit that result before applying it.
 
 **Exchange a copy.** Under **History → Exchange copies…** inspect the
 download first. A copy includes the complete retained history, even
-deleted text and other branches. Use only trusted synthetic notes.
+deleted text and hidden alternatives. Use only trusted synthetic notes.
 Download a copy, then open it in a fresh browser profile with the
 untouched example. Choose the file, **Review file → Open copy**.
 Make different edits and mark revisions on both sides. Download the
@@ -217,8 +243,8 @@ unsupported markup. No upload or live synchronisation.
 
 Open [Morning bird count](http://127.0.0.1:4187/navigation.html) with
 the [local setup below](#reconsider-an-edit-across-views). Use the sample
-note. If you already have two branches, try **History → Compare** on a
-step from the other branch. You can also try this short experiment.
+note. If you already have two alternatives, try **History → Compare** on a
+step from the other alternative. You can also try this short experiment.
 
 1. Change the first count to 13. Add “Thirteen herons landed.” to the
    closing paragraph. Open **History** and choose **Compare** on the
@@ -231,12 +257,12 @@ step from the other branch. You can also try this short experiment.
    visit each changed part and read the first mismatch in the footer.
    Unchanged text can still need attention.
 3. On a phone, switch between **Editing** and **Read-only** at the same
-   row. On a wider screen read both versions together. Use the numbered
-   arrows to step through the read-only version. At a fork, choose a
+   row. On a wider screen read both versions together. Use the arrows
+   to step through the read-only version. At a fork, choose a
    button for each path in turn. Its stripe matches the track in History.
    On a phone, comparing a different step with highlights on opens its
    read-only view when it has a parent.
-4. Try Undo and Redo, then **Reopen** a step from a different branch.
+4. Try Undo and Redo, then **Reopen** a step from a different path.
    Which version changed? Find **Current** and **Reference** in History.
    After compaction, use History to reach a disconnected revision.
 
@@ -275,7 +301,7 @@ browser storage. History can include deleted text. A reset clears both.
    need review. A later change to the same cell, paragraph, code or
    caption blocks this shortcut. You can still reopen the whole note.
 3. Undo that reversal and undo the sentence. Enter a different count.
-   Reload. In History find the sentence on the other branch. Choose
+   Reload. In History expand the other alternative to find the sentence. Choose
    **Make revision** and add an optional explanation. Check that the
    working draft stays put.
 4. **Reopen** the sentence. Undo should take you to the count of 13
@@ -283,18 +309,40 @@ browser storage. History can include deleted text. A reset clears both.
    Check the new edit's parent in History. Find and reopen the other
    count you left in step 3.
 5. Try **Compact history…** and review what will survive. Confirm only
-   if you can lose the remaining steps. Reload offline and reopen the
-   marked revision. Can you explain the two different counts?
+   if you can lose the remaining steps. Reload offline. Use **Alternatives**
+   to show the saved revision and reopen it. Can you explain the two
+   different counts?
 
-**Reading branches.** At a fork, each path gets its own colour, distinct
+**Reading alternatives.** Where edits diverge, each path gets its own colour, distinct
 from the shared line below. A run of edits keeps one colour. Switching
 paths leaves the colours in place. The leftmost line follows the selected
 path, and a double circle marks your current position.
-Select the branch count to jump to the first alternative. Follow each
-coloured line down to its shared starting point. The branch button names
-that step and counts the edits on the branch, including nested branches.
-Tap it or press Enter or Space to fold or expand. Folding only changes
-the view. Reload expands all branches.
+
+History starts with the path back to the beginning. It shows every
+edit back to the nearest revision and forward along Redo. Earlier
+revisions, forks and the start stay visible. Choose **Show 3 steps**
+(or another count) to inspect an older stretch. With no earlier
+revision you see the whole path. An undecided fork stays undecided.
+
+- At a fork, tap the coloured button or use Enter or Space. The step
+  count includes nested alternatives. Several alternatives from the same
+  step share a button. It shows the remaining alternatives or folds
+  them together when all are visible.
+- Open **Alternatives** to check where each path starts and ends,
+  and whether it is visible.
+  The current path stays visible. Show a nested alternative to reveal its
+  route too. Hiding a parent hides its descendants. After compaction
+  look here for saved versions that no longer have a parent.
+- Switch on **Full history** to see all retained work. Switch it off
+  to restore your previous view, keeping an open reference visible.
+  Hiding an alternative turns the switch off and leaves other paths
+  open. Following a note, reference arrow or taken edit reveals its
+  destination.
+- Visibility choices last until reload or compaction. Hiding edits
+  leaves them in the notebook and in full copies. **Compact history…**
+  is a separate decision about what to keep.
+
+[Accepted History trial](.spiral/cycles/CYC-20261214-8K23W-97.md)
 
 Typing, Backspace and Delete at the same caret stay in one undo step
 as long as each edit comes less than three seconds after the last.
@@ -303,13 +351,13 @@ The note still saves each edit immediately. Each table cell edit is one
 step and Escape cancels it.
 
 Reopen moves to an existing step. Undo follows
-its parent. Redo follows the selected path. On a different branch it
+its parent. Redo follows the selected path. On a different path it
 follows a single continuation and stops at an undecided fork. Use History
 to choose a path. Your next edit starts from the step you reopened.
 
 Compaction keeps the entire current note and each marked note, including
 formatting. Each retained state starts a separate history with no parent.
-It discards other states, branch connections and undo/redo steps. It
+It discards other states, connections between paths and undo/redo steps. It
 runs only on request. There is no backup or cross-tab merge. Copy edits
 out before reloading if saving pauses.
 

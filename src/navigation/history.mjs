@@ -1,3 +1,4 @@
+import { alternativeOwners, validAlternative } from './alternatives.mjs';
 import { validAuthor } from './authors.mjs';
 
 // Each editor supplies independent, serializable parts. Edits replace one
@@ -44,12 +45,20 @@ export function documentHistory(data, validPart, writer) {
       data.source.notebook !== data.notebook && validAuthor(data.source.founder));
   }
   const known = new Set();
+  const continued = new Set();
   let previous = 0;
   for (const entry of data.entries) {
     const { id, parent, part, value, document, revision } = entry;
     requireHistory(Number.isSafeInteger(id) && id > previous && id < Number.MAX_SAFE_INTEGER);
     requireHistory(parent === null || (parent < id && entries.has(parent)));
     requireHistory(validAuthor(entry.author) && validAuthor(entry.markedBy));
+    requireHistory(validAlternative(entry.alternative));
+    if (entry.continuesAlternative !== undefined) {
+      const prior = entries.get(parent);
+      requireHistory(entry.continuesAlternative === true && !entry.alternative &&
+        !continued.has(parent) && (prior?.alternative || prior?.continuesAlternative));
+      continued.add(parent);
+    }
     requireHistory(revision === undefined || typeof revision === 'string');
     if (document) {
       requireHistory(!part && validPart(null, document));
@@ -119,6 +128,14 @@ export function documentHistory(data, validPart, writer) {
     finish();
     const id = data.entries.at(-1).id + 1;
     const entry = { id, uid: crypto.randomUUID(), parent: data.current, ...change };
+    // A review can already have added another child to this step.
+    // Only the writer's continuation carries their name forward.
+    const prior = current();
+    if ((prior.alternative || prior.continuesAlternative) &&
+        !data.redo.length && !continued.has(prior.id)) {
+      entry.continuesAlternative = true;
+      continued.add(prior.id);
+    }
     if (writer) {
       entry.author = writer;
     }
@@ -142,6 +159,9 @@ export function documentHistory(data, validPart, writer) {
       group = { part, original, redo };
     }
     else if (sameValue(group.original, value)) {
+      if (current().continuesAlternative) {
+        continued.delete(current().parent);
+      }
       entries.delete(data.current);
       data.current = data.entries.pop().parent;
       data.redo = group.redo;
@@ -243,7 +263,7 @@ export function documentHistory(data, validPart, writer) {
   function mark(id, description) {
     finish();
     const step = entries.get(id);
-    step.revision = description.trim() || 'Revision #' + id;
+    step.revision = description.trim() || 'Saved revision';
     if (writer) {
       step.markedBy = writer;
     }
@@ -252,10 +272,13 @@ export function documentHistory(data, validPart, writer) {
   // Build a separate candidate so a failed save cannot erase history.
   function compact(retain = new Set()) {
     const kept = [];
+    const owners = alternativeOwners(data.entries);
     for (const { id, uid, revision, names, author, markedBy } of data.entries) {
       if (revision || id === data.current || retain.has(uid)) {
+        const alternative = owners.get(id)?.alternative;
         kept.push({
           id, uid, revision, names, author, markedBy,
+          ...(alternative && { alternative }),
           parent: null, document: stateAt(id)
         });
       }

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { branchMap, branchRows, referenceSteps } from '../src/navigation/branches.mjs';
+import {
+  branchMap, branchRows, referenceSteps, historyView, revealStep, toggleHistory
+} from '../src/navigation/branches.mjs';
 
 function describe({ id }) {
   return { id, detail: 'Step #' + id, style: {} };
@@ -15,12 +17,28 @@ test('show the chosen path, redo and saved roots once, even with forks', () => {
   const steps = rows.filter(row => !row.toggle);
   assert.deepEqual(steps.map(row => row.id), [6, 5, 3, 4, 2, 1, 7]);
   assert.equal(tree.count, 2);
-  assert.equal(rows.find(row => row.label === 'Branch #2').origin,
-    'From #1 · 3 steps');
+  assert.equal(rows.find(row => row.toggle && row.id === 2).origin,
+    'From Edit · 3 steps');
   const folded = branchRows(tree, new Set([2]), describe);
   assert.deepEqual(folded.filter(row => !row.toggle).map(row => row.id),
     [6, 5, 1, 7]);
   assert.equal(folded.find(row => row.toggle).toggle['aria-expanded'], 'false');
+});
+
+test('only the latest step on each visible path offers details, including Redo', () => {
+  const entries = [null, 1, 2, 1, 4, 4, null].map((parent, i) =>
+    ({ parent, id: i + 1 }));
+  entries[1].alternative = { name: 'First count', description: '' };
+  entries[2].continuesAlternative = true;
+  const map = branchMap(entries, [1, 2], [3]);
+  const actions = folded => branchRows(map, folded, describe)
+    .filter(row => row.edit?.hidden === null)
+    .map(row => [row.id, row.action, row.alternative]);
+  assert.deepEqual(actions(new Set([4, 7])), [[3, 'Edit details', 'First count']]);
+  assert.deepEqual(actions(new Set()), [
+    [3, 'Edit details', 'First count'], [5, 'Add details', ''],
+    [6, 'Add details', ''], [7, 'Add details', '']
+  ]);
 });
 
 test('a folded branch never conceals a step that becomes current or redo', () => {
@@ -29,7 +47,7 @@ test('a folded branch never conceals a step that becomes current or redo', () =>
   const tree = branchMap(entries, [1, 2], [4]);
   const rows = branchRows(tree, new Set([2, 3]), describe);
   assert.deepEqual(rows.filter(row => !row.toggle).map(row => row.id), [4, 2, 1]);
-  assert.equal(rows.find(row => row.toggle).origin, 'From #1 · 1 step');
+  assert.equal(rows.find(row => row.toggle).origin, 'From Edit · 1 step');
 });
 
 test('switching compacted roots keeps later descendants and forks visible', () => {
@@ -39,7 +57,7 @@ test('switching compacted roots keeps later descendants and forks visible', () =
   const rows = branchRows(tree, new Set(), describe);
   const steps = rows.filter(row => !row.toggle);
   assert.deepEqual(steps.map(row => row.id), [6, 2, 4, 5, 3, 1]);
-  assert.equal(rows.find(row => row.toggle).origin, 'From #3 · 1 step');
+  assert.equal(rows.find(row => row.toggle).origin, 'From Edit · 1 step');
 });
 
 test('each fork keeps its colour across cursor changes and folding', () => {
@@ -68,7 +86,10 @@ test('each fork keeps its colour across cursor changes and folding', () => {
   assert.equal(new Set(original.values()).size, 15);
   assert.equal(original.get(16), original.get(14));
   assert.deepEqual(tracks(6), original);
-  assert.deepEqual(tracks(13, [5, 9]), original);
+  const remaining = new Map(original);
+  remaining.delete(5);
+  remaining.delete(9);
+  assert.deepEqual(tracks(13, [5, 9]), remaining);
   entries.push({ id: 17, parent: 1 });
   const extended = tracks(17);
   for (const [id, colour] of original) {
@@ -118,7 +139,7 @@ test('merge paths use the source colour through folds and alternate paths', () =
   assert.deepEqual(ends(step(3)), ['bottom']);
   assert.deepEqual(ends(step(7)), ['through', 'bottom']);
   assert.deepEqual(ends(rows.find(row => row.toggle)), ['through', 'through']);
-  assert.match(step(3).detail, /Merged into #6/);
+  assert.match(step(3).detail, /Merged into Merged changes/);
   assert.notEqual(step(6).joins[0].line.style, step(6).joins[1].line.style);
   assert.ok(step(6).joins[0].line.style.endsWith(step(3).style['data-track']));
 
@@ -126,12 +147,79 @@ test('merge paths use the source colour through folds and alternate paths', () =
   const header = closed.find(row => row.toggle);
   assert.deepEqual(ends(header), ['bottom', 'bottom']);
   assert.deepEqual(ends(header, 'take'), ['bottom']);
-  assert.match(header.origin, /#3 taken into #5/);
-  assert.match(header.origin, /#3 merged into #6.*#7 merged into #8/);
+  assert.match(header.origin, /Taken into Edit/);
+  assert.match(header.origin, /Merged into Merged changes.*Merged into Merged changes/);
 
   const other = branchMap(entries, [1, 2, 3, 7], []);
   const hidden = branchRows(other, new Set([4]), describe);
-  assert.match(hidden.find(row => row.toggle).origin, /#5 took change from #3/);
-  assert.match(hidden.find(row => row.toggle).origin, /#6 merged #3.*#8 merged #7/);
+  assert.match(hidden.find(row => row.toggle).origin, /Took change from Edit/);
+  assert.match(hidden.find(row => row.toggle).origin, /Merged Edit.*Merged Edit/);
   assert.deepEqual(ends(hidden.find(row => row.id === 7)), ['top']);
+});
+
+const initial = { visible: [], expanded: [], full: false };
+
+function visibleSteps(map, options = initial) {
+  const { rows } = historyView(map, options, describe);
+  return rows.filter(row => !row.toggle).map(row => row.id);
+}
+
+test('show the current stretch, redo and forks back to the start', () => {
+  const entries = [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 11, 12]
+    .map((parent, i) => ({ id: i + 1, parent, revision: [3, 7, 12].includes(i + 1) }));
+  const main = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const map = branchMap(entries, main, []);
+  assert.deepEqual(visibleSteps(map), [10, 9, 8, 7, 4, 3, 1]);
+  const undone = branchMap(entries, main.slice(0, 8), [10, 9]);
+  assert.deepEqual(visibleSteps(undone), visibleSteps(map));
+  const earlier = branchMap(entries, main.slice(0, 6), [10, 9, 8, 7]);
+  assert.deepEqual(visibleSteps(earlier), [10, 9, 8, 7, 6, 5, 4, 3, 1]);
+  const side = branchMap(entries, [1, 2, 3, 4, 11, 12, 13], []);
+  assert.deepEqual(visibleSteps(side), [13, 12, 4, 3, 1]);
+  const toggled = toggleHistory(side, initial, new Set([5]), '5');
+  assert.deepEqual(visibleSteps(side, toggled), [13, 12, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
+  const fork = branchMap(entries, [1, 2, 3, 4], []);
+  assert.deepEqual(visibleSteps(fork), [4, 3, 1]);
+  assert.equal(historyView(fork, initial, describe).choices.length, 3);
+});
+
+test('one jump into 400 edits reveals just the missing stretch or route', () => {
+  const entries = Array.from({ length: 400 }, (_, i) => ({
+    id: i + 1, parent: i < 300 ? i || null : 150,
+    revision: [100, 200, 299].includes(i + 1)
+  }));
+  const path = entries.slice(0, 300).map(step => step.id);
+  const map = branchMap(entries, path, []);
+  const before = structuredClone(entries);
+  const summary = historyView(map, initial, describe);
+  assert.deepEqual(visibleSteps(map), [300, 299, 200, 150, 100, 1]);
+  assert.equal(summary.choices.length, 101);
+  assert.equal(summary.rows.filter(row => row.style['data-kind'] === 'branch').length, 1);
+  const revealed = revealStep(map, initial, 356);
+  const partial = historyView(map, revealed, describe);
+  assert.equal(partial.shown, 2);
+  assert.equal(partial.rows.filter(row => row.style['data-kind'] === 'branch').length, 2);
+  assert.deepEqual(visibleSteps(map, revealed), [300, 299, 200, 356, 150, 100, 1]);
+  const steps = visibleSteps(map, revealStep(map, revealed, 224));
+  assert.ok(steps.includes(224) && steps.includes(356));
+  assert.ok(!steps.includes(158) && !steps.includes(355));
+  const full = { ...initial, full: true };
+  assert.equal(new Set(visibleSteps(map, full)).size, 400);
+  assert.deepEqual(entries, before);
+});
+
+test('a change taken from a saved root can still reveal its source', () => {
+  const entries = [
+    { id: 1, parent: null }, { id: 2, parent: null, revision: 'Kept' },
+    { id: 3, parent: 1, taken: 2 }
+  ];
+  const map = branchMap(entries, [1, 3], []);
+  const view = historyView(map, initial, describe);
+  const target = view.rows.find(row => row.id === 3);
+  assert.equal(target.transfers[0].id, 2);
+  assert.equal(target.joins.length, 0);
+  const options = revealStep(map, initial, 2);
+  const source = historyView(map, options, describe).rows.find(row => row.id === 2);
+  assert.equal(source.transfers[0].id, 3);
+  assert.equal(source.joins.length, 1);
 });
