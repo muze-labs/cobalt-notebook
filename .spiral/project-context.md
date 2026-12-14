@@ -60,6 +60,14 @@ exchange questions and responses, follow the source of an edit and
 update an independent working copy. Real inbox delivery, editorial
 approval and live collaboration remain open.
 
+On 14 December 2026 the maintainer
+[accepted simpler History](evidence/ACC-20261214-8K23W-104.md).
+History follows the current path back to the start. Writers can reveal
+other work at a fork, in Alternatives or with the Full history switch.
+They can name and describe alternatives at the latest step and preview
+what a coworker will receive. Edit descriptions replace visible local
+numbers. Step timestamps remain on the research roadmap.
+
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
 a manual AI exchange. Keep the distinction between a surviving passage

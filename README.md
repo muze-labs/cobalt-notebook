@@ -342,7 +342,7 @@ revision you see the whole path. An undecided fork stays undecided.
   leaves them in the notebook and in full copies. **Compact history…**
   is a separate decision about what to keep.
 
-[Current History trial](.spiral/cycles/CYC-20261214-8K23W-97.md)
+[Accepted History trial](.spiral/cycles/CYC-20261214-8K23W-97.md)
 
 Typing, Backspace and Delete at the same caret stay in one undo step
 as long as each edit comes less than three seconds after the last.
