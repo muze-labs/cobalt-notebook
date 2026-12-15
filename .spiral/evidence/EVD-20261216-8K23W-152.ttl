@@ -13,4 +13,9 @@ project:EVD-20261216-8K23W-152 a sd:VerificationEvidence ;
         sd:artifact project:IMP-20261212-N7ZGG-4 ;
         sd:gitCommit "70d2c39a8d4f82130bd29829c6f69789ef00e775"
     ] ;
+    sd:verifies [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261216-8K23W-151 ;
+        sd:gitCommit "97666a84941f1e6da9c982378d52ad96dd190e18"
+    ] ;
     sd:status sd:Active .

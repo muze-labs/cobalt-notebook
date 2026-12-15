@@ -74,6 +74,12 @@ now supports those three views. Try changing Markdown and then a later
 paragraph. Can a writer undo only the Markdown edit and recognise both
 branches when opening the file from a second device?
 
+**[Trial accepted on 16 December 2026](../.spiral/evidence/ACC-20261216-8K23W-159.md).**
+The [cleaned build](../.spiral/evidence/EVD-20261216-8K23W-156.md)
+keeps the editor separate from the standalone studies. A cached draft
+can reopen offline and a mixed notebook can return from a Pod with
+both branches intact. Permanent integration remains open.
+
 ### Align Notebook with Solid Workbench
 
 [Near-term follow-up requested on 16 December](../.spiral/sources/SRC-20261216-8K23W-157.md).
