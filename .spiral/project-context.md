@@ -68,6 +68,14 @@ They can name and describe alternatives at the latest step and preview
 what a coworker will receive. Edit descriptions replace visible local
 numbers. Step timestamps remain on the research roadmap.
 
+On 15 December 2026 the maintainer
+[accepted the standalone Turtle experiment](evidence/ACC-20261215-8K23W-114.md).
+A single resource can carry a notebook's retained history, attribution,
+links and exact origin. Each copy has its own selected revision. Linked
+notebooks retain separate histories. Discovery remains a research question
+for the Muze Knowledge Centre. The browser studies still use their
+existing storage.
+
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
 a manual AI exchange. Keep the distinction between a surviving passage

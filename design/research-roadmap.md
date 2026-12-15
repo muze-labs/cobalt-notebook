@@ -1,6 +1,8 @@
 # Cobalt Notebook research roadmap
 
-*13 December 2026 · Selective sharing accepted · Solid inbox research open*
+> Enhance our shared ability to think, human and AI alike.
+
+*15 December 2026 · Turtle experiment accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -15,6 +17,7 @@ question it, try an experiment and keep what mattered. Then give the same
 facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
+[One notebook, one resource](#one-notebook-one-resource) ·
 [Question inherited assumptions](#question-inherited-assumptions) ·
 [First experiments](#first-experiments) ·
 [History timestamps](#when-was-this-step-written) ·
@@ -22,6 +25,67 @@ make without asking us to change Notebook?
 [Public views](#5-publish-a-form-from-a-private-document) ·
 [How we decide](#how-we-decide) ·
 [Research trail](#research-trail)
+
+## Muze Knowledge Centre
+
+Our [first practical goal](../.spiral/sources/SRC-20261215-8K23W-106.md)
+is to help Muze teams learn from each other across repositories. Each
+project adopts parts of Spiral Developer and adapts them as it goes.
+Someone starting the next project has to rediscover which parts helped
+and why. Can they borrow a practice, try it under pressure and give
+something useful back in the course of doing their job?
+
+Make the centre itself an editable notebook.
+Give it a central site where people **explicitly share** work and
+explain why it belongs. A colleague can arrange the same material
+differently. A customer can start with a collection we share together.
+Adding a link grants no access. Making a private copy sends no notice
+to the source or the centre.
+
+### One notebook, one resource
+
+[First boundary](../.spiral/sources/SRC-20261215-8K23W-107.md) ·
+[Try three Turtle files](../README.md#try-the-muze-knowledge-centre-experiment)
+
+Keep the content, identity, authorship, links and retained history of
+one notebook together as native linked data in one Turtle resource.
+A notebook may contain Markdown. Keep the edit history usable with
+just this file, even when it lives in a Git repository and someone
+takes it out. Defer externally edited Markdown until we can account
+for edits made outside Notebook. Linked notebooks keep their own histories.
+
+| What the writer does | What to keep | What to try |
+| --- | --- | --- |
+| Move a file | The notebook and revision identities | Put a different notebook at the old location. Refuse a silent substitution. |
+| Follow current guidance | The intended notebook and a way to find it | Offer two divergent copies. Can the reader tell which one they are following? |
+| Cite guidance used in a review | The notebook and the exact revision | Change the guidance. Recover the old wording or show that the revision is unavailable. |
+| Continue the same work | An independent copy with the same notebook identity | Edit offline and [review a returned change](#can-i-merge-a-returned-notebook-copy). |
+| Use any accessible revision as a template | A new identity, the chosen state, its attribution and an exact reference to its origin | Start with no earlier steps. Disconnect and keep working. Ask for earlier history only when exploring further back. |
+
+**[Accepted on 15 December](../.spiral/evidence/ACC-20261215-8K23W-114.md).**
+Each notebook could be moved, edited and reopened on its own. Its
+links survived even when their targets were unavailable.
+In the [local trial](../.spiral/evidence/EVD-20261215-8K23W-112.md)
+the project reopened with the reviewed wording and its own edit while
+the source was absent. The centre could link to both current and
+reviewed guidance. Each copy records its own selected revision. There
+is no global current version. The trial supplies the copy by hand.
+How could a reader find other copies
+and decide which to follow?
+
+Try opening yesterday's centre after one of its sources changes. Can a
+reader distinguish what the centre linked to, what they saw then and
+what is available now? A live link alone cannot recover yesterday's
+reading. If a source disappears, access changes or history is compacted,
+keep the local work and the unresolved reference. Never infer common
+ancestry from a matching filename or silently replace a missing citation.
+
+Include copyright, attribution and licence information in
+front matter. Can someone inspect
+the terms recorded at the revision they used after a source changes?
+Distinguish reading, continuing privately, offering an edit and publishing.
+Try combining two sources with different or missing terms. Show what is
+known and what the writer still needs to establish before sharing.
 
 ## Direction
 
@@ -1117,8 +1181,9 @@ Workbench roadmap and its implementation priorities unchanged.
 Read the [project context](../.spiral/project-context.md) before planning.
 For each [Spiral cycle][cycles], agree one question with the maintainer,
 describe current behaviour and the gap, and decide what would change our
-minds. Follow the host repository's branch and evidence rules. This draft
-opens no implementation cycle.
+minds. Follow the host repository's branch and evidence rules.
+The [standalone trial](../.spiral/cycles/CYC-20261215-8K23W-108.md)
+covers the file experiment alone.
 
 At evaluation, keep a short record of the starting assumption, what someone
 actually tried, what surprised them, which parts were simulated, and what

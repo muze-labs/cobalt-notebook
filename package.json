@@ -17,6 +17,8 @@
     "diff": "9.0.0"
   },
   "devDependencies": {
+    "@muze-labs/oldm-turtle": "0.4.6",
+    "@muze-nl/oldm-core": "0.8.3",
     "esbuild": "0.27.7",
     "playwright-core": "1.57.0"
   }

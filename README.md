@@ -1,5 +1,36 @@
 # Cobalt Notebook
 
+## Try the Muze Knowledge Centre experiment
+
+Can a team take a practice from an earlier review and keep working
+when the source is unavailable? Run this [standalone experiment](experiments/knowledge-centre.mjs)
+from the repository with Node 24 and the development dependencies installed
+(`npm ci` in a fresh checkout).
+
+```sh
+node experiments/knowledge-centre.mjs
+```
+
+Open the three Turtle files in the new temporary directory printed by
+the command. Each run uses fresh identities and invented guidance.
+
+| File | What to look for |
+| --- | --- |
+| `guidance.ttl` | Ada's three revisions. Follow `cn:current` to the latest and `cn:parent` back to the reviewed wording. |
+| `project.ttl` | Ben starts from that review. The file reopens on its own with two local revisions. Ada wrote the first text. Ben adds an offline check. `cn:origin` points back to the exact source. |
+| `muze.ttl` | The centre is a third notebook. Two links identify the guidance. Only the citation has `cn:at`. The third link points to Ben's work. |
+
+The script moves and reopens the project before writing the other two
+files. It supplies each target locally. No address is fetched. A live
+link follows the supplied copy's current revision. Two copies can
+disagree. A citation fails if its revision is missing.
+
+This tests a [possible file format](design/research-roadmap.md#one-notebook-one-resource).
+The vocabulary is experimental. The browser studies below still use
+their own storage. The files include all local revisions, so use sample
+text. A separate work copies the selected Markdown and supported links,
+leaving unrelated statements and earlier steps at the source.
+
 ## Whose copy changes?
 
 You work in your own copy. Sharing sends something for the other
