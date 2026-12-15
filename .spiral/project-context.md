@@ -83,6 +83,13 @@ A reader can start a new project from either side and reopen the saved
 Turtle file offline. Without a matching source, only identifiers describe
 its origin. Revisit the density of Full history in use.
 
+On 15 December 2026 the maintainer
+[accepted the first Muze knowledge centre](evidence/ACC-20261215-8K23W-130.md).
+The local experiment lets readers add unfinished articles, search,
+keep favourites and review individual revisions. Each person sees up
+to ten suggestions. The three readers share one browser. Browsing by
+date or tag and authoring new criteria in a notebook remain open.
+
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
 a manual AI exchange. Keep the distinction between a surviving passage

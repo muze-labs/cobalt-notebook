@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*15 December 2026 · Browser borrowing trial accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
+*15 December 2026 · First knowledge centre trial accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -41,6 +41,15 @@ explain why it belongs. A colleague can arrange the same material
 differently. A customer can start with a collection we share together.
 Adding a link grants no access. Making a private copy sends no notice
 to the source or the centre.
+
+**[First version accepted on 15 December 2026](../.spiral/evidence/ACC-20261215-8K23W-130.md).**
+An article can enter the centre with only its text. Search ranks matches
+by relevance and uses quality to break ties. Each reader has favourites
+and up to ten suggestions. A review covers one revision. A new edit or
+the passing of its review date can bring an article back to the list.
+The [local checks](../.spiral/evidence/EVD-20261215-8K23W-127.md)
+used three simulated readers in one browser. Does this small prompt
+help a team keep guidance useful over time?
 
 ### Browsing all articles
 
