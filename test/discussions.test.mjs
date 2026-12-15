@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { receive, writeCopy } from '../src/navigation/copies.mjs';
+import { receive, writeCopy } from '../experiments/field-note/copies.mjs';
 import {
   discussionLinks, linkedSteps, locatePassage, message, readThreads,
   sameTarget, selectedPassage, targets
-} from '../src/navigation/discussions.mjs';
-import { example, readNote, validPart } from '../src/navigation/field-note.mjs';
-import { documentHistory } from '../src/navigation/history.mjs';
-import { identify } from '../src/navigation/paragraphs.mjs';
+} from '../experiments/field-note/discussions.mjs';
+import { example, readNote, validPart } from '../experiments/field-note/field-note.mjs';
+import { documentHistory } from '../experiments/field-note/history.mjs';
+import { identify } from '../experiments/field-note/paragraphs.mjs';
 
 function text(value) {
   return { text: value, annotations: [] };

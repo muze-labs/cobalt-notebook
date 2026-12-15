@@ -1,0 +1,73 @@
+@layer component {
+  .solid-cobalt-markdown {
+    margin-block: .65rem;
+    border: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-modes {
+    padding: .2rem;
+    gap: .1rem;
+    border-block-end: 1px solid var(--solid-cobalt-rule);
+    font-size: .9rem;
+  }
+  .solid-cobalt-modes .solid-tool {
+    padding-inline: .35rem;
+  }
+  .solid-cobalt-modes strong {
+    margin-inline: .4rem auto;
+  }
+  .solid-cobalt-modes [aria-pressed="true"] {
+    box-shadow: inset 0 -.18rem var(--solid-cobalt-blue);
+    font-weight: 700;
+  }
+  .solid-cobalt-panes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .solid-cobalt-source, .solid-cobalt-rendered {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 7rem;
+    padding: .7rem;
+    line-height: 1.5;
+    color: inherit;
+  }
+  .solid-cobalt-source {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 1rem/1.5 ui-monospace, monospace;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border: 0;
+    resize: vertical;
+  }
+  .solid-cobalt-rendered [data-line] {
+    margin-block-end: .6rem;
+    white-space: pre-wrap;
+  }
+  .solid-cobalt-rendered [role="heading"] {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .solid-cobalt-rendered [aria-level="1"] {
+    font-size: 1.55rem;
+  }
+  .solid-cobalt-rendered [data-line="quote"] {
+    border-inline-start: .2rem solid var(--solid-cobalt-blue);
+    padding-inline-start: .7rem;
+  }
+  .solid-cobalt-rendered [data-line="rule"] {
+    border-block-start: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-rendered [data-line="code"],
+  .solid-cobalt-rendered [data-format~="codespan"] {
+    font-family: ui-monospace, monospace;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  .solid-cobalt-rendered [data-format~="strong"] { font-weight: 700; }
+  .solid-cobalt-rendered [data-format~="em"] { font-style: italic; }
+  .solid-cobalt-rendered [data-format~="del"] { text-decoration: line-through; }
+  .solid-cobalt-rendered [data-format~="link"] { text-decoration: underline; }
+}

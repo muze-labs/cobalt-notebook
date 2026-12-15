@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile as readText } from 'node:fs/promises';
-import { ada } from '../src/navigation/authors.mjs';
-import { createNotebook, revise } from '../experiments/notebook.mjs';
+import { ada } from '../experiments/field-note/authors.mjs';
+import { createNotebook, revise } from '../src/notebook/document.mjs';
 import { collect, commonStep, tracks } from '../experiments/borrow/tracks.mjs';
 import { compare } from '../experiments/borrow/comparison.mjs';
 import { article, readFile, resolve, historyPath } from '../experiments/borrow/reading.mjs';

@@ -1,0 +1,24 @@
+// The pinned host groups third-party dependencies in shared/data by default.
+// Give each optional editor and its private dependencies one Rollup chunk.
+// Apply the change only inside the disposable archive.
+import { readFile, writeFile } from 'node:fs/promises';
+
+export async function splitModules(root) {
+  const path = root + '/scripts/bundle.mjs';
+  const original = await readFile(path, 'utf8');
+  const marker = 'function sharedChunk(id, { getModuleInfo }) {';
+  if (!original.includes(marker)) {
+    throw new Error('split-modules: Review the Workbench chunk rules.');
+  }
+  const rules = `
+  if (id.endsWith('/apps/notebook/src/blocks/markdown-editor.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/preview.mjs') ||
+      id.includes('/node_modules/marked/') ||
+      id.includes('/node_modules/@muze-labs/cobalt-code-note/')) {
+    return 'notebook/blocks/markdown';
+  }
+  if (id.endsWith('/apps/notebook/src/blocks/rich-editor.mjs')) {
+    return 'notebook/rich-editor';
+  }`;
+  await writeFile(path, original.replace(marker, marker + rules));
+}

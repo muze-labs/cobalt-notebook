@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { capture, draft, evaluate, initial, interpret, opening, upgrade }
-  from '../src/calculation.mjs';
-import { observedChange, paused, recordChange } from '../src/passages.mjs';
+  from '../experiments/calculation/calculation.mjs';
+import { observedChange, paused, recordChange } from '../experiments/calculation/passages.mjs';
 
 function edit(plan, start, end, value) {
   const { text } = plan.source;

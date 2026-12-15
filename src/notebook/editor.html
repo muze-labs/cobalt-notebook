@@ -1,0 +1,99 @@
+<div class="solid-cobalt">
+  <p data-simply-field="solidCobaltPrompt" data-simply-transform="attributes"
+    data-simply-attributes="hidden">Choose a WebID in Account to write a notebook.</p>
+  <p class="solid-cobalt-error" role="alert" data-simply-field="solidCobaltProblem"
+    data-simply-transform="escape_html"></p>
+  <div hidden data-simply-field="solidCobaltPage" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div data-simply-field="solidCobaltLock" data-simply-transform="attributes"
+      data-simply-attributes="inert">
+      <div class="solid-cobalt-tools" role="group" aria-label="Notebook">
+        <button class="ds-button solid-button" data-simply-command="solidCobaltNew">New</button>
+        <button class="ds-button solid-button" data-simply-command="solidCobaltOpen">Open…</button>
+        <button class="ds-button solid-button" data-simply-command="solidCobaltSave">Save to Pod</button>
+        <button class="ds-button solid-button" data-simply-command="solidCobaltSaveAs">Save as…</button>
+      </div>
+      <p class="solid-cobalt-meta" data-simply-field="solidCobaltLocation"
+        data-simply-transform="escape_html"></p>
+      <div class="solid-cobalt-columns">
+        <section>
+          {{view:solid-cobalt-writing:./writing.html}}
+          <div class="solid-cobalt-tools">
+            <button class="ds-button solid-button" data-simply-command="solidCobaltKeep">Keep revision</button>
+            <span class="solid-cobalt-meta" role="status" data-simply-field="solidCobaltStatus"
+              data-simply-transform="escape_html"></span>
+          </div>
+          <section hidden data-simply-field="solidCobaltComparison"
+            data-simply-transform="attributes" data-simply-attributes="hidden">
+            <h2 tabindex="-1" data-comparison>Reference → draft</h2>
+            <p class="solid-cobalt-meta" data-simply-field="solidCobaltReference"
+              data-simply-transform="escape_html"></p>
+            <p class="solid-cobalt-text" data-simply-field="solidCobaltDetails"
+              data-simply-transform="escape_html"></p>
+            <p class="solid-cobalt-text" data-simply-list="solidCobaltPieces"><template
+              ><span data-simply-field="change" data-simply-transform="attributes"
+                data-simply-attributes="data-change"><span class="solid-cobalt-sr"
+                  data-simply-field="label" data-simply-transform="escape_html"></span><span
+                  data-simply-field="text" data-simply-transform="escape_html"></span></span></template></p>
+            <button class="ds-button solid-button" data-simply-command="solidCobaltClose">Close comparison</button>
+          </section>
+          <ul class="solid-cobalt-list" data-simply-list="solidCobaltLinks">
+            <template><li class="solid-cobalt-row">
+              <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+              <span class="solid-cobalt-meta" data-simply-field="address"
+                data-simply-transform="escape_html"></span>
+              <div data-simply-list="choices">
+                <template><button class="ds-button solid-button"
+                  data-simply-command="solidCobaltFollow" data-simply-value=":value.id"
+                  data-simply-field="label" data-simply-transform="escape_html"></button></template>
+              </div>
+            </li></template>
+          </ul>
+        </section>
+        <aside aria-label="Revisions and local notebooks">
+          <details class="solid-cobalt-panel" open>
+            <summary class="solid-cobalt-label">History</summary>
+            <p class="solid-cobalt-meta">Keep a revision to return to it later.
+              Saving to your Pod includes all branches.</p>
+            <ol class="solid-cobalt-list" data-simply-list="solidCobaltHistory">
+              <template><li class="solid-cobalt-row">
+                <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+                <span data-simply-field="excerpt" data-simply-transform="escape_html"></span>
+                <span class="solid-cobalt-meta" data-simply-field="author"
+                  data-simply-transform="escape_html"></span>
+                <div class="solid-cobalt-tools">
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltCompare"
+                    data-simply-value=":value.id">Compare</button>
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltBranch"
+                    data-simply-value=":value.id">Continue</button>
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltBorrow"
+                    data-simply-value=":value.id">Borrow</button>
+                </div>
+              </li></template>
+            </ol>
+          </details>
+          <details class="solid-cobalt-panel">
+            <summary class="solid-cobalt-label">On this device</summary>
+            <p class="solid-cobalt-meta">Link follows the chosen copy. Cite pins
+              its current revision. Both keep your draft as a revision.</p>
+            <ul class="solid-cobalt-list" data-simply-list="solidCobaltCopies">
+              <template><li class="solid-cobalt-row">
+                <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
+                <span class="solid-cobalt-meta" data-simply-field="location"
+                  data-simply-transform="escape_html"></span>
+                <div class="solid-cobalt-tools">
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltSelect"
+                    data-simply-value=":value.id">Edit</button>
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltLink"
+                    data-simply-value=":value.id">Link</button>
+                  <button class="ds-button solid-button" data-simply-command="solidCobaltCite"
+                    data-simply-value=":value.id">Cite</button>
+                </div>
+              </li></template>
+            </ul>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>

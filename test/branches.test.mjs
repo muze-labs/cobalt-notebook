@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import {
   branchMap, branchRows, referenceSteps, historyView, revealStep, toggleHistory
-} from '../src/navigation/branches.mjs';
+} from '../experiments/field-note/branches.mjs';
 
 function describe({ id }) {
   return { id, detail: 'Step #' + id, style: {} };

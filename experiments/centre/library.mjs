@@ -1,7 +1,7 @@
 import oldm, { literal, many } from '@muze-nl/oldm-core';
 import { turtleParser, turtleWriter } from '@muze-labs/oldm-turtle';
-import { createNotebook, openNotebook, revise } from '../notebook.mjs';
-import { ada, ben } from '../../src/navigation/authors.mjs';
+import { createNotebook, openNotebook, revise } from '../../src/notebook/document.mjs';
+import { ada, ben } from '../field-note/authors.mjs';
 
 export const readers = {
   Ada: { author: ada, topic: 'Engineering' },

@@ -120,4 +120,4 @@ The first trial can stay offline and private.
 [read]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/packages/solid-app-data/src/cobalt-fragment.mjs
 [write]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/packages/solid-app-data/src/cobalt-html.mjs
 [wa]: https://www.w3.org/TR/annotation-model/
-[copy]: ../src/navigation/copies.mjs
+[copy]: ../experiments/field-note/copies.mjs

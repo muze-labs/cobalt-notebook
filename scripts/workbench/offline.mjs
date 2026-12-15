@@ -1,0 +1,31 @@
+// Package only this trial's public, static assets. Verify bytes on install
+// so a partially updated distribution cannot mix two builds.
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+
+const root = resolve(process.argv[2], 'www');
+const { apps } = JSON.parse(await readFile(root + '/size-report.json'));
+const files = [
+  'notebook/index.html', 'assets/theds.css', 'assets/solid-design-legacy.css',
+  'assets/feather-icons.svg', 'notebook/favicon.ico',
+  ...apps.notebook.scripts.filter(path => !path.endsWith('/redirect.min.js'))
+    .map(path => path.slice('www/'.length))
+];
+const assets = {};
+for (const path of files) {
+  const bytes = await readFile(resolve(root, path));
+  const key = path === 'notebook/index.html' ? './' : '../' + path;
+  assets[key] = 'sha256-' + createHash('sha256').update(bytes).digest('base64');
+}
+const manifest = JSON.stringify(assets, null, 2);
+const modules = Object.keys(assets).filter(path =>
+  path.startsWith('../assets/notebook/blocks/'));
+if (!modules.includes('../assets/notebook/blocks/markdown.min.js')) {
+  throw new Error('offline: Expected a separate Markdown module.');
+}
+const version = createHash('sha256').update(manifest).digest('hex');
+const worker = await readFile(new URL('../../src/shell.js', import.meta.url), 'utf8');
+await writeFile(root + '/notebook/shell.js',
+  "const version = '" + version + "';\nconst assets = " + manifest + ';\n' +
+  'const modules = ' + JSON.stringify(modules) + ';\n' + worker);

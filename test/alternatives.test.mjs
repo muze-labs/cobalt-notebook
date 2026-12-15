@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { alternativeOwners, nameAlternative } from '../src/navigation/alternatives.mjs';
-import { stepLabels } from '../src/navigation/step-labels.mjs';
-import { ada, ben } from '../src/navigation/authors.mjs';
-import { checkedHistory, receive, writeCopy } from '../src/navigation/copies.mjs';
+import { alternativeOwners, nameAlternative } from '../experiments/field-note/alternatives.mjs';
+import { stepLabels } from '../experiments/field-note/step-labels.mjs';
+import { ada, ben } from '../experiments/field-note/authors.mjs';
+import { checkedHistory, receive, writeCopy } from '../experiments/field-note/copies.mjs';
 import {
   checkOffer, offer, reviewOffer, reviewUpdate, shareRevision
-} from '../src/navigation/contributions.mjs';
-import { example, readNote } from '../src/navigation/field-note.mjs';
+} from '../experiments/field-note/contributions.mjs';
+import { example, readNote } from '../experiments/field-note/field-note.mjs';
 
 function named(timeline, name, description = '', id = timeline.data.current) {
   const data = nameAlternative(timeline.data, id, name, description);

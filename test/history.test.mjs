@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { example, readNote } from '../src/navigation/field-note.mjs';
-import { beginHistory, documentHistory } from '../src/navigation/history.mjs';
+import { example, readNote } from '../experiments/field-note/field-note.mjs';
+import { beginHistory, documentHistory } from '../experiments/field-note/history.mjs';
 
 function history(data = beginHistory({ A: 'first', B: 'second' })) {
   return documentHistory(JSON.parse(JSON.stringify(data)), () => true);

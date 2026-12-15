@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readNote, example, validPart } from '../src/navigation/field-note.mjs';
-import { receive, writeCopy } from '../src/navigation/copies.mjs';
-import { candidate, propose } from '../src/navigation/reconcile.mjs';
-import { documentHistory } from '../src/navigation/history.mjs';
+import { readNote, example, validPart } from '../experiments/field-note/field-note.mjs';
+import { receive, writeCopy } from '../experiments/field-note/copies.mjs';
+import { candidate, propose } from '../experiments/field-note/reconcile.mjs';
+import { documentHistory } from '../experiments/field-note/history.mjs';
 
 const fresh = () => readNote(example()).timeline;
 const other = h => receive(fresh(), writeCopy(h)).timeline;

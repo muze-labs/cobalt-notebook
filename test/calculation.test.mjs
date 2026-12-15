@@ -1,10 +1,10 @@
-import { recordChange } from '../src/passages.mjs';
+import { recordChange } from '../experiments/calculation/passages.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   brief, capture, draft, evaluate, example, format, initial, opening, proposal,
   exchange, interpret, prepareRequest
-} from '../src/calculation.mjs';
+} from '../experiments/calculation/calculation.mjs';
 
 test('a change in meaning needs an explicit change to the rule', () => {
   const { plan } = initial();
