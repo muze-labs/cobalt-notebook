@@ -11,4 +11,4 @@ project:CYC-20261215-8K23W-108 a sd:Cycle ;
         sd:gitCommit "9f4407e539e27d9f0c7a69e755fff4d050c50772"
     ] ;
     dcterms:references project:SRC-20261215-8K23W-109 ;
-    sd:status sd:Active .
+    sd:status sd:Accepted .

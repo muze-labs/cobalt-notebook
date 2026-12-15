@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*15 December 2026 · Simpler History accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
+*15 December 2026 · Turtle experiment accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -62,7 +62,10 @@ for edits made outside Notebook. Linked notebooks keep their own histories.
 | Continue the same work | An independent copy with the same notebook identity | Edit offline and [review a returned change](#can-i-merge-a-returned-notebook-copy). |
 | Use any accessible revision as a template | A new identity, the chosen state, its attribution and an exact reference to its origin | Start with no earlier steps. Disconnect and keep working. Ask for earlier history only when exploring further back. |
 
-**First observation, 15 December.** In the [local trial](../.spiral/evidence/EVD-20261215-8K23W-112.md)
+**[Accepted on 15 December](../.spiral/evidence/ACC-20261215-8K23W-114.md).**
+Each notebook could be moved, edited and reopened on its own. Its
+links survived even when their targets were unavailable.
+In the [local trial](../.spiral/evidence/EVD-20261215-8K23W-112.md)
 the project reopened with the reviewed wording and its own edit while
 the source was absent. The centre could link to both current and
 reviewed guidance. Each copy records its own selected revision. There
