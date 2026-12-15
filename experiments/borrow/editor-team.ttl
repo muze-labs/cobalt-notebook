@@ -1,0 +1,96 @@
+@base <urn:muze:cobalt:file> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> a cn:Notebook ;
+	dcterms:creator <https://ada.example/profile#me> ;
+	cn:revision <urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424>, <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1>, <urn:uuid:d1539fbe-550a-41a7-b314-4427ddb76f50>,
+		<urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d>, <urn:uuid:cba4f013-150a-4d60-89b4-5116146c775c>,
+		<urn:uuid:55864dd7-2a1d-4402-a981-5768403225b0> ;
+	cn:current <urn:uuid:55864dd7-2a1d-4402-a981-5768403225b0> .
+
+<urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "Try saving a document." .
+
+<urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "Check that the document opens after saving." ;
+	cn:parent <urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424> .
+
+<urn:uuid:d1539fbe-550a-41a7-b314-4427ddb76f50> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "Check that the last edit survives reopening." ;
+	cn:parent <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> .
+
+<urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown """# When is a file really saved?
+
+A file can open perfectly and still be yesterday’s work. Before we say that saving works, we ask a second person to recover one particular change.
+
+## Choose a change you can recognise
+
+Put a museum visit on Tuesday in a sample timetable and save it. Move the visit to Wednesday and save again. Keep a copy of each file. Both should look like perfectly good timetables.
+
+> A colleague who only has the second file should be able to tell me when the lesson takes place.
+
+## Hand over the file
+
+Close the editor. Give your colleague just the saved file. Ask them to open it in a fresh session and read the date aloud. Keep the original tab out of reach. It may still know things the file has forgotten.
+
+## Write down what surprised you
+
+If the date is wrong, keep both sample files. Record which one the reader opened and what they saw. If the date is right, say where you tried it. A check on one laptop leaves open what happens on another.
+
+## For your project
+
+Which small edit would matter to someone picking up your work tomorrow? Replace the lesson date with that detail and keep the rest of the exercise short.""" ;
+	cn:parent <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .
+
+<urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> cn:target <urn:uuid:a1c3097a-31fd-42f1-995b-76e5fdd48b91> .
+
+<urn:uuid:cba4f013-150a-4d60-89b4-5116146c775c> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown """# Reopen the last edit offline
+
+The last edit is the one most likely to go missing when someone closes a laptop on the train. We check it with the network disconnected and the editor completely closed.
+
+## Make the two saves easy to tell apart
+
+Open a sample timetable and put the museum visit on Tuesday. Save a copy. Move the visit to Wednesday and add “Bring a pencil” to the notes. Save again. Keep both downloads.
+
+## Take the editor out of the picture
+
+Move the second file into an empty folder and give it a new name. Close every tab with the timetable open. Disconnect, start the editor from disk and open the renamed file.
+
+> The visit should be on Wednesday. The note should still say “Bring a pencil”. Tuesday belongs in the earlier version.
+
+## If one change disappears
+
+First check which download you opened. If the date survived but the note did not, repeat the exercise with the cursor still in the notes field when you save. A field that only commits on leaving it can fool a test that always clicks somewhere else first.
+
+Keep the smallest pair of files that shows the problem. The review note below shows why we keep the first save.""" ;
+	cn:parent <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .
+
+<urn:uuid:55864dd7-2a1d-4402-a981-5768403225b0> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown """# Reopen the last edit offline
+
+A file can open perfectly and still be yesterday’s work. Before we say that saving works, we ask a second person to recover one particular change without a network connection.
+
+## Choose a change you can recognise
+
+Put a museum visit on Tuesday in a sample timetable and save it. Move the visit to Wednesday and save again. Keep a copy of each file. Both should look like perfectly good timetables.
+
+> A colleague who only has the second file should be able to tell me when the lesson takes place.
+
+## Hand over the file
+
+Close the editor and disconnect from the network. Give your colleague just the saved file. Ask them to open it in a fresh offline session and read the date aloud. Keep the original tab out of reach. It may still know things the file has forgotten.
+
+## Write down what surprised you
+
+If the date is wrong, keep both sample files. Record which one the reader opened and what they saw. If the date is right, say where you tried it. A check on one laptop leaves open what happens on another.
+
+## For your project
+
+Which small edit would matter to someone picking up your work tomorrow? Replace the lesson date with that detail and keep the rest of the exercise short.""" ;
+	cn:parent <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .

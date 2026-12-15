@@ -1,0 +1,96 @@
+@base <urn:muze:cobalt:file> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> a cn:Notebook ;
+	dcterms:creator <https://ada.example/profile#me> ;
+	cn:revision <urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424>, <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1>, <urn:uuid:71161a62-dbfb-4ad4-8e7a-77d3cd4843fb>,
+		<urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d>, <urn:uuid:a34b1e89-30f0-4c13-82f4-06a6f69c0e2a>,
+		<urn:uuid:cdba00b3-c7be-460e-abe9-e5c658b5c259> ;
+	cn:current <urn:uuid:cdba00b3-c7be-460e-abe9-e5c658b5c259> .
+
+<urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "Try saving a document." .
+
+<urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "Check that the document opens after saving." ;
+	cn:parent <urn:uuid:b96d9cb3-bcfa-4f73-8bfa-cd164f066424> .
+
+<urn:uuid:71161a62-dbfb-4ad4-8e7a-77d3cd4843fb> dcterms:creator <https://ben.example/profile#me> ;
+	cn:markdown "Reopen the saved document using only the keyboard." ;
+	cn:parent <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> .
+
+<urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown """# When is a file really saved?
+
+A file can open perfectly and still be yesterday’s work. Before we say that saving works, we ask a second person to recover one particular change.
+
+## Choose a change you can recognise
+
+Put a museum visit on Tuesday in a sample timetable and save it. Move the visit to Wednesday and save again. Keep a copy of each file. Both should look like perfectly good timetables.
+
+> A colleague who only has the second file should be able to tell me when the lesson takes place.
+
+## Hand over the file
+
+Close the editor. Give your colleague just the saved file. Ask them to open it in a fresh session and read the date aloud. Keep the original tab out of reach. It may still know things the file has forgotten.
+
+## Write down what surprised you
+
+If the date is wrong, keep both sample files. Record which one the reader opened and what they saw. If the date is right, say where you tried it. A check on one laptop leaves open what happens on another.
+
+## For your project
+
+Which small edit would matter to someone picking up your work tomorrow? Replace the lesson date with that detail and keep the rest of the exercise short.""" ;
+	cn:parent <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .
+
+<urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> cn:target <urn:uuid:a1c3097a-31fd-42f1-995b-76e5fdd48b91> .
+
+<urn:uuid:a34b1e89-30f0-4c13-82f4-06a6f69c0e2a> dcterms:creator <https://ben.example/profile#me> ;
+	cn:markdown """# Reopen a file with the keyboard
+
+A teacher at the front of a classroom needs to find the corrected date without reaching for a mouse. We follow the whole trip from editing the timetable to reading it again with the keyboard.
+
+## Leave the cursor in the lesson
+
+In a sample timetable, move the museum visit from Tuesday to Wednesday. Use the keyboard to save. Leave the cursor in the edited field until you start the save.
+
+## Give the file to a colleague
+
+Ask them to open the saved copy from a fresh session. Let them choose their own route through the controls. Watch where focus lands after they close the file picker.
+
+> Can you find the museum visit and tell me which day to bring a packed lunch?
+
+## Listen for the date
+
+If your colleague uses a screen reader, ask which heading or label helped them locate the lesson. Record the words they actually heard. A visible date alone tells us little about that experience.
+
+When the answer is Tuesday, check what the file contains. When the answer is “I can’t get to the timetable”, start with the last control they could reach. Those two observations lead to different repairs.""" ;
+	cn:parent <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .
+
+<urn:uuid:cdba00b3-c7be-460e-abe9-e5c658b5c259> dcterms:creator <https://ben.example/profile#me> ;
+	cn:markdown """# Reopen a file with the keyboard
+
+A file can open perfectly and still be yesterday’s work. Before we say that saving works, we ask a second person to recover one particular change using only the keyboard.
+
+## Choose a change you can recognise
+
+Put a museum visit on Tuesday in a sample timetable and save it. Move the visit to Wednesday and save again with the cursor still in the date field. Keep a copy of each file. Both should look like perfectly good timetables.
+
+> A colleague who only has the second file should be able to tell me when the lesson takes place.
+
+## Hand over the file
+
+Close the editor. Give your colleague just the saved file. Ask them to open it in a fresh session and read the date aloud. Observe where focus lands after the file picker closes. Keep the original tab out of reach. It may still know things the file has forgotten.
+
+## Write down what surprised you
+
+If the date is wrong, keep both sample files. Record which one the reader opened and what they saw. If the date is right, say where you tried it. A check on one laptop leaves open what happens on another.
+
+## For your project
+
+Which small edit would matter to someone picking up your work tomorrow? Replace the lesson date with that detail and keep the rest of the exercise short.""" ;
+	cn:parent <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> .

@@ -1,0 +1,33 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261215-8K23W-118 a sd:Implementation ;
+    dcterms:identifier "IMP-20261215-8K23W-118" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261215-8K23W-118.md" ;
+    dcterms:isPartOf project:CYC-20261215-8K23W-115 ;
+    dcterms:references project:SRC-20261215-8K23W-121,
+        project:SRC-20261215-8K23W-120, project:SRC-20261215-8K23W-116,
+        project:DES-20261215-8K23W-117 ;
+    sd:implementationLocation "build.mjs#borrow", "package.json#scripts.test:browser",
+        "experiments/borrow/borrow.mjs", "experiments/borrow/reading.mjs",
+        "experiments/borrow/tracks.mjs", "experiments/borrow/comparison.mjs",
+        "experiments/borrow/borrow.html", "experiments/borrow/borrow.css",
+        "experiments/borrow/muze.ttl", "experiments/borrow/review-note.ttl", "experiments/borrow/editor-team.ttl",
+        "experiments/borrow/accessibility-team.ttl", "test/borrow.test.mjs",
+        "test/borrow-browser.mjs" ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261215-8K23W-111 ;
+        sd:gitCommit "c13a26de51c8438acdfe81973975212a0d79724f"
+    ] ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261214-8K23W-100 ;
+        sd:gitCommit "c13a26de51c8438acdfe81973975212a0d79724f"
+    ], [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261213-8K23W-32 ;
+        sd:gitCommit "c13a26de51c8438acdfe81973975212a0d79724f"
+    ] ;
+    sd:status sd:Active .

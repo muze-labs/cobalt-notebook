@@ -76,6 +76,13 @@ notebooks retain separate histories. Discovery remains a research question
 for the Muze Knowledge Centre. The browser studies still use their
 existing storage.
 
+On 15 December 2026 the maintainer
+[accepted borrowing a practice in the browser](evidence/ACC-20261215-8K23W-122.md).
+The standalone reader compares retained revisions across local copies.
+A reader can start a new project from either side and reopen the saved
+Turtle file offline. Without a matching source, only identifiers describe
+its origin. Revisit the density of Full history in use.
+
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
 a manual AI exchange. Keep the distinction between a surviving passage
