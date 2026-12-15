@@ -1,0 +1,15 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:DES-20261215-8K23W-125 a sd:Design ;
+    dcterms:identifier "DES-20261215-8K23W-125" ;
+    sd:repositoryPath ".spiral/designs/DES-20261215-8K23W-125.md" ;
+    dcterms:isPartOf project:CYC-20261215-8K23W-123 ;
+    dcterms:references project:SRC-20261215-8K23W-124 ;
+    sd:derivedFrom [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261215-8K23W-118 ;
+        sd:gitCommit "43cd73f35d3acd1eb87e1777afe4831ff38a7fd6"
+    ] ;
+    sd:status sd:Active .

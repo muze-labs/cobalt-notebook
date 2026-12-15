@@ -6,6 +6,7 @@ await mkdir('dist', { recursive: true });
 await bundle('src/notebook', 'index');
 await bundle('src/navigation/navigation', 'navigation');
 await bundle('experiments/borrow/borrow', 'borrow');
+await bundle('experiments/centre/centre', 'centre');
 
 async function bundle(source, name) {
   const { outputFiles } = await build({
@@ -23,7 +24,7 @@ async function bundle(source, name) {
     notice += '<!-- diff\n' + await readFile('node_modules/diff/LICENSE', 'utf8') +
       '-->\n';
   }
-  if (name === 'borrow') {
+  if (name === 'borrow' || name === 'centre') {
     notice += '<!-- oldm-core and oldm-turtle\n' +
       await readFile('node_modules/@muze-labs/oldm-turtle/LICENSE', 'utf8') + '-->\n';
   }

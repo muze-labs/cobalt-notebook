@@ -7,7 +7,7 @@
     "dev": "npm run build && python3 -m http.server 4186 --bind 127.0.0.1 --directory dist",
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run build",
-    "test:browser": "npm run build && node test/browser.mjs && node test/navigation-browser.mjs && node test/history-browser.mjs && node test/comparison-browser.mjs && node test/merge-browser.mjs && node test/panel-browser.mjs && node test/conversations-browser.mjs && node test/sharing-browser.mjs && node test/alternatives-browser.mjs && node test/borrow-browser.mjs",
+    "test:browser": "npm run build && node test/browser.mjs && node test/navigation-browser.mjs && node test/history-browser.mjs && node test/comparison-browser.mjs && node test/merge-browser.mjs && node test/panel-browser.mjs && node test/conversations-browser.mjs && node test/sharing-browser.mjs && node test/alternatives-browser.mjs && node test/borrow-browser.mjs && node test/centre-browser.mjs",
     "dev:navigation": "npm run build && python3 -m http.server 4187 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
