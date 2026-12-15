@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openNotebook } from '../experiments/notebook.mjs';
+import { openNotebook } from '../src/notebook/document.mjs';
 import { saveArticle, readArticle } from '../experiments/centre/library.mjs';
 import { examples } from '../experiments/centre/examples.mjs';
 import {

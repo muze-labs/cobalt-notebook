@@ -1,0 +1,75 @@
+@layer component {
+  .solid-cobalt-writing {
+    min-inline-size: 0;
+  }
+  .solid-cobalt-insert {
+    gap: .15rem;
+    padding: .25rem;
+    border: 1px solid var(--solid-cobalt-rule);
+    background: var(--solid-cobalt-paper);
+  }
+  .solid-cobalt-writing .solid-tool {
+    min-block-size: 2.5rem;
+    padding-inline: .5rem;
+  }
+  .solid-cobalt-sheet {
+    border: 1px solid var(--solid-cobalt-rule);
+    border-block-start: .2rem solid var(--solid-cobalt-blue);
+    background: var(--solid-cobalt-paper);
+    padding: clamp(.55rem, 3cqi, 1.6rem);
+    min-block-size: 14rem;
+  }
+  .solid-cobalt-heading {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+    padding-block: .4rem;
+  }
+  .solid-cobalt-sheet .solid-cobalt-blocks {
+    list-style: none;
+    padding: 0;
+    margin: .45rem 0 0;
+  }
+  .solid-cobalt-blocks > li {
+    margin-inline-start: 0;
+  }
+  .solid-cobalt-prose {
+    font-size: 1.1rem;
+    line-height: 1.55;
+    padding-block: .4rem;
+    min-block-size: 1lh;
+  }
+  .muze-solid-notebook-editor {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .muze-solid-notebook-editor:empty::before,
+  .muze-solid-notebook-editor:has(>br:only-child)::before {
+    content: attr(data-placeholder);
+    opacity: .6;
+    pointer-events: none;
+  }
+  .muze-solid-notebook-editor strong {
+    font-weight: 700;
+  }
+  .muze-solid-notebook-editor [data-cobalt-selection="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .solid-cobalt-hint {
+    margin: .45rem 0 .75rem;
+    font-size: .85rem;
+  }
+  .solid-cobalt-unavailable {
+    padding: .6rem;
+    border: 1px solid var(--solid-cobalt-rule);
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-sheet [data-kind="unavailable"] > .solid-cobalt-heading,
+  .solid-cobalt-sheet :not([data-kind="unavailable"]) > .solid-cobalt-unavailable,
+  .solid-cobalt-blocks :not([data-kind="prose"]) > .solid-cobalt-prose,
+  .solid-cobalt-blocks :not([data-kind="markdown"]) > .solid-cobalt-markdown {
+    display: none;
+  }
+}

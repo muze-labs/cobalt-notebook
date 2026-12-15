@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { turtleParser } from '@muze-labs/oldm-turtle';
-import { ada, ben } from '../src/navigation/authors.mjs';
+import { ada, ben } from '../experiments/field-note/authors.mjs';
 import {
   createNotebook, deriveNotebook, follow, openNotebook, revise
-} from '../experiments/notebook.mjs';
+} from '../src/notebook/document.mjs';
 
 const start = markdown => createNotebook({ author: ada, markdown });
 const missing = 'urn:uuid:' + crypto.randomUUID();
@@ -151,4 +151,40 @@ test('a text edit preserves additional statements on the actual link', async () 
     q.predicate.id === 'urn:muze:cobalt:trial:link');
   assert.ok(quads.some(q => q.subject.id === link.object.id &&
     q.predicate.id === 'urn:reason' && q.object.value === 'reviewed'));
+});
+
+test('adding a citation reuses a live link with external annotations', async () => {
+  const book = openNotebook(await start('guide'));
+  const index = await createNotebook({
+    author: ada, markdown: 'Index', links: [{ target: book.id }]
+  });
+  const marked = index.replace('cn:target', '<urn:reason> "why" ; cn:target');
+  const saved = await revise(marked, ben, {
+    addLink: { target: book.id, at: book.current.id }
+  });
+  const { current, revisions } = openNotebook(saved);
+  assert.equal(current.links.length, 2);
+  assert.equal(revisions.get(current.parent).links.length, 1);
+  const { quads } = turtleParser(saved, 'https://example.org/');
+  const annotated = quads.find(q => q.predicate.id === 'urn:reason').subject;
+  assert.ok(quads.some(q => q.subject.id === current.id &&
+    q.object.id === annotated.id));
+});
+
+test('editing keeps independent anonymous subjects and distinct blank nodes', async () => {
+  const original = await start('first') + `
+    [] <urn:tag> "anonymous"@en .
+    <urn:other> <urn:tag> _:b1, [ <urn:inner> "two" ] .
+    _:b1 <urn:inner> "one" .
+  `;
+  const edited = await revise(original, ben, { markdown: 'second' });
+  const { quads } = turtleParser(edited, 'https://example.org/book.ttl');
+  const inner = quads.filter(q => q.predicate.id === 'urn:inner');
+  assert.equal(new Set(inner.map(q => q.subject.id)).size, 2);
+  assert.deepEqual(inner.map(q => q.object.value).sort(), ['one', 'two']);
+  const tags = quads.filter(q => q.predicate.id === 'urn:tag');
+  assert.equal(tags.length, 3);
+  assert.ok(tags.some(q => q.subject.termType === 'BlankNode' &&
+    q.object.value === 'anonymous' && q.object.language === 'en'));
+  assert.equal(openNotebook(edited).revisions.size, 2);
 });

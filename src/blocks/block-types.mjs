@@ -1,0 +1,104 @@
+import {
+  readFragment, writeFragment, cobalt
+} from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
+import { literal, rdf } from '@muze-labs/solid-app-data/state-rdf.mjs';
+
+// The registry is installed with the app. A document can name a type,
+// never a script URL. Keep each small RDF codec available to read history
+// and save a draft even when the editor itself is unavailable.
+const rich = {
+  load: () => import('./rich-editor.mjs'),
+  create: text => ({ text, annotations: [] }),
+  read(graph, item) {
+    graph.one(item, rdf + 'value', 'string', true);
+    return readFragment(graph, item.id);
+  },
+  write(graph, item, value) {
+    writeFragment(graph, item.id, value);
+  }
+};
+
+const markdown = {
+  load: () => import('./markdown-editor.mjs'),
+  create: text => ({ text }),
+  read(graph, item) {
+    if (graph.values(item, cobalt + 'annotations').length) {
+      throw new Error('blocks: Cannot edit annotated Markdown.');
+    }
+    return { text: graph.one(item, rdf + 'value', 'string', true).value };
+  },
+  write(graph, item, value) {
+    graph.set(item, rdf + 'value', literal(value.text));
+  }
+};
+
+export const types = new Map([
+  ['title', rich], ['prose', rich], ['markdown', markdown]
+]);
+
+// Optional imports wait for the offline worker to control the first page.
+// Browsers without worker support can still use the online editor.
+export async function installShell() {
+  if (!('serviceWorker' in navigator)) {
+    return false;
+  }
+  try {
+    const workers = navigator.serviceWorker;
+    const registration = workers.register('./shell.js');
+    if (workers.controller) {
+      // The active worker also works while disconnected. Checking for
+      // updates must not delay an already cached block.
+      registration.catch(() => {});
+      return true;
+    }
+    await registration;
+    if (!workers.controller) {
+      await new Promise(resolve => {
+        function done() {
+          clearTimeout(timer);
+          workers.removeEventListener('controllerchange', done);
+          resolve();
+        }
+        const timer = setTimeout(done, 8000);
+        workers.addEventListener('controllerchange', done);
+      });
+    }
+    return Boolean(workers.controller);
+  }
+  catch {
+    return false;
+  }
+}
+
+export function editorModules(shell) {
+  const modules = new Map();
+  const pending = new Map();
+
+  async function load(type) {
+    if (type !== rich) {
+      await shell;
+    }
+    const module = await type.load();
+    modules.set(type, module);
+    return module;
+  }
+
+  return {
+    get(kind) {
+      return modules.get(types.get(kind));
+    },
+    require(kind) {
+      const type = types.get(kind);
+      if (!type) {
+        throw new Error('block-types: Unknown block.');
+      }
+      if (modules.has(type)) {
+        return Promise.resolve(modules.get(type));
+      }
+      if (!pending.has(type)) {
+        pending.set(type, load(type).finally(() => pending.delete(type)));
+      }
+      return pending.get(type);
+    }
+  };
+}

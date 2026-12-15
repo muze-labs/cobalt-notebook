@@ -1,6 +1,6 @@
 import { app } from '@muze-labs/simplyflow/app';
-import { deriveNotebook, revise } from '../notebook.mjs';
-import { ben } from '../../src/navigation/authors.mjs';
+import { deriveNotebook, revise } from '../../src/notebook/document.mjs';
+import { ben } from '../field-note/authors.mjs';
 import { article, byline, readFile, resolve } from './reading.mjs';
 import { collect, location, stepTitle, tracks } from './tracks.mjs';
 import { compare } from './comparison.mjs';

@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { ada, ben } from '../src/navigation/authors.mjs';
-import { example, readNote, validPart } from '../src/navigation/field-note.mjs';
-import { checkedHistory, receive, writeCopy } from '../src/navigation/copies.mjs';
-import { documentHistory } from '../src/navigation/history.mjs';
-import { message, targets, readThreads } from '../src/navigation/discussions.mjs';
-import { candidate, propose } from '../src/navigation/reconcile.mjs';
+import { ada, ben } from '../experiments/field-note/authors.mjs';
+import { example, readNote, validPart } from '../experiments/field-note/field-note.mjs';
+import { checkedHistory, receive, writeCopy } from '../experiments/field-note/copies.mjs';
+import { documentHistory } from '../experiments/field-note/history.mjs';
+import { message, targets, readThreads } from '../experiments/field-note/discussions.mjs';
+import { candidate, propose } from '../experiments/field-note/reconcile.mjs';
 import {
   shareRevision, separateWork, changedParts, offer, reviewOffer, responseOptions, responseTo,
   workingCopy, reviewUpdate
-} from '../src/navigation/contributions.mjs';
+} from '../experiments/field-note/contributions.mjs';
 
 function observe() {
   const local = readNote(example(), ada, true).timeline;

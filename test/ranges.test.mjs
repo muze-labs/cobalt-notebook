@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, checkpoint } from '../src/ranges.mjs';
+import { resolve, checkpoint } from '../experiments/calculation/ranges.mjs';
 
 const text = 'The old man walked home.';
 const t = { source: 'writer', revision: 'r12', block: 'A', range: [4, 11] };

@@ -2,11 +2,12 @@
 // same notebook. No lookup or network access happens while opening it.
 import oldm, { NamedNode, literal, many } from '@muze-nl/oldm-core';
 import { turtleParser, turtleWriter } from '@muze-labs/oldm-turtle';
-import { validId } from '../src/navigation/history.mjs';
+import { validId } from './identity.mjs';
 
 const uuid = 'urn:uuid:';
 const cn = 'urn:muze:cobalt:trial:';
 const creator = 'http://purl.org/dc/terms/creator';
+const integerType = 'http://www.w3.org/2001/XMLSchema#integer';
 const stringType = 'http://www.w3.org/2001/XMLSchema#string';
 
 function parse(text) {
@@ -52,22 +53,37 @@ function readLink(node) {
   return link;
 }
 
-function readRevision(node) {
+function readRevision(node, readBlocks) {
   check(node instanceof NamedNode, 'Expected a named revision.');
   const markdown = field(node, cn + 'markdown');
-  check(markdown instanceof String && !markdown.language &&
-    markdown.type === stringType, 'Expected one Markdown string.');
+  const structured = field(node, cn + 'block') !== undefined;
+  if (structured) {
+    check(readBlocks && markdown === undefined,
+      'Mixed blocks require a block reader and no second body.');
+  }
+  else {
+    check(markdown instanceof String && !markdown.language &&
+      markdown.type === stringType, 'Expected one Markdown string.');
+  }
+  const sequence = field(node, cn + 'sequence');
+  if (sequence !== undefined) {
+    check(sequence.type === integerType && Number.isSafeInteger(Number(sequence))
+      && Number(sequence) > 0, 'Invalid revision sequence.');
+  }
   const parent = field(node, cn + 'parent');
   return {
     id: identity(node.id),
     author: address(field(node, creator)?.id),
     parent: parent === undefined ? null : identity(parent.id),
-    markdown: String(markdown),
+    ...(sequence !== undefined && { sequence: Number(sequence) }),
+    ...(structured
+      ? { blocks: readBlocks(node.id) }
+      : { markdown: String(markdown) }),
     links: many(field(node, cn + 'link')).map(readLink)
   };
 }
 
-function inspect(graph) {
+function inspect(graph, readBlocks) {
   const roots = graph.data.filter(node => many(node.a).includes(cn + 'Notebook'));
   check(roots.length === 1, 'Expected one notebook.');
   const root = roots[0];
@@ -79,9 +95,13 @@ function inspect(graph) {
     check(source.at && source.target !== id, 'Expected an exact external origin.');
   }
 
+  // RDF membership has no order. Keep siblings in creation order even
+  // when the storage provider returns statements in a different order.
+  const steps = many(field(root, cn + 'revision'))
+    .map(node => readRevision(node, readBlocks));
+  steps.sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0));
   const revisions = new Map();
-  for (const node of many(field(root, cn + 'revision'))) {
-    const revision = readRevision(node);
+  for (const revision of steps) {
     check(revision.id !== id, 'A revision needs its own identity.');
     revisions.set(revision.id, revision);
   }
@@ -117,8 +137,8 @@ function checkAncestry(revisions) {
   }
 }
 
-export function openNotebook(text) {
-  return inspect(parse(text));
+export function openNotebook(text, format) {
+  return inspect(parse(text), format?.reader(text));
 }
 
 // The caller decides which copy to consult. A stale location or missing
@@ -134,8 +154,7 @@ export function follow(link, candidate) {
 }
 
 function writeLink(graph, link) {
-  // A link may occur in several revisions. oldm-turtle 0.4.6 can
-  // confuse a shared _:b1 with a different inline blank node.
+  // Give a link its own identity so revisions can share its annotations.
   const node = uuid + crypto.randomUUID();
   graph.set(node, cn + 'target', identity(link.target));
   if (link.at !== undefined) {
@@ -147,13 +166,25 @@ function writeLink(graph, link) {
   return node;
 }
 
-function append(graph, id, parent, { author, markdown, links }) {
-  check(typeof markdown === 'string', 'Expected Markdown text.');
+function append(graph, id, parent, content, format) {
+  const { author, markdown, blocks, links, addLink } = content;
+  if (blocks !== undefined) {
+    check(format && markdown === undefined, 'Expected one supported body.');
+  }
+  else {
+    check(typeof markdown === 'string', 'Expected Markdown text.');
+  }
   const revision = uuid + crypto.randomUUID();
   graph.add(id, cn + 'revision', revision);
   graph.set(id, cn + 'current', revision);
   graph.set(revision, creator, address(author));
-  graph.set(revision, cn + 'markdown', literal(markdown));
+  if (markdown !== undefined) {
+    graph.set(revision, cn + 'markdown', literal(markdown));
+  }
+  else {
+    const count = many(field(graph.get(id), cn + 'revision')).length;
+    graph.set(revision, cn + 'sequence', literal(count, { type: integerType }));
+  }
   if (parent) {
     graph.set(revision, cn + 'parent', parent);
   }
@@ -169,10 +200,16 @@ function append(graph, id, parent, { author, markdown, links }) {
       graph.add(revision, cn + 'link', writeLink(graph, link));
     }
   }
+  if (addLink) {
+    graph.add(revision, cn + 'link', writeLink(graph, addLink));
+  }
+  if (blocks !== undefined) {
+    return graph.write().then(text => format.write(text, revision, blocks));
+  }
   return graph.write();
 }
 
-function start(founder, content, source) {
+function start(founder, content, source, format) {
   const graph = parse('');
   const id = uuid + crypto.randomUUID();
   graph.set(id, 'a', cn + 'Notebook');
@@ -180,29 +217,33 @@ function start(founder, content, source) {
   if (source) {
     graph.set(id, cn + 'origin', writeLink(graph, source));
   }
-  return append(graph, id, null, content);
+  return append(graph, id, null, content, format);
 }
 
-export function createNotebook(content) {
-  return start(content.author, content);
+export function createNotebook(content, format) {
+  return start(content.author, content, null, format);
 }
 
-export function deriveNotebook(text, at, founder) {
-  const notebook = openNotebook(text);
+export function deriveNotebook(text, at, founder, format) {
+  const notebook = openNotebook(text, format);
   const chosen = notebook.revisions.get(at);
   check(chosen, 'Starting revision unavailable.');
-  return start(founder, chosen, { target: notebook.id, at });
+  return start(founder, chosen, { target: notebook.id, at }, format);
 }
 
-export function revise(text, author, changes, from) {
+export function revise(text, author, changes, from, format) {
   // Extend the input graph so an edit leaves other RDF statements intact.
   const graph = parse(text);
-  const notebook = inspect(graph);
+  const notebook = inspect(graph, format?.reader(text));
   const parent = notebook.revisions.get(from ?? notebook.current.id);
   check(parent, 'Starting revision unavailable.');
+  const body = changes.markdown === undefined && changes.blocks === undefined
+    ? parent : changes;
   return append(graph, notebook.id, parent.id, {
     author,
-    markdown: changes.markdown ?? parent.markdown,
-    links: changes.links
-  });
+    markdown: body.markdown,
+    blocks: body.blocks,
+    links: changes.links,
+    addLink: changes.addLink
+  }, format);
 }

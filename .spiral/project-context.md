@@ -90,6 +90,13 @@ keep favourites and review individual revisions. Each person sees up
 to ten suggestions. The three readers share one browser. Browsing by
 date or tag and authoring new criteria in a notebook remain open.
 
+On 16 December 2026 the maintainer
+[accepted the first Workbench Notebook trial](evidence/ACC-20261216-8K23W-159.md).
+Cobalt owns the mixed editor, document model and history. A disposable
+Workbench build supplies the account, picker and Pod services. Keep
+the [styling, policy and collection review](../design/research-roadmap.md#align-notebook-with-solid-workbench)
+for a separate cycle. Permanent integration and sharing remain open.
+
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
 lets the writer name an interpretation and selectively include it in
 a manual AI exchange. Keep the distinction between a surviving passage

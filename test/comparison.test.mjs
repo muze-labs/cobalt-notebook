@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import {
   changedParts, differenceText, stepChange
-} from '../src/navigation/comparison.mjs';
-import { inlineChanges } from '../src/navigation/inline-changes.mjs';
-import { example, readNote } from '../src/navigation/field-note.mjs';
-import { observationParts } from '../src/navigation/table.mjs';
+} from '../experiments/field-note/comparison.mjs';
+import { inlineChanges } from '../experiments/field-note/inline-changes.mjs';
+import { example, readNote } from '../experiments/field-note/field-note.mjs';
+import { observationParts } from '../experiments/field-note/table.mjs';
 
 test('comparison reports changed values in reading order across branches', () => {
   const { timeline, draft } = readNote(example());

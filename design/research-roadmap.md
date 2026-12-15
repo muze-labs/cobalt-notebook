@@ -51,6 +51,74 @@ The [local checks](../.spiral/evidence/EVD-20261215-8K23W-127.md)
 used three simulated readers in one browser. Does this small prompt
 help a team keep guidance useful over time?
 
+### A first notebook for Solid Workbench
+
+[Cycle 131](../.spiral/cycles/CYC-20261215-8K23W-131.md) brings editing,
+branching, comparison, links and borrowing together in a notebook a
+writer can save to a Solid Pod and reopen offline from a cached copy.
+Develop it in cobalt-notebook and use the integration to learn which
+parts need a separate npm library. The [maintainer](../.spiral/sources/SRC-20261215-8K23W-132.md)
+left sharing, inboxes, access management and sending copies for later
+work in solid-workbench.
+
+The [first trial](../.spiral/evidence/EVD-20261215-8K23W-142.md) let
+the writer sign in but provided only a Markdown field. Start with Cobalt
+rich text and let the writer insert other blocks. For a
+[Markdown block](../.spiral/sources/SRC-20261215-8K23W-141.md), let the
+writer switch between editing the source, reading the rendered result
+and seeing both side by side. Can they return to the same place in
+the source without adding a step to undo?
+
+The [combined trial](../.spiral/evidence/EVD-20261215-8K23W-146.md)
+now supports those three views. Try changing Markdown and then a later
+paragraph. Can a writer undo only the Markdown edit and recognise both
+branches when opening the file from a second device?
+
+**[Trial accepted on 16 December 2026](../.spiral/evidence/ACC-20261216-8K23W-159.md).**
+The [cleaned build](../.spiral/evidence/EVD-20261216-8K23W-156.md)
+keeps the editor separate from the standalone studies. A cached draft
+can reopen offline and a mixed notebook can return from a Pod with
+both branches intact. Permanent integration remains open.
+
+### Align Notebook with Solid Workbench
+
+[Near-term follow-up requested on 16 December](../.spiral/sources/SRC-20261216-8K23W-157.md).
+Plan a separate cycle after the first Notebook trial. The maintainer
+found that the current editor looks out of place in Workbench. The
+[study cleanup](../.spiral/evidence/EVD-20261216-8K23W-156.md) left
+this question open.
+
+Include the [collection workflow](../.spiral/sources/SRC-20261216-8K23W-158.md)
+in this review. The previous Workbench Notebook normally opened on a
+collection overview. The Cobalt trial opens the editor and offers a file
+picker and local working copies. Compare the earlier implementation with
+the [Workbench collection design](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-workbench-collections-design.md).
+
+Can a writer start in their default collection, find a notebook by title
+or category, create one without choosing a path and return to the same
+view after editing? Check switching collections, adding an existing file,
+opening a direct link and removing a reference while keeping the file.
+Try offline edits, reconnection and opening the collection on a second
+device. Distinguish locally available drafts from membership recorded in
+a separate collection resource. Identify which Workbench components can
+support the mixed editor and record any integration gaps.
+
+Compare Notebook with apps already using the
+[Workbench design](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-design-rollout.md).
+Start on a phone. Open a file, edit rich text and Markdown, compare
+revisions and save. Align the toolbar, account corner, panels, controls
+and feedback with shared components. Check focus, reflow, zoom, themes
+and assistive technology, then repeat on desktop.
+
+Review the JavaScript, templates, CSS and host integration against the
+then-current [engineering rules](https://github.com/muze-labs/solid-workbench/blob/main/AGENTS.md),
+[moldable app requirements](https://github.com/muze-labs/solid-workbench/blob/main/design/Moldable-Solid-Apps.md)
+and [styling guide](https://github.com/muze-labs/solid-workbench/blob/main/design/Browser-Styling-Guide-for-AI.md).
+Trace SimplyFlow rendering, editable features, component boundaries,
+CSS layers and theme variables. Record gaps, fixes and any changes
+needed in Workbench itself. Verify offline recovery and download cost
+alongside the visual and keyboard review.
+
 ### Browsing all articles
 
 In the [knowledge centre trial](../README.md#try-the-muze-knowledge-centre),
@@ -192,6 +260,29 @@ understanding and correcting them.
 | Saving, keeping a revision and publishing history are one decision. | Recover a draft after a crash, mark an earlier attempt, then share only the current result. Inspect the actual material disclosed. |
 | The application author must anticipate each new behaviour. | Hold the editor fixed. Have another person add something the editor has never offered. Record every change they need from us. |
 | AI makes a tool easier to understand. | Supply a plausible answer based on a wrong assumption. Compare finding and fixing it with and without AI. |
+
+### Load block types when a writer needs them
+
+[Maintainer proposal](../.spiral/sources/SRC-20261216-8K23W-147.md) ·
+[First measurement](../.spiral/evidence/EVD-20261216-8K23W-148.md)
+
+Open a prose notebook, add Markdown twice and reopen offline. Can each
+type load once on first use, including when opening an existing draft?
+A type used only in an earlier revision should wait until the reader
+needs that view. Check the worker's downloads as well as page requests.
+
+Try an unknown type in a shared file and a known type missing offline.
+Can the reader keep writing around it and save without losing its data?
+Keep the choice of trusted module with the installed application.
+Measure first edit, first use of each type and the complete download
+separately. Check the offline distribution of system notebooks
+as a separate requirement.
+
+[Cycle 131 trial](../.spiral/evidence/EVD-20261216-8K23W-152.md)
+loads Markdown on demand and shares the rich editor between title and
+prose. First edit saved 18938 compressed script bytes. The complete
+graph still exceeds the advisory target. Check the registry with a
+second optional type and review the offline fallback with writers.
 
 ### Which distinctions earn a place in the system?
 

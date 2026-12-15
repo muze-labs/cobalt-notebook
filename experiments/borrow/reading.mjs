@@ -1,5 +1,5 @@
-import { follow, openNotebook } from '../notebook.mjs';
-import { ada, ben, authorName } from '../../src/navigation/authors.mjs';
+import { follow, openNotebook } from '../../src/notebook/document.mjs';
+import { ada, ben, authorName } from '../field-note/authors.mjs';
 
 export function readFile(name, text) {
   return { name, text, notebook: openNotebook(text) };

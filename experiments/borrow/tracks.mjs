@@ -1,4 +1,4 @@
-import { branchMap, branchRows } from '../../src/navigation/branches.mjs';
+import { branchMap, branchRows } from '../field-note/branches.mjs';
 import { byline, excerpt, historyPath, article } from './reading.mjs';
 import { linkKeys } from './comparison.mjs';
 

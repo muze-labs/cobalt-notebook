@@ -1,10 +1,12 @@
+import { checkSource, appSource } from './scripts/check-source.mjs';
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 
+await checkSource(appSource);
 await mkdir('dist', { recursive: true });
-await bundle('src/notebook', 'index');
-await bundle('src/navigation/navigation', 'navigation');
+await bundle('experiments/calculation/notebook', 'index');
+await bundle('experiments/field-note/navigation', 'navigation');
 await bundle('experiments/borrow/borrow', 'borrow');
 await bundle('experiments/centre/centre', 'centre');
 
@@ -17,7 +19,7 @@ async function bundle(source, name) {
   const script = outputFiles[0].text.replaceAll('</script', '<\\/script');
   const css = await readFile(source + '.css', 'utf8');
   const illustration = name === 'navigation'
-    ? (await readFile('src/navigation/alder-lake.svg')).toString('base64')
+    ? (await readFile('experiments/field-note/alder-lake.svg')).toString('base64')
     : '';
   let notice = '';
   if (name === 'navigation' || name === 'borrow') {

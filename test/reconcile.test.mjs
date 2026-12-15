@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readNote, example, validPart } from '../src/navigation/field-note.mjs';
-import { candidate, propose, outcome, sharedStep } from '../src/navigation/reconcile.mjs';
-import { boundaries, identify, lineage } from '../src/navigation/paragraphs.mjs';
-import { documentHistory } from '../src/navigation/history.mjs';
+import { readNote, example, validPart } from '../experiments/field-note/field-note.mjs';
+import { candidate, propose, outcome, sharedStep } from '../experiments/field-note/reconcile.mjs';
+import { boundaries, identify, lineage } from '../experiments/field-note/paragraphs.mjs';
+import { documentHistory } from '../experiments/field-note/history.mjs';
 
 const fresh = () => readNote(example()).timeline;
 const prose = text => ({ text, annotations: [] });

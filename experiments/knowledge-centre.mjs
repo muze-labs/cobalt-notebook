@@ -2,10 +2,10 @@ import { mkdtemp, readFile, rename, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { ada, ben } from '../src/navigation/authors.mjs';
+import { ada, ben } from './field-note/authors.mjs';
 import {
   createNotebook, deriveNotebook, follow, openNotebook, revise
-} from './notebook.mjs';
+} from '../src/notebook/document.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'muze-notebooks-'));
 const guidanceFile = join(directory, 'guidance.ttl');

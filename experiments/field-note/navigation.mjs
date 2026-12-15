@@ -7,7 +7,8 @@ import { watchWriting } from './writing.mjs';
 import { app } from '@muze-labs/simplyflow/app';
 import { edit } from '@muze-labs/cobalt-rich-text-note';
 import { editCodeNote } from '@muze-labs/cobalt-code-note';
-import { connectViews, imageView, textView } from './movement.mjs';
+import { connectViews } from './movement.mjs';
+import { readOnlyView, textView } from '../../src/navigation/movement.mjs';
 import { tableView } from './table.mjs';
 import { example, names, readNote } from './field-note.mjs';
 import { review } from './review.mjs';
@@ -223,7 +224,7 @@ async function start() {
   });
   const main = find('main');
   connectViews(main, [
-    writing('opening'), writing('code'), imageView(image), writing('caption'),
+    writing('opening'), writing('code'), readOnlyView(image), writing('caption'),
     table, writing('ending')
   ]);
   connectNotes(notebook, editors);

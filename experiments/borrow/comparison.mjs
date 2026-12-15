@@ -1,5 +1,5 @@
 import { diffArrays } from 'diff';
-import { inlineChanges } from '../../src/navigation/inline-changes.mjs';
+import { inlineChanges } from '../field-note/inline-changes.mjs';
 import { article } from './reading.mjs';
 
 export function linkKeys(step) {

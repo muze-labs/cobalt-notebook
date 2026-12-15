@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { article } from '../experiments/borrow/reading.mjs';
-import { openNotebook } from '../experiments/notebook.mjs';
-import { ada, ben } from '../src/navigation/authors.mjs';
+import { openNotebook } from '../src/notebook/document.mjs';
+import { ada, ben } from '../experiments/field-note/authors.mjs';
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/google-chrome'

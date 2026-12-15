@@ -1,5 +1,106 @@
 # Cobalt Notebook
 
+## Try a Cobalt notebook in Solid Workbench
+
+[Cycle 131](.spiral/cycles/CYC-20261215-8K23W-131.md) is a research
+build. Use a test account, synthetic text, one tab and a fresh Pod file.
+Keep other experiments and existing Workbench files separate.
+
+With Node 24, run `npm ci` here, then run the following command with
+the path to a local Solid Workbench Git checkout.
+
+```sh
+node scripts/workbench/prepare.mjs ../solid-workbench
+```
+
+This exports Workbench commit `62cf90c` into a new temporary directory,
+installs published dependencies, and builds the suite with the trial
+editor in Notebook. Follow the printed serve command there. Open
+[Notebook](http://127.0.0.1:4174/notebook/) and choose a WebID in the
+account menu. Keep the same origin when returning to local drafts.
+
+1. Give the notebook a title and write two paragraphs. Enter splits a
+   paragraph. Shift+Enter inserts a line break. Select words for formatting,
+   or use Ctrl+Space for tools and Ctrl+K for a link.
+2. Place the caret in the first paragraph. Choose **+ Markdown**, type
+   `## Budget` and add a line with `**€5** per person`. Try **Preview**,
+   **Edit** and **Both**. Both shows the live result beside the source.
+   Use **+ Text** to insert prose after the active block.
+3. Edit the Markdown, then the last paragraph. Focus the Markdown and
+   try **Undo in block**. The later prose edit should survive. Undo and
+   Redo also work across blocks. These editing steps last for this session
+   with the draft. Use **Keep revision** for a point you want to revisit.
+4. Keep two revisions. Use **Continue** on the first, change the text or
+   formatting and keep the alternative. Use **Compare** on the second.
+   Underlining marks additions and a strike marks removals. Formatting
+   changes include the annotation and the affected character range.
+5. **Save to Pod** keeps outstanding changes, then sends the entire
+   retained history to a file you choose in Files. Open that file from
+   a fresh browser profile with the same account. Are both paths there?
+6. **Borrow** starts an independent notebook at that revision. Try
+   **On this device** to link to a working copy or cite its exact current
+   revision. The reference buttons compare against a chosen local copy.
+   Open the source in Files first if the reference is unavailable.
+7. After the shell has installed online, disconnect, change a sentence
+   and wait for **Draft on this device**. Reload the same page. Reconnect
+   and save explicitly. If a colleague changed the file, try **Open** to
+   inspect a separate copy or **Save as** to preserve your version elsewhere.
+
+Title and prose share the rich editor. In a fresh profile, a prose draft
+and the offline installer skip the Markdown script. Insert Markdown or
+open a draft that uses it to download it once. Comparing an old revision
+as text can leave its editor unloaded. After an update, open mixed drafts
+online once before going offline. If the editor is missing, the source
+stays readable. Reconnect and reload to edit it. Unknown block types
+keep their data while you edit around them. Borrowing a revision with
+an unknown type is unavailable.
+[Module checks and costs](.spiral/evidence/EVD-20261216-8K23W-152.md).
+
+Browser storage is local to this origin and account selection. It is
+unsuitable for private work on a shared device. A WebID in a document
+records attribution without proving authorship. Older Markdown drafts
+from this trial open with one source block. The preview keeps HTML as
+text, displays link labels and image descriptions without loading them,
+and shows tables as text rows. Selecting across paragraphs stops at a
+Markdown block. Only the Workbench trial reads the new mixed format.
+Collection management and sharing remain separate.
+[Results and limitations](.spiral/evidence/EVD-20261215-8K23W-146.md).
+
+To check the integration, set `TRIAL` to the printed directory. Run from
+the Cobalt checkout with Chrome installed. The browser test uses synthetic
+profiles and storage. Setting `TRIAL_POD` to a disposable, anonymous,
+writable loopback root such as `http://127.0.0.1:45891/` exercises a local
+Solid server instead. That option creates a new Turtle resource per run.
+
+```sh
+(cd "$TRIAL" && node --import ./scripts/oldm-loader.mjs --test test/cobalt.test.mjs)
+node test/workbench-browser.mjs "$TRIAL"
+MEASURE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
+```
+
+## Application and studies
+
+The Notebook entry point is [src/index.mjs](src/index.mjs). Workbench
+supplies the shell, account view, picker and rich editing actions when
+[scripts/workbench/prepare.mjs](scripts/workbench/prepare.mjs) copies
+this tree into a disposable host.
+
+| Directory | Responsibility |
+| --- | --- |
+| [src/notebook](src/notebook) | Document, device recovery, Pod access, editor and writing surface |
+| [src/blocks](src/blocks) | Type registry, RDF codecs, rich editor, Markdown editor, preview and styles |
+| [src/history](src/history) | Editing session, typing groups, undo and redo |
+| [src/navigation](src/navigation) | Keyboard movement into and out of text and read-only views |
+| [experiments](experiments) | Standalone calculation, field note, borrowing and knowledge centre studies |
+| [test/workbench](test/workbench) | Checks run in the assembled host |
+
+Run `npm run check` to test and build the standalone pages. Their
+filenames stay the same. Both builds run the [source check](scripts/check-source.mjs)
+before bundling. Experiments may import application modules. Keep
+study fixtures, interaction policies and styles with their studies.
+The [audit](.spiral/evidence/EVD-20261216-8K23W-156.md) records the
+checks on the assembled application.
+
 ## Try the Muze knowledge centre
 
 Run `npm run dev:navigation` with Node 24 and the dependencies installed
