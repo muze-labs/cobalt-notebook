@@ -1,5 +1,43 @@
 # Cobalt Notebook
 
+## Try the Muze knowledge centre
+
+Run `npm run dev:navigation` with Node 24 and the dependencies installed
+(`npm ci` in a fresh checkout). Open the [knowledge centre](http://127.0.0.1:4187/centre.html).
+You can also open `dist/centre.html` offline after `npm run build`.
+
+1. Start as Ada. Search for **save**. Three articles match in the
+   title. Open one to see which checks explain the score. More matching
+   words and then more matches in the title take priority over quality.
+2. Return home and open **Review a dependency update** under **My review
+   list**. Confirm it is up to date. Close it and check your list.
+   Use the date in the header to advance six months. Look for it again.
+3. Try **New article** with just a sentence. Find it by a distinctive
+   word. Mark it as a favourite and add a title, topic or example.
+   Check the version while saving or leave the review for later.
+4. Switch from Ada to Ben or Liv. Each sees their own favourites and
+   up to ten suggestions from their topic and their own writing.
+   Postponing a reminder affects just that reader. Reviews of a
+   revision are visible to everyone. Editing starts a new revision.
+5. Under **Quality criteria**, choose one topic, change its checks
+   or interval and save. Try the search again. Scores count fields
+   and a current review. They cannot establish accuracy.
+
+The 18 articles and three readers are fictional. Use sample material.
+The trial runs in one browser with a shared simulated date starting
+15 December 2026. **Advance** moves it forward for all readers.
+The collection, rules and personal choices stay in local browser
+storage when available. A draft can recover after reload in the same
+tab. Use one tab at a time. Switching readers provides no privacy
+boundary. Opening the file directly can use different storage from
+the local server.
+
+**History and reviews** lets you inspect earlier steps or download a
+single Turtle notebook including all its versions and reviews. Open
+it in the [borrowing study](#borrow-a-practice-in-the-browser) to read
+the Markdown. That study has no review interface. There is no import
+or sync in the centre.
+
 ## Borrow a practice in the browser
 
 Run `npm run dev:navigation` with Node 24 and the dependencies installed

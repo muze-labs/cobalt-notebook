@@ -42,6 +42,34 @@ differently. A customer can start with a collection we share together.
 Adding a link grants no access. Making a private copy sends no notice
 to the source or the centre.
 
+### Browsing all articles
+
+In the [knowledge centre trial](../README.md#try-the-muze-knowledge-centre),
+the [maintainer](../.spiral/sources/SRC-20261215-8K23W-128.md) found
+the worklist, search and favourites useful. Leave the extended
+**All articles** view for a later cycle.
+
+Try finding an article when you remember roughly when it changed, or
+what it was about, but none of the words in its title. Explore browsing
+by date and by tag. Which dates help readers find their way back?
+Can they still find articles that nobody has tagged?
+
+### Adding a quality check in a notebook
+
+The [first version](../README.md#try-the-muze-knowledge-centre) lets
+a team choose from built-in checks. The [maintainer proposed](../.spiral/sources/SRC-20261215-8K23W-129.md)
+extending the defaults through a linked notebook.
+
+For example, a project might ask “Has a second person tried the
+example?” Start by writing down what counts as evidence. Can the team
+add this criterion to its own reviews while keeping Muze’s defaults?
+
+Later, try writing the code for the check and the block that shows
+its result in the notebook itself. Can a colleague inspect the rule,
+change the view and try it on an article without changing the editor?
+What remains readable if the code never runs? This gives us a practical
+case for [authoring a new view](#editing-an-unforeseen-view).
+
 ### One notebook, one resource
 
 [First boundary](../.spiral/sources/SRC-20261215-8K23W-107.md) ·

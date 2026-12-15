@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>Muze knowledge centre · Cobalt Notebook</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="cn-star" viewBox="0 0 24 24">
+      <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/>
+    </symbol>
+    <symbol id="cn-list" viewBox="0 0 24 24">
+      <path d="M8 5H4v17h16V5h-4M9 3h6v4H9zM8 14l3 3 5-6"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="cn-width cn-bar">
+      <button class="cn-brand" data-simply-command="cnHome">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#94baff" d="M1 7h23v24H1z"/>
+          <path fill="#144dcd" d="M6 1h25v25H6z"/>
+          <path stroke="white" stroke-width="2" d="M12 9h13M12 14h13M12 19h8"/>
+        </svg>Cobalt Notebook
+      </button>
+      <button class="cn-quiet cn-date" data-simply-command="cnClock" title="Advance trial date">
+        <svg class="cn-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4"/>
+        </svg><span data-simply-field="day" data-simply-transform="escape_html"></span>
+      </button>
+      <button data-simply-command="cnSettings" class="cn-quiet">
+        <svg class="cn-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/>
+          <circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>
+        </svg>Quality criteria
+      </button>
+      <label class="cn-user">
+        <span class="cn-avatar" aria-hidden="true" data-simply-field="initial" data-simply-transform="escape_html"></span>
+        <select aria-label="Reader" data-simply-edit="reader" data-simply-command="cnReader">
+          <option>Ada</option><option>Ben</option><option>Liv</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="cn-width">
+    <p class="cn-error" role="alert" data-simply-field="problem" data-simply-transform="escape_html"></p>
+    <div class="cn-intro">
+      <div>
+        <div class="cn-kicker">Muze</div>
+        <h1>Knowledge centre</h1>
+        <div class="cn-row cn-tools">
+          <label class="cn-search">
+            <svg class="cn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="search" aria-label="Search articles" placeholder="Search articles or authors"
+              data-simply-edit="query" data-simply-command="cnSearch" data-simply-immediate="true">
+          </label>
+          <button class="cn-primary" data-simply-command="cnNew">
+            <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+            New article
+          </button>
+        </div>
+      </div>
+      <svg class="cn-sketch" viewBox="0 0 330 170" aria-hidden="true">
+        <defs>
+          <pattern id="cn-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="1" fill="#b9c9e6"/>
+          </pattern>
+        </defs>
+        <path fill="url(#cn-grid)" d="M12 30h300v118H12z"/>
+        <g stroke="#184db3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path fill="#cbddff" stroke="none" d="m30 124 157 39 113-44-142-32Z"/>
+          <path fill="#2258ca" d="M33 105 136 62l32 5 44-6 79 48-109 47-31-8-12-9Z"/>
+          <path fill="#b9d1ff" d="m37 90 5 15 100 32 18 10 119-44-4-16-130 19Z"/>
+          <path fill="#fff" d="m37 90 95-51q31-13 72-1l71 49q-50-8-115 47Q122 96 37 90Z"/>
+          <path fill="#e1ecff" d="M160 134q24-40 108-56l-75-45q-40 1-57 32Z"/>
+          <path fill="#fff" d="M160 134q16-49 101-64l-66-46q-55-1-71 28Z"/>
+          <path fill="#fff" d="M160 134Q129 84 54 80l39-56q28 1 43 23Z"/>
+          <path fill="#ffd46a" d="m91 89-25 34 15-1 5 12 23-38Z"/>
+          <path fill="none" stroke="#91b1ec" d="M96 42q21 3 30 14m-36-5q25 4 39 16M84 60q32 5 48 19m30-30q14-9 33-11m-29 20q15-9 40-12m-36 22q19-11 45-14m-41 24 15-7"/>
+          <path fill="#ffcd55" d="m201 86 5-17 63-53 10 11-63 54Z"/>
+          <path fill="#fff" d="m201 86 5-17 10 12Z"/>
+          <path fill="#3472ef" d="m260 24 10-9q6-5 11 1t-2 11l-9 8Z"/>
+          <path d="m211 74 52-45M41 54l-9-5m20-6-4-12m17 9 2-8m218 29v14m-7-7h14"/>
+        </g>
+      </svg>
+    </div>
+    <div class="cn-home" data-simply-field="home" data-simply-transform="attributes" data-simply-attributes="hidden">
+      <div class="cn-column">
+        <section>
+          <div class="cn-row">
+            <h2>Favourites</h2>
+            <a class="cn-jump" href="#cn-reviews">My review list ↓</a>
+          </div>
+          <div class="cn-box">
+            <div tabindex="-1" data-simply-list="stars"><template>
+              <button class="cn-entry cn-favourite" data-simply-command="cnRead" data-simply-value=":value.id">
+                <svg class="cn-icon cn-gold" aria-hidden="true"><use href="#cn-star"/></svg>
+                <span data-simply-field="name" data-simply-transform="escape_html"></span>
+                <small data-simply-field="profile" data-simply-transform="escape_html"></small>
+              </button>
+            </template></div>
+            <p class="cn-empty" data-simply-field="noStars" data-simply-transform="escape_html"></p>
+          </div>
+        </section>
+        <section>
+          <div class="cn-row">
+            <h2>New articles</h2>
+            <button class="cn-link" data-simply-command="cnAll" data-simply-field="browse" data-simply-transform="escape_html"></button>
+          </div>
+          <div class="cn-box" tabindex="-1" data-simply-list="recent"><template>
+            <button class="cn-entry cn-card" data-simply-command="cnRead" data-simply-value=":value.id">
+              <span class="cn-meta" data-simply-field="meta" data-simply-transform="escape_html"></span>
+              <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+              <span class="cn-preview" data-simply-field="preview" data-simply-transform="escape_html"></span>
+            </button>
+          </template></div>
+        </section>
+      </div>
+      <section id="cn-reviews" tabindex="-1">
+        <div class="cn-row">
+          <h2>My review list <span class="cn-count" data-simply-field="count" data-simply-transform="escape_html"></span></h2>
+          <svg class="cn-icon" aria-hidden="true"><use href="#cn-list"/></svg>
+        </div>
+        <div class="cn-box">
+          <p class="cn-note" data-simply-field="selection" data-simply-transform="escape_html"></p>
+          <div tabindex="-1" data-simply-list="tasks"><template>
+            <button class="cn-entry cn-task" data-simply-command="cnRead" data-simply-value=":value.id">
+              <span>
+                <span data-simply-field="name" data-simply-transform="escape_html"></span>
+                <small class="cn-reason" data-simply-field="reason" data-simply-transform="escape_html"></small>
+              </span><span class="cn-arrow" aria-hidden="true">›</span>
+            </button>
+          </template></div>
+          <p class="cn-empty" data-simply-field="clear" data-simply-transform="escape_html"></p>
+        </div>
+      </section>
+    </div>
+    <section hidden data-simply-field="results" data-simply-transform="attributes" data-simply-attributes="hidden">
+      <div class="cn-row">
+        <h2 role="status" data-simply-field="found" data-simply-transform="escape_html"></h2>
+        <button class="cn-link" data-simply-command="cnHome">Back to home</button>
+      </div>
+      <p class="cn-hint">More matching words come first, then matches in the title. Quality breaks ties. Open an article to see its checks.</p>
+      <div class="cn-box" tabindex="-1" data-simply-list="matches"><template>
+        <button class="cn-entry cn-result" data-simply-command="cnRead" data-simply-value=":value.id">
+          <span class="cn-card">
+            <span class="cn-meta" data-simply-field="meta" data-simply-transform="escape_html"></span>
+            <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+            <span class="cn-preview" data-simply-field="preview" data-simply-transform="escape_html"></span>
+          </span>
+          <span class="cn-score" data-simply-field="quality" data-simply-transform="escape_html"></span>
+        </button>
+      </template></div>
+    </section>
+    <footer>
+      <span>Local experiment · Fictional articles and readers</span>
+      <button class="cn-link" data-simply-command="cnClock" data-simply-field="clock" data-simply-transform="escape_html"></button>
+    </footer>
+  </main>
+  <dialog id="cn-article" aria-labelledby="cn-title">
+    <div class="cn-row">
+      <button class="cn-quiet" data-simply-command="cnStar" data-simply-field="pressed"
+        data-simply-transform="attributes" data-simply-attributes="aria-pressed">
+        <svg class="cn-icon" aria-hidden="true"><use href="#cn-star"/></svg>Favourite
+      </button>
+      <button data-simply-command="cnEdit">Edit article</button>
+      <button class="cn-quiet cn-end" data-simply-command="cnClose">Close</button>
+    </div>
+    <article>
+      <p class="cn-meta" data-simply-field="info" data-simply-transform="escape_html"></p>
+      <h2 id="cn-title" tabindex="-1" autofocus data-simply-field="heading" data-simply-transform="escape_html"></h2>
+      <p class="cn-lead" data-simply-field="intro" data-simply-transform="escape_html"></p>
+      <p class="cn-prose" data-simply-field="body" data-simply-transform="escape_html"></p>
+      <blockquote data-simply-field="example" data-simply-transform="escape_html"></blockquote>
+    </article>
+    <section class="cn-checks">
+      <div class="cn-row">
+        <h3 data-simply-field="quality" data-simply-transform="escape_html"></h3>
+        <button class="cn-link" data-simply-command="cnSettings">Quality criteria</button>
+      </div>
+      <ul data-simply-list="checks"><template>
+        <li data-simply-field="line" data-simply-transform="escape_html"></li>
+      </template></ul>
+      <p role="status" data-simply-field="review" data-simply-transform="escape_html"></p>
+      <div class="cn-row cn-actions">
+        <button class="cn-primary" data-simply-command="cnReview" data-simply-field="confirm" data-simply-transform="attributes" data-simply-attributes="hidden">Confirm up to date</button>
+        <button data-simply-command="cnLater" data-simply-field="defer" data-simply-transform="attributes" data-simply-attributes="hidden">Remind me in a month</button>
+      </div>
+    </section>
+    <details>
+      <summary>History and reviews</summary>
+      <div data-simply-list="history"><template>
+        <details>
+          <summary data-simply-field="label" data-simply-transform="escape_html"></summary>
+          <p class="cn-prose" data-simply-field="version" data-simply-transform="escape_html"></p>
+        </details>
+      </template></div>
+      <button data-simply-command="cnDownload">Download full notebook (.ttl)</button>
+      <small>Includes previous versions, metadata and reviews.</small>
+    </details>
+    <p class="cn-error" role="alert" data-simply-field="error" data-simply-transform="escape_html"></p>
+  </dialog>
+  <dialog id="cn-edit" aria-labelledby="cn-edit-label">
+    <form data-simply-command="cnSave">
+      <h2 id="cn-edit-label" data-simply-field="editor" data-simply-transform="escape_html"></h2>
+      <p class="cn-hint">Only the article text is required. Add the rest whenever it helps.</p>
+      <label>Title<input autofocus data-simply-edit="draft.title" name="title"></label>
+      <label>Article text<textarea rows="6" required name="body" data-simply-edit="draft.body"></textarea></label>
+      <label>Topic
+        <select name="topic" data-simply-edit="draft.topic">
+          <option value="">No topic</option>
+          <option>Engineering</option><option>Design</option><option>Team</option>
+        </select>
+      </label>
+      <label>Summary<input name="summary" data-simply-edit="draft.summary"></label>
+      <label>Worked example<textarea rows="2" name="example" data-simply-edit="draft.example"></textarea></label>
+      <label class="cn-toggle"><input type="checkbox" name="confirm" data-simply-edit="draft.confirm">I’ve checked this version is up to date</label>
+      <p class="cn-error" role="alert" data-simply-field="error" data-simply-transform="escape_html"></p>
+      <div class="cn-row cn-actions">
+        <button class="cn-primary" type="submit">Save article</button>
+        <button type="button" data-simply-command="cnCancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="cn-settings" aria-labelledby="cn-rule-label">
+    <form data-simply-command="cnApply">
+      <h2 id="cn-rule-label">Quality criteria</h2>
+      <p class="cn-hint">Choose what counts for one topic. General applies to articles without a topic. Changes affect all three readers.</p>
+      <label>Criteria for
+        <select data-simply-edit="profile" data-simply-command="cnProfile">
+          <option>General</option><option>Engineering</option><option>Design</option><option>Team</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Include in the quality score</legend>
+        <label class="cn-toggle"><input type="checkbox" name="title" data-simply-edit="rule.title">Title</label>
+        <label class="cn-toggle"><input type="checkbox" name="topic" data-simply-edit="rule.topic">Topic</label>
+        <label class="cn-toggle"><input type="checkbox" name="summary" data-simply-edit="rule.summary">Summary</label>
+        <label class="cn-toggle"><input type="checkbox" name="example" data-simply-edit="rule.example">Worked example</label>
+      </fieldset>
+      <label>Review every
+        <select name="months" data-simply-edit="rule.months">
+          <option value="1">Month</option><option value="3">3 months</option>
+          <option value="6">6 months</option><option value="12">12 months</option>
+        </select>
+      </label>
+      <p class="cn-hint">Each selected field and a current review count equally. Changing the interval recalculates due dates from the last review.</p>
+      <p class="cn-error" role="alert" data-simply-field="error" data-simply-transform="escape_html"></p>
+      <div class="cn-row cn-actions">
+        <button type="submit" class="cn-primary">Save criteria</button>
+        <button type="button" data-simply-command="cnClose">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="cn-time" aria-labelledby="cn-time-label">
+    <h2 id="cn-time-label" data-simply-field="clock" data-simply-transform="escape_html"></h2>
+    <p class="cn-hint">Move the trial forward for everyone to see which reviews come due. This changes the dates of future edits and reviews in this browser.</p>
+    <p class="cn-error" role="alert" data-simply-field="error" data-simply-transform="escape_html"></p>
+    <div class="cn-row cn-actions">
+      <button data-simply-command="cnAdvance" value="1">Advance one month</button>
+      <button data-simply-command="cnAdvance" value="6">Advance six months</button>
+      <button data-simply-command="cnClose">Cancel</button>
+    </div>
+  </dialog>
+  <div class="cn-toast" role="status" data-simply-field="notice" data-simply-transform="escape_html"></div>
+  <a hidden id="cn-download"></a>
+  <script>/* script */</script>
+</body>
+</html>
