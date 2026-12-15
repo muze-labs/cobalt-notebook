@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>Borrow a practice · Cobalt Notebook</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header class="cn-bar">
+    <strong class="cn-brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="#94baff" d="M1 7h23v24H1z"/>
+        <path fill="#144dcd" d="M6 1h25v25H6z"/>
+        <path stroke="white" stroke-width="2" d="M12 9h13M12 14h13M12 19h8"/>
+      </svg>Cobalt Notebook
+    </strong>
+    <div class="cn-actions">
+      <button data-simply-command="cnExamples">Muze example</button>
+      <button data-simply-command="cnOpen">Open files…</button>
+    </div>
+    <input id="cn-open" hidden type="file" multiple accept=".ttl,text/turtle"
+      data-simply-command="cnRead">
+    <input id="cn-add" hidden type="file" multiple accept=".ttl,text/turtle"
+      data-simply-command="cnRead">
+    <a hidden id="cn-download"></a>
+  </header>
+  <p class="cn-loading" role="status" data-simply-field="loading" data-simply-transform="escape_html"></p>
+  <p class="cn-error" role="alert" data-simply-field="problem" data-simply-transform="escape_html"></p>
+  <main data-simply-field="compareMode" data-simply-transform="attributes"
+    data-simply-attributes="data-comparing">
+    <section class="cn-compare" hidden data-simply-field="comparing"
+      data-simply-transform="attributes" data-simply-attributes="hidden">
+      <div class="cn-comparison-heading">
+        <h1 id="cn-compare-title" tabindex="-1">Compare revisions</h1>
+        <p data-simply-field="relation" data-simply-transform="escape_html"></p>
+        <a class="cn-jump" href="#cn-history">Browse history</a>
+      </div>
+      <div class="cn-comparison-bar">
+        <div class="cn-actions">
+          <strong role="status" data-simply-field="report"
+            data-simply-transform="escape_html"></strong>
+          <button data-simply-command="cnNext" data-simply-field="hasChanges"
+            data-simply-transform="attributes" data-simply-attributes="hidden">Next difference</button>
+        </div>
+        <div class="cn-columns">
+          <button class="cn-read cn-left" data-simply-command="cnReadA">
+            <strong>Read A</strong>
+            <span data-simply-field="leftName" data-simply-transform="escape_html"></span>
+          </button>
+          <button class="cn-read cn-right" data-simply-command="cnReadB">
+            <strong>Read B</strong>
+            <span data-simply-field="rightName" data-simply-transform="escape_html"></span>
+          </button>
+        </div>
+      </div>
+      <div data-simply-list="pairs">
+        <template>
+          <div class="cn-columns cn-pair" tabindex="-1" data-simply-field="row"
+            data-simply-transform="attributes" data-simply-attributes="data-change,data-left,data-right">
+            <div class="cn-passage cn-left">
+              <strong class="cn-side">A</strong>
+              <span data-simply-list="left"><template
+                data-simply-field="changed" data-simply-match="true"><mark
+                data-simply-field="text" data-simply-transform="escape_html"></mark></template><template><span
+                data-simply-field="text" data-simply-transform="escape_html"></span></template></span>
+            </div>
+            <div class="cn-passage cn-right">
+              <strong class="cn-side">B</strong>
+              <span data-simply-list="right"><template
+                data-simply-field="changed" data-simply-match="true"><mark
+                data-simply-field="text" data-simply-transform="escape_html"></mark></template><template><span
+                data-simply-field="text" data-simply-transform="escape_html"></span></template></span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+    <article class="cn-sheet" data-simply-field="single" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <a class="cn-jump" href="#cn-history" data-simply-field="historyPanel"
+        data-simply-transform="attributes" data-simply-attributes="hidden">History &amp; compare</a>
+      <div class="cn-eyebrow" data-simply-field="fileInfo" data-simply-transform="escape_html"></div>
+      <h1 id="cn-title" tabindex="-1" data-simply-field="title" data-simply-transform="escape_html"></h1>
+      <div class="cn-article" data-simply-list="blocks">
+        <template data-simply-field="kind" data-simply-match="heading">
+          <h2 class="cn-subhead" data-simply-field="text"
+            data-simply-transform="escape_html"></h2>
+        </template>
+        <template data-simply-field="kind" data-simply-match="quote">
+          <blockquote class="cn-example" data-simply-field="text"
+            data-simply-transform="escape_html"></blockquote>
+        </template>
+        <template>
+          <p class="cn-prose" data-simply-field="text"
+            data-simply-transform="escape_html"></p>
+        </template>
+      </div>
+      <section class="cn-links" data-simply-field="linked" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <h2>Related reading</h2>
+        <div data-simply-list="links">
+          <template>
+            <button class="cn-link" data-simply-command="cnLink" data-simply-value=":value.id">
+              <strong data-simply-field="title" data-simply-transform="escape_html"></strong>
+              <span class="cn-detail" data-simply-field="detail" data-simply-transform="escape_html"></span>
+              <span class="cn-arrow" aria-hidden="true">→</span>
+            </button>
+          </template>
+        </div>
+      </section>
+      <div class="cn-actions cn-tools">
+        <button class="cn-primary" data-simply-command="cnEdit" data-simply-field="canEdit"
+          data-simply-transform="attributes" data-simply-attributes="hidden">Edit project</button>
+        <button class="cn-borrow" data-simply-command="cnBorrow">Start a project from here</button>
+      </div>
+      <section class="cn-origin" data-simply-field="originPanel" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <h2>Origin</h2>
+        <button class="cn-link" data-simply-command="cnOrigin">
+          <strong>Original revision</strong>
+          <span class="cn-detail" data-simply-field="originDetail" data-simply-transform="escape_html"></span>
+          <span class="cn-arrow" aria-hidden="true">→</span>
+        </button>
+        <details>
+          <summary>Source identifiers</summary>
+          Notebook <code data-simply-field="originId" data-simply-transform="escape_html"></code>
+          Revision <code data-simply-field="originStep" data-simply-transform="escape_html"></code>
+        </details>
+      </section>
+      <footer>
+        <details id="cn-identities">
+          <summary data-simply-field="stepInfo" data-simply-transform="escape_html"></summary>
+          Notebook <code data-simply-field="fileId" data-simply-transform="escape_html"></code>
+          Viewing <code data-simply-field="stepId" data-simply-transform="escape_html"></code>
+        </details>
+        <button data-simply-command="cnDownload" data-simply-field="downloadLabel"
+          data-simply-transform="escape_html"></button>
+      </footer>
+    </article>
+    <aside>
+      <p class="cn-error" role="alert" data-simply-field="warningCopies"
+        data-simply-transform="escape_html"></p>
+      <section class="cn-history" id="cn-history" tabindex="-1"
+        aria-label="History" data-simply-field="historyPanel"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <div class="cn-history-bar">
+          <h2>History</h2>
+          <button data-simply-command="cnFull" data-simply-field="expand"
+            data-simply-transform="attributes" data-simply-attributes="hidden,aria-pressed">Full history</button>
+        </div>
+        <button class="cn-compare-tips" data-simply-command="cnCompareTips"
+          data-simply-field="compareTips" data-simply-transform="attributes"
+          data-simply-attributes="hidden">Compare copies</button>
+        <ol class="cn-tracks" data-simply-list="history">
+          <template>
+            <li class="cn-stop" data-simply-field="style" data-simply-transform="attributes"
+              data-simply-attributes="aria-current,data-reference,data-tip,data-end,style">
+              <span class="cn-line" aria-hidden="true"></span>
+              <div class="cn-stop-body">
+                <button class="cn-step" data-simply-command="cnStep" data-simply-value=":value.id">
+                  <span class="cn-badge" data-simply-field="badge" data-simply-transform="escape_html"></span>
+                  <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+                  <span class="cn-excerpt" data-simply-field="summary" data-simply-transform="escape_html"></span>
+                  <span class="cn-fork" data-simply-field="description" data-simply-transform="escape_html"></span>
+                </button>
+                <button class="cn-compare-step" data-simply-command="cnCompare"
+                  data-simply-value=":value.id" data-simply-field="compareButton"
+                  data-simply-transform="attributes" data-simply-attributes="aria-label,hidden">Compare</button>
+              </div>
+            </li>
+          </template>
+        </ol>
+      </section>
+      <h2>Open notebooks</h2>
+      <nav aria-label="Open notebooks" data-simply-list="library">
+        <template>
+          <button class="cn-file" data-simply-command="cnNotebook" data-simply-value=":value.id"
+            data-simply-field="state" data-simply-transform="attributes" data-simply-attributes="aria-current">
+            <strong data-simply-field="summary" data-simply-transform="escape_html"></strong>
+            <span class="cn-excerpt" data-simply-field="name" data-simply-transform="escape_html"></span>
+          </button>
+        </template>
+      </nav>
+      <details class="cn-files" data-simply-field="hasCopies" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <summary>Individual files</summary>
+        <div data-simply-list="locations">
+          <template>
+            <button class="cn-file" data-simply-command="cnFile" data-simply-value=":value.id">
+              <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+              <span class="cn-excerpt" data-simply-field="summary" data-simply-transform="escape_html"></span>
+            </button>
+          </template>
+        </div>
+      </details>
+      <button data-simply-command="cnAdd">Add files…</button>
+      <p class="cn-hint">Links only search this list. Use <b>Open files</b> to replace it or
+        <b>Add files</b> to keep these notebooks. Everything stays on your device.</p>
+    </aside>
+  </main>
+  <dialog id="cn-copies" aria-labelledby="cn-question">
+    <h2 id="cn-question" data-simply-field="question" data-simply-transform="escape_html"></h2>
+    <p data-simply-field="explanation" data-simply-transform="escape_html"></p>
+    <div data-simply-list="candidates">
+      <template>
+        <button class="cn-option" data-simply-command="cnChoose" data-simply-value=":value.id">
+          <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+          · <span data-simply-field="author" data-simply-transform="escape_html"></span>
+          <span class="cn-quote" data-simply-field="summary" data-simply-transform="escape_html"></span>
+          <span class="cn-detail" data-simply-field="context" data-simply-transform="escape_html"></span>
+        </button>
+      </template>
+    </div>
+    <details>
+      <summary>Link details</summary>
+      Notebook <code data-simply-field="target" data-simply-transform="escape_html"></code>
+      Revision <code data-simply-field="pin" data-simply-transform="escape_html"></code>
+      Location hint <code data-simply-field="location" data-simply-transform="escape_html"></code>
+    </details>
+    <button data-simply-command="cnClose">Close</button>
+  </dialog>
+  <dialog class="cn-editor" id="cn-editor" aria-labelledby="cn-edit-title">
+    <h2 id="cn-edit-title" data-simply-field="editTitle" data-simply-transform="escape_html"></h2>
+    <p data-simply-field="editInfo" data-simply-transform="escape_html"></p>
+    <p role="status" data-simply-field="recovery" data-simply-transform="escape_html"></p>
+    <label for="cn-text">Project text · Markdown · writing as Ben</label>
+    <textarea id="cn-text" rows="12" autofocus data-simply-field="wording" data-simply-transform="escape_html"
+      data-simply-command="cnDraft" data-simply-immediate="true"></textarea>
+    <p class="cn-hint">Use sample text. The draft stays in this tab until you save or cancel.
+      Your Turtle download includes all project revisions.</p>
+    <p class="cn-error" role="alert" data-simply-field="warning" data-simply-transform="escape_html"></p>
+    <p class="cn-error" role="alert" data-simply-field="saveError" data-simply-transform="escape_html"></p>
+    <div class="cn-actions">
+      <button class="cn-primary" data-simply-command="cnSave">Save &amp; download</button>
+      <button data-simply-command="cnCancel">Cancel</button>
+    </div>
+  </dialog>
+  <script>/* script */</script>
+</body>
+</html>

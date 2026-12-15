@@ -1,5 +1,60 @@
 # Cobalt Notebook
 
+## Borrow a practice in the browser
+
+Run `npm run dev:navigation` with Node 24 and the dependencies installed
+(`npm ci` in a fresh checkout). Open [Muze](http://127.0.0.1:4187/borrow.html).
+For offline use, open `dist/borrow.html` directly after `npm run build`.
+The page includes [four example files](experiments/borrow) and the reader.
+
+[Compare the team copies](http://127.0.0.1:4187/borrow.html#view=compare)
+to start at the fork. The teams changed four passages. Follow **Next
+difference** to see where. On a phone, changed passages appear in
+pairs and shared text appears once.
+
+1. Choose **Muze example** and read **How we review a change**.
+   Under **Related reading**, follow **The missing Wednesday**.
+   A teacher changed the day of a museum visit. What did her
+   colleague see?
+2. Follow **When is a file really saved?**. Both files contain the
+   exact review, so it opens once. Find **History** beside the
+   document or use **History & compare** on a phone. Choose
+   **Compare** beside the editor team's version to see its edits.
+3. **Read A** or **Read B** opens that revision. Choose another step's
+   **Compare** button to compare it with the one you are reading.
+   **Compare copies** returns to the files' selections. **Full history**
+   reveals earlier alternatives. **Individual files** lets you open
+   a particular copy directly.
+4. Choose **Start a project from here** on the revision you want to
+   borrow. Change the title and substitute an example from your own
+   work. **Save & download** writes a new Turtle notebook.
+5. Rename the download and use **Open files** to open it alone.
+   Inspect **History** and **Origin**. Use **Edit project** to keep
+   working. **Muze example** brings the examples back into the list.
+   Return to your project and follow **Original revision** again.
+
+The examples illustrate one way to apply Muze's engineering principles.
+The lesson planner, people and review are fictional. The editor shows
+the Markdown. The reader recognises a leading `#` title, `##` subheadings,
+paragraphs and single-line `>` quotations. Other markup stays plain
+text. Related reading comes from the revision's RDF links.
+
+**Open files** replaces the list. **Add files** keeps the files already
+open. You can also try the three files from the command below. Links
+only search the open files. The browser never follows a location hint
+over the network. The examples and each command run use separate IDs.
+
+Use sample text. Ada and Ben are invented authors. An open draft can
+recover in this tab after reload when session storage works. Keep the
+Turtle download for later. The download contains the project's retained
+history, starting with the borrowed state. **Download full file** always
+includes the entire open file, even when previewing an earlier step.
+The combined history is only a view. No file inherits revisions from
+a different copy. With more than two selections, the first two distinct
+ones open together. Pick others in History. If two files disagree about
+a revision's data, inspect them separately. Matching filenames or text
+never establish shared history.
+
 ## Try the Muze Knowledge Centre experiment
 
 Can a team take a practice from an earlier review and keep working

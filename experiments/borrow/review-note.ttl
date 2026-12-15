@@ -1,0 +1,37 @@
+@base <urn:muze:cobalt:file> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<urn:uuid:a1c3097a-31fd-42f1-995b-76e5fdd48b91> a cn:Notebook ;
+	dcterms:creator <https://ben.example/profile#me> ;
+	cn:revision <urn:uuid:a2ca8c6e-9235-4ff0-bc4f-e89464e53b96> ;
+	cn:current <urn:uuid:a2ca8c6e-9235-4ff0-bc4f-e89464e53b96> .
+
+<urn:uuid:a2ca8c6e-9235-4ff0-bc4f-e89464e53b96> dcterms:creator <https://ben.example/profile#me> ;
+	cn:markdown """# The missing Wednesday
+
+A field note from a fictional review of a lesson planner. Ada made the change and I tried to use it.
+
+## What we tried
+
+Ada saved a timetable with a museum visit on Tuesday. She moved the visit to Wednesday, pressed Save again and handed me the second download. Her laptop still showed Wednesday.
+
+I opened the file on mine. The timetable appeared straight away.
+
+> I’d have passed our old check. I could open the file. I’d also have taken thirty children to the museum a day early.
+
+## The smallest repeat we could find
+
+We tried again with a timetable containing just the visit. When Ada pressed the save shortcut with the cursor in the date field, I saw Tuesday. When she moved to the next field first, I saw Wednesday.
+
+We kept both files. We still needed to find out where the editor picked up the old date.
+
+## What we changed in the review
+
+We now ask the reader to say the date aloud before the writer tells them what to expect. That one question caught a mistake our green “file opened” check missed.
+
+The guidance below is the wording we used for the handover.""" ;
+	cn:link <urn:uuid:396ef793-922a-4f06-8a8c-a0afc1869fbd> .
+
+<urn:uuid:396ef793-922a-4f06-8a8c-a0afc1869fbd> cn:target <urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> ;
+	cn:at <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> .

@@ -1,0 +1,48 @@
+@base <urn:muze:cobalt:file> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<urn:uuid:da034c79-0ba1-473d-8cc9-65ae4380a84d> a cn:Notebook ;
+	dcterms:creator <https://ada.example/profile#me> ;
+	cn:revision <urn:uuid:59a5fdf5-d865-4b4b-8b62-07ebdfa93a2b>,
+		<urn:uuid:8af0610c-504c-49d5-84b1-4ef458e0f3e3> ;
+	cn:current <urn:uuid:8af0610c-504c-49d5-84b1-4ef458e0f3e3> .
+
+<urn:uuid:59a5fdf5-d865-4b4b-8b62-07ebdfa93a2b> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "# Muze\n\nHow do we know a save worked? Two teams have adapted the same advice. Explore their copies or start from the wording we reviewed together." ;
+	cn:link <urn:uuid:498ba5ae-f447-4fcc-9172-a6ad587f25c6>, <urn:uuid:ed28eaa3-3eee-4bba-ba04-94cbda4155a3> .
+
+<urn:uuid:498ba5ae-f447-4fcc-9172-a6ad587f25c6> cn:target <urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> ;
+	cn:location <https://example.org/team/guidance.ttl> .
+
+<urn:uuid:ed28eaa3-3eee-4bba-ba04-94cbda4155a3> cn:target <urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> ;
+	cn:at <urn:uuid:a89b291b-5a04-490d-84eb-9ddf71a3d0f1> ;
+	cn:location <https://example.org/team/guidance.ttl> .
+
+<urn:uuid:8af0610c-504c-49d5-84b1-4ef458e0f3e3> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown """# How we review a change
+
+Imagine a teacher who moves a museum visit from Tuesday to Wednesday. She saves the timetable, sends it to a colleague and closes her laptop. Her colleague opens the file. Which day will the class go to the museum?
+
+## Start with a question someone can answer
+
+Before we build a change, we agree on one small thing a colleague should be able to do with it. For the lesson planner, we could ask them to check that saving works. We’ll learn more if we ask this instead.
+
+> Here’s the timetable. Which day should I book the bus?
+
+The answer tests the whole journey from the teacher’s last edit to the file her colleague receives. It also gives us a quick demonstration we can try together.
+
+## Keep the surprise
+
+When a review teaches us something, we leave the next team a short account of what happened. Include the smallest example they can repeat and the question that helped us notice the problem.
+
+The missing Wednesday is one such example. The editor team took the exercise offline. The accessibility team tried it with the keyboard. Both started from the same review.""" ;
+	cn:parent <urn:uuid:59a5fdf5-d865-4b4b-8b62-07ebdfa93a2b> ;
+	cn:link <urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a>, <urn:uuid:396ef793-922a-4f06-8a8c-a0afc1869fbd>, <urn:uuid:cb42afb4-1d2f-47c9-92ab-730144a39347> .
+
+<urn:uuid:6bfd717b-a245-4d88-b2fd-716c1bd2621a> cn:target <urn:uuid:a1c3097a-31fd-42f1-995b-76e5fdd48b91> .
+
+<urn:uuid:396ef793-922a-4f06-8a8c-a0afc1869fbd> cn:target <urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> ;
+	cn:at <urn:uuid:6ae1510e-2214-4804-a202-39822c0b607d> .
+
+<urn:uuid:cb42afb4-1d2f-47c9-92ab-730144a39347> cn:target <urn:uuid:93c4ceb3-3106-42a3-9c6e-fe12929e5b6a> .
