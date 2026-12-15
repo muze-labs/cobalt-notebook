@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*15 December 2026 · Turtle experiment accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
+*15 December 2026 · Browser borrowing trial accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -72,6 +72,16 @@ reviewed guidance. Each copy records its own selected revision. There
 is no global current version. The trial supplies the copy by hand.
 How could a reader find other copies
 and decide which to follow?
+
+**[Borrowing a practice accepted](../.spiral/evidence/ACC-20261215-8K23W-122.md) · 15 December 2026.**
+In the [browser trial](../README.md#borrow-a-practice-in-the-browser),
+two teams changed the same practice. A reader can see where the copies
+diverged, compare any two retained steps and borrow either one. A live
+link lets them choose a copy. A citation leads back to the exact words
+reviewed. The [project reopened offline](../.spiral/evidence/EVD-20261215-8K23W-119.md#final-check-against-the-borrowing-goal)
+with its own history and attribution. Without the source, the origin
+shows two UUIDs. What would help a reader recognise it months later?
+Revisit how much detail to show once we see longer histories in use.
 
 Try opening yesterday's centre after one of its sources changes. Can a
 reader distinguish what the centre linked to, what they saw then and
