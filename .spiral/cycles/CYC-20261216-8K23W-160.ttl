@@ -1,0 +1,34 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:CYC-20261216-8K23W-160 a sd:Cycle ;
+    dcterms:identifier "CYC-20261216-8K23W-160" ;
+    sd:repositoryPath ".spiral/cycles/CYC-20261216-8K23W-160.md" ;
+    dcterms:references project:SRC-20261216-8K23W-188,
+        project:SRC-20261216-8K23W-187, project:SRC-20261216-8K23W-186,
+        project:SRC-20261216-8K23W-183,
+        project:SRC-20261216-8K23W-182,
+        project:SRC-20261216-8K23W-181,
+        project:SRC-20261216-8K23W-180,
+        project:SRC-20261216-8K23W-179,
+        project:SRC-20261216-8K23W-177,
+        project:SRC-20261216-8K23W-176,
+        project:SRC-20261216-8K23W-175,
+        project:SRC-20261216-8K23W-174,
+        project:SRC-20261216-8K23W-173,
+        project:SRC-20261216-8K23W-171,
+        project:SRC-20261216-8K23W-170,
+        project:SRC-20261216-8K23W-169,
+        project:SRC-20261216-8K23W-168,
+        project:SRC-20261216-8K23W-167,
+        project:SRC-20261216-8K23W-166,
+        project:SRC-20261216-8K23W-165, project:SRC-20261216-8K23W-161,
+        project:SRC-20261216-8K23W-157, project:SRC-20261216-8K23W-158,
+        project:ACC-20261216-8K23W-159 ;
+    sd:constrainedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:CTX-20261212-8K23W-2 ;
+        sd:gitCommit "8ed2cebc5e2f11eb2c6e1a41f50b307941662ae7"
+    ] ;
+    sd:status sd:Active .

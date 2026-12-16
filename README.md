@@ -2,9 +2,14 @@
 
 ## Try a Cobalt notebook in Solid Workbench
 
-[Cycle 131](.spiral/cycles/CYC-20261215-8K23W-131.md) is a research
-build. Use a test account, synthetic text, one tab and a fresh Pod file.
-Keep other experiments and existing Workbench files separate.
+[Cycle 160](.spiral/cycles/CYC-20261216-8K23W-160.md) is a research build.
+Use a test account and synthetic text. Keep each local copy open in
+one tab. Borrow opens a separate copy in another tab. The trial uses the same
+default collection preference as Workbench Notebook. With a connected
+account, storage and a preferences file, it can create a collection and
+write that preference on first launch. Connected notebooks sync
+automatically, including newly created collection notebooks. Keep other
+Workbench data separate.
 
 With Node 24, run `npm ci` here, then run the following command with
 the path to a local Solid Workbench Git checkout.
@@ -18,38 +23,173 @@ installs published dependencies, and builds the suite with the trial
 editor in Notebook. Follow the printed serve command there. Open
 [Notebook](http://127.0.0.1:4174/notebook/) and choose a WebID in the
 account menu. Keep the same origin when returning to local drafts.
+If you see an older version after changing builds, use Shift-reload
+while online. Clearing site data would also remove your local history.
 
-1. Give the notebook a title and write two paragraphs. Enter splits a
+### Find a notebook
+
+A collection lists notebooks by reference. A category groups notebooks
+within that collection. A notebook can be in several categories.
+Choose **Categories → New category**, enter a name in the dialog and
+press **Add category**. Select the category and choose **New notebook**
+to start writing there. Without a collection, create or open one in
+**Options** first.
+
+To change an existing notebook's categories, press the tag beside its
+title or choose **More → Categories** while editing. Check or uncheck
+each category independently. You can also create a category here.
+Membership belongs to this collection and is available offline after
+the collection has been opened.
+
+**Options** also lets you search by title and switch collections.
+Only **Make default** changes an existing default. A new notebook
+reserves a destination. **Notebooks** returns to the list.
+
+**Open** reads a file separately. **Options → Add existing file** adds a
+reference. Select a title in Options to change its categories or remove
+the link while keeping the file. Use **Sync / retry** to send collection
+changes. A collection can have different readers from its members.
+It contains addresses, titles and categories. Adding a link grants no access.
+
+**Local copies** shows copies kept by this browser for your account,
+including drafts outside the collection. With several copies at one address, choose which to edit.
+If a default is unavailable, the trial keeps its reference. You can start
+a local draft and use the picker to save it later.
+
+### When does my work sync?
+
+Editing saves a working copy in this browser. With a signed-in Pod
+connection and a destination, Notebook syncs after three seconds of
+inactivity or thirty seconds of continued editing. Returning to the list
+also attempts a pending save. Public access alone does not start
+automatic writes.
+
+**Save to Pod** opens Files for an unassigned draft. With an existing
+or reserved address, choose **Save here** to write there immediately.
+**Choose name and folder** opens Files with a suggested filename.
+Saving elsewhere opens a separate working copy. The original stays at
+its address and keeps its collection link. To list the new copy too,
+choose **Notebooks → Options → Add current notebook**.
+
+The Pod file contains the current draft and kept revisions, including
+retained branches. The working edit timeline stays with each browser
+copy. Readers of the Pod file can see a draft as soon as it syncs.
+Removing text later cannot revoke access to an earlier upload.
+
+When the Pod copy changes, Notebook compares both drafts with their
+last synced version. It can combine independent edits to blocks and
+words, including simple emphasis. **Merged Pod changes** in History is
+one undoable step. Notebook tries the combined save once. Overlapping
+edits, changed kept history, unsupported data or another conflict pause
+automatic writes. The local draft stays available. A toast reports the
+pause. Open the Pod file separately or use **More → Save as**. Return
+to an offline draft with a connection to resume syncing. If Notebook
+saved the file but the collection update failed, use **Sync / retry**
+in collection options.
+
+### Keep a revision
+
+In History, choose **Keep**, optionally add a description, and choose
+**Keep revision**. The panel stays open. Look for the bookmark and
+description on the step. Cancel or press Escape to return without
+keeping a revision.
+
+**Only show revisions** hides intermediate edits. It keeps the opening
+state, forks, all kept revisions, the current step and every branch tip.
+Undo and Redo still move one edit at a time. Uncheck it to see every
+step again. A saved revision from another device may have no local
+editing step. Select it to compare, or choose **Continue** or **Borrow**.
+
+After reopening a kept revision, changes follow that branch. Keep
+and automatic sync inherit its citations. If you reopen an intermediate
+edit, the nearest kept revision on its path supplies the parent.
+Older trial files may already contain an [incorrect parent or citation](.spiral/evidence/EVD-20261216-8K23W-164.md#does-reopening-a-branch-preserve-its-history-in-the-file).
+Check those links before sharing. Existing revisions stay unchanged.
+
+Descriptions sync with their revisions. Anyone with access to the
+notebook can read them. Keeping the same text with a new description
+creates another revision and leaves the previous description intact.
+
+### Compact local history
+
+Every fork automatically becomes a local revision. To keep it on
+the Pod too, select that step and choose **Keep**.
+
+**History → Compact** shows how many older steps would be permanently
+removed from this browser. Check the counts before confirming. You
+keep the opening state, the current draft, every fork, all kept
+revisions and every branch tip. Each branch keeps all edits back to
+its latest fork or kept revision. Without either, the whole path
+survives. If you have reopened an earlier step, its recent edits
+survive too.
+
+Undo and Redo move between the remaining steps. Compare stays pinned
+if its step survives. The dialog warns if the compared step would be
+removed. Compact leaves the Pod file unchanged.
+
+To discard an unkept ending, use the trash icon beside **Compare** on
+an alternative tip. On desktop, hover or Tab to the row. Switch away
+from the active branch first. **Remove branch** counts the steps back
+to the nearest fork or kept revision. Confirm to permanently remove
+only those steps from this browser. The shared point stays a revision.
+If Compare shows a step that would disappear, the dialog warns you
+and confirming closes Compare. The Pod file stays unchanged.
+
+### Try the mixed editor
+
+1. Edit the title in the app header. Press Enter to move into the canvas.
+   Write two paragraphs. Enter splits a
    paragraph. Shift+Enter inserts a line break. Select words for formatting,
    or use Ctrl+Space for tools and Ctrl+K for a link.
-2. Place the caret in the first paragraph. Choose **+ Markdown**, type
+2. Place the caret in the first paragraph. Choose **+ → Markdown**, type
    `## Budget` and add a line with `**€5** per person`. Try **Preview**,
    **Edit** and **Both**. Both shows the live result beside the source.
-   Use **+ Text** to insert prose after the active block.
-3. Edit the Markdown, then the last paragraph. Focus the Markdown and
-   try **Undo in block**. The later prose edit should survive. Undo and
-   Redo also work across blocks. These editing steps last for this session
-   with the draft. Use **Keep revision** for a point you want to revisit.
-4. Keep two revisions. Use **Continue** on the first, change the text or
-   formatting and keep the alternative. Use **Compare** on the second.
-   Underlining marks additions and a strike marks removals. Formatting
-   changes include the annotation and the affected character range.
-5. **Save to Pod** keeps outstanding changes, then sends the entire
-   retained history to a file you choose in Files. Open that file from
-   a fresh browser profile with the same account. Are both paths there?
-6. **Borrow** starts an independent notebook at that revision. Try
-   **On this device** to link to a working copy or cite its exact current
-   revision. The reference buttons compare against a chosen local copy.
+   Use **+ → Text** to insert prose after the active block.
+3. Edit Markdown, then the last paragraph. Focus the Markdown and
+   choose **History → Undo** twice. The paragraph change goes first.
+   Reload, open History and try **Redo**. Undo again and write a
+   different ending. Blue follows the active branch back to Opening
+   state. When you switch, the branch you leave takes the colour
+   of the one you selected. Unrelated tracks keep their colours.
+   Click or tap a step, or focus it and press Enter, to reopen it.
+   History stays open. The Current marker moves and the rows stay
+   in place. The selected draft stays local, including further Undo
+   and Redo, until you edit, keep a revision or explicitly save.
+   Press Escape or choose **Close history** to dismiss the panel.
+4. To inspect an edit without switching, hover over its row or focus
+   it with Tab, then choose **Compare**. The icon stays visible on
+   touchscreens. On a phone, switch between **Editing** and
+   **Read-only**. A wide window shows both versions. Green marks
+   changes in your draft and amber marks them in the reference.
+   Try **Next change**. Edit the draft, undo or reopen another step.
+   The reference stays fixed until you close it or compare another
+   version. **Keep** marks a revision for the Pod file. You
+   can compare kept revisions too, including ones from another device.
+   Use **Continue** on a kept revision to start from that version.
+5. Choose **Save to Pod → Save here**. For a standalone draft choose
+   a filename and folder in Files. Open the notebook in a fresh browser
+   profile with the same account. Are both kept paths there?
+6. **Borrow** opens an independent local notebook in another tab.
+   Its history starts at the selected revision. **Origin** points to
+   the source notebook and exact revision. The original stays open.
+   Borrowing again preserves the full known chain of notebook IDs,
+   revision IDs and recorded revision authors. Anyone who receives
+   the file can read these details. Earlier edits stay in their own
+   notebooks. [Exploring and pruning the chain](design/research-roadmap.md#explore-and-prune-the-provenance-chain)
+   are planned. If a browser blocks the tab, no copy is created.
+   Try **More → Local copies** to link to a working copy or cite its
+   exact current revision. The reference buttons compare against a chosen local copy.
    Open the source in Files first if the reference is unavailable.
-7. After the shell has installed online, disconnect, change a sentence
-   and wait for **Draft on this device**. Reload the same page. Reconnect
-   and save explicitly. If a colleague changed the file, try **Open** to
-   inspect a separate copy or **Save as** to preserve your version elsewhere.
+7. After the shell has installed online, disconnect and change a
+   sentence. Reload the same page. Reconnect and verify the change
+   from a fresh browser. If a colleague edited another paragraph,
+   look for **Merged Pod changes** at the top of History. Try **Undo**
+   and **Redo** on the bar at the bottom of the panel.
 
 Title and prose share the rich editor. In a fresh profile, a prose draft
 and the offline installer skip the Markdown script. Insert Markdown or
 open a draft that uses it to download it once. Comparing an old revision
-as text can leave its editor unloaded. After an update, open mixed drafts
+shows its Markdown source without loading the editor. After an update, open mixed drafts
 online once before going offline. If the editor is missing, the source
 stays readable. Reconnect and reload to edit it. Unknown block types
 keep their data while you edit around them. Borrowing a revision with
@@ -63,8 +203,8 @@ from this trial open with one source block. The preview keeps HTML as
 text, displays link labels and image descriptions without loading them,
 and shows tables as text rows. Selecting across paragraphs stops at a
 Markdown block. Only the Workbench trial reads the new mixed format.
-Collection management and sharing remain separate.
-[Results and limitations](.spiral/evidence/EVD-20261215-8K23W-146.md).
+Sharing and physical file operations remain separate.
+[Results and limitations](.spiral/evidence/EVD-20261216-8K23W-164.md).
 
 To check the integration, set `TRIAL` to the printed directory. Run from
 the Cobalt checkout with Chrome installed. The browser test uses synthetic
@@ -75,6 +215,10 @@ Solid server instead. That option creates a new Turtle resource per run.
 ```sh
 (cd "$TRIAL" && node --import ./scripts/oldm-loader.mjs --test test/cobalt.test.mjs)
 node test/workbench-browser.mjs "$TRIAL"
+COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
+AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
+SUSTAINED=1 AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
+COLLECTIONS=1 MEASURE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 MEASURE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 ```
 
@@ -87,9 +231,10 @@ this tree into a disposable host.
 
 | Directory | Responsibility |
 | --- | --- |
+| [src/library.mjs](src/library.mjs) | Collection browsing, draft choice and navigation |
 | [src/notebook](src/notebook) | Document, device recovery, Pod access, editor and writing surface |
 | [src/blocks](src/blocks) | Type registry, RDF codecs, rich editor, Markdown editor, preview and styles |
-| [src/history](src/history) | Editing session, typing groups, undo and redo |
+| [src/history](src/history) | Local timeline, branch map, compaction, word comparison and recovery |
 | [src/navigation](src/navigation) | Keyboard movement into and out of text and read-only views |
 | [experiments](experiments) | Standalone calculation, field note, borrowing and knowledge centre studies |
 | [test/workbench](test/workbench) | Checks run in the assembled host |

@@ -1,21 +1,65 @@
 @layer theme {
   .solid-cobalt {
-    --solid-cobalt-paper: var(--ds-color-background, Canvas);
-    --solid-cobalt-blue: var(--ds-color-primary, #165498);
-    --solid-cobalt-rule: color-mix(in srgb, currentColor 25%, transparent);
+    --solid-cobalt-inset: var(--solid-inset, 1rem);
+    --solid-cobalt-muted: var(--solid-muted, GrayText);
+    --solid-cobalt-blue: var(--solid-accent-text, LinkText);
+    --solid-cobalt-rule: var(--solid-divider, GrayText);
   }
 }
 @layer component {
   .solid-cobalt {
     container-type: inline-size;
-    max-inline-size: 64rem;
-    margin-inline: auto;
-    padding: .8rem;
     overflow-wrap: anywhere;
+    padding-inline: var(--solid-cobalt-inset);
   }
-  .solid-cobalt-tools > .solid-button {
-    padding-inline: .5rem;
-    min-block-size: 2.75rem;
+  .solid-cobalt .muze-solid-collection-browser-item {
+    display: flex;
+    align-items: center;
+  }
+  .solid-cobalt .muze-solid-collection-browser-link {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .solid-cobalt .muze-solid-collection-browser-overlay {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .solid-cobalt .solid-cobalt-tag {
+    display: grid;
+    place-items: center;
+    inline-size: var(--solid-target);
+    block-size: var(--solid-target);
+    padding: 0;
+  }
+  .solid-cobalt .solid-choice {
+    min-block-size: var(--solid-target);
+  }
+  .solid-cobalt-new-category,
+  .solid-cobalt-destination,
+  .solid-cobalt-chooser {
+    inline-size: min(32rem, calc(100vw - 2rem));
+  }
+  .solid-cobalt-copy {
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+    inline-size: 100%;
+  }
+  .solid-cobalt-overview {
+    margin-inline: calc(-1 * var(--solid-cobalt-inset));
+  }
+  .solid-cobalt-workspace {
+    flex: 1;
+    margin-inline: calc(-1 * var(--solid-cobalt-inset));
+    --solid-side-size: 21rem;
+  }
+  .solid-cobalt-categories {
+    padding-inline: .75rem;
+  }
+  .solid-cobalt-new-category input {
+    inline-size: 100%;
+    box-sizing: border-box;
   }
   .solid-cobalt-tools {
     display: flex;
@@ -23,41 +67,24 @@
     align-items: center;
     gap: .4rem;
   }
-  .solid-cobalt-label {
-    font-weight: 600;
-    display: list-item;
-    padding-block: .6rem;
-    cursor: pointer;
-  }
   .solid-cobalt-meta {
-    font-size: .9rem;
+    color: var(--solid-cobalt-muted);
+    font-size: .875rem;
     line-height: 1.5;
     margin-block: .6rem;
-  }
-  .solid-cobalt-columns {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @container (min-width: 46rem) {
-    .solid-cobalt-columns {
-      grid-template-columns: minmax(0, 1fr) minmax(18rem, 34%);
-    }
   }
   .solid-cobalt :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
-  .solid-cobalt-panel {
-    padding-inline: .7rem;
-    background: var(--solid-cobalt-paper);
-    border: 1px solid var(--solid-cobalt-rule);
-    margin-block-end: .6rem;
-  }
   .solid-cobalt-list {
     list-style: none;
     padding: 0;
     margin: 0;
+  }
+  .solid-cobalt-list > li {
+    margin-inline-start: 0;
+    list-style: none;
   }
   .solid-cobalt-row {
     display: grid;
@@ -69,15 +96,6 @@
     white-space: pre-wrap;
     line-height: 1.6;
   }
-  .solid-cobalt [data-change="removed"] {
-    background: color-mix(in srgb, #f65243 22%, transparent);
-    text-decoration: line-through;
-    margin-inline-end: .25em;
-  }
-  .solid-cobalt [data-change="added"] {
-    background: color-mix(in srgb, #35b583 24%, transparent);
-    text-decoration: underline;
-  }
   .solid-cobalt-sr {
     position: absolute;
     clip-path: inset(50%);
@@ -85,7 +103,204 @@
     block-size: 1px;
     overflow: hidden;
   }
-  .solid-cobalt-error:empty {
+}
+@layer page {
+  .swb-notebook {
+    --swb-main-display: flex;
+    --swb-main-overflow: hidden;
+    --swb-main-padding: 0;
+    --swb-content-flex: 1;
+    --swb-content-min-height: 0;
+    --swb-content-overflow: hidden;
+  }
+  /* Root CSS zoom scales viewport units, including the host's 100dvh.
+     Size the two scroll panes against the available block instead. */
+  html:has(> .swb-notebook),
+  .swb-notebook,
+  .swb-notebook > .swb-root {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+  .swb-notebook .swb-suite-header {
+    z-index: 4;
+    container: solid-cobalt-header / inline-size;
+    padding: .5rem var(--solid-inset);
+    min-block-size: 3.5rem;
+  }
+  /* Open collection runs inside a Files frame with its own app header.
+     Keep the title size local so the frame's sizing contract is intact. */
+  .swb-notebook .solid-confirm-frame,
+  .swb-notebook .muze-solid-ui-capability-dialog .solid-app-header {
+    --solid-title-size: 1.25rem;
+    --solid-app-header-start: .625rem;
+    --solid-app-header-end: .625rem;
+    padding-inline-end: 4.5rem;
+    min-block-size: var(--solid-target);
+  }
+  .swb-notebook .solid-confirm-frame > .solid-app-corner,
+  .swb-notebook .solid-confirm-frame .solid-corner-button,
+  .swb-notebook .muze-solid-ui-capability-dialog .solid-app-corner,
+  .swb-notebook .muze-solid-ui-capability-dialog .solid-corner-button {
+    block-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+  }
+  .swb-notebook .solid-dialog-header {
+    --solid-title-size: 1.25rem;
+  }
+  .swb-notebook .solid-dialog-header > .swb-dialog-title {
+    font-size: var(--solid-title-size);
+    line-height: 1.2;
+    padding-block: .4rem;
+    box-sizing: border-box;
+  }
+  .swb-notebook .solid-dialog-close {
+    block-size: 2.75rem;
+  }
+  /* As in Documents, leave the shared account corner above the reader. */
+  .swb-notebook:has(.solid-cobalt-editing:not([hidden])) .swb-suite-header {
+    min-block-size: 0;
+    padding: 0;
+  }
+  .swb-notebook:has(.solid-cobalt-editing:not([hidden])) .swb-header-title {
     display: none;
+  }
+  .solid-cobalt-head {
+    --solid-title-size: clamp(1.5rem, 5cqi, 2rem);
+    background: transparent;
+    z-index: auto;
+    padding: .5rem 0;
+    min-block-size: 3.5rem;
+    box-sizing: border-box;
+    max-block-size: 25%;
+    overflow: auto;
+    position: static;
+  }
+  .solid-cobalt-sheet {
+    anchor-scope: --solid-cobalt-insert;
+  }
+  .solid-cobalt-empty,
+  .solid-cobalt-blocks > [data-active] > .solid-cobalt-add {
+    anchor-name: --solid-cobalt-insert;
+  }
+  .solid-cobalt-block-menu {
+    position-anchor: --solid-cobalt-insert;
+  }
+  /* The host measures this bar before revealing it. Its placement and
+     visibility belong to the existing selection controller. */
+  .muze-solid-notebook-block-tools.solid-floating-bar {
+    opacity: 1;
+    overflow: auto;
+    gap: 0;
+    padding: 0;
+  }
+  .muze-solid-notebook-block-tools .solid-command {
+    padding-inline: .35rem;
+  }
+  .solid-cobalt-heading {
+    line-height: 1.25;
+    text-transform: none;
+  }
+  .solid-cobalt-head > div {
+    max-inline-size: calc(100% - min(12rem, 30vw) - 9rem);
+  }
+  @container (max-width: 42rem) {
+    .solid-cobalt-head > div {
+      max-inline-size: calc(100% - 6rem);
+    }
+  }
+  .solid-cobalt-step {
+    inline-size: 100%;
+    display: grid;
+    gap: .2rem;
+    padding: .6rem;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-inline-start: .2rem solid transparent;
+  }
+  .solid-cobalt-step[aria-current="step"] {
+    border-inline-start-color: var(--solid-cobalt-blue);
+    background: var(--solid-selected);
+    color: inherit;
+    opacity: 1;
+  }
+  .solid-cobalt-step-state {
+    color: var(--solid-cobalt-blue);
+    font-size: .825rem;
+  }
+  .solid-cobalt-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .swb-notebook .swb-header-title {
+    font-size: 2rem;
+    padding: 0;
+    max-inline-size: calc(100% - min(12rem, 30vw) - 9rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  @container (max-width: 45rem) {
+    .muze-solid-collection-browser-layout {
+      display: flex;
+      scroll-snap-type: x mandatory;
+    }
+  }
+  @container solid-cobalt-header (max-width: 42rem) {
+    .swb-notebook .swb-header-title {
+      max-inline-size: calc(100% - 7rem);
+    }
+    .swb-notebook .swb-account-name[data-simply-command="muzeSolidUiOwnProfile"] {
+      display: none;
+    }
+  }
+  .solid-cobalt-frame:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .swb-notebook-layout > .solid-cobalt-frame {
+    block-size: 100%;
+  }
+  .solid-cobalt-scroll {
+    padding-inline: var(--solid-cobalt-inset);
+    scroll-padding-block: .5rem;
+  }
+  .solid-cobalt-bar > .solid-menu-scope {
+    margin-inline-start: 0;
+  }
+  @container (max-width: 26rem) {
+    .solid-cobalt-bar {
+      padding-inline: 0;
+    }
+    .solid-cobalt-bar .solid-command {
+      padding-inline: .45rem;
+    }
+  }
+  .solid-cobalt-tools > .solid-command {
+    padding-inline: .5rem;
+    font-size: .875rem;
+  }
+  .muze-solid-collection-browser-entries {
+    list-style: none;
+    margin: 0;
+    padding: .25rem;
+  }
+  .muze-solid-collection-browser-entries > li {
+    margin-inline-start: 0;
+    list-style: none;
+  }
+  .muze-solid-collection-browser-heading {
+    font-size: 1.125rem;
+    font-weight: 400;
+    margin-block: .5rem;
+  }
+  .muze-solid-collection-browser-link {
+    font-size: 1rem;
+    text-decoration: none;
   }
 }

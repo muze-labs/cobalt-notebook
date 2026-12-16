@@ -53,6 +53,29 @@ function readLink(node) {
   return link;
 }
 
+// The immediate origin is still a normal, followable link. Earlier
+// origins are evidence recorded by the source, never a request to fetch it.
+function readProvenance(root, opening) {
+  const seen = new Set([root.id]);
+  const provenance = [];
+  let source;
+  let node = field(root, cn + 'origin');
+  while (node !== undefined) {
+    const link = readLink(node);
+    check(link.at && link.target !== root.id, 'Expected an exact external origin.');
+    check(!seen.has(link.target), 'Cycle in notebook origins.');
+    seen.add(link.target);
+    const recorded = field(node, cn + 'revisionAuthor');
+    // Older files credited the borrowed revision on the opening step.
+    const author = recorded === undefined && !source
+      ? opening.author : address(recorded?.id);
+    provenance.push({ target: link.target, at: link.at, author });
+    source ??= link;
+    node = field(node, cn + 'previousOrigin');
+  }
+  return { source, provenance };
+}
+
 function readRevision(node, readBlocks) {
   check(node instanceof NamedNode, 'Expected a named revision.');
   const markdown = field(node, cn + 'markdown');
@@ -65,6 +88,11 @@ function readRevision(node, readBlocks) {
     check(markdown instanceof String && !markdown.language &&
       markdown.type === stringType, 'Expected one Markdown string.');
   }
+  const description = field(node, cn + 'description');
+  if (description !== undefined) {
+    check(description instanceof String && !description.language &&
+      description.type === stringType, 'Expected one revision description.');
+  }
   const sequence = field(node, cn + 'sequence');
   if (sequence !== undefined) {
     check(sequence.type === integerType && Number.isSafeInteger(Number(sequence))
@@ -75,6 +103,7 @@ function readRevision(node, readBlocks) {
     id: identity(node.id),
     author: address(field(node, creator)?.id),
     parent: parent === undefined ? null : identity(parent.id),
+    ...(description !== undefined && { description: String(description) }),
     ...(sequence !== undefined && { sequence: Number(sequence) }),
     ...(structured
       ? { blocks: readBlocks(node.id) }
@@ -89,11 +118,6 @@ function inspect(graph, readBlocks) {
   const root = roots[0];
   const id = identity(root.id);
   const founder = address(field(root, creator)?.id);
-  const origin = field(root, cn + 'origin');
-  const source = origin === undefined ? undefined : readLink(origin);
-  if (source) {
-    check(source.at && source.target !== id, 'Expected an exact external origin.');
-  }
 
   // RDF membership has no order. Keep siblings in creation order even
   // when the storage provider returns statements in a different order.
@@ -108,15 +132,23 @@ function inspect(graph, readBlocks) {
   const current = revisions.get(field(root, cn + 'current')?.id);
   check(current, 'Missing or ambiguous current revision.');
 
-  checkAncestry(revisions);
-  return { id, founder, source, revisions, current };
+  const opening = checkAncestry(revisions);
+  const { source, provenance } = readProvenance(root, opening);
+  const book = { id, founder, source, provenance, revisions, current };
+  const marker = field(root, cn + 'working');
+  if (marker !== undefined) {
+    check(marker instanceof NamedNode && marker.id === current.id &&
+      !steps.some(step => step.parent === current.id), 'Invalid working revision.');
+    book.working = current.id;
+  }
+  return book;
 }
 
 function checkAncestry(revisions) {
   // Every branch must lead to the same local start. The origin lives
   // outside this history and must never fill in for a missing parent.
   const visited = new Set();
-  let foundStart = false;
+  let opening;
   for (const revision of revisions.values()) {
     let step = revision;
     const path = new Set();
@@ -124,8 +156,8 @@ function checkAncestry(revisions) {
       check(!path.has(step), 'Cycle in revision history.');
       path.add(step);
       if (!step.parent) {
-        check(!foundStart, 'More than one starting revision.');
-        foundStart = true;
+        check(!opening, 'More than one starting revision.');
+        opening = step;
         break;
       }
       step = revisions.get(step.parent);
@@ -135,6 +167,7 @@ function checkAncestry(revisions) {
       visited.add(ancestor);
     }
   }
+  return opening;
 }
 
 export function openNotebook(text, format) {
@@ -177,7 +210,13 @@ function append(graph, id, parent, content, format) {
   const revision = uuid + crypto.randomUUID();
   graph.add(id, cn + 'revision', revision);
   graph.set(id, cn + 'current', revision);
+  if (content.working) {
+    graph.set(id, cn + 'working', revision);
+  }
   graph.set(revision, creator, address(author));
+  if (content.description) {
+    graph.set(revision, cn + 'description', literal(content.description));
+  }
   if (markdown !== undefined) {
     graph.set(revision, cn + 'markdown', literal(markdown));
   }
@@ -209,38 +248,57 @@ function append(graph, id, parent, content, format) {
   return graph.write();
 }
 
-function start(founder, content, source, format) {
+function start(founder, content, provenance, format) {
   const graph = parse('');
   const id = uuid + crypto.randomUUID();
   graph.set(id, 'a', cn + 'Notebook');
   graph.set(id, creator, address(founder));
-  if (source) {
-    graph.set(id, cn + 'origin', writeLink(graph, source));
+  let previous;
+  for (const { target, at, author } of provenance) {
+    const origin = writeLink(graph, { target, at });
+    graph.set(origin, cn + 'revisionAuthor', address(author));
+    if (previous) {
+      graph.set(previous, cn + 'previousOrigin', origin);
+    }
+    else {
+      graph.set(id, cn + 'origin', origin);
+    }
+    previous = origin;
   }
   return append(graph, id, null, content, format);
 }
 
 export function createNotebook(content, format) {
-  return start(content.author, content, null, format);
+  return start(content.author, content, [], format);
 }
 
 export function deriveNotebook(text, at, founder, format) {
   const notebook = openNotebook(text, format);
   const chosen = notebook.revisions.get(at);
   check(chosen, 'Starting revision unavailable.');
-  return start(founder, chosen, { target: notebook.id, at }, format);
+  // A borrowed notebook starts a new history with its own descriptions.
+  const { author, blocks, markdown, links } = chosen;
+  const provenance = [{ target: notebook.id, at, author }, ...notebook.provenance];
+  return start(founder, { author, blocks, markdown, links }, provenance, format);
 }
 
 export function revise(text, author, changes, from, format) {
   // Extend the input graph so an edit leaves other RDF statements intact.
-  const graph = parse(text);
+  let graph = parse(text);
   const notebook = inspect(graph, format?.reader(text));
-  const parent = notebook.revisions.get(from ?? notebook.current.id);
+  let parent = notebook.revisions.get(from ?? notebook.current.id);
   check(parent, 'Starting revision unavailable.');
+  if (notebook.working) {
+    check(format?.withoutWorking && changes.blocks, 'Replace the draft with mixed blocks.');
+    graph = parse(format.withoutWorking(text, notebook));
+    if (parent.id === notebook.working) {
+      parent = notebook.revisions.get(parent.parent);
+    }
+  }
   const body = changes.markdown === undefined && changes.blocks === undefined
     ? parent : changes;
-  return append(graph, notebook.id, parent.id, {
-    author,
+  return append(graph, notebook.id, parent?.id, {
+    author, working: changes.working, description: changes.description,
     markdown: body.markdown,
     blocks: body.blocks,
     links: changes.links,

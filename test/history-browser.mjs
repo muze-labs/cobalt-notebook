@@ -239,6 +239,11 @@ async function editorHistory() {
   assert.equal(await opening.textContent(), '');
   await press('Control+z');
   assert.equal(await opening.locator('strong').innerText(), 'east bank');
+  // The text is restored before the footer finishes updating. Wait
+  // for Undo to be announced before tapping the History button there.
+  await page.getByRole('status').filter({
+    hasText: 'Undone · Opening paragraph · Cleared'
+  }).waitFor();
   await history();
   await shot('desktop');
   await button('Close').press('Enter');

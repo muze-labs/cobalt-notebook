@@ -49,6 +49,16 @@ async function serve(request) {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
+  // A fragment selects local state. Only the exact installed page is
+  // eligible for offline navigation, never an auth callback or query.
+  if (request.mode === 'navigate') {
+    const page = new URL(request.url);
+    page.hash = '';
+    if (page.href === self.registration.scope) {
+      event.respondWith(serve(asset(page.href)));
+      return;
+    }
+  }
   if (request.method === 'GET' && request.destination && files.has(request.url)) {
     event.respondWith(serve(request));
   }

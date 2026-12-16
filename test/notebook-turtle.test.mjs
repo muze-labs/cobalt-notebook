@@ -188,3 +188,67 @@ test('editing keeps independent anonymous subjects and distinct blank nodes', as
     q.object.value === 'anonymous' && q.object.language === 'en'));
   assert.equal(openNotebook(edited).revisions.size, 2);
 });
+
+test('borrow keeps exact origins and authors across edits and repeated borrowing', async () => {
+  const cy = 'https://cy.example/profile#me';
+  const first = await start('original wording');
+  const a = openNotebook(first);
+  assert.deepEqual(a.provenance, []);
+  const second = await deriveNotebook(first, a.current.id, ben);
+  const adapted = await revise(second, ben, {
+    markdown: 'adapted', description: 'private explanation'
+  });
+  const b = openNotebook(adapted);
+  const later = await revise(adapted, ben, { markdown: 'later change' });
+  const third = await deriveNotebook(later, b.current.id, cy);
+  const c = openNotebook(third);
+  const prior = [
+    { target: b.id, at: b.current.id, author: ben },
+    { target: a.id, at: a.current.id, author: ada }
+  ];
+  assert.deepEqual(c.provenance, prior);
+  assert.equal(c.revisions.size, 1);
+  assert.equal(c.current.markdown, 'adapted');
+  assert.doesNotMatch(third, /original wording|private explanation|later change/);
+  assert.deepEqual(follow(c.source, openNotebook(later)), b.current);
+  const edited = await revise(third, cy, { markdown: 'local wording' });
+  const current = openNotebook(edited);
+  const fourth = await deriveNotebook(edited, current.current.id, ada);
+  const [header, ...subjects] = fourth.trim().split('\n\n');
+  const reordered = [header, ...subjects.reverse()].join('\n\n');
+  assert.deepEqual(openNotebook(reordered).provenance, [
+    { target: c.id, at: current.current.id, author: cy }, ...prior
+  ]);
+});
+
+test('older direct origins keep the original credit without passing on location hints', async () => {
+  const first = await start('guide');
+  const a = openNotebook(first);
+  const second = await deriveNotebook(first, a.current.id, ben);
+  const legacy = second.replace('cn:revisionAuthor <' + ada + '>',
+    'cn:location <https://private.example/guide.ttl>');
+  const adapted = await revise(legacy, ben, { markdown: 'tried it' });
+  const b = openNotebook(adapted);
+  assert.equal(b.source.location, 'https://private.example/guide.ttl');
+  const third = await deriveNotebook(adapted, b.current.id, ben);
+  assert.doesNotMatch(third, /private.example/);
+  assert.deepEqual(openNotebook(third).provenance, [
+    { target: b.id, at: b.current.id, author: ben },
+    { target: a.id, at: a.current.id, author: ada }
+  ]);
+});
+
+test('refuse cyclic, ambiguous or incomplete notebook ancestry', async () => {
+  const first = await start('guide');
+  const second = await deriveNotebook(first, openNotebook(first).current.id, ben);
+  const third = await deriveNotebook(second, openNotebook(second).current.id, ada);
+  const direct = third.match(/cn:origin <([^>]+)>/)[1];
+  for (const broken of [
+    third.replace(/cn:previousOrigin <[^>]+>/, 'cn:previousOrigin <' + direct + '>'),
+    third.replace('cn:previousOrigin ', 'cn:previousOrigin <' + missing + '>, '),
+    third.replace('cn:previousOrigin ', 'cn:previousOrigin <' + missing + '> ; cn:other '),
+    third.replace('cn:revisionAuthor ', 'cn:revisionAuthor "unknown" ; cn:other ')
+  ]) {
+    assert.throws(() => openNotebook(broken), /notebook:/);
+  }
+});

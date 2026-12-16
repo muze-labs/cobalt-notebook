@@ -1,0 +1,306 @@
+@layer component {
+  .solid-cobalt-filter {
+    padding-inline: 1rem;
+    min-block-size: var(--solid-target);
+  }
+  .solid-cobalt-revision[hidden] {
+    display: none;
+  }
+  .solid-cobalt-map {
+    --cn-indent: 1.1rem;
+    --cn-blue: var(--solid-cobalt-blue);
+    margin-block-end: 1rem;
+  }
+  .solid-cobalt-map > li {
+    position: relative;
+    padding-inline-start: calc(1.55rem + var(--cn-level) * var(--cn-indent));
+    border: 0;
+    font-size: .9rem;
+  }
+  .solid-cobalt-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(.5rem + var(--cn-level) * var(--cn-indent));
+    inline-size: 4px;
+    box-shadow: var(--cn-rails);
+    color: var(--cn-track);
+    pointer-events: none;
+  }
+  .solid-cobalt-rail::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+  }
+  [data-tip] > .solid-cobalt-rail::before {
+    inset-block-start: 1.3rem;
+  }
+  [data-end="root"] > .solid-cobalt-rail::before {
+    inset-block-end: calc(100% - 1.3rem);
+  }
+  [data-end="fork"] > .solid-cobalt-rail::before {
+    inset-inline-start: calc(-1 * var(--cn-indent));
+    background: none;
+    border-inline-end: 4px solid;
+    border-block-end: 4px solid;
+    border-end-end-radius: var(--cn-indent);
+  }
+  .solid-cobalt-rail::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 1.3rem;
+    inset-inline-start: 2px;
+    transform: translate(-50%, -50%);
+    inline-size: .85rem;
+    aspect-ratio: 1;
+    border: 3px solid;
+    box-sizing: border-box;
+    background: var(--solid-surface);
+    border-radius: 50%;
+  }
+  [data-fork] > .solid-cobalt-rail::after {
+    inline-size: 1.05rem;
+    border-radius: 2px;
+  }
+  .solid-cobalt-rail:has(+ [aria-current])::after {
+    background: currentColor;
+    outline: 2px solid var(--solid-text);
+    outline-offset: 2px;
+  }
+  .solid-cobalt-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+  }
+  .solid-cobalt-description:empty,
+  .solid-cobalt-step:not([data-kept]) .solid-cobalt-step-state svg {
+    display: none;
+  }
+  [data-kept] .solid-cobalt-step-state {
+    font-weight: 700;
+  }
+  .solid-cobalt-step-state svg {
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -.1em;
+    margin-inline-end: .25em;
+    fill: currentColor;
+  }
+  .solid-cobalt-key {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .solid-cobalt-remove-branch,
+  .solid-cobalt-compare-step {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: .25rem;
+    padding: 0;
+    color: var(--solid-cobalt-blue);
+    inline-size: var(--solid-target);
+  }
+  .solid-cobalt-remove-branch {
+    inset-inline-end: var(--solid-target);
+  }
+  .solid-cobalt-remove-branch[hidden] {
+    display: none;
+  }
+  .solid-cobalt-remove-branch svg,
+  .solid-cobalt-compare-step svg, .solid-cobalt-key svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+  /* Reserve the same space on both tips when switching branches. */
+  .solid-cobalt-step > :is(strong, .solid-cobalt-step-state) {
+    padding-inline-end: var(--solid-target);
+  }
+  [data-tip] > .solid-cobalt-step > :is(strong, .solid-cobalt-step-state) {
+    padding-inline-end: calc(2 * var(--solid-target));
+  }
+  [data-kept] > .solid-cobalt-description,
+  [data-tip] > [data-kept] > .solid-cobalt-description {
+    padding-inline-end: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .solid-cobalt-map > li:not(:hover, :focus-within) >
+        :is(.solid-cobalt-compare-step, .solid-cobalt-remove-branch) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  @media (any-pointer: coarse) {
+    .solid-cobalt-map > li:not(:hover, :focus-within) >
+        :is(.solid-cobalt-compare-step, .solid-cobalt-remove-branch) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  .solid-cobalt-reader {
+    container: solid-cobalt-reader / inline-size;
+  }
+  .solid-cobalt-readings {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    min-block-size: 0;
+  }
+  .solid-cobalt-readings > .solid-cobalt-scroll {
+    grid-row: 2;
+    overflow: auto;
+    min-inline-size: 0;
+    scroll-padding-block-start: 3rem;
+  }
+  .solid-cobalt-readings:not([data-reading]) :is(.solid-cobalt-caption,
+      .solid-cobalt-fixed),
+  .solid-cobalt-review[hidden],
+  .solid-cobalt-mirror,
+  .solid-cobalt-switch {
+    display: none;
+  }
+  .solid-cobalt-readings[data-reading] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .solid-cobalt-review {
+    grid-column: 1 / -1;
+    padding-inline: var(--solid-cobalt-inset);
+    border-block-end: 1px solid var(--solid-cobalt-rule);
+    grid-row: 1;
+  }
+  .solid-cobalt-fixed {
+    border-inline-start: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-caption {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--solid-surface);
+    font-size: .875rem;
+    font-weight: 600;
+    padding-block: .6rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .solid-cobalt-reading {
+    font-size: 1.1rem;
+    line-height: 1.55;
+    padding: .4rem .8rem;
+    min-block-size: 2.75rem;
+    box-sizing: border-box;
+  }
+  .solid-cobalt-reading > [data-simply-list] {
+    white-space: pre-wrap;
+  }
+  .solid-cobalt-fixed > [data-simply-list] {
+    margin-block-start: 1.2rem;
+  }
+  .solid-cobalt-reading[data-type="title"]:not([data-difference]) {
+    display: none;
+  }
+  .solid-cobalt-reading[data-type="title"] {
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .solid-cobalt-reading[data-type="markdown"] {
+    min-block-size: 10.5rem;
+    font: 1rem/1.5 ui-monospace, monospace;
+    border: 1px solid var(--solid-cobalt-rule);
+    margin-block: .65rem;
+    padding: .7rem;
+  }
+  .solid-cobalt-reading [data-format~="strong"] {
+    font-weight: 700;
+  }
+  .solid-cobalt-reading [data-format~="em"] {
+    font-style: italic;
+  }
+  .solid-cobalt-reading :is([data-format~="u"], [data-format~="underline"],
+      [data-format~="link"], [data-format~="a"]) {
+    text-decoration: underline;
+  }
+  .solid-cobalt-reading[data-difference] {
+    border-inline-start: .25rem solid #c57c04;
+  }
+  .solid-cobalt-reading [data-change="removed"] {
+    background: color-mix(in srgb, #f8ae22 38%, transparent);
+    text-decoration: underline dotted;
+  }
+  .solid-cobalt [data-block-id][data-change="added"] {
+    box-shadow: inset .25rem 0 #199762;
+  }
+  .solid-cobalt ::highlight(solid-cobalt-draft) {
+    background-color: color-mix(in srgb, #35b583 35%, transparent);
+    text-decoration: underline;
+  }
+  /* A textarea cannot host a Range. Put the ink on a bound, inert
+     copy behind its text, sharing the same grid cell and scroll offset. */
+  [data-change] .solid-cobalt-panes:has(textarea:not([hidden])) > .solid-cobalt-mirror {
+    display: block;
+    grid-area: 1 / 1;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+    block-size: 0;
+    min-block-size: 100%;
+    resize: none;
+    user-select: none;
+  }
+  [data-change] .solid-cobalt-panes > textarea {
+    grid-area: 1 / 1;
+    position: relative;
+  }
+  @container solid-cobalt-reader (max-width: 46rem) {
+    .solid-cobalt-readings[data-reading] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    [data-reading="fixed"] > .solid-cobalt-draft,
+    [data-reading="draft"] > .solid-cobalt-fixed {
+      display: none;
+    }
+    .solid-cobalt-switch {
+      display: flex;
+      margin-inline: auto;
+    }
+    .solid-cobalt-switch > button {
+      padding-inline: .45rem;
+      font-size: .875rem;
+    }
+    .solid-cobalt-switch > [aria-pressed="true"] {
+      box-shadow: inset 0 -3px var(--solid-cobalt-blue);
+    }
+    .solid-cobalt-review > h2 {
+      flex: none;
+      min-inline-size: max-content;
+    }
+    .solid-cobalt-review > .solid-cobalt-meta {
+      flex-basis: 45%;
+      order: 2;
+      margin: 0;
+    }
+    .solid-cobalt-review.solid-command-bar {
+      gap: .1rem;
+      padding-inline: .5rem;
+    }
+    .solid-cobalt-review > .solid-command {
+      order: 3;
+    }
+    .solid-cobalt-review > .solid-side-close {
+      margin-inline-start: auto;
+    }
+  }
+  @media (forced-colors: active) {
+    .solid-cobalt-map {
+      --cn-rail-ink: CanvasText;
+    }
+    .solid-cobalt-rail {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    .solid-cobalt [data-block-id][data-change],
+    .solid-cobalt-reading[data-difference] {
+      border-inline-start: .25rem solid Highlight;
+    }
+  }
+}

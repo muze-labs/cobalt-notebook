@@ -148,6 +148,8 @@ try {
   await button(/The missing Wednesday Notebook unavailable/).waitFor();
   await page.getByRole('heading', { name: 'For next week' }).waitFor();
   await choose('Add files', [file('source.ttl', original)]);
+  await button(/Original revision.*1 copy/).waitFor();
+  await page.locator('#cn-title:focus').waitFor();
   const note = await readFile(new URL('../experiments/borrow/review-note.ttl',
     import.meta.url), 'utf8');
   await choose('Add files', [file('renamed-note.ttl', note)]);

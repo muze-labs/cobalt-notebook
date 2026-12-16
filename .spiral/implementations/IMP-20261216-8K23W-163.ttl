@@ -1,0 +1,47 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261216-8K23W-163 a sd:Implementation ;
+    dcterms:identifier "IMP-20261216-8K23W-163" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261216-8K23W-163.md" ;
+    dcterms:isPartOf project:CYC-20261216-8K23W-160 ;
+    dcterms:references project:SRC-20261216-8K23W-186,
+        project:SRC-20261216-8K23W-183,
+        project:SRC-20261216-8K23W-180,
+        project:SRC-20261216-8K23W-179,
+        project:SRC-20261216-8K23W-177,
+        project:SRC-20261216-8K23W-176,
+        project:SRC-20261216-8K23W-175,
+        project:SRC-20261216-8K23W-174,
+        project:SRC-20261216-8K23W-173,
+        project:SRC-20261216-8K23W-171,
+        project:SRC-20261216-8K23W-170,
+        project:SRC-20261216-8K23W-169,
+        project:SRC-20261216-8K23W-168,
+        project:SRC-20261216-8K23W-167,
+        project:SRC-20261216-8K23W-166,
+        project:SRC-20261216-8K23W-165, project:DES-20261216-8K23W-162,
+        project:SRC-20261216-8K23W-161 ;
+    sd:implementationLocation "src/", "scripts/workbench/", "test/workbench/",
+        "test/workbench-browser.mjs", "test/review.test.mjs",
+        "test/history-browser.mjs", "test/centre-browser.mjs",
+        "test/borrow-browser.mjs", "experiments/borrow/tracks.mjs",
+        "experiments/field-note/history.mjs", "experiments/field-note/branches.mjs",
+        "experiments/field-note/inline-changes.mjs" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261216-8K23W-155 ;
+        sd:gitCommit "97666a84941f1e6da9c982378d52ad96dd190e18"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261216-8K23W-157 ;
+        sd:gitCommit "97666a84941f1e6da9c982378d52ad96dd190e18"
+    ], [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261216-8K23W-158 ;
+        sd:gitCommit "97666a84941f1e6da9c982378d52ad96dd190e18"
+    ] ;
+    sd:status sd:Active .
