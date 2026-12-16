@@ -71,6 +71,7 @@ export const solidCobaltSync = {
           const editor = state.editors.get(active);
           const writing = editor?.element === document.activeElement;
           const offset = editor?.getSelection()?.end ?? 0;
+          this.actions.solidCobaltStopCalculations();
           state.items = structuredClone(documents.draft);
           const focus = writing && state.items.some(item => item.id === active);
           this.actions.solidCobaltDraw(focus ? active : null, offset);

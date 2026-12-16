@@ -1,3 +1,6 @@
+import { readRetained, writeRetained } from '../calculation/storage.mjs';
+import { referenceText } from '../calculation/values.mjs';
+import { definitions } from '../calculation/catalogue.mjs';
 import {
   StateGraph, named, literal, xsd
 } from '@muze-labs/solid-app-data/state-rdf.mjs';
@@ -22,7 +25,8 @@ export function plainText(draft) {
   if (typeof draft === 'string') {
     return draft;
   }
-  return draft.map(item => item.value.text).join('\n');
+  const names = new Map(definitions(draft).map(item => [item.id, item.value.name]));
+  return draft.map(item => referenceText(item.value, names)).join('\n');
 }
 
 // The block ID survives ordinary edits. Each revision owns separate values
@@ -37,6 +41,12 @@ export function writeBlocks(graph, subject, blocks, recovery = false) {
     graph.set(item, cn + 'kind', named(type ? cn + kind : value.type));
     if (type) {
       type.write(graph, item, value);
+      if (blocks[position].definition) {
+        graph.set(item, cn + 'definition', named(blocks[position].definition));
+      }
+      if (blocks[position].retained) {
+        writeRetained(graph, item, blocks[position].retained);
+      }
     }
     else if (!recovery) {
       preserveUnknown(graph, subject, item, id, value.type);
@@ -83,10 +93,27 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
     const value = types.get(kind)?.read(graph, item) ??
       { type, text: 'Unavailable block · ' + type };
     blocks[position] = { id, kind, value };
+    if (kind === 'calculation') {
+      const definition = graph.one(item, cn + 'definition', 'iri')?.id;
+      if (definition) {
+        if (!definition.startsWith('urn:uuid:') || !validId(definition.slice(9))) {
+          throw new Error('blocks: Invalid calculation identity.');
+        }
+        blocks[position].definition = definition;
+      }
+    }
+    if (kind === 'title') {
+      const retained = readRetained(graph, item);
+      if (retained.length) {
+        blocks[position].retained = retained;
+      }
+    }
   }
   if (!blocks.length) {
     throw new Error('blocks: Missing title.');
   }
+  // Reject conflicting definitions before editing or executing any of them.
+  definitions(blocks);
   return blocks;
 }
 

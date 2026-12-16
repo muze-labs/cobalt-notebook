@@ -1,0 +1,38 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261216-8K23W-196 a sd:Implementation ;
+    dcterms:identifier "IMP-20261216-8K23W-196" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261216-8K23W-196.md" ;
+    dcterms:isPartOf project:CYC-20261216-8K23W-190 ;
+    dcterms:references project:SRC-20261216-8K23W-215, project:SRC-20261216-8K23W-214,
+        project:SRC-20261216-8K23W-213, project:SRC-20261216-8K23W-212,
+        project:SRC-20261216-8K23W-211, project:SRC-20261216-8K23W-210,
+        project:SRC-20261216-8K23W-209, project:SRC-20261216-8K23W-208,
+        project:SRC-20261216-8K23W-206, project:SRC-20261216-8K23W-205,
+        project:SRC-20261216-8K23W-204, project:SRC-20261216-8K23W-203,
+        project:DES-20261216-8K23W-192,
+        project:SRC-20261216-8K23W-191, project:SRC-20261216-8K23W-195,
+        project:SRC-20261216-8K23W-198, project:SRC-20261216-8K23W-199,
+        project:SRC-20261216-8K23W-200 ;
+    sd:implementationLocation "src/", "scripts/workbench/", "test/workbench/",
+        "test/workbench-browser.mjs", "test/reactive-browser.mjs",
+        "test/reactive.test.mjs", "package.json", "package-lock.json" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261216-8K23W-163 ;
+        sd:gitCommit "6a01d1dc04b2dd6080620ef6a223f1bda43ecb9c"
+    ] ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261216-8K23W-192 ;
+        sd:gitCommit "ee0456a99c4d265550b5c63eeaa4d29d62689f4e"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261216-8K23W-192 ;
+        sd:gitCommit "ee0456a99c4d265550b5c63eeaa4d29d62689f4e"
+    ] ;
+    sd:status sd:Active .

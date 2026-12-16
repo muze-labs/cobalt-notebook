@@ -1,3 +1,4 @@
+import { comparisonFigures } from '../calculation/records.mjs';
 import { solidConfirm } from '@muze-labs/solid-design';
 import { planCompaction, planBranchRemoval } from '../history/compact.mjs';
 import styles from './review.css' with { type: 'text' };
@@ -9,7 +10,7 @@ export const solidCobaltReview = {
   styles: { 'solid-cobalt-review': styles },
   components: { solidConfirm },
   api: { planCompaction, planBranchRemoval, describeSteps, revisionRows, differences,
-    reading, addRanges },
+    reading, addRanges, comparisonFigures },
   events: {
     solidCobaltMirror: {
       subscribe(notify) {
@@ -169,9 +170,16 @@ export const solidCobaltReview = {
         this.actions.solidCobaltMap();
       }
       this.data.solidCobaltReference = label;
-      this.data.solidCobaltDetails = step.links.map(link =>
+      const links = step.links.map(link =>
         (link.at ? 'Citation ' + link.at + ' in ' : 'Live link to ') +
         link.target).join('\n');
+      this.data.solidCobaltDetails = links;
+      const reference = state.reference;
+      this.api.comparisonFigures(state.documents, reference.items).then(figures => {
+        if (state.reference === reference) {
+          this.data.solidCobaltDetails = [links, figures].filter(Boolean).join('\n');
+        }
+      });
       this.actions.solidCobaltReading('fixed');
       this.actions.solidCobaltRefreshComparison();
       if (!state.busy) {
@@ -201,8 +209,10 @@ export const solidCobaltReview = {
       reference.changes = changes;
       this.data.solidCobaltNext = { disabled: changes.length ? null : '' };
       this.actions.solidCobaltJump(0, false);
+      const names = new Map(this.api.definitions(reference.items)
+        .map(item => [item.id, item.value.name]));
       this.data.solidCobaltFixed = reference.items.map(item =>
-        this.api.reading(item, byId.get(item.id)));
+        this.api.reading(item, byId.get(item.id), names));
       this.data.solidCobaltComparison = { hidden: null };
       this.actions.solidCobaltMarkBlocks(byId);
       await this.binding.whenIdle();
@@ -235,7 +245,7 @@ export const solidCobaltReview = {
       for (const row of this.data.solidCobaltBody) {
         row.attributes['data-change'] = mark(row.id);
         const item = byId.get(row.id)?.item;
-        row.mirror = item?.kind === 'markdown' ? item.value.text : '';
+        row.mirror = ['markdown', 'calculation'].includes(item?.kind) ? item.value.text : '';
       }
     },
     solidCobaltJump(delta, reveal = true) {

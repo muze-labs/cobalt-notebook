@@ -59,7 +59,8 @@ self.addEventListener('fetch', event => {
       return;
     }
   }
-  if (request.method === 'GET' && request.destination && files.has(request.url)) {
+  if (request.method === 'GET' && files.has(request.url) &&
+      (request.destination || request.url.endsWith('.wasm'))) {
     event.respondWith(serve(request));
   }
 });

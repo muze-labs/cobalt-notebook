@@ -203,7 +203,7 @@
     font-size: 1.35rem;
     font-weight: 600;
   }
-  .solid-cobalt-reading[data-type="markdown"] {
+  .solid-cobalt-reading:is([data-type="markdown"], [data-type="calculation"]) {
     min-block-size: 10.5rem;
     font: 1rem/1.5 ui-monospace, monospace;
     border: 1px solid var(--solid-cobalt-rule);

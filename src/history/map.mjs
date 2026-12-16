@@ -99,7 +99,8 @@ export function mapRows(entries, path, redo, describe, colours = new Map()) {
   return rows;
 }
 
-const names = { prose: 'Text', title: 'Title', markdown: 'Markdown' };
+const names = { prose: 'Text', title: 'Title', markdown: 'Markdown',
+  calculation: 'Calculation' };
 
 function excerpt(text, offset = 0) {
   const start = Math.max(0, offset - 20);

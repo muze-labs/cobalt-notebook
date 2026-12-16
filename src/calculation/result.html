@@ -1,0 +1,34 @@
+<div class="solid-menu-scope solid-dropdown" data-simply-shortcuts="solidDropdown">
+  <button class="solid-tool solid-menu-trigger solid-cobalt-rule-more"
+    data-simply-field="optionsButton" data-simply-transform="attributes"
+    data-simply-attributes="popovertarget aria-label title">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#more-horizontal"></use>
+    </svg>
+  </button>
+  <div class="solid-menu solid-cobalt-options" popover
+    data-simply-field="optionsMenu" data-simply-transform="attributes"
+    data-simply-attributes="id aria-label">
+    <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltToggleRun"
+      data-simply-field="runLabel" data-simply-transform="escape_html"></button>
+    <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRename"
+      data-simply-value=":value.id">Rename calculation</button>
+    <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltLinkValue"
+      data-simply-value=":value.id">Read from another notebook…</button>
+    <div data-simply-field="permission" data-simply-transform="attributes"
+      data-simply-attributes="hidden" hidden>
+      <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltAllow"
+        data-simply-value=":value.id" data-simply-field="allowLabel"
+        data-simply-transform="escape_html"></button>
+      <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltDeny"
+        data-simply-value=":value.id" data-simply-field="refuse"
+        data-simply-transform="attributes" data-simply-attributes="hidden">Deny</button>
+      <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltUnlinkValue"
+        data-simply-value=":value.id">Remove link</button>
+    </div>
+    <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRemove"
+      data-simply-value=":value.id" title="Keep in Named values and calculations">Hide calculation</button>
+    <div class="solid-cobalt-dependencies" data-simply-field="reads"
+      data-simply-transform="escape_html"></div>
+  </div>
+</div>

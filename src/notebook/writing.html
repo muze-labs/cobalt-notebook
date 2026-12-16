@@ -6,6 +6,9 @@
       <template>
         <li data-simply-field="attributes" data-simply-transform="attributes"
           data-simply-attributes="data-block-id data-kind data-active data-change">
+          <svg class="ds-icon ds-icon-feather solid-cobalt-code-mark" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#code"></use>
+          </svg>
           <button class="solid-tool solid-cobalt-add" popovertarget="solid-cobalt-insert"
             aria-label="Insert block below" title="Insert block below">
             <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
@@ -22,7 +25,23 @@
             <div class="solid-cobalt-text" data-simply-field="fallback"
               data-simply-transform="escape_html"></div>
           </section>
-          <section class="solid-cobalt-markdown" aria-label="Markdown block">
+          <section class="solid-cobalt-markdown" data-simply-field="codeLabel"
+            data-simply-transform="attributes" data-simply-attributes="aria-label">
+            <div class="solid-cobalt-rule-head">
+              <div class="solid-cobalt-equation">
+                <button class="solid-cobalt-disclosure"
+                  data-simply-command="solidCobaltToggleCalculation" data-simply-value=":value.id"
+                  data-simply-field="disclosure" data-simply-transform="attributes"
+                  data-simply-attributes="aria-label aria-expanded title">
+                  <strong class="solid-cobalt-rule-name" data-simply-field="resultName"
+                    data-simply-transform="escape_html"></strong>
+                </button>
+                <output aria-live="polite" data-simply-field="figure"
+                  data-simply-transform="attributes" data-simply-attributes="data-number aria-label title"><span
+                  data-simply-field="outcome" data-simply-transform="escape_html"></span></output>
+              </div>
+              {{include:../calculation/result.html}}
+            </div>
             <div class="solid-command-bar solid-cobalt-modes" role="group"
               aria-label="Markdown views">
               <button class="solid-command" data-simply-command="solidCobaltEditView"
@@ -60,6 +79,11 @@
                 </template></div>
               </div>
             </div>
+            <div class="solid-cobalt-request" data-simply-field="permission"
+              data-simply-transform="attributes" data-simply-attributes="hidden" hidden>
+              <code data-simply-field="request" data-simply-transform="escape_html"></code>
+              <div role="status" data-simply-field="access" data-simply-transform="escape_html"></div>
+            </div>
           </section>
         </li>
       </template>
@@ -75,9 +99,21 @@
           <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
             <use href="../assets/feather-icons.svg#code"></use>
           </svg>Markdown</button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltCalculation">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#hash"></use>
+          </svg>Calculation</button></li>
+        <li data-simply-field="solidCobaltInsertMenu" data-simply-transform="attributes"
+          data-simply-attributes="hidden">
+          <button class="solid-menu-item" data-simply-command="solidCobaltInsertValue">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#plus-square"></use>
+            </svg>Insert value</button></li>
       </ul>
     </div>
   </div>
+  {{include:../calculation/dialogs.html}}
+  {{include:../calculation/list.html}}
   <dialog class="ds-dialog solid-dialog muze-solid-notebook-link-dialog"
     data-simply-behavior="solidDialog" aria-label="Add link">
     <form class="swb-dialog-form" data-simply-command="muzeSolidNotebookLink">

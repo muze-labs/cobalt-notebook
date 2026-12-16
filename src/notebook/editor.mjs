@@ -256,6 +256,7 @@ export const solidCobaltEditor = {
       }
       this.actions.solidCobaltPanel(null);
       this.actions.solidCobaltCancelTimer();
+      this.actions.solidCobaltStopCalculations();
       this.runtime.overview = true;
       host.view.data.muzeSolidUiTitle = 'Notebook';
       this.runtime.collection = null;
@@ -294,6 +295,7 @@ export const solidCobaltEditor = {
         if (owner !== host.selectedWebId || this.runtime.documents) {
           return;
         }
+        docs.onShelfChange = id => this.runtime.channel?.postMessage(id);
         this.runtime.documents = docs;
         await this.actions.solidCobaltInitializeLibrary();
         this.data.solidCobaltPage = { hidden: null };

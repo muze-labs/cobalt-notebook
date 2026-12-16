@@ -1,0 +1,27 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:DES-20261216-8K23W-192 a sd:Design ;
+    dcterms:identifier "DES-20261216-8K23W-192" ;
+    sd:repositoryPath ".spiral/designs/DES-20261216-8K23W-192.md" ;
+    dcterms:isPartOf project:CYC-20261216-8K23W-190 ;
+    dcterms:references project:SRC-20261216-8K23W-215, project:SRC-20261216-8K23W-214,
+        project:SRC-20261216-8K23W-213, project:SRC-20261216-8K23W-212,
+        project:SRC-20261216-8K23W-211, project:SRC-20261216-8K23W-210,
+        project:SRC-20261216-8K23W-209, project:SRC-20261216-8K23W-208,
+        project:SRC-20261216-8K23W-206, project:SRC-20261216-8K23W-205,
+        project:SRC-20261216-8K23W-204, project:SRC-20261216-8K23W-203,
+        project:SRC-20261216-8K23W-200, project:SRC-20261216-8K23W-199,
+        project:SRC-20261216-8K23W-198, project:SRC-20261216-8K23W-195, project:SRC-20261216-8K23W-191 ;
+    sd:constrainedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:CTX-20261212-8K23W-2 ;
+        sd:gitCommit "5fb1271c51d70a95a8e6e1d6e106ffc6587b75dc"
+    ] ;
+    sd:shapedBy [
+        a sd:ArtifactReference ;
+        sd:artifact <https://muze.nl/ns/spiral-developer/culture/CUL-MUZE-001> ;
+        sd:gitCommit "b3c1bceb3a5a9d93c08797d12bfb5ff7ba144fc3"
+    ] ;
+    sd:status sd:Active .

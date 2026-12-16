@@ -15,6 +15,13 @@ export function textView(element, editor) {
           (key === 'ArrowDown' && editor.isCaretOnLastVisualLine())) {
         return 'exit';
       }
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        const destination = editor.horizontalOffset?.(selection.start, key);
+        if (destination !== undefined) {
+          editor.focus(destination);
+          return 'moved';
+        }
+      }
       // Crossing into a short line resets the browser's preferred column.
       // Carry the original x until the writer changes direction or edits.
       if (x !== undefined) {
