@@ -332,6 +332,10 @@ export const solidCobaltLibrary = {
     },
     solidCobaltShowEditor() {
       this.runtime.overview = false;
+      if (this.runtime.items && !this.runtime.calculations &&
+          this.runtime.workingCopy === this.runtime.documents.id) {
+        this.actions.solidCobaltRefreshResults();
+      }
       this.data.solidCobaltEditing = { hidden: null };
       this.data.solidCobaltOverview = { hidden: '' };
       this.data.muzeSolidNotebookOverviewVisibility = { hidden: '' };
@@ -340,6 +344,7 @@ export const solidCobaltLibrary = {
       const state = this.runtime;
       this.actions.solidCobaltPanel(null);
       this.actions.solidCobaltHideComparison();
+      this.actions.solidCobaltStopCalculations();
       state.overview = true;
       state.pendingCaret = null;
       this.actions.muzeSolidNotebookResetTools();
@@ -481,6 +486,7 @@ export const solidCobaltLibrary = {
       entries.state.options.group = '';
       this.data.muzeSolidNotebookCollectionSearch = '';
       this.actions.solidCobaltPanel(null);
+      this.actions.solidCobaltStopCalculations();
       state.overview = true;
       this.data.solidCobaltEditing = { hidden: '' };
       this.data.solidCobaltOverview = { hidden: null };

@@ -79,8 +79,18 @@ export class Books extends DocumentSession {
     }));
   }
 
-  async open({ start = true } = {}) {
+  // Read another tab's latest index without selecting or saving its draft.
+  localShelf() {
+    return new Books(this.owner, this.store);
+  }
+
+  async refreshIndex() {
     this.index = new StateGraph(await this.store('index').load());
+    return this.entries();
+  }
+
+  async open({ start = true } = {}) {
+    await this.refreshIndex();
     const selected = this.index.one(shelf, cache + 'selected', 'iri');
     if (selected) {
       await this.select(selected.id);
@@ -244,6 +254,7 @@ export class Books extends DocumentSession {
         index.set(copy, cache + 'book', book ? named(book.id) : undefined);
         await store.save(index.write());
         this.index = index;
+        this.onShelfChange?.(copy.id);
       };
       if (globalThis.navigator?.locks) {
         return navigator.locks.request('cobalt-notebook-index:' + owner, update);

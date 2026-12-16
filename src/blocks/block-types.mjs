@@ -1,6 +1,5 @@
-import {
-  readFragment, writeFragment, cobalt
-} from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
+import { calculation, readProse, writeProse } from '../calculation/storage.mjs';
+import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
 import { literal, rdf } from '@muze-labs/solid-app-data/state-rdf.mjs';
 
 // The registry is installed with the app. A document can name a type,
@@ -11,10 +10,10 @@ const rich = {
   create: text => ({ text, annotations: [] }),
   read(graph, item) {
     graph.one(item, rdf + 'value', 'string', true);
-    return readFragment(graph, item.id);
+    return readProse(graph, item);
   },
   write(graph, item, value) {
-    writeFragment(graph, item.id, value);
+    writeProse(graph, item, value);
   }
 };
 
@@ -33,7 +32,8 @@ const markdown = {
 };
 
 export const types = new Map([
-  ['title', rich], ['prose', rich], ['markdown', markdown]
+  ['title', rich], ['prose', rich], ['markdown', markdown],
+  ['calculation', calculation]
 ]);
 
 // Optional imports wait for the offline worker to control the first page.

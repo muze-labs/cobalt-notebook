@@ -8,6 +8,8 @@ import { browseCapability, selectionUrl }
 import { launchUrl } from '@muze-labs/solid-app-data/launch.mjs';
 import account from './account-view.html?template' with { type: 'text' };
 import { editorModules, installShell } from './blocks/block-types.mjs';
+import calculationSource from './calculation/editor.mjs?source';
+import engineSource from './calculation/engine.mjs?source';
 import typesSource from './blocks/block-types.mjs?source';
 import markdownSource from './blocks/markdown-editor.mjs?source';
 import richSource from './blocks/rich-editor.mjs?source';
@@ -39,6 +41,14 @@ const ui = simply.app(prepareDefinition({
       accept: { class: 'solid-button solid-confirm-accept' }
     },
     solidCobaltCategoryError: '',
+    solidCobaltValues: [], solidCobaltValuesHelp: '', solidCobaltHasRules: { hidden: '' },
+    solidCobaltInline: {}, solidCobaltInsertChoices: [],
+    solidCobaltInsertError: '', solidCobaltInsertHelp: '',
+    solidCobaltRuleMenu: { hidden: '' }, solidCobaltToggleLabel: '',
+    solidCobaltInsertMenu: { hidden: '' },
+    solidCobaltRunLabel: 'Enable calculations',
+    solidCobaltNameTitle: '', solidCobaltNumber: '', solidCobaltNameError: '',
+    solidCobaltSources: [], solidCobaltLinkError: '',
     solidCobaltAddress: '', solidCobaltCategories: [],
     solidCobaltOverview: { hidden: '' }, solidCobaltEditing: { hidden: '' },
     solidCobaltHistoryPanel: { hidden: '' }, solidCobaltLocalPanel: { hidden: '' },
@@ -62,6 +72,10 @@ const ui = simply.app(prepareDefinition({
 }));
 exposeDefinition(ui, sources);
 ui.definition.modules = {
+  calculation: { sourceUrl: calculationSource,
+    origin: 'apps/notebook/src/calculation/editor.mjs' },
+  engine: { sourceUrl: engineSource,
+    origin: 'apps/notebook/src/calculation/engine.mjs' },
   types: { sourceUrl: typesSource,
     origin: 'apps/notebook/src/blocks/block-types.mjs' },
   markdown: { sourceUrl: markdownSource,

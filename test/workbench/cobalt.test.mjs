@@ -920,3 +920,173 @@ test('a private fork syncs under its kept ancestor after reload', async () => {
   assert.equal(back.book.current.id, working);
   assert.equal(back.book.current.parent, first);
 });
+
+import { block } from '../apps/notebook/src/blocks/blocks.mjs';
+import { valueTag } from '../apps/notebook/src/calculation/values.mjs';
+import { retainMissing, forget } from '../apps/notebook/src/calculation/catalogue.mjs';
+import { planFor } from '../apps/notebook/src/calculation/plan.mjs';
+import { calculationSession } from '../apps/notebook/src/calculation/session.mjs';
+import { recorded, recordResults, resolveValue, sourceCopy }
+  from '../apps/notebook/src/calculation/records.mjs';
+
+function forecast() {
+  const title = block('title', 'Forecast');
+  const prose = block('prose', 'Expect 10 hours at 100.');
+  const monthly = block('calculation');
+  monthly.value.name = 'monthly';
+  monthly.value.text = 'return read("hours") * read("rate")';
+  prose.value.annotations.push(
+    { range: [7, 9], tag: valueTag(crypto.randomUUID(), 'hours'), order: 0 },
+    { range: [8, 15], tag: '<strong>', order: 1 },
+    { range: [19, 22], tag: valueTag(crypto.randomUUID(), 'rate'), order: 2 }
+  );
+  return [title, prose, monthly];
+}
+
+test('a late or failed local lookup cannot keep or replace a new figure', async t => {
+  const store = device();
+  const documents = { owner, id: 'local', store };
+  const items = forecast();
+  const id = items[2].id;
+  const data = { solidCobaltBody: [], solidCobaltValues: [] };
+  const runtime = { documents, items, host: { selectedWebId: owner } };
+  const session = calculationSession({ runtime, data });
+  const result = () => data.solidCobaltInline['r' + id.slice(9)]['data-result'];
+  await recordResults(store, documents.id, planFor(items), [{ id, number: 1000 }]);
+  await session.refresh();
+  assert.equal(result(), '1000');
+
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const lookup = Promise.withResolvers();
+  documents.store = () => ({ load: () => lookup.promise });
+  items[1].value.text = 'Expect 11 hours at 100.';
+  const slow = session.refresh();
+  assert.equal(result(), '1000');
+  t.mock.timers.tick(150);
+  assert.equal(result(), '…');
+
+  documents.store = store;
+  items[1].value.text = 'Expect 10 hours at 100.';
+  await session.refresh();
+  lookup.resolve('');
+  await slow;
+  t.mock.timers.tick(150);
+  assert.equal(result(), '1000');
+
+  documents.store = () => ({ load() { throw new Error('Offline'); } });
+  items[1].value.text = 'Expect 12 hours at 100.';
+  await session.refresh();
+  assert.equal(result(), '[monthly]');
+  session.close();
+});
+
+test('two markers round-trip, including formatting, working saves and hidden definitions', async () => {
+  const store = device();
+  const writer = await new Books(owner, store).open();
+  const { session, files } = pod();
+  const items = forecast();
+  await writer.edit(items);
+  await writer.keep();
+  assert.match(writer.source, /Expect \uFFFC hours at \uFFFC\./);
+  assert.deepEqual(writer.book.current.blocks, items);
+  await writer.save(session, url, true);
+  const hidden = [items[0], block('prose', 'Another paragraph')];
+  retainMissing(items, hidden);
+  await writer.edit(hidden);
+  await writer.syncDraft(session);
+  const back = await new Books(owner, store).open();
+  assert.deepEqual(back.draft, hidden);
+  assert.deepEqual(planFor(back.draft), planFor(items));
+  const next = forget(hidden, items[2].id);
+  await back.edit(next);
+  await back.syncDraft(session);
+  const fresh = await new Books(owner, device()).open();
+  await fresh.load(session, url);
+  assert.deepEqual(fresh.draft, next);
+  assert.doesNotMatch(files.get(url).body, /urn:muze:cobalt:device:/);
+  const bad = writer.source.replace('Expect \uFFFC', 'Expect X');
+  await assert.rejects(writer.start(bad), /Invalid named value/);
+});
+
+test('local source identity, live edits, pinned revisions and private receipts', async () => {
+  const store = device();
+  const source = await new Books(owner, store).open();
+  const items = forecast();
+  await source.edit(items);
+  await source.keep();
+  const link = { name: 'hours', alias: 'last', target: source.book.id,
+    at: '', location: '' };
+  const consumer = new Books(owner, store);
+  await consumer.open();
+  await consumer.start();
+  const read = request => resolveValue(consumer, request, source.id);
+  assert.equal((await read(link)).number, 10);
+  const pinned = { ...link, at: source.parent };
+  const updated = structuredClone(items);
+  updated[1].value.text = 'Expect 12 hours at 100.';
+  await source.edit(updated);
+  assert.equal((await read(link)).number, 12);
+  assert.equal((await read(pinned)).number, 10);
+  await assert.rejects(read({ ...pinned, at: 'urn:uuid:' + crypto.randomUUID() }),
+    /revision unavailable/);
+  const request = { ...pinned, name: 'monthly' };
+  await assert.rejects(read(request), /run the source/);
+  const plan = planFor(items);
+  await recordResults(store, source.id, plan, [{ id: items[2].id, number: 1000 }]);
+  assert.equal((await read(request)).number, 1000);
+  assert.equal((await recorded(store, source.id, planFor(updated))).size, 0);
+  const other = forecast();
+  other[2].value.link = request;
+  other[2].value.text = 'return read("monthly", "last")';
+  const imported = planFor(other);
+  imported.external = new Map([[other[2].id, 618327]]);
+  await recordResults(store, consumer.id, imported, [{ id: other[2].id, number: 618327 }]);
+  assert.equal((await recorded(store, consumer.id, imported)).size, 0);
+  await consumer.edit(other);
+  await consumer.keep();
+  assert.doesNotMatch(consumer.source + consumer.savedRecovery, /618327/);
+  const borrower = new Books(owner, store);
+  await borrower.open();
+  await consumer.borrow(consumer.parent, borrower);
+  assert.deepEqual(borrower.draft, other);
+  assert.doesNotMatch(borrower.source, /618327/);
+  const entry = source.entries().find(row => row.id === source.id);
+  assert.throws(() => sourceCopy([{ ...entry, url, notebook: 'changed' }],
+    { ...link, location: url }), /identity/);
+  await borrower.start(source.source);
+  await assert.rejects(read(link), /Several copies/);
+});
+
+import * as fragmentEdit from '@muze-labs/cobalt-rich-text-note';
+import { definitions, insertValue } from '../apps/notebook/src/calculation/catalogue.mjs';
+
+test('inline results and repeated numbers survive draft replacement without output data', async () => {
+  const writer = await new Books(owner, device()).open();
+  const { session, files } = pod();
+  const initial = forecast();
+  const [hours, , rule] = definitions(initial);
+  function append(items, entry) {
+    const item = items[1];
+    const end = item.value.text.length;
+    return insertValue(items, { item, start: end, end }, entry, fragmentEdit).next;
+  }
+  const both = append(append(initial, hours), rule);
+  await writer.edit(both);
+  await writer.keep();
+  assert.deepEqual(writer.book.current.blocks, both);
+  assert.match(writer.source, /Expect \uFFFC hours at \uFFFC\.\uFFFC\uFFFC/);
+  assert.doesNotMatch(writer.source, /data-simply|data-solid-cobalt/);
+  await writer.save(session, url, true);
+  const repeated = append(both, rule);
+  await writer.edit(repeated);
+  await writer.syncDraft(session);
+  const hidden = repeated.slice(0, 2);
+  retainMissing(repeated, hidden);
+  await writer.edit(hidden);
+  await writer.syncDraft(session);
+  const fresh = await new Books(owner, device()).open();
+  await fresh.load(session, url);
+  assert.deepEqual(fresh.draft, hidden);
+  assert.deepEqual(planFor(fresh.draft), planFor(initial));
+  assert.doesNotMatch(files.get(url).body, /data-simply|data-solid-cobalt/);
+});

@@ -1,3 +1,4 @@
+import { calculationFields } from '../calculation/storage.mjs';
 import { StateGraph, named, literal, rdf }
   from '@muze-labs/solid-app-data/state-rdf.mjs';
 import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
@@ -24,8 +25,33 @@ export function withoutWorking(source, book) {
   own(head, [cn + 'sequence', cn + 'block', cn + 'parent', cn + 'link',
     cn + 'markdown', 'http://purl.org/dc/terms/creator']);
   for (const item of graph.values(head, cn + 'block')) {
-    own(item, [cn + 'kind', cn + 'position', cn + 'identity',
-      rdf + 'type', rdf + 'value', cobalt + 'annotations']);
+    const kind = graph.one(item, cn + 'kind', 'iri', true).id;
+    const fields = [cn + 'kind', cn + 'position', cn + 'identity',
+      rdf + 'type', rdf + 'value', cobalt + 'annotations'];
+    if (kind === cn + 'title') {
+      fields.push(cn + 'retained');
+      for (const node of graph.values(item, cn + 'retained')) {
+        const type = graph.one(node, cn + 'kind', 'iri', true).id;
+        const keys = type === cn + 'number' ? ['name'] : calculationFields;
+        own(node, [cn + 'position', cn + 'identity', cn + 'kind',
+          rdf + 'value', ...keys.map(key => cn + key)]);
+      }
+    }
+    if (kind === cn + 'calculation') {
+      fields.push(cn + 'definition', ...calculationFields.map(key => cn + key));
+    }
+    if (kind === cn + 'prose') {
+      fields.push(cn + 'annotation');
+      for (const mark of graph.values(item, cn + 'annotation')) {
+        const properties = graph.values(mark, cn + 'result').length
+          ? ['offset', 'result', 'instance']
+          : graph.values(mark, cn + 'identity').length
+            ? ['offset', 'identity', 'name', 'instance'] : ['start', 'end', 'tag'];
+        own(mark, [cn + 'position', cn + 'order', ...properties.map(key => cn + key),
+          ...(properties.includes('identity') ? [rdf + 'value'] : [])]);
+      }
+    }
+    own(item, fields);
     const type = graph.one(item, rdf + 'type', 'iri');
     if (type && type.id !== cobalt + 'Fragment') {
       throw new Error('checkpoint: Unfamiliar draft block.');

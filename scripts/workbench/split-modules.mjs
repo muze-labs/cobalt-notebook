@@ -13,9 +13,12 @@ export async function splitModules(root) {
   const rules = `
   if (id.endsWith('/apps/notebook/src/blocks/markdown-editor.mjs') ||
       id.endsWith('/apps/notebook/src/blocks/preview.mjs') ||
-      id.includes('/node_modules/marked/') ||
-      id.includes('/node_modules/@muze-labs/cobalt-code-note/')) {
+      id.includes('/node_modules/marked/')) {
     return 'notebook/blocks/markdown';
+  }
+  if (id.endsWith('/apps/notebook/src/calculation/editor.mjs') ||
+      id.includes('/node_modules/@muze-labs/cobalt-code-note/')) {
+    return 'notebook/code-editor';
   }
   if (id.endsWith('/apps/notebook/src/blocks/rich-editor.mjs')) {
     return 'notebook/rich-editor';

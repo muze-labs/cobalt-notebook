@@ -2,7 +2,8 @@
 
 ## Try a Cobalt notebook in Solid Workbench
 
-[Cycle 160](.spiral/cycles/CYC-20261216-8K23W-160.md) is a research build.
+[Cycle 190](.spiral/cycles/CYC-20261216-8K23W-190.md) adds calculations to
+the [cycle 160](.spiral/cycles/CYC-20261216-8K23W-160.md) research build.
 Use a test account and synthetic text. Keep each local copy open in
 one tab. Borrow opens a separate copy in another tab. The trial uses the same
 default collection preference as Workbench Notebook. With a connected
@@ -25,6 +26,72 @@ editor in Notebook. Follow the printed serve command there. Open
 account menu. Keep the same origin when returning to local drafts.
 If you see an older version after changing builds, use Shift-reload
 while online. Clearing site data would also remove your local history.
+
+### Try a calculation
+
+1. Write “We expect 10 hours per month.” Select just **10** and choose
+   **Name value** in the formatting tools. Call it `hours`. The number
+   stays editable and has a dotted underline.
+2. Choose **+ → Calculation**, name it `monthlyRevenue` and enter
+   `return read("hours") * 100`. Add another calculation called
+   `annualRevenue` with `return read("monthlyRevenue") * 12`.
+3. Check the code, then choose **⋯ → Enable calculations** beside a
+   result. This starts every rule in this notebook. Change 10 to 12.
+   Look for 1,200 per month and 14,400 per year. Try Undo and Compare.
+   A **Recorded** number comes from an earlier local run with matching
+   code and inputs.
+   The block shows the same equation, such as **monthlyRevenue = 1200**.
+   The tooltip, accessible label and list identify recorded results.
+   **⋯ → Stop calculations** stops all rules. History, Undo and Redo
+   leave this switch alone. Reloading or opening another notebook
+   starts with execution off. The first run needs a connection to
+   download the interpreter. Once cached, it also works offline.
+4. Write “Annual total is amount.” Select **amount** and choose
+   **Insert value** on the floating toolbar. Type `annualRevenue` and
+   press Enter, or choose it from the list. At a cursor in a paragraph,
+   use **+ → Insert value** or open the toolbar with **Ctrl+Space**.
+   Insert `hours` again and edit it. Dotted numbers are editable and
+   stay in sync, even in one sentence. A solid line marks a read-only
+   result. Both use the surrounding text color and formatting. Change
+   the formula or its inputs to update the result.
+
+New calculations open for editing. On reopening a notebook, each block
+shows its name and outcome. Select the name to expand or collapse the
+formula. Choose **⋯** beside a result to see its inputs, rename the
+calculation or manage links. **More → Show all calculations** on the
+notebook toolbar opens all formulas together. Use
+**Collapse all calculations** to return to the compact view. If any
+formula is collapsed or hidden, **Enable calculations** first opens
+the list for review. Choose **Enable calculations** there to start.
+
+**More → Named values and calculations** lists every definition.
+Use **Go to block** to find it or **Show again** to add another
+editable appearance at the end. Delete a number or inline result, or
+choose **⋯ → Hide calculation** beside a result, to remove that
+appearance. **Put back in notebook** restores a hidden definition.
+
+**Hidden items still travel with the notebook.** Calculations can still
+read them. To discard a definition, use **Remove named value** or
+**Remove calculation** in the list. Review the warning before confirming.
+A JavaScript expression can construct a name, and another notebook may
+refer to it. The list of affected rules can be incomplete. Removing a
+number leaves plain text where it appeared. Removing a calculation
+leaves its name in brackets wherever its result appeared. Undo restores
+the definition. Earlier revisions still contain it.
+
+For a number in this notebook, use its name directly, such as
+`read("hours")`. To read a number from another notebook, open that
+notebook on this device. Choose **History → Keep → Keep revision**.
+Back in your calculation choose **⋯ → Read from another notebook…**,
+select that notebook and enter the value name and an optional alias. With alias `lastYear`, use
+`read("annualRevenue", "lastYear")`. You can also use the displayed
+notebook UUID or URL. A live link follows the local draft. Pinning
+selects the current kept revision. A computed source needs a matching
+local result. The request travels with the notebook. A reader must
+separately **Allow read** for that calculation and may revoke it.
+Other rules can read the result. Runs with access stay in memory.
+Changing code, reopening a History step, stopping calculations or leaving
+the notebook ends access.
 
 ### Find a notebook
 
@@ -215,6 +282,7 @@ Solid server instead. That option creates a new Turtle resource per run.
 ```sh
 (cd "$TRIAL" && node --import ./scripts/oldm-loader.mjs --test test/cobalt.test.mjs)
 node test/workbench-browser.mjs "$TRIAL"
+CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
 AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
 SUSTAINED=1 AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"

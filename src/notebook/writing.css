@@ -35,7 +35,7 @@
   .solid-cobalt-blocks > li:is([data-active], :focus-within, :hover) > .solid-cobalt-add {
     visibility: visible;
   }
-  .solid-cobalt-blocks > li[data-active]::before {
+  .solid-cobalt-blocks > li[data-active]:not([data-kind="calculation"])::before {
     content: "";
     position: absolute;
     inset-inline-start: calc(var(--solid-cobalt-gutter) - .55rem);
@@ -74,7 +74,7 @@
   .solid-cobalt-head :not([data-kind="unavailable"]) > .solid-cobalt-unavailable,
   .solid-cobalt-sheet :not([data-kind="unavailable"]) > .solid-cobalt-unavailable,
   .solid-cobalt-blocks :not([data-kind="prose"]) > .solid-cobalt-prose,
-  .solid-cobalt-blocks :not([data-kind="markdown"]) > .solid-cobalt-markdown {
+  .solid-cobalt-blocks :not([data-kind="markdown"], [data-kind="calculation"]) > .solid-cobalt-markdown {
     display: none;
   }
 }

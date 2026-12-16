@@ -17,7 +17,7 @@ const filename = 'budget-' + crypto.randomUUID().slice(-8) + '.ttl';
 let saved;
 let network;
 const types = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+  '.wasm': 'application/wasm', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.ttl': 'text/turtle', '.svg': 'image/svg+xml'
 };
 let origin;
@@ -26,6 +26,7 @@ let writes = 0;
 const notebookWrites = [];
 const markdownPath = '/assets/notebook/blocks/markdown.min.js';
 let downloads = 0;
+let runtimeDownloads = 0;
 let damageModule = false;
 let untrustedRequests = 0;
 const server = createServer(async (request, response) => {
@@ -34,6 +35,13 @@ const server = createServer(async (request, response) => {
   // Count both normal browser and offline worker requests.
   if (pathname === '/unknown-editor.js') {
     untrustedRequests++;
+  }
+  if (/\/(calculate\.js|emscripten-module\.wasm)$/.test(pathname)) {
+    if (!online) {
+      response.writeHead(503).end();
+      return;
+    }
+    runtimeDownloads++;
   }
   if (pathname === markdownPath) {
     if (!online) {
@@ -1780,7 +1788,14 @@ async function exerciseMap() {
 }
 
 try {
-  if (process.env.BORROW) {
+  if (process.env.CALCULATE) {
+    await open(Boolean(process.env.MEASURE));
+    const { trial } = await import('./reactive-browser.mjs');
+    await trial({ page, button, prose, insert, keep, checkWidth, waitForDraft,
+      root, setOnline: value => { online = value; }, downloads: () => runtimeDownloads });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.BORROW) {
     await exerciseBorrowTabs();
   }
   else if (process.env.COMPACT) {

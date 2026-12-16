@@ -11,10 +11,12 @@
     "dev:navigation": "npm run build && python3 -m http.server 4187 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@muze-labs/cobalt-code-note": "0.1.0",
     "@muze-labs/cobalt-rich-text-note": "0.2.0",
     "@muze-labs/simplyflow": "0.10.7",
-    "diff": "9.0.0"
+    "diff": "9.0.0",
+    "quickjs-emscripten-core": "0.32.0"
   },
   "devDependencies": {
     "@muze-labs/oldm-turtle": "0.4.7",
