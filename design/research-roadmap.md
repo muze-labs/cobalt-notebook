@@ -18,7 +18,11 @@ facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
 [One notebook, one resource](#one-notebook-one-resource) ·
+[Workbench follow-ups](#workbench-follow-ups-after-cycle-160) ·
+[Borrowing and provenance](#explore-and-prune-the-provenance-chain) ·
+[Provable provenance](#provable-provenance) ·
 [Question inherited assumptions](#question-inherited-assumptions) ·
+[Keyboard shortcuts for blocks and contacts](#keyboard-shortcuts-for-blocks-and-contacts) ·
 [First experiments](#first-experiments) ·
 [History timestamps](#when-was-this-step-written) ·
 [Collaboration](#can-we-collaborate-without-agreeing-on-one-version) ·
@@ -119,6 +123,56 @@ CSS layers and theme variables. Record gaps, fixes and any changes
 needed in Workbench itself. Verify offline recovery and download cost
 alongside the visual and keyboard review.
 
+### Workbench follow-ups after cycle 160
+
+[Maintainer proposals, 16 December](../.spiral/sources/SRC-20261216-8K23W-186.md)
+and [local notebooks](../.spiral/sources/SRC-20261216-8K23W-187.md).
+These are candidates for a later cycle. Try them first on a phone.
+
+1. **Local notebooks.** Add a default category in the overview and
+   remove the Local copies button and dialog. Include unsynced drafts,
+   borrowed notebooks and copies available offline to this account.
+   Keep two working copies at the same address distinguishable. Make
+   opening, linking and citing possible after the move. Check that
+   switching accounts hides the previous account's drafts and that
+   browsing this category adds nothing to a shared collection.
+2. **Full and short History.** Offer one map with a clear choice between
+   every edit and just revisions and branch heads. Keep the separate
+   Kept revisions section out. The trial already combines the lists.
+   Its Only show revisions filter also shows the opening and current
+   step. Try switching views while partway down a branch. Can the writer
+   still locate the current step, follow forks and reach revisions saved
+   on another device? Keep filtering independent of compaction.
+3. **Recognisable revisions.** Extend the Keep dialog, which already
+   accepts a description, to show the author alongside it. Make revisions
+   easy to pick out in full History, even without a description or colour.
+   Check whose name appears when someone keeps a borrowed revision.
+4. **Save as or Fork.** Remove Save to Pod from the normal editing
+   workflow. Connected notebooks with a destination already sync
+   automatically. Keep an explicit way to choose the first destination
+   for a local notebook. Try Save as for an independent copy and clarify
+   whether Fork would create a new identity with ancestry like Borrow.
+   Verify which file receives the next edit and which collection links
+   survive cancellation, an occupied name or a change of folder.
+5. **Unexpected Pod conflicts.** The maintainer has seen “The Pod copy
+   changed” in multiple apps. Follow the
+   investigation in the [Workbench roadmap](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-apps-roadmap.md).
+   Include a notebook edited from one tab with no known second writer.
+   Preserve the draft and the conflicting copy throughout the trial.
+6. **[Collection names and switching](../.spiral/sources/SRC-20261216-8K23W-188.md).**
+   Revisit Options alongside Documents, Presenter and Launcher's
+   workspace switcher. Start in **Notebooks**. Create a collection
+   named **Field notes** and switch to it. The app should say
+   **Field notes**. Opening **Bird count** should show that title.
+   Returning should restore **Field notes**. Switch back to
+   **Notebooks** without changing the default. Check rename, Back,
+   reload and offline return. In the trial the overview already
+   [reads the collection title](../src/library.mjs), but the host
+   [starts additional collections as Notebooks](https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/apps/notebook/src/collections.mjs#L83).
+   Make naming and switching easy to find. Remove the duplicate
+   Documents in this view list from Options while keeping each
+   notebook's actions reachable from the overview.
+
 ### Browsing all articles
 
 In the [knowledge centre trial](../README.md#try-the-muze-knowledge-centre),
@@ -202,6 +256,80 @@ Distinguish reading, continuing privately, offering an edit and publishing.
 Try combining two sources with different or missing terms. Show what is
 known and what the writer still needs to establish before sharing.
 
+### Explore and prune the provenance chain
+
+[Maintainer direction, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-183.md).
+Borrow starts a new notebook and keeps the full known chain of origins.
+Each link identifies the source notebook, the exact revision used and
+its recorded author. The new notebook has its own editing history.
+Anyone who receives the file can read the retained provenance.
+
+Suppose four teams successively adapt a release checklist. The fourth
+team has only its own file. Try these two future capabilities.
+
+- **Explore the chain.** Follow the direct origin back through the
+  earlier adaptations. Show which exact revisions are available and
+  which have only their identifiers and attribution. Bring one file
+  back under a different name. Can the reader compare the borrowed
+  wording with that revision, even if its author has written more?
+- **Prune the chain.** Let the writer keep the full chain, just the
+  direct ancestor, or a chosen portion in between. Also consider
+  [removing the relationship](../.spiral/sources/SRC-20261216-8K23W-182.md)
+  entirely. Preview what another reader could learn. Check that
+  omissions never imply a direct relationship that did not exist.
+
+Try pruning in the fourth notebook, then borrow it again. Inspect the
+resulting file offline. Did the source notebooks stay intact? Can an
+omitted ancestor reappear through a link or an older saved version?
+Decide how to explain the limits of removal for copies already shared.
+
+### Provable provenance
+
+[Clarified question, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-185.md).
+I have a notebook with a recorded ancestor. Can I prove that a
+notebook someone gives me now is that ancestor, even after it changed?
+
+Start with a project notebook borrowed from revision 7 of Muze’s
+release checklist. Months later a colleague brings a renamed checklist
+at revision 12. Use the evidence kept by the project at borrowing time
+as the starting point. Ask three questions separately.
+
+1. Does this candidate contain the exact revision 7 that I borrowed?
+2. Does its current revision descend from that revision, or did the
+   current branch diverge earlier?
+3. If two copies pass the first check, what can I establish about
+   their shared past and what remains a choice about which to follow?
+
+In a [reader probe](../.spiral/evidence/EVD-20261216-8K23W-164.md#checking-a-candidate-ancestor),
+a later copy and a copy on a different branch both resolved the pinned
+revision. Today the reader checks notebook and revision IDs. It has no
+independent check of the contents behind those IDs.
+
+Try recording a fingerprint of each exact source revision at Borrow.
+Which content, identities, attribution, links and parent references
+should it cover? A move, a change in Turtle statement order or new
+edits should leave the earlier evidence usable. Test an altered
+revision carrying the same identifiers, identical wording under a
+different identity, and a candidate missing revision 7. Distinguish
+a mismatch from insufficient evidence.
+
+Try [RDF canonicalization](https://www.w3.org/TR/rdf-canon/) on just
+the statements that define revision 7. Check the result against the
+fingerprint already trusted in the project notebook. Then try linking
+each later revision to its parents by fingerprint, as in
+[Git commits](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects).
+Can we trace revision 12 back to 7 and detect a broken link?
+
+Give two people copies of revision 7 and have both continue independently.
+Both can demonstrate a shared past. If the reader also needs to know
+which continuation the original team stands behind, what evidence
+from that team would they need?
+
+Repeat offline with a more distant ancestor and no intermediate files.
+If the candidate has compacted its history, what evidence would it
+have to retain? What can older notebooks containing only identifiers
+establish? Keep this check separate from choosing a preferred copy.
+
 ## Direction
 
 - **A document is an experience.** Someone can read, write and rearrange
@@ -283,6 +411,23 @@ loads Markdown on demand and shares the rich editor between title and
 prose. First edit saved 18938 compressed script bytes. The complete
 graph still exceeds the advisory target. Check the registry with a
 second optional type and review the offline fallback with writers.
+
+### Keyboard shortcuts for blocks and contacts
+
+[Maintainer proposal, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-172.md).
+
+| Type | While writing | To enter the character itself |
+| --- | --- | --- |
+| `/` | Open the active block’s **+** menu and move keyboard focus into it. | Type `//` for one `/`. |
+| `@` | Start contact autocomplete using the address books available in the current workspace. | Type `@@` for one `@`. |
+
+Let a block editor suppress either shortcut. A code editor could
+leave both characters alone so that `//` still starts a comment.
+
+Try typing `//` after the menu takes focus. Does one slash appear at
+the original caret? Try `@` with several address books, with none
+available and offline. Can the writer still enter an email address
+and a URL without accidentally choosing a contact or inserting a block?
 
 ### Which distinctions earn a place in the system?
 
@@ -1201,6 +1346,23 @@ review layers are in scope? Keep personal annotations private. If a
 required layer is unavailable offline, distinguish an incomplete check
 from a review with no open comments. Test whether deletion, filtering
 or compaction could conceal an unresolved issue or erase approval evidence.
+
+#### Which history travels with a published notebook?
+
+[Maintainer proposal, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-178.md).
+
+Choose the version to publish. Try two editions of the same notebook.
+
+- **Without history.** Readers receive just the selected version.
+- **With curated history.** The writer picks the earlier versions and
+  descriptions readers can see and compare. Show where versions were
+  omitted without revealing their contents.
+
+Preview the edition as a reader. Open it offline in a fresh browser
+and inspect the actual file for discarded wording, private descriptions,
+unselected branches and links back to private material. Can the writer
+keep editing the original with its entire history intact? Check that a
+later save cannot silently publish a new draft.
 
 #### Does this history help or hinder collaborative editing?
 

@@ -1,12 +1,32 @@
 import template from './editor.html?template' with { type: 'text' };
 import styles from './editor.css' with { type: 'text' };
-import { diffWordsWithSpace } from 'diff';
 
 export const solidCobaltEditor = {
   templates: { 'solid-cobalt-editor': template },
   styles: { 'solid-cobalt-editor': styles },
-  api: { diffWordsWithSpace },
   events: {
+    solidCobaltMenus: {
+      target() {
+        return this.container;
+      },
+      type: 'click',
+      action: 'solidCobaltCloseMenu'
+    },
+    solidCobaltEscape: {
+      target() {
+        return this.container;
+      },
+      type: 'keydown',
+      action: 'solidCobaltEscape'
+    },
+    solidCobaltLayout: {
+      subscribe(notify) {
+        const observer = new ResizeObserver(notify);
+        observer.observe(this.container.querySelector('.solid-cobalt-workspace'));
+        return () => observer.disconnect();
+      },
+      action: 'solidCobaltPanelLayout'
+    },
     // SimplyFlow may still be applying inert/hidden when the action returns.
     solidCobaltReady: {
       subscribe(notify) {
@@ -28,20 +48,66 @@ export const solidCobaltEditor = {
     }
   },
   commands: {
-    solidCobaltNew() {
-      return this.actions.solidCobaltRun(docs => docs.start(), 'Starting…');
+    solidCobaltHistory(element) {
+      this.runtime.panelTrigger = element;
+      const open = this.runtime.panel === 'history';
+      return this.actions.solidCobaltPanel(open ? null : 'history');
+    },
+    solidCobaltLocal() {
+      this.runtime.panelTrigger = this.container.querySelector(
+        '[popovertarget="solid-cobalt-more"]');
+      return this.actions.solidCobaltPanel('local');
+    },
+    solidCobaltDismiss() {
+      this.actions.solidCobaltPanel(null);
+      this.runtime.panelTrigger?.focus();
     },
     solidCobaltOpen() {
       return this.actions.solidCobaltFile('open');
     },
-    solidCobaltSave() {
-      return this.actions.solidCobaltFile('save');
+    async solidCobaltSave() {
+      const docs = this.runtime.documents;
+      const address = docs.url || docs.target;
+      if (!address) {
+        return this.actions.solidCobaltFile('save');
+      }
+      this.data.solidCobaltAddress = address;
+      await this.binding.whenIdle();
+      return this.actions.solidOpenDialog(
+        this.container.querySelector('.solid-cobalt-destination'));
+    },
+    async solidCobaltDestination(button, mode) {
+      const docs = this.runtime.documents;
+      await this.actions.solidCloseDialog(button.closest('dialog'));
+      if (docs === this.runtime.documents &&
+          (docs.url || docs.target) === this.data.solidCobaltAddress) {
+        return this.actions.solidCobaltFile(mode);
+      }
     },
     solidCobaltSaveAs() {
       return this.actions.solidCobaltFile('copy');
     },
     solidCobaltKeep() {
-      return this.actions.solidCobaltRun(docs => docs.keep(), 'Keeping revision…');
+      const dialog = this.container.querySelector('.solid-cobalt-keep');
+      dialog.querySelector('form').reset();
+      this.runtime.keepStep = this.runtime.timeline.current();
+      return this.actions.solidOpenDialog(dialog);
+    },
+    async solidCobaltConfirmKeep(form) {
+      const description = form.elements.description.value;
+      const step = this.runtime.keepStep;
+      await this.actions.solidCloseDialog(form.closest('dialog'));
+      if (this.runtime.panel !== 'history') {
+        return;
+      }
+      return this.actions.solidCobaltRun(docs => {
+        if (step !== this.runtime.timeline.current()) {
+          throw new Error('editor: The draft changed. Review it before keeping.');
+        }
+        return docs.keep({ description });
+      }, 'Keeping revision…', {
+        historyFocus: '[data-simply-command=solidCobaltKeep]'
+      });
     },
     solidCobaltSelect(element, id) {
       return this.actions.solidCobaltRun(docs => docs.select(id), 'Opening…');
@@ -49,8 +115,31 @@ export const solidCobaltEditor = {
     solidCobaltBranch(element, id) {
       return this.actions.solidCobaltRun(docs => docs.branch(id), 'Continuing…');
     },
-    solidCobaltBorrow(element, id) {
-      return this.actions.solidCobaltRun(docs => docs.borrow(id), 'Borrowing…');
+    async solidCobaltBorrow(element, id) {
+      // Reserve the tab while the user gesture is still active.
+      const tab = window.open('', '_blank');
+      if (!tab) {
+        this.runtime.host.notify('Allow new tabs to borrow this revision.');
+        return;
+      }
+      tab.opener = null;
+      const opened = await this.actions.solidCobaltRun(async docs => {
+        const copy = await new this.api.Books(docs.owner).open({ start: false });
+        await docs.borrow(id, copy);
+        if (tab.closed) {
+          this.runtime.host.notify('The borrowed notebook is in Local copies.');
+          return;
+        }
+        const address = new URL(location.pathname, location.origin);
+        tab.location.replace(this.api.writeFragmentRoute(address.href, {
+          webid: docs.owner, draft: copy.id
+        }));
+      }, 'Opening a copy in a new tab…', {
+        historyFocus: '[data-revision="' + CSS.escape(id) + '"] [data-simply-command=solidCobaltBorrow]'
+      });
+      if (!opened && !tab.closed) {
+        tab.close();
+      }
     },
     solidCobaltLink(element, id) {
       return this.actions.solidCobaltRun(docs => docs.link(id, false), 'Linking…');
@@ -63,7 +152,7 @@ export const solidCobaltEditor = {
       this.actions.solidCobaltCompare(docs.book.revisions.get(id));
     },
     solidCobaltClose() {
-      this.runtime.returnTo?.focus();
+      this.runtime.comparisonTrigger?.focus();
       this.actions.solidCobaltHideComparison();
     },
     solidCobaltFollow(element, key) {
@@ -71,16 +160,65 @@ export const solidCobaltEditor = {
       return this.actions.solidCobaltRun(async docs => {
         const step = await docs.resolve(link, id);
         this.actions.solidCobaltCompare(step);
-      }, 'Reading reference…', true);
+      }, 'Reading reference…', { reading: true });
     }
   },
   actions: {
+    solidCobaltWarn(message) {
+      this.runtime.problem = message;
+      this.runtime.host.notify(message, { persistent: true });
+    },
+    solidCobaltCloseMenu(event) {
+      if (event.target.matches('.solid-cobalt-workspace') && this.runtime.panel) {
+        this.commands.call('solidCobaltDismiss');
+        return;
+      }
+      const item = event.target.closest('.solid-menu-item');
+      item?.closest(':popover-open')?.hidePopover();
+    },
+    solidCobaltEscape(event) {
+      if (event.key === 'Escape' && this.runtime.panel &&
+          !this.container.querySelector('dialog[open], :popover-open')) {
+        event.preventDefault();
+        this.commands.call('solidCobaltDismiss');
+      }
+    },
+    solidCobaltPanelLayout() {
+      // The shared layout overlays the canvas on small screens.
+      const panel = this.container.querySelector('.solid-side:not([hidden])');
+      const overlay = panel && getComputedStyle(panel).position === 'absolute';
+      this.data.solidCobaltCanvas = { inert: overlay ? '' : null };
+    },
+    async solidCobaltPanel(name) {
+      this.runtime.panel = name;
+      if (name === 'history') {
+        this.runtime.timeline.finish();
+        this.actions.solidCobaltUndoState();
+      }
+      this.data.solidCobaltHistoryToggle = {
+        'aria-expanded': String(name === 'history')
+      };
+      this.data.solidCobaltHistoryPanel = { hidden: name === 'history' ? null : '' };
+      this.data.solidCobaltLocalPanel = { hidden: name === 'local' ? null : '' };
+      if (!name) {
+        this.data.solidCobaltCanvas = { inert: null };
+        return;
+      }
+      await this.binding.whenIdle();
+      if (this.runtime.panel === name) {
+        this.actions.solidCobaltPanelLayout();
+        this.container.querySelector('#solid-cobalt-' + name).focus();
+      }
+    },
     async solidCobaltStart() {
       const host = this.runtime.host;
       host.beforeAccountLeave = async () => {
         if (this.runtime.busy) {
           throw new Error('editor: Wait for the notebook operation.');
         }
+        await this.runtime.collectionEdit;
+        this.actions.solidCobaltCancelTimer();
+        await this.runtime.syncing;
         await this.runtime.documents?.persist();
       };
       host.manage({
@@ -97,6 +235,7 @@ export const solidCobaltEditor = {
       });
       host.onConnect = () => this.actions.solidCobaltAccount();
       this.actions.solidCobaltInitialize();
+      this.actions.solidCobaltHistoryModel();
       await this.binding.whenIdle();
       this.eventBindings.start();
       await host.ready;
@@ -106,21 +245,38 @@ export const solidCobaltEditor = {
       const { host, documents } = this.runtime;
       const owner = host.selectedWebId;
       if (documents && documents.owner === owner) {
+        if (this.runtime.collectionPreference) {
+          this.runtime.collectionPreference.session = host.session;
+        }
+        if (this.runtime.collection) {
+          this.runtime.collection.session = host.session;
+        }
+        this.actions.solidCobaltSchedule();
         return;
+      }
+      this.actions.solidCobaltPanel(null);
+      this.actions.solidCobaltCancelTimer();
+      this.runtime.overview = true;
+      host.view.data.muzeSolidUiTitle = 'Notebook';
+      this.runtime.collection = null;
+      this.runtime.collectionUrl = '';
+      this.runtime.collectionPreference = null;
+      this.data.solidCobaltCandidates = [];
+      for (const dialog of this.container.querySelectorAll('dialog[open]')) {
+        await this.actions.solidCloseDialog(dialog);
       }
       this.runtime.documents = null;
       this.runtime.focusTarget = null;
       this.runtime.choices = new Map();
       this.runtime.returnTo = null;
-      this.data.solidCobaltLocation = '';
-      this.data.solidCobaltStatus = '';
       this.data.solidCobaltPage = { hidden: '' };
       this.data.solidCobaltPrompt = { hidden: owner ? '' : null };
-      this.data.solidCobaltProblem = '';
+      this.runtime.problem = '';
       this.actions.solidCobaltHideComparison();
       this.actions.solidCobaltClear();
       this.runtime.items = null;
       this.runtime.timeline = null;
+      this.runtime.revisionIndex = null;
       this.runtime.workingCopy = null;
       this.runtime.pendingCaret = null;
       this.data.solidCobaltBody = [];
@@ -128,28 +284,34 @@ export const solidCobaltEditor = {
       this.data.solidCobaltReadTitle = '';
       document.title = 'Notebook';
       this.data.solidCobaltCopies = [];
-      this.data.solidCobaltHistory = [];
+      this.runtime.historyList.state.data = [];
       this.data.solidCobaltLinks = [];
       if (!owner) {
         return;
       }
       try {
-        const docs = await new this.api.Books(owner).open();
-        await this.actions.solidCobaltPrepare(docs.draft);
+        const docs = await new this.api.Books(owner).open({ start: false });
         if (owner !== host.selectedWebId || this.runtime.documents) {
           return;
         }
         this.runtime.documents = docs;
-        this.actions.solidCobaltProject();
+        await this.actions.solidCobaltInitializeLibrary();
         this.data.solidCobaltPage = { hidden: null };
+        await this.binding.whenIdle();
+        if (this.runtime.overview) {
+          this.actions.solidCobaltFocus();
+          this.container.querySelector('.muze-solid-collection-browser-details')
+            ?.scrollIntoView({ block: 'nearest', inline: 'start' });
+        }
       }
       catch (error) {
         if (owner === host.selectedWebId) {
-          this.data.solidCobaltProblem = error.message;
+          this.actions.solidCobaltWarn(error.message);
         }
       }
     },
-    async solidCobaltRun(operation, message, reading = false) {
+    async solidCobaltRun(operation, message, options = {}) {
+      const { reading, historyFocus, rewriteHistory } = options;
       const { host, documents } = this.runtime;
       if (this.runtime.busy || !documents ||
           documents.owner !== host.selectedWebId) {
@@ -159,17 +321,27 @@ export const solidCobaltEditor = {
         host.notify('Finish composing text first.');
         return;
       }
-      this.runtime.timeline.finish();
+      if (this.runtime.panel && !historyFocus) {
+        this.actions.solidCobaltPanel(null);
+      }
+      this.runtime.focusTarget = null;
+      this.runtime.timeline?.finish();
       this.runtime.busy = true;
       this.runtime.returnTo = document.activeElement;
       this.data.solidCobaltLock = { inert: '' };
-      this.data.solidCobaltProblem = '';
+      this.runtime.problem = '';
       host.notify(message, { progress: true });
       let success = false;
       try {
-        await documents.persist();
+        this.actions.solidCobaltCancelTimer();
+        await this.runtime.syncing;
+        await this.runtime.collectionEdit;
+        if (!rewriteHistory) {
+          await documents.persist();
+        }
         await operation(documents);
-        if (!reading && this.runtime.documents === documents &&
+        if (!reading && !this.runtime.overview &&
+            this.runtime.documents === documents &&
             (this.runtime.workingCopy !== documents.id ||
               !this.api.sameValue(this.runtime.items, documents.draft))) {
           await this.actions.solidCobaltPrepare(documents.draft);
@@ -178,11 +350,16 @@ export const solidCobaltEditor = {
       }
       catch (error) {
         if (error.status === 412 || error.code === 'document_conflict') {
-          this.data.solidCobaltProblem = 'The Pod copy changed. Your draft is ' +
-            'on this device. Open the Pod copy separately or use Save as.';
+          this.actions.solidCobaltWarn(this.runtime.overview
+            ? 'The collection changed on the Pod. Your local changes are retained.'
+            : await this.actions.solidCobaltConflict(documents));
+        }
+        else if (error.message.startsWith('collection-preference: Connect')) {
+          this.actions.solidCobaltWarn(
+            'No default collection available. Start locally or open a collection in Options.');
         }
         else if (error.code !== 'cancelled') {
-          this.data.solidCobaltProblem = error.message;
+          this.actions.solidCobaltWarn(error.message);
         }
       }
       finally {
@@ -190,11 +367,44 @@ export const solidCobaltEditor = {
         this.runtime.busy = false;
         this.data.solidCobaltLock = { inert: null };
         if (this.runtime.documents === documents && !reading) {
-          this.actions.solidCobaltProject();
+          this.actions.muzeSolidNotebookProjectCollection();
+          if (!this.runtime.overview) {
+            this.actions.solidCobaltProject();
+            if (success && !rewriteHistory) {
+              if (documents.blocked && !this.runtime.problem) {
+                this.actions.solidCobaltWarn(documents.blocked);
+              }
+              this.actions.solidCobaltSchedule();
+              this.actions.solidCobaltEditorRoute();
+            }
+          }
         }
       }
-      if (documents === this.runtime.documents) {
-        if (reading && success) {
+      if ((reading || rewriteHistory) && documents === this.runtime.documents &&
+          !this.runtime.overview) {
+        this.actions.solidCobaltSchedule();
+      }
+      if (this.runtime.pendingNavigation) {
+        this.runtime.pendingNavigation = false;
+        return this.actions.muzeSolidNotebookNavigate();
+      }
+      // History rows can be replaced when the lock lifts. Wait for
+      // their final bindings before putting focus back in the panel.
+      if (historyFocus) {
+        await this.binding.whenIdle();
+        if (this.runtime.panel !== 'history') {
+          return success;
+        }
+      }
+      if (this.runtime.overview && this.runtime.focusTarget) {
+        await this.binding.whenIdle();
+        this.actions.solidCobaltFocus();
+      }
+      if (documents === this.runtime.documents && !this.runtime.overview) {
+        if (historyFocus) {
+          this.runtime.focusTarget = historyFocus;
+        }
+        else if (reading && success) {
           this.runtime.focusTarget = '[data-comparison]';
         }
         else if (this.runtime.mounting) {
@@ -206,20 +416,27 @@ export const solidCobaltEditor = {
         }
         this.actions.solidCobaltFocus();
       }
+      return success;
     },
     solidCobaltFocus() {
-      this.actions.solidCobaltMount();
+      if (!this.runtime.overview) {
+        this.actions.solidCobaltMount();
+      }
       const caret = this.runtime.pendingCaret;
-      if (caret && !this.runtime.mounting) {
+      if (caret && !this.runtime.mounting && !this.runtime.overview) {
         this.actions.solidCobaltPlace(caret.id, caret.offset);
       }
       if (!this.runtime.focusTarget) {
         return;
       }
       const target = this.container.querySelector(this.runtime.focusTarget);
-      if (target && !target.closest('[inert], [hidden]')) {
-        this.runtime.focusTarget = null;
+      if (target && !this.runtime.busy && target.getClientRects().length &&
+          !target.closest('[inert], [hidden]')) {
         target.focus();
+        this.runtime.focusTarget = null;
+        if (this.runtime.overview) {
+          target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       }
     },
     solidCobaltFile(mode) {
@@ -227,13 +444,14 @@ export const solidCobaltEditor = {
       return this.actions.solidCobaltRun(async docs => {
         const host = this.runtime.host;
         const session = host.requireSession();
-        const pick = mode !== 'save' || !docs.url;
-        const name = this.api.plainText(docs.draft).trim().split('\n')[0]
+        const address = docs.url || docs.target;
+        const pick = mode !== 'save' || !address;
+        const name = docs.title
           .replace(/[\\/#]/g, '').trim().slice(0, 60);
         const url = pick ? await this.actions.muzeSolidNotebookChooseResource(
           open ? 'open' : 'save', open ? '' : (name || 'Notebook') + '.ttl',
           open ? 'Open notebook' : 'Save notebook as'
-        ) : docs.url;
+        ) : address;
         if (!url || session !== host.session || docs.owner !== host.selectedWebId) {
           return;
         }
@@ -242,30 +460,48 @@ export const solidCobaltEditor = {
         }
         if (open) {
           await docs.load(session, url);
+          this.actions.solidCobaltShowEditor();
+        }
+        else if (address && url !== address) {
+          await docs.checkpoint(true);
+          try {
+            await docs.saveCopy(session, url);
+          }
+          catch (error) {
+            // A race at a new destination must not block the original.
+            if (error.status === 412 || error.code === 'document_conflict') {
+              throw new Error('editor: That name was just taken. Choose another.');
+            }
+            throw error;
+          }
+          host.notify('Opened the new copy. The original is unchanged.');
         }
         else {
-          await docs.keep();
-          await docs.save(session, url, pick);
-          host.notify('Notebook saved to Pod.');
+          const saved = await this.actions.solidCobaltSend(session, url);
+          await this.actions.solidCobaltSyncMember(saved.address, saved.title);
         }
       }, open ? 'Opening notebook…' : 'Saving notebook…');
     },
     solidCobaltProject() {
       const docs = this.runtime.documents;
-      const { book, parent, draft } = docs;
-      this.actions.solidCobaltHideComparison();
+      const { book, draft } = docs;
+      if (this.runtime.workingCopy !== docs.id) {
+        this.actions.solidCobaltHideComparison();
+      }
       if (this.runtime.workingCopy !== docs.id ||
+          (docs.timeline && docs.timeline !== this.runtime.timeline) ||
           !this.api.sameValue(this.runtime.items, draft)) {
         this.actions.solidCobaltReset();
       }
-      this.data.solidCobaltLocation = docs.url || 'On this device';
-      this.data.solidCobaltStatus = docs.dirty
-        ? 'Local changes' : 'Saved on Pod';
+      this.actions.solidCobaltHeading();
       // RDF membership has no order. Walk each ancestry once so a
       // revision always appears after its parent, even after a Pod rewrite.
       const steps = [];
       const seen = new Set();
       for (const revision of book?.revisions.values() ?? []) {
+        if (revision.id === book.working) {
+          continue;
+        }
         const path = [];
         let step = revision;
         while (step && !seen.has(step.id)) {
@@ -275,20 +511,23 @@ export const solidCobaltEditor = {
         }
         steps.push(...path.reverse());
       }
-      const numbers = new Map(steps.map((step, i) => [step.id, i + 1]));
-      this.data.solidCobaltHistory = steps.map(step => ({
-        id: step.id,
-        label: 'Revision ' + numbers.get(step.id) +
-          (step.parent ? ' from ' + numbers.get(step.parent) : '') +
-          (step.id === parent ? ' · Editing' : ''),
-        author: step.author,
-        excerpt: this.api.plainText(step.blocks ?? step.markdown).trim().slice(0, 100) || '(empty)'
-      }));
+      this.runtime.revisionIndex = new Map(steps.map((step, i) => [step.id, {
+        number: i + 1, parent: step.parent, author: step.author,
+        description: step.description ?? '',
+        excerpt: this.api.plainText(step.blocks ?? step.markdown).trim().slice(0, 100)
+          || '(empty)'
+      }]));
+      this.actions.solidCobaltUndoState();
+      this.actions.solidCobaltRefreshComparison();
       const copies = docs.entries();
       this.data.solidCobaltCopies = copies.map(copy => ({
         ...copy, title: copy.title + (copy.id === docs.id ? ' · Open' : ''),
         location: (copy.url || 'Local copy') + ' · ' + copy.shortId
       }));
+      this.actions.solidCobaltProjectLinks(copies);
+    },
+    solidCobaltProjectLinks(copies) {
+      const { book, parent } = this.runtime.documents;
       const links = [...(book?.revisions.get(parent)?.links ?? [])];
       if (book?.source) {
         links.unshift(book.source);
@@ -313,39 +552,8 @@ export const solidCobaltEditor = {
         };
       });
     },
-    solidCobaltCompare(step) {
-      if (!this.runtime.busy) {
-        this.runtime.returnTo = document.activeElement;
-      }
-      const draft = this.api.comparisonText(this.runtime.documents.draft);
-      const reference = this.api.comparisonText(step.blocks ?? step.markdown);
-      const parts = this.api.diffWordsWithSpace(reference, draft,
-        { maxEditLength: 512 }) ?? [
-        { removed: true, value: reference }, { added: true, value: draft }
-      ];
-      this.data.solidCobaltReference = step.author + ' · ' + step.id;
-      const links = step.links.map(link =>
-        (link.at ? 'Citation ' + link.at + ' in ' : 'Live link to ') + link.target);
-      this.data.solidCobaltDetails = links.join('\n');
-      this.data.solidCobaltPieces = parts.map(part => ({
-        text: part.value,
-        change: { 'data-change': part.added ? 'added'
-          : part.removed ? 'removed' : null },
-        label: part.added ? 'Added ' : part.removed ? 'Removed ' : ''
-      }));
-      this.data.solidCobaltComparison = { hidden: null };
-      if (!this.runtime.busy) {
-        this.runtime.focusTarget = '[data-comparison]';
-        this.actions.solidCobaltFocus();
-      }
-    },
-    solidCobaltHideComparison() {
-      this.data.solidCobaltComparison = { hidden: '' };
-      this.data.solidCobaltPieces = [];
-      this.data.solidCobaltReference = '';
-      this.data.solidCobaltDetails = '';
-    },
     cleanup() {
+      this.actions.solidCobaltCancelTimer();
       this.runtime.pickerBroker?.dispose();
     }
   }

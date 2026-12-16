@@ -3,22 +3,6 @@
     margin-block: .65rem;
     border: 1px solid var(--solid-cobalt-rule);
   }
-  .solid-cobalt-modes {
-    padding: .2rem;
-    gap: .1rem;
-    border-block-end: 1px solid var(--solid-cobalt-rule);
-    font-size: .9rem;
-  }
-  .solid-cobalt-modes .solid-tool {
-    padding-inline: .35rem;
-  }
-  .solid-cobalt-modes strong {
-    margin-inline: .4rem auto;
-  }
-  .solid-cobalt-modes [aria-pressed="true"] {
-    box-shadow: inset 0 -.18rem var(--solid-cobalt-blue);
-    font-weight: 700;
-  }
   .solid-cobalt-panes {
     display: grid;
     grid-auto-flow: column;
@@ -70,4 +54,16 @@
   .solid-cobalt-rendered [data-format~="em"] { font-style: italic; }
   .solid-cobalt-rendered [data-format~="del"] { text-decoration: line-through; }
   .solid-cobalt-rendered [data-format~="link"] { text-decoration: underline; }
+}
+@layer page {
+  .solid-cobalt-modes {
+    padding: 0;
+    --solid-command-size: .875rem;
+  }
+  .solid-cobalt-modes > .solid-command {
+    padding-inline: .4rem;
+  }
+  .solid-cobalt-modes > :last-child {
+    margin-inline-start: auto;
+  }
 }

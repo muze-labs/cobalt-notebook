@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const root = resolve(process.argv[2], 'www');
 const { apps } = JSON.parse(await readFile(root + '/size-report.json'));
 const files = [
-  'notebook/index.html', 'assets/theds.css', 'assets/solid-design-legacy.css',
+  'notebook/index.html', 'assets/theds.css', 'assets/solid-design.css',
   'assets/feather-icons.svg', 'notebook/favicon.ico',
   ...apps.notebook.scripts.filter(path => !path.endsWith('/redirect.min.js'))
     .map(path => path.slice('www/'.length))

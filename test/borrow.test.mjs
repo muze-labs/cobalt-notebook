@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile as readText } from 'node:fs/promises';
 import { ada } from '../experiments/field-note/authors.mjs';
-import { createNotebook, revise } from '../src/notebook/document.mjs';
+import { createNotebook, deriveNotebook, revise } from '../src/notebook/document.mjs';
 import { collect, commonStep, tracks } from '../experiments/borrow/tracks.mjs';
 import { compare } from '../experiments/borrow/comparison.mjs';
 import { article, readFile, resolve, historyPath } from '../experiments/borrow/reading.mjs';
@@ -164,4 +164,16 @@ test('a long replacement still has a visible change beyond the word limit', () =
   const { pairs } = compare(left, right);
   assert.equal(pairs[0].left[0].changed, true);
   assert.equal(pairs[0].right[0].changed, true);
+});
+
+test('copies claiming different earlier origins stay separate', async () => {
+  const first = await createNotebook({ author: ada, markdown: 'guide' });
+  const original = readFile('original', first).notebook;
+  const second = await deriveNotebook(first, original.current.id, ada);
+  const child = readFile('child', second).notebook;
+  const third = await deriveNotebook(second, child.current.id, ada);
+  const one = readFile('one', third);
+  const two = readFile('two', third.replace(original.id, 'urn:uuid:' + crypto.randomUUID()));
+  assert.deepEqual(one.notebook.source, two.notebook.source);
+  assert.equal(collect([one, two], one), null);
 });

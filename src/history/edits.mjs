@@ -2,7 +2,7 @@ export function sameValue(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-// Undo is local to this editing session. Kept revisions live in the document.
+// Editing steps belong to a working copy. Kept revisions live in the document.
 export function editSession(document) {
   const root = { id: 1, parent: null, document: structuredClone(document) };
   const data = { entries: [root], current: root.id, redo: [] };
@@ -82,6 +82,40 @@ export function editHistory(data, entries, { onAppend, onDiscard } = {}) {
     }
   }
 
+  function reopen(id) {
+    if (id === data.current || !entries.has(id)) {
+      return;
+    }
+    finish();
+
+    // Off the selected path, redo can only follow a sole child.
+    const nextStep = new Map();
+    for (const step of data.entries) {
+      if (step.parent !== null) {
+        const parent = step.parent;
+        nextStep.set(parent, nextStep.has(parent) ? null : step.id);
+      }
+    }
+
+    // On the selected path, reopening an ancestor should behave like
+    // undoing back to it, even when other children share the same parent.
+    let step = entries.get(data.redo[0] ?? data.current);
+    while (step.parent !== null) {
+      nextStep.set(step.parent, step.id);
+      step = entries.get(step.parent);
+    }
+
+    data.current = id;
+    const future = [];
+    let child = nextStep.get(id);
+    while (child) {
+      future.push(child);
+      child = nextStep.get(child);
+    }
+    data.redo = future.reverse();
+    return current();
+  }
+
   function undo() {
     finish();
     const step = current();
@@ -135,6 +169,6 @@ export function editHistory(data, entries, { onAppend, onDiscard } = {}) {
 
   return {
     data, current, append, stateAt, valueAt, record, finish, undo, redo,
-    choices, undoOnly
+    choices, undoOnly, reopen
   };
 }

@@ -1,3 +1,4 @@
+import { selectCollectionTemplate } from './collection-template.mjs';
 // Build against a disposable, known Workbench. Never edit the host checkout.
 import { checkSource, appSource } from '../check-source.mjs';
 import { selectRichInteractions } from './rich-interactions.mjs';
@@ -39,8 +40,11 @@ run('npm', 'update', '--ignore-scripts', '--no-audit', '--no-fund',
   '@muze-labs/cobalt-code-note');
 
 await cp(appSource, cwd + '/apps/notebook/src', { recursive: true });
+await cp(cwd + '/packages/solid-design/src/confirm.html',
+  cwd + '/apps/notebook/src/confirm.html');
 await cp(root + '/test/workbench', cwd + '/test', { recursive: true });
 await selectRichInteractions(cwd);
+await selectCollectionTemplate(cwd);
 await splitModules(cwd);
 run('npm', 'run', 'build');
 run(process.execPath, here + '/offline.mjs', cwd);

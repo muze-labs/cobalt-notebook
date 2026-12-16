@@ -25,17 +25,6 @@ export function plainText(draft) {
   return draft.map(item => item.value.text).join('\n');
 }
 
-export function comparisonText(draft) {
-  if (typeof draft === 'string') {
-    return draft;
-  }
-  return draft.map(({ kind, value }) => {
-    const marks = (value.annotations ?? []).map(({ tag, range }) =>
-      tag + ' ' + range.join('–'));
-    return [kind + ' · ' + value.text, ...marks].join('\n');
-  }).join('\n\n');
-}
-
 // The block ID survives ordinary edits. Each revision owns separate values
 // so an annotation added today cannot alter yesterday's paragraph.
 export function writeBlocks(graph, subject, blocks, recovery = false) {
@@ -74,7 +63,7 @@ function preserveUnknown(graph, subject, item, id, type) {
   }
 }
 
-export function readBlocks(graph, subject) {
+export function readBlocks(graph, subject, { singleChange = false } = {}) {
   const items = graph.values(subject, cn + 'block');
   const blocks = new Array(items.length);
   const seen = new Set();
@@ -87,7 +76,7 @@ export function readBlocks(graph, subject) {
     if (item.termType !== 'NamedNode' || !Number.isSafeInteger(position) ||
         position < 0 || position >= items.length || blocks[position] ||
         !id.startsWith('urn:uuid:') || !validId(id.slice(9)) || seen.has(id) ||
-        (position === 0) !== (kind === 'title')) {
+        (!singleChange && (position === 0) !== (kind === 'title'))) {
       throw new Error('blocks: Invalid block identity, type or order.');
     }
     seen.add(id);

@@ -15,7 +15,8 @@ export function collect(files, file) {
   for (const copy of copies) {
     const { notebook } = copy;
     if (notebook.founder !== file.notebook.founder ||
-        JSON.stringify(notebook.source) !== JSON.stringify(file.notebook.source)) {
+        JSON.stringify(notebook.source) !== JSON.stringify(file.notebook.source) ||
+        JSON.stringify(notebook.provenance) !== JSON.stringify(file.notebook.provenance)) {
       return null;
     }
     for (const step of notebook.revisions.values()) {

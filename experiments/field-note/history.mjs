@@ -112,40 +112,6 @@ export function documentHistory(data, validPart, writer) {
   const edits = editHistory(data, entries, { onAppend, onDiscard });
   const { current, finish, stateAt } = edits;
 
-  function reopen(id) {
-    if (id === data.current || !entries.has(id)) {
-      return;
-    }
-    finish();
-
-    // Off the selected path, redo can only follow a sole child.
-    const nextStep = new Map();
-    for (const step of data.entries) {
-      if (step.parent !== null) {
-        const parent = step.parent;
-        nextStep.set(parent, nextStep.has(parent) ? null : step.id);
-      }
-    }
-
-    // On the selected path, reopening an ancestor should behave like
-    // undoing back to it, even when other children share the same parent.
-    let step = entries.get(data.redo[0] ?? data.current);
-    while (step.parent !== null) {
-      nextStep.set(step.parent, step.id);
-      step = entries.get(step.parent);
-    }
-
-    data.current = id;
-    const future = [];
-    let child = nextStep.get(id);
-    while (child) {
-      future.push(child);
-      child = nextStep.get(child);
-    }
-    data.redo = future.reverse();
-    return current();
-  }
-
   function mark(id, description) {
     finish();
     const step = entries.get(id);
@@ -172,5 +138,5 @@ export function documentHistory(data, validPart, writer) {
     return { ...data, entries: kept, current: data.current, redo: [] };
   }
 
-  return { ...edits, writer, reopen, mark, compact };
+  return { ...edits, writer, mark, compact };
 }

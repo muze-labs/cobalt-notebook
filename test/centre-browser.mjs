@@ -46,7 +46,7 @@ try {
   const firstTasks = await tasks.allTextContents();
   await input.fill('save');
   await results.first().waitFor();
-  assert.equal(await tasks.first().isVisible(), false);
+  await tasks.first().waitFor({ state: 'hidden' });
   assert.match(await results.first().innerText(), /100% quality/);
   await results.first().tap();
   await panel.getByText('When is a file really saved?', { exact: true }).waitFor();

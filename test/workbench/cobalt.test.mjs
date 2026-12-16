@@ -115,6 +115,11 @@ test('expired session and conflict leave the draft and Pod separately usable', a
   const id = saved.id;
   await saved.load(session, url);
   assert.equal(saved.draft, 'Remote');
+  const copies = saved.matches(url);
+  assert.equal(copies.length, 2);
+  assert.equal(new Set(copies.map(copy => copy.notebook)).size, 1);
+  assert.equal(copies.find(copy => copy.dirty).id, id);
+  assert.equal(copies.find(copy => !copy.dirty).id, saved.id);
   await saved.select(id);
   assert.equal(saved.draft, 'Offline');
   await saved.save(session, url + '.new', true);
@@ -174,6 +179,7 @@ test('refuse unsafe writes, malformed files and failed recovery changes', async 
   const before = books.id;
   const original = books.store;
   books.store = key => key === 'index' ? {
+    load: () => original(key).load(),
     save() {
       throw new Error('test: quota');
     }
@@ -298,4 +304,619 @@ test('unknown block stays opaque through reordering, recovery and saving', async
   }
   await assert.rejects(reopened.borrow(book.current.id), /unknown block/);
   assert.equal(reopened.book.current.id, book.current.id);
+});
+
+test('collection destination survives reload without becoming a Pod claim', async () => {
+  const { files, session } = pod();
+  const store = device();
+  const books = await new Books(owner, store).open({ start: false });
+  await books.persist();
+  assert.deepEqual(books.entries(), []);
+  await books.start('', '', null, url);
+  const draft = structuredClone(books.draft);
+  draft[1].value.text = 'Private text';
+  await books.edit(draft);
+  assert.equal(books.title, 'Untitled notebook');
+  draft[0].value.text = 'Reading notes';
+  await books.edit(draft);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.target, url);
+  assert.equal(back.url, '');
+  assert.equal(back.matches(url)[0].title, 'Reading notes');
+  assert.equal(back.matches(url)[0].dirty, true);
+  await back.keep();
+  files.set(url, { body: '<urn:file> <urn:title> "occupied" .', headers: { ETag: '"v1"' } });
+  await assert.rejects(back.save(session, url, true), /already exists/);
+  assert.equal(files.get(url).body, '<urn:file> <urn:title> "occupied" .');
+  assert.equal(back.target, url);
+  const other = url + '.copy';
+  await back.saveCopy(session, other);
+  const reopened = await new Books(owner, store).open();
+  assert.equal(reopened.matches(url).length, 1);
+  assert.equal(reopened.matches(url)[0].target, url);
+  assert.equal(reopened.matches(url)[0].dirty, true);
+  assert.equal(reopened.matches(other)[0].dirty, false);
+  assert.equal(reopened.target, '');
+  assert.doesNotMatch(files.get(other).body, /urn:muze:cobalt:device:/);
+});
+
+test('one local history, current draft only, marks and fresh readers', async () => {
+  const { blocksAt, workingHistory } = await import('../apps/notebook/src/history/working.mjs');
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  const address = docs.target;
+  const history = workingHistory(docs.draft);
+  function type(text) {
+    const item = structuredClone(docs.draft[1]);
+    item.value.text = text;
+    history.record(item.id, item);
+    return docs.edit(blocksAt(history), history);
+  }
+  await type('private earlier wording');
+  await type('One');
+  await docs.syncDraft(session);
+  assert(!docs.dirty);
+  assert.equal(docs.url, address);
+  await type('Two');
+  await docs.syncDraft(session);
+  assert.doesNotMatch(files.get(address).body, /earlier wording|One|urn:muze:cobalt:device:/);
+  const fresh = await new Books(owner, device()).open();
+  await fresh.load(session, address);
+  assert.equal(fresh.draft[1].value.text, 'Two');
+  assert.equal(fresh.timeline, null);
+  assert.equal(fresh.book.revisions.size, 1);
+  assert.equal(fresh.book.working, fresh.parent);
+  await docs.keep({ description: '  Recorded <two>  ' });
+  const mark = docs.parent;
+  assert.equal(mark, fresh.parent, 'keeping the working revision preserves its ID');
+  assert.equal(history.current().revision, mark);
+  await type('Three');
+  await docs.syncDraft(session);
+  await type('Four');
+  history.undo();
+  await docs.edit(blocksAt(history), history);
+  const recovered = await new Books(owner, store).open();
+  assert.equal(recovered.draft[1].value.text, 'Three');
+  assert.equal(recovered.timeline.data.entries[3].revision, mark);
+  assert.equal(recovered.book.revisions.get(mark).description, 'Recorded <two>');
+  recovered.timeline.redo();
+  await recovered.edit(blocksAt(recovered.timeline), recovered.timeline);
+  await recovered.syncDraft(session);
+  assert.doesNotMatch(files.get(address).body, /earlier wording|Three|One|urn:muze:cobalt:device:/);
+  await fresh.load(session, address);
+  assert.equal(fresh.book.revisions.size, 2);
+  assert.equal(fresh.book.current.parent, mark);
+  assert.equal(fresh.book.revisions.get(mark).description, 'Recorded <two>');
+  assert.equal(fresh.book.current.description, undefined);
+  assert.equal(fresh.draft[1].value.text, 'Four');
+  await fresh.keep();
+  assert(!fresh.book.working);
+  assert.equal(fresh.book.revisions.size, 2);
+});
+
+test('typing during a Pod write stays dirty until a later receipt', async () => {
+  const { session, files } = pod();
+  const docs = await new Books(owner, device()).open();
+  await docs.newMember('https://writer.example/books/');
+  const first = structuredClone(docs.draft);
+  first[1].value.text = 'Sent';
+  await docs.edit(first);
+  const send = session.client.put;
+  session.client.put = async (...args) => {
+    const next = structuredClone(first);
+    next[1].value.text = 'Typed during save';
+    await docs.edit(next);
+    return send(...args);
+  };
+  await docs.syncDraft(session);
+  assert.equal(docs.dirty, true);
+  assert.equal(docs.requested, true);
+  assert.equal(docs.draft[1].value.text, 'Typed during save');
+  assert.doesNotMatch(files.get(docs.url).body, /Typed during save/);
+  session.client.put = send;
+  await docs.syncDraft(session);
+  assert.equal(docs.dirty, false);
+  assert.match(files.get(docs.url).body, /Typed during save/);
+});
+
+test('an earlier receipt and reload respect local history navigation', async () => {
+  const { blocksAt, workingHistory } = await import('../apps/notebook/src/history/working.mjs');
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  const timeline = workingHistory(docs.draft);
+  for (const text of ['Local', 'Sent']) {
+    const item = structuredClone(docs.draft[1]);
+    item.value.text = text;
+    timeline.record(item.id, item);
+    await docs.edit(blocksAt(timeline), timeline);
+  }
+  const send = session.client.put;
+  session.client.put = async (...args) => {
+    timeline.reopen(2);
+    await docs.edit(blocksAt(timeline), timeline, { historyMove: 'reopen' });
+    return send(...args);
+  };
+  await docs.syncDraft(session);
+  session.client.put = send;
+  assert.match(files.get(docs.url).body, /Sent/);
+  assert.doesNotMatch(files.get(docs.url).body, /Local/);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.draft[1].value.text, 'Local');
+  assert.equal(back.dirty, true);
+  assert.equal(back.requested, false);
+  for (const historyMove of ['undo', 'redo']) {
+    back.timeline[historyMove]();
+    await back.edit(blocksAt(back.timeline), back.timeline, { historyMove });
+    assert.equal(back.requested, false);
+  }
+  await back.syncDraft(session);
+  assert.match(files.get(docs.url).body, /Local/);
+  assert(!back.dirty);
+  back.timeline.undo();
+  await back.edit(blocksAt(back.timeline), back.timeline, { historyMove: 'undo' });
+  assert(back.requested);
+});
+
+test('compact only local history and recover each branch without a Pod write', async () => {
+  const { blocksAt, workingHistory } = await import('../apps/notebook/src/history/working.mjs');
+  const { planCompaction } = await import('../apps/notebook/src/history/compact.mjs');
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  const timeline = workingHistory(docs.draft);
+  async function type(index, text) {
+    const item = structuredClone(blocksAt(timeline)[index]);
+    item.value.text = text;
+    timeline.record(item.id, item);
+    await docs.edit(blocksAt(timeline), timeline);
+  }
+  await type(0, 'Notes');
+  await type(1, 'Kept');
+  await docs.keep();
+  await type(0, 'A different heading');
+  await type(1, 'Private fork');
+  const fork = timeline.current().id;
+  await type(1, 'First ending');
+  timeline.undo();
+  await type(1, 'Other ending');
+  await docs.syncDraft(session);
+  const remote = files.get(docs.url);
+  assert.doesNotMatch(remote.body, /Private fork|First ending/);
+  timeline.reopen(fork);
+  await docs.edit(blocksAt(timeline), timeline, { historyMove: 'reopen' });
+  const { keep, removed } = planCompaction(timeline);
+  assert.equal(removed, 2);
+
+  const original = docs.store;
+  const before = await store(docs.id).load();
+  docs.store = () => ({
+    load: async () => before,
+    save: async () => { throw new Error('device: full'); }
+  });
+  await assert.rejects(docs.compact(keep), /device: full/);
+  assert.equal(docs.timeline, timeline);
+  assert.equal(await store(docs.id).load(), before);
+  docs.store = original;
+  await store(docs.id).save(before + '\n# changed by another tab');
+  await assert.rejects(docs.compact(keep), /local copy changed/);
+  assert.match(await store(docs.id).load(), /changed by another tab/);
+  await store(docs.id).save(before);
+  await docs.compact(keep);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.timeline.data.entries.length, 5);
+  assert.equal(back.requested, false);
+  assert.equal(back.draft[1].value.text, 'Private fork');
+  assert.equal(back.title, 'A different heading');
+  assert.equal(files.get(docs.url), remote);
+  assert.equal(back.book.revisions.size, 2);
+  back.timeline.redo();
+  assert.equal(blocksAt(back.timeline)[1].value.text, 'Other ending');
+  back.timeline.undo();
+  back.timeline.undo();
+  assert.equal(blocksAt(back.timeline)[1].value.text, 'Kept');
+  assert.equal(blocksAt(back.timeline)[0].value.text, 'Notes');
+  assert(back.book.revisions.has(back.timeline.current().revision));
+  back.timeline.redo();
+  await back.edit(blocksAt(back.timeline), back.timeline, { historyMove: 'redo' });
+  await back.keep();
+  await back.syncDraft(session);
+  assert.match(files.get(docs.url).body, /Private fork/);
+  assert.doesNotMatch(files.get(docs.url).body, /First ending|urn:muze:cobalt:device:/);
+});
+
+test('automatic sync has a deadline and requires the authorized owner', async () => {
+  const { canSync, syncDelay } = await import('../apps/notebook/src/notebook/sync.mjs');
+  assert.equal(syncDelay(5000, 5000), 3000);
+  assert.equal(syncDelay(5000, 34000), 1000);
+  assert.equal(syncDelay(5000, 35000), 0);
+  const docs = { requested: true, owner, target: url };
+  const host = { selectedWebId: owner, connection: { permitsPodRequests: true },
+    session: { webId: owner } };
+  assert(!canSync(host, docs));
+  host.session.hasStoredAuthorization = true;
+  assert(canSync(host, docs));
+  assert(!canSync(host, { ...docs, target: '' }));
+  assert(!canSync(host, { ...docs, owner: 'https://other.example/#me' }));
+  assert(!canSync(host, { ...docs, blocked: 'conflict' }));
+  host.session.disconnected = true;
+  assert(!canSync(host, docs));
+});
+
+test('draft replacement preserves formatting, kept data and unrelated RDF', async () => {
+  const { session, files } = pod();
+  const books = await new Books(owner, device()).open();
+  await books.newMember('https://writer.example/books/');
+  const items = structuredClone(books.draft);
+  items[1].value.text = 'Kept text';
+  await books.edit(structuredClone(items));
+  await books.keep();
+  const mark = books.parent;
+  items[1].value.text = 'Changed';
+  items[1].value.annotations = [{ range: [0, 7], tag: '<strong>', order: 0 }];
+  await books.edit(structuredClone(items));
+  await books.syncDraft(session);
+  const remote = files.get(books.url);
+  remote.body += '\n<urn:another> <urn:tag> "additional" .';
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, books.url);
+  assert.deepEqual(reader.draft, items);
+  items[1].value.text = 'Another';
+  await reader.edit(items);
+  await reader.syncDraft(session);
+  const source = files.get(reader.url).body;
+  assert.match(source, /additional/);
+  assert.doesNotMatch(source, /Changed/);
+  await books.load(session, reader.url);
+  assert.deepEqual(books.draft, items);
+  assert.equal(books.book.revisions.get(mark).blocks[1].value.text, 'Kept text');
+  const other = files.get(reader.url);
+  other.body += '\n<' + books.parent + '> <urn:unfamiliar> "preserve" .';
+  await books.load(session, reader.url);
+  const changed = structuredClone(items);
+  changed[1].value.text = 'Unknown';
+  await books.edit(changed);
+  await assert.rejects(books.syncDraft(session), /additional data/);
+  assert.match(files.get(reader.url).body, /preserve/);
+  assert.equal(books.dirty, true);
+});
+
+test('authorization failure leaves the unsent draft and its undo path recoverable', async () => {
+  const { workingHistory, blocksAt } = await import('../apps/notebook/src/history/working.mjs');
+  const store = device();
+  const books = await new Books(owner, store).open();
+  await books.newMember('https://writer.example/books/');
+  const timeline = workingHistory(books.draft);
+  const next = structuredClone(books.draft[1]);
+  next.value.text = 'Unsent';
+  timeline.record(next.id, next);
+  await books.edit(blocksAt(timeline), timeline);
+  const expired = { webId: owner, perform() { throw new Error('test: expired'); } };
+  await assert.rejects(books.syncDraft(expired), /expired/);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.draft[1].value.text, 'Unsent');
+  assert(back.requested && back.dirty);
+  back.timeline.undo();
+  assert.equal(blocksAt(back.timeline)[1].value.text, '');
+  back.timeline.redo();
+  const { session, files } = pod();
+  await back.syncDraft(session);
+  assert.match(files.get(back.url).body, /Unsent/);
+});
+
+async function divergentDrafts() {
+  const { session, files } = pod();
+  const store = device();
+  const local = await new Books(owner, store).open();
+  const other = await new Books(owner, device()).open();
+  async function change(docs, text, part = 1) {
+    const draft = structuredClone(docs.draft);
+    draft[part].value.text = text;
+    await docs.edit(draft);
+  }
+  await change(local, 'Two birds arrived');
+  await local.syncDraft(session, url);
+  await other.load(session, url);
+  await change(local, 'Four birds arrived');
+  await change(other, 'Two birds left');
+  await other.syncDraft(session);
+  return { session, files, store, local, other, change };
+}
+
+test('reconcile two working leaves once, with local Undo across reload', async () => {
+  const { blocksAt } = await import('../apps/notebook/src/history/working.mjs');
+  const { session, files, store, local, other } = await divergentDrafts();
+  const result = await local.syncDraft(session);
+  assert(result.merged);
+  assert.match(files.get(url).body, /Four birds left/);
+  assert.doesNotMatch(files.get(url).body, /mergedFrom|Four birds arrived/);
+  const reopened = await new Books(owner, store).open();
+  assert.equal(reopened.timeline.current().mergedFrom, other.parent);
+  reopened.timeline.undo();
+  assert.equal(blocksAt(reopened.timeline)[1].value.text, 'Four birds arrived');
+  reopened.timeline.redo();
+  assert.equal(blocksAt(reopened.timeline)[1].value.text, 'Four birds left');
+});
+
+test('overlap, changed metadata and an unverified validator stay separate', async () => {
+  for (const reason of ['overlap', 'metadata', 'weak', 'identity', 'history']) {
+    const { session, files, local, other, change } = await divergentDrafts();
+    if (reason === 'overlap') {
+      await change(other, 'Six birds arrived');
+      await other.syncDraft(session);
+    }
+    if (reason === 'metadata') {
+      files.get(url).body += '\n<urn:other> <urn:text> "Unrelated" .';
+    }
+    if (reason === 'weak') {
+      files.get(url).headers.ETag = 'W/"weak"';
+    }
+    if (reason === 'identity') {
+      files.get(url).body = files.get(url).body.replaceAll(other.book.id,
+        'urn:uuid:' + crypto.randomUUID());
+    }
+    if (reason === 'history') {
+      await other.keep();
+      await other.syncDraft(session);
+    }
+    const before = files.get(url);
+    await assert.rejects(local.syncDraft(session), { status: 412 });
+    assert.equal(files.get(url), before, reason);
+    assert.equal(local.draft[1].value.text, 'Four birds arrived');
+    assert(local.dirty);
+  }
+});
+
+test('a second writer wins the retry without a third write', async () => {
+  const { session, files, store, local } = await divergentDrafts();
+  const put = session.client.put;
+  let writes = 0;
+  session.client.put = async (...args) => {
+    if (++writes === 2) {
+      files.get(url).headers.ETag = '"raced"';
+    }
+    return put(...args);
+  };
+  await assert.rejects(local.syncDraft(session), { status: 412 });
+  assert.equal(writes, 2);
+  assert.match(files.get(url).body, /Two birds left/);
+  const reopened = await new Books(owner, store).open();
+  assert.equal(reopened.draft[1].value.text, 'Four birds left');
+  assert(reopened.dirty);
+});
+
+test('saving elsewhere keeps both working copies and their baselines', async () => {
+  const { session, files, local, store } = await divergentDrafts();
+  const original = local.id;
+  const before = files.get(url);
+  const baseline = await local.baselineFor().load();
+  await local.checkpoint(true);
+  await assert.rejects(local.saveCopy(session, url), /already exists/);
+  assert.equal(local.id, original);
+  assert.equal(local.entries().length, 1);
+  const copy = url + '.copy';
+  await local.saveCopy(session, copy);
+  assert.equal(files.get(url), before);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.url, copy);
+  assert.notEqual(back.id, original);
+  assert.equal(await back.baselineFor().load(), files.get(copy).body);
+  await back.select(original);
+  assert.equal(back.url, url);
+  assert.equal(back.draft[1].value.text, 'Four birds arrived');
+  assert.equal(await back.baselineFor().load(), baseline);
+});
+
+test('remove an ending locally and retain the fork through reload and compact', async () => {
+  const { blocksAt, workingHistory } = await import('../apps/notebook/src/history/working.mjs');
+  const { planBranchRemoval, planCompaction } = await import('../apps/notebook/src/history/compact.mjs');
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  const timeline = workingHistory(docs.draft);
+  async function type(text) {
+    const item = structuredClone(blocksAt(timeline)[1]);
+    item.value.text = text;
+    timeline.record(item.id, item);
+    await docs.edit(blocksAt(timeline), timeline);
+  }
+  await type('before fork');
+  await type('shared wording');
+  await type('private branch');
+  await type('first ending');
+  timeline.reopen(3);
+  await type('other ending');
+  await docs.syncDraft(session);
+  const remote = files.get(docs.url);
+  const plan = planBranchRemoval(timeline, 5);
+  assert.equal(plan.removed, 2);
+  assert.equal(planBranchRemoval(timeline, 6), undefined);
+  await docs.compact(plan.keep);
+  assert.doesNotMatch(await store(docs.id).load(), /private branch|first ending/);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.timeline.data.entries.length, 4);
+  assert.equal(back.draft[1].value.text, 'other ending');
+  assert.equal(back.requested, false);
+  assert(!back.dirty);
+  const compact = planCompaction(back.timeline);
+  assert.equal(compact.removed, 1);
+  await back.compact(compact.keep);
+  const final = await new Books(owner, store).open();
+  final.timeline.undo();
+  assert.equal(blocksAt(final.timeline)[1].value.text, 'shared wording');
+  assert(final.timeline.current().localFork);
+  assert.equal(files.get(docs.url), remote);
+  assert.doesNotMatch(remote.body, /shared wording|urn:muze:cobalt:device:/);
+});
+
+test('descriptions belong to individual kept revisions', async () => {
+  const { session } = pod();
+  const store = device();
+  const books = await new Books(owner, store).open();
+  await books.newMember('https://writer.example/books/');
+  const note = 'Count "A" & <B>\nChecked twice';
+  await books.keep({ description: note });
+  const first = books.parent;
+  await books.keep({ description: '   ' });
+  await books.keep({ description: note });
+  assert.equal(books.book.revisions.size, 1);
+  await books.keep({ description: 'Corrected count' });
+  assert.notEqual(books.parent, first);
+  await books.syncDraft(session);
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, books.url);
+  assert.equal(reader.book.revisions.get(first).description, note);
+  assert.equal(reader.book.current.description, 'Corrected count');
+  await reader.borrow(first);
+  assert.equal(reader.book.current.description, undefined);
+  assert(!reader.source.includes('Checked twice'));
+});
+
+test('two tabs can edit the source and borrowed notebook independently', async () => {
+  const store = device();
+  const original = await new Books(owner, store).open();
+  await original.edit('First');
+  await original.keep();
+  const first = original.parent;
+  await original.edit('Second');
+  await original.keep();
+  const copy = await new Books(owner, store).open({ start: false });
+  await original.borrow(first, copy);
+  assert.notEqual(copy.id, original.id);
+  assert.equal(copy.book.source.at, first);
+  assert.equal(copy.draft, 'First');
+  assert.equal(original.draft, 'Second');
+  assert.equal(original.book.revisions.size, 2);
+  assert.equal(copy.book.revisions.size, 1);
+  await Promise.all([original.edit('Mine'), copy.edit('Borrowed')]);
+  const fresh = await new Books(owner, store).open({ start: false });
+  assert.equal(fresh.entries().length, 2);
+  assert.equal((await fresh.read(original.id)).draft, 'Mine');
+  assert.equal((await fresh.read(copy.id)).draft, 'Borrowed');
+});
+
+test('a borrowed mixed notebook carries its chain through recovery and a fresh Pod read', async () => {
+  const store = device();
+  const { files, session } = pod();
+  const books = await new Books(owner, store).open();
+  await books.newMember('https://writer.example/books/');
+  const draft = structuredClone(books.draft);
+  draft[1].value.text = 'Starting practice';
+  await books.edit(draft);
+  await books.keep();
+  const first = books.book;
+  await books.borrow(first.current.id);
+  const adapted = structuredClone(books.draft);
+  adapted[1].value.text = 'Adaptation';
+  await books.edit(adapted);
+  await books.keep();
+  const second = books.book;
+  await books.borrow(second.current.id);
+  const chain = [second, first].map(book => ({
+    target: book.id, at: book.current.id, author: owner
+  }));
+  const back = await new Books(owner, store).open();
+  assert.deepEqual(back.book.provenance, chain);
+  assert.equal(back.book.revisions.size, 1);
+  assert.equal(files.size, 0);
+  await back.syncDraft(session, url);
+  assert.doesNotMatch(files.get(url).body, /Starting practice|urn:muze:cobalt:device:/);
+  const reader = await new Books(owner, device()).open({ start: false });
+  await reader.load(session, url);
+  assert.deepEqual(reader.book.provenance, chain);
+  assert.equal(reader.entries().length, 1);
+  assert.equal(reader.draft[1].value.text, 'Adaptation');
+});
+
+test('Keep and Borrow inherit citations only from the reopened path', async () => {
+  const { blocksAt, workingHistory } =
+    await import('../apps/notebook/src/history/working.mjs');
+  const store = device();
+  const { session } = pod();
+  const docs = await new Books(owner, store).open();
+  await docs.edit('Only B cites this');
+  await docs.keep();
+  const cited = docs.id;
+  await docs.newMember('https://writer.example/books/');
+  const timeline = workingHistory(docs.draft);
+  async function type(text) {
+    const item = structuredClone(docs.draft[1]);
+    item.value.text = text;
+    timeline.record(item.id, item);
+    await docs.edit(blocksAt(timeline), timeline);
+  }
+  await type('A');
+  await docs.keep();
+  const first = docs.parent;
+  const opening = timeline.current().id;
+  await type('B');
+  await docs.link(cited, true);
+  const second = docs.parent;
+  const citation = docs.book.current.links[0];
+  timeline.reopen(opening);
+  await docs.edit(blocksAt(timeline), timeline, { historyMove: 'reopen' });
+  assert.equal(docs.requested, false);
+  await type('C');
+  await docs.keep();
+  const third = docs.parent;
+  await docs.syncDraft(session);
+
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, docs.url);
+  assert.equal(reader.book.revisions.get(second).parent, first);
+  assert.deepEqual(reader.book.revisions.get(second).links, [citation]);
+  assert.equal(reader.book.current.id, third);
+  assert.equal(reader.book.current.parent, first);
+  assert.deepEqual(reader.book.current.links, []);
+  await reader.borrow(third);
+  assert.equal(reader.book.source.at, third);
+  assert.deepEqual(reader.book.current.links, []);
+});
+
+test('a private fork syncs under its kept ancestor after reload', async () => {
+  const { blocksAt, workingHistory } =
+    await import('../apps/notebook/src/history/working.mjs');
+  const store = device();
+  const { files, session } = pod();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  docs.timeline = workingHistory(docs.draft);
+  async function type(writer, text) {
+    const item = structuredClone(writer.draft[1]);
+    item.value.text = text;
+    writer.timeline.record(item.id, item);
+    await writer.edit(blocksAt(writer.timeline), writer.timeline);
+  }
+  await type(docs, 'Shared');
+  await docs.keep();
+  const first = docs.parent;
+  await type(docs, 'Private wording');
+  await type(docs, 'Other ending');
+  await docs.keep();
+  const other = docs.parent;
+  await type(docs, 'Same body');
+  await docs.syncDraft(session);
+  const temporary = docs.parent;
+  for (const historyMove of ['undo', 'undo', 'redo', 'undo']) {
+    docs.timeline[historyMove]();
+    await docs.edit(blocksAt(docs.timeline), docs.timeline, { historyMove });
+  }
+  const back = await new Books(owner, store).open();
+  await type(back, 'Same body');
+  await back.syncDraft(session);
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, back.url);
+  assert.equal(reader.book.current.parent, first);
+  assert.equal(reader.book.revisions.get(other).parent, first);
+  assert(!reader.book.revisions.has(temporary));
+  assert.doesNotMatch(files.get(back.url).body, /Private wording/);
+  const working = reader.book.current.id;
+  await back.keep();
+  assert.equal(back.book.current.id, working);
+  assert.equal(back.book.current.parent, first);
 });

@@ -1,37 +1,17 @@
 <div class="solid-cobalt-writing">
-  <div class="solid-cobalt-tools solid-cobalt-insert" role="group"
-    aria-label="Insert after current block and edit history">
-    <button class="solid-tool" data-simply-command="solidCobaltText"
-      title="Insert a paragraph after the active block">+ Text</button>
-    <button class="solid-tool" data-simply-command="solidCobaltMarkdown"
-      title="Insert Markdown after the active block">+ Markdown</button>
-    <button class="solid-tool" data-simply-command="solidCobaltUndo"
-      data-simply-field="solidCobaltUndoState" data-simply-transform="attributes"
-      data-simply-attributes="disabled">Undo</button>
-    <button class="solid-tool" data-simply-command="solidCobaltRedo"
-      data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
-      data-simply-attributes="disabled">Redo</button>
-    <button class="solid-tool" data-simply-command="solidCobaltUndoHere"
-      data-simply-field="solidCobaltHereState" data-simply-transform="attributes"
-      data-simply-attributes="disabled" title="Undo the latest independent edit in this block">Undo in block</button>
-  </div>
   <div class="solid-cobalt-sheet">
-    <div data-simply-field="solidCobaltTitle" data-simply-transform="attributes"
-      data-simply-attributes="data-block-id data-kind">
-      <h1 class="muze-solid-notebook-editor solid-cobalt-heading"
-        aria-label="Notebook title" contenteditable="true" spellcheck="true"
-        title="Block tools: Ctrl+Space" data-placeholder="Untitled notebook"></h1>
-      <section class="solid-cobalt-unavailable" aria-label="Read-only title"
-        tabindex="0">
-        <p>Title editor unavailable. Reconnect and reload to edit.</p>
-        <h1 data-simply-field="solidCobaltReadTitle"
-          data-simply-transform="escape_html"></h1>
-      </section>
-    </div>
+    <button class="solid-tool solid-cobalt-empty" popovertarget="solid-cobalt-insert"
+      aria-label="Insert block" title="Insert block">+ Add a block</button>
     <ol class="solid-cobalt-blocks" role="list" data-simply-list="solidCobaltBody">
       <template>
         <li data-simply-field="attributes" data-simply-transform="attributes"
-          data-simply-attributes="data-block-id data-kind">
+          data-simply-attributes="data-block-id data-kind data-active data-change">
+          <button class="solid-tool solid-cobalt-add" popovertarget="solid-cobalt-insert"
+            aria-label="Insert block below" title="Insert block below">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#plus"></use>
+            </svg>
+          </button>
           <div class="muze-solid-notebook-editor solid-cobalt-prose"
             role="textbox" aria-label="Rich text block" aria-multiline="true"
             contenteditable="true" spellcheck="true" title="Block tools: Ctrl+Space"
@@ -43,23 +23,28 @@
               data-simply-transform="escape_html"></div>
           </section>
           <section class="solid-cobalt-markdown" aria-label="Markdown block">
-            <div class="solid-cobalt-tools solid-cobalt-modes" role="group"
+            <div class="solid-command-bar solid-cobalt-modes" role="group"
               aria-label="Markdown views">
-              <strong>Markdown</strong>
-              <button class="solid-tool" data-simply-command="solidCobaltEditView"
+              <button class="solid-command" data-simply-command="solidCobaltEditView"
                 data-simply-value=":value.id" data-simply-field="edit"
                 data-simply-transform="attributes" data-simply-attributes="aria-pressed">Edit</button>
-              <button class="solid-tool" data-simply-command="solidCobaltPreview"
+              <button class="solid-command" data-simply-command="solidCobaltPreview"
                 data-simply-value=":value.id" data-simply-field="preview"
                 data-simply-transform="attributes" data-simply-attributes="aria-pressed">Preview</button>
-              <button class="solid-tool" data-simply-command="solidCobaltBoth"
+              <button class="solid-command" data-simply-command="solidCobaltBoth"
                 data-simply-value=":value.id" data-simply-field="both"
                 data-simply-transform="attributes" data-simply-attributes="aria-pressed">Both</button>
-              <button class="solid-tool" data-simply-command="solidCobaltRemove"
+              <button class="solid-command" data-simply-command="solidCobaltRemove"
                 data-simply-value=":value.id" aria-label="Remove Markdown block"
-                title="Remove Markdown block">×</button>
+                title="Remove Markdown block">
+                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+                  <use href="../assets/feather-icons.svg#x"></use>
+                </svg>
+              </button>
             </div>
             <div class="solid-cobalt-panes">
+              <div class="solid-cobalt-source solid-cobalt-mirror" aria-hidden="true"
+                data-simply-field="mirror" data-simply-transform="escape_html"></div>
               <textarea rows="4" class="solid-cobalt-source" placeholder="Write Markdown…"
                 aria-label="Markdown source" data-simply-field="source"
                 data-simply-transform="attributes" data-simply-attributes="hidden"></textarea>
@@ -79,14 +64,26 @@
         </li>
       </template>
     </ol>
+    <div class="solid-menu solid-cobalt-block-menu" id="solid-cobalt-insert"
+      popover aria-label="Insert block below">
+      <ul>
+        <li><button class="solid-menu-item" autofocus data-simply-command="solidCobaltText">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#align-left"></use>
+          </svg>Text</button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltMarkdown">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#code"></use>
+          </svg>Markdown</button></li>
+      </ul>
+    </div>
   </div>
-  <p class="solid-cobalt-hint">Select text for formatting or press Ctrl+Space.</p>
   <dialog class="ds-dialog solid-dialog muze-solid-notebook-link-dialog"
     data-simply-behavior="solidDialog" aria-label="Add link">
     <form class="swb-dialog-form" data-simply-command="muzeSolidNotebookLink">
       <header class="solid-dialog-header">
         <h2 class="swb-dialog-title">Add link</h2>
-        <button type="button" class="solid-tool" data-simply-command="solidCloseDialog">Cancel</button>
+        <button type="button" class="solid-command" data-simply-command="solidCloseDialog">Cancel</button>
       </header>
       <div class="solid-dialog-content">
         <label class="solid-label">Link address
@@ -97,7 +94,7 @@
         <p role="status" data-simply-field="muzeSolidNotebookStatus"
           data-simply-transform="escape_html"></p>
       </div>
-      <footer class="solid-dialog-footer"><button class="solid-tool">Apply link</button></footer>
+      <footer class="solid-dialog-footer"><button class="solid-command">Apply link</button></footer>
     </form>
   </dialog>
 </div>
