@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*15 December 2026 · First knowledge centre trial accepted · [Muze Knowledge Centre](#muze-knowledge-centre)*
+*16 December 2026 · [Cycle 190](../.spiral/cycles/CYC-20261216-8K23W-190.md) accepted · [Reactive calculations](#reactive-calculations)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -24,6 +24,7 @@ make without asking us to change Notebook?
 [Question inherited assumptions](#question-inherited-assumptions) ·
 [Keyboard shortcuts for blocks and contacts](#keyboard-shortcuts-for-blocks-and-contacts) ·
 [First experiments](#first-experiments) ·
+[Lists and records](#lists-and-records-as-named-values) ·
 [History timestamps](#when-was-this-step-written) ·
 [Collaboration](#can-we-collaborate-without-agreeing-on-one-version) ·
 [Public views](#5-publish-a-form-from-a-private-document) ·
@@ -172,6 +173,11 @@ These are candidates for a later cycle. Try them first on a phone.
    Make naming and switching easy to find. Remove the duplicate
    Documents in this view list from Options while keeping each
    notebook's actions reachable from the overview.
+7. **[Dock the floating toolbar at the bottom](../.spiral/sources/SRC-20261216-8K23W-201.md).**
+   Dock currently puts the rich text tools at the top. Try docking them
+   alongside the bottom toolbar. Select text near the bottom of a phone
+   screen with the keyboard open. Check that the selection stays visible,
+   the tools remain reachable and Float restores the previous behavior.
 
 ### Browsing all articles
 
@@ -702,6 +708,44 @@ Separate real model trials from scripted responses. If a separate value
 cell is easier to repair, keep that route. If a one-off answer suffices,
 find a repeated task where keeping the behaviour earns its cost.
 
+#### Reactive calculations
+
+[Cycle 190 accepted on 16 December 2026](../.spiral/evidence/ACC-20261216-8K23W-220.md).
+The [technical trial](../.spiral/evidence/EVD-20261216-8K23W-197.md)
+uses `read(name)` for a local value and `read(name, source)` for a value
+in another notebook. Readers choose whether to enable the code and
+whether to allow each external read. Keep this version as a baseline
+for the [next experiment](#the-current-notebook-in-javascript).
+
+**Colleague trial still open.** Give an invented forecast to someone
+who normally uses Writer and Calc. Can they trace the annual figure
+through the monthly calculation, predict the effect of changing hours,
+change them and check the result without AI? Ask a second reader to
+adapt the rule from the code alone. Record where either needs help.
+
+#### The current notebook in JavaScript
+
+For the next experiment, try the [working design for `$`](../.spiral/designs/DES-20261216-8K23W-217.md).
+Link last year's notebook once as `lastYear`. Use **Insert value** to put
+`lastYear.total` in a sentence. Read the same value as `$.lastYear.total`
+in a calculation. Try calling a function from a linked Math notebook
+with `$.Math.round($.total - $.lastYear.total)`.
+
+With write permission, `$.hours = 10` [creates an editable number](../.spiral/sources/SRC-20261216-8K23W-218.md)
+if the name is new, or updates the existing editable number. Check that
+every occurrence and dependent calculation updates. Results stay
+read-only. A variable declared with `let` stays local. Try a misspelled
+assignment and see whether the writer spots the extra name in the list.
+
+#### Autocomplete in calculations
+
+[Future work](../.spiral/sources/SRC-20261216-8K23W-219.md). Try suggesting
+`hours` and `lastYear` when the writer types `$.`, then `total` after
+`$.lastYear.`. Use only names the writer can already see offline and
+avoid running code to look up suggestions. Can the writer pick a
+name by touch or keyboard, dismiss the suggestions and finish typing a
+new name without an automatic correction?
+
 #### Describe and validate a marked value
 
 [Roadmap proposal, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-36.md).
@@ -723,6 +767,39 @@ Check that editing a rule preserves unfamiliar statements.
 
 What should a dependent calculation show while the value is invalid?
 Can the writer tell that case apart from a lost link to the passage?
+
+#### Reading calculation code
+
+[Later work](../.spiral/sources/SRC-20261216-8K23W-210.md). Try a small
+language marker and syntax highlighting when the formula is open.
+Keep the collapsed view compact. Check that long lines wrap, the caret
+stays aligned and the code remains legible without color.
+
+#### Lists and records as named values
+
+[Maintainer question, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-207.md).
+Can the same **Name value** and **Insert value** actions work for a
+list, a record or a list of records? Start with the ticket budget above.
+
+1. **List.** Write “We sold 60 tickets on Friday and 60 on Saturday.”
+   Name the two counts together. Sum them in a calculation. Insert
+   Saturday’s count in a second sentence, then put Saturday first.
+   Does that sentence still follow Saturday? How would the writer
+   refer to whichever day comes first instead?
+2. **Record.** Give Friday a ticket count and a price. Show just its
+   price in a sentence. Can the writer change the price there and see
+   Friday’s revenue update? Try a missing price and a free ticket.
+3. **List of records.** Give each day its own price. At €5 for Friday
+   and €4 for Saturday the total is €540. Change Saturday to €5 and
+   check for €600. Can a calculation return the two daily revenues
+   as a list, with another calculation reading that list to get the total?
+
+Try reordering on a phone and with a keyboard. Remove a row and compare
+that with hiding one appearance in prose. Check warnings for dependent
+calculations, Undo, offline reload and recovery from the named values
+list. If another notebook needs only Friday’s price, can the reader grant
+access to that field alone? Keep the interaction, formula syntax and
+native RDF representation open until the examples are understood.
 
 ### 2. Recover the thought that changed my mind
 
