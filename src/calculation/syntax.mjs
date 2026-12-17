@@ -159,8 +159,13 @@ export function paintCode(container, state, addRanges) {
         mark(ink, syntaxFor(item));
       }
     }
-    mark(container.querySelector('.solid-cobalt-detail .solid-cobalt-ink'),
-      current.syntax, current.scope);
+    const detail = container.querySelector('.solid-cobalt-detail .solid-cobalt-ink');
+    if (detail && current.reading && current.syntax) {
+      addRanges(uses, detail, usesOf(current.syntax, new Set([current.reading]), current.scope));
+    }
+    else {
+      mark(detail, current.syntax, current.scope);
+    }
     const example = container.querySelector('.solid-cobalt-example');
     if (previous?.syntax && example) {
       colour(example, previous.syntax);

@@ -99,6 +99,22 @@ brings its neighbours back into reach.
 For several edits in a row, choose **More** once. **Undo** and **Redo**
 leave the menu open. Press Escape or tap outside to dismiss it.
 
+### Find where a value is used
+
+Open **Inspect → Values** and choose a rate. Under **Used by**, follow
+a function such as `cost` to see where it reads the rate, then follow
+`total` to see where it calls `cost`. Choose a passage to go to that
+occurrence in the notebook. Brackets mark the target in each excerpt.
+On a phone, choose **Inspect** again to resume the trail. Follow **Uses**
+to an input or select an earlier name in the trail to go back.
+
+**In code** means the name appears in the source, even on a branch
+that never ran. **Used in this run** marks an observed call or read.
+Inspection stays within this notebook, including its use of linked
+definitions. It runs no code and grants no permissions. The list can
+miss names built at runtime, unavailable linked code and references
+when syntax support is unavailable.
+
 ### Write a figure into a sentence
 
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
@@ -558,6 +574,7 @@ Solid server instead. That option creates a new Turtle resource per run.
 node test/workbench-browser.mjs "$TRIAL"
 DESIGN=1 node test/workbench-browser.mjs "$TRIAL"
 INSPECT=1 node test/workbench-browser.mjs "$TRIAL"
+USES=1 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 VALUES=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"

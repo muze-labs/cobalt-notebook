@@ -336,6 +336,27 @@
     white-space: normal;
     text-align: start;
   }
+  .solid-cobalt-relations:not(:has(button)) {
+    display: none;
+  }
+  .solid-cobalt-relations h3 {
+    font-size: 1rem;
+    margin-block: 1rem .25rem;
+  }
+  .solid-cobalt-passages button {
+    inline-size: 100%;
+    justify-content: start;
+    color: var(--solid-cobalt-blue);
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: .5rem;
+  }
+  .solid-cobalt [data-solid-cobalt-result][data-inspected]:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
   .solid-cobalt-inspector-links button {
     display: flex;
     inline-size: 100%;

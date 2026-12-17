@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+
+export async function trial({ page, button, prose, insert, more, checkWidth,
+  waitForDraft, root }) {
+  const panel = page.getByRole('complementary', { name: 'Inspector' });
+  const detail = panel.locator('.solid-cobalt-detail');
+  const readers = detail.getByRole('group', {name: 'Used by'});
+  const uses = detail.getByRole('group', {name: 'Uses', exact: true});
+  const previous = panel.getByRole('region', {name: 'Previous definition'});
+  const ratePassage = previous.getByRole('button', {name: /Passage 1.*\[150\]/});
+  const trail = panel.getByRole('navigation');
+  const result = page.locator('[data-solid-cobalt-result]');
+  const dialog = page.getByRole('dialog');
+  async function name(label) {
+    await dialog.getByLabel('Name', {exact: true}).fill(label);
+    await button('Use name').press('Enter');
+    await dialog.waitFor({state: 'hidden'});
+  }
+  async function inspectRate() {
+    await more('Show all calculations');
+    await panel.getByRole('tab', {name: /values/i}).tap();
+    await panel.getByRole('button', {name: /^rate/}).tap();
+    await detail.getByRole('textbox', {name: 'Value of rate'}).waitFor();
+  }
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await prose().tap();
+  await page.keyboard.insertText('150');
+  await page.keyboard.press('Control+a');
+  await button('Name value').tap();
+  await name('rate');
+  await insert('Function');
+  await name('cost');
+  await page.getByLabel('JavaScript function', {exact: true}).fill('n => n * $.rate');
+  await insert('Calculation');
+  await name('total');
+  const code = page.getByLabel('JavaScript calculation', {exact: true});
+  await code.fill('return $.cost(2)');
+  for (const word of ['Estimate', 'Invoice']) {
+    await prose().focus();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.insertText(' ' + word + ' ');
+    await insert('Insert value');
+    await dialog.getByLabel('Value name').fill('total');
+    await button('Insert').press('Enter');
+    await dialog.waitFor({state: 'hidden'});
+  }
+  await result.nth(1).waitFor();
+  await waitForDraft();
+  await inspectRate();
+  const cost = readers.getByRole('button', {name: /cost Function/});
+  await cost.getByText('Function · In code').waitFor();
+  await checkWidth();
+  await page.screenshot({path: root + '/../uses-rate.png'});
+  await readers.getByRole('button', {name: /150/}).press('Enter');
+  await panel.waitFor({state: 'hidden'});
+  await prose().and(page.locator(':focus')).waitFor();
+  assert.equal(await page.evaluate(() => getSelection().toString()), '150');
+  await button('Inspect').press('Enter');
+  await cost.tap();
+  await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
+  await uses.getByRole('button', {name: /rate/}).waitFor();
+  await previous.getByRole('button', {name: /cost Function/}).waitFor();
+  assert.equal(await ratePassage.count(), 1);
+  await ratePassage.tap();
+  await panel.waitFor({state: 'hidden'});
+  await prose().and(page.locator(':focus')).waitFor();
+  assert.equal(await page.evaluate(() => getSelection().toString()), '150');
+  await button('Inspect').tap();
+  await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
+  await trail.getByText('rate').waitFor();
+  await readers.getByRole('button', {name: /total Computed/}).press('Enter');
+  await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
+  assert.equal(await trail.getByRole('button').count(), 2);
+  await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-uses')]
+    .some(range => range.toString() === '$.cost'));
+  const passages = readers.getByRole('button', {name: /\[total\]/});
+  await passages.nth(1).waitFor();
+  assert.match(await passages.nth(1).getAttribute('aria-label'), /Passage 2.*Invoice \[total\]/);
+  await page.screenshot({path: root + '/../uses-total.png'});
+  await passages.nth(1).tap();
+  await result.nth(1).and(page.locator(':focus')).waitFor();
+  await button('Inspect').tap();
+  await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
+  assert.equal(await trail.getByRole('button').count(), 2);
+  await uses.getByRole('button', {name: /cost/}).tap();
+  await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
+  assert.equal(await trail.getByRole('button').count(), 1);
+  await trail.getByText('rate').tap();
+  await cost.waitFor();
+  await button('Close inspector').tap();
+  await page.context().setOffline(true);
+  await page.reload();
+  await inspectRate();
+  await cost.tap();
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.waitForFunction(() => !solidCobaltApp.runtime.narrow);
+  await ratePassage.press('Enter');
+  await prose().and(page.locator(':focus')).waitFor();
+  assert.equal(await page.evaluate(() => getSelection().toString()), '150');
+  await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
+  await page.screenshot({path: root + '/../uses-siblings.png'});
+  await readers.getByRole('button', {name: /total Computed/}).tap();
+  await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
+  await passages.first().press('Enter');
+  await result.first().and(page.locator(':focus')).waitFor();
+  await panel.waitFor();
+  await checkWidth();
+  await page.screenshot({path: root + '/../uses-wide.png'});
+  await panel.getByRole('button', {name: 'Expand', exact: true}).press('Enter');
+  await panel.getByRole('button', {name: 'Side by side', exact: true}).waitFor();
+  await passages.nth(1).press('Enter');
+  await result.nth(1).and(page.locator(':focus')).waitFor();
+  await panel.getByRole('button', {name: 'Expand', exact: true}).waitFor();
+  await trail.getByText('rate').press('Enter');
+  await cost.waitFor();
+  const fn = page.getByLabel('JavaScript function', {exact: true});
+  await fn.fill('n => n');
+  await cost.waitFor({state: 'hidden'});
+  await fn.press('Control+z');
+  await cost.waitFor();
+  await panel.getByRole('button', {name: /Run calculations/}).waitFor();
+  console.log('Rate to cost to total, two passages, return, offline and code off passed');
+}

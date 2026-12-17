@@ -1,0 +1,109 @@
+import { binding, resultBinding, resultMarker } from './values.mjs';
+
+// Keep only the names for unchanged code, indexed by the draft value
+// or approved source object. Dropping access also drops the cache key.
+const parsed = new WeakMap();
+function namesIn(source, fn, analyse) {
+  const prior = parsed.get(source);
+  if (prior?.text === source.text && prior.fn === fn) {
+    return prior.names;
+  }
+  const { names } = analyse(source.text, fn);
+  parsed.set(source, { text: source.text, fn, names });
+  return names;
+}
+
+// Index direct callers by the name they read. A function can run as
+// Rates.cost or as cost, with a different meaning of $.rate in each.
+export function callersByName(entries, inspection, analyse) {
+  const callers = new Map();
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const byName = new Map();
+  const code = new Map();
+  for (const entry of entries) {
+    const name = entry.value.name;
+    byName.set(name, byName.has(name) ? null : entry);
+  }
+  function add(target, caller, observed) {
+    if (!byName.get(target)) {
+      return;
+    }
+    if (!callers.has(target)) {
+      callers.set(target, new Map());
+    }
+    const group = callers.get(target);
+    if (!group.has(caller.path) || observed) {
+      group.set(caller.path, { ...caller, observed, reverse: true });
+    }
+  }
+
+  const traces = [...(inspection?.traces.values() ?? [])];
+  // A proposed alias can be called before the writer keeps it.
+  for (const trace of traces) {
+    for (const { path, origin } of trace) {
+      if (origin && !byName.has(path) && inspection.approved?.has(origin)) {
+        byName.set(path, byId.get(origin));
+      }
+    }
+  }
+  for (const [path, entry] of byName) {
+    if (!entry || !path) {
+      continue;
+    }
+    const { id, kind, value } = entry;
+    const linked = kind === 'import' || kind === 'reference';
+    const origin = kind === 'reference' ? value.origin : id;
+    const source = linked ? inspection?.approved?.get(origin) : value;
+    const fn = linked ? byId.get(origin)?.value.role === 'function' : value.isFunction;
+    if (typeof source?.text !== 'string' || (!fn && kind !== 'calculation')) {
+      continue;
+    }
+    const caller = { id, path, fn: Boolean(fn) };
+    code.set(path, caller);
+    const scope = path.slice(0, path.lastIndexOf('.') + 1);
+    if (analyse) {
+      for (const name of namesIn(source, fn, analyse)) {
+        add(scope + name, caller, false);
+      }
+    }
+  }
+  for (const trace of traces) {
+    for (const { from, path } of trace) {
+      const caller = code.get(from);
+      if (caller) {
+        add(path, caller, true);
+      }
+    }
+  }
+  return callers;
+}
+
+// Inline results occupy one character. Display the definition name
+// in the excerpt without copying a transient result into the draft.
+export function passages(items, current) {
+  const rows = [];
+  for (const { id, kind, value } of items) {
+    if (kind !== 'prose') {
+      continue;
+    }
+    for (const { tag, range } of value.annotations) {
+      const result = resultBinding(tag);
+      const mark = result ?? binding(tag);
+      if (!mark || 'urn:uuid:' + mark.id !== current.id) {
+        continue;
+      }
+      const [start, end] = range;
+      const before = value.text.slice(Math.max(0, start - 34), start);
+      const after = value.text.slice(end, end + 34);
+      const label = result ? current.path : value.text.slice(start, end);
+      const text = (start > 34 ? '…' : '') + before + '[' + label + ']' + after +
+        (end + 34 < value.text.length ? '…' : '');
+      rows.push({
+        id: id + '/' + (mark.instance ?? start), block: id, start, end,
+        instance: mark.instance, result: Boolean(result),
+        text: text.replaceAll(resultMarker, '…').trim()
+      });
+    }
+  }
+  return rows;
+}

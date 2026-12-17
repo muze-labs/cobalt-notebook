@@ -2130,6 +2130,12 @@ try {
     await exerciseMousePivots();
     assert.deepEqual(errors, []);
   }
+  else if (process.env.USES) {
+    await open();
+    const { trial } = await import('./uses-browser.mjs');
+    await trial({ page, button, prose, insert, more, checkWidth, waitForDraft, root });
+    assert.deepEqual(errors, []);
+  }
   else if (process.env.INSPECT) {
     await open();
     const { trial } = await import('./inspector-browser.mjs');

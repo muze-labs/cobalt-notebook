@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { analyse, usesOf } from '../src/calculation/syntax.mjs';
 import { indent } from '../src/calculation/indent.mjs';
 import { editDefinition, follow } from '../src/calculation/trail.mjs';
-import { valueTag } from '../src/calculation/values.mjs';
+import { passages } from '../src/calculation/uses.mjs';
+import { resultMarker, resultTag, valueTag } from '../src/calculation/values.mjs';
 
 test('colouring preserves source, finds possible reads and never runs code', () => {
   const script = [
@@ -95,4 +96,107 @@ test('mark every literal use, respecting receivers, comments and quoted examples
   assert.deepEqual(uses('rate'), ['read("rate")', '$.rate']);
   assert.deepEqual(uses('rate', 'Rates.'), []);
   assert.deepEqual(uses('Rates.rate', 'Rates.'), ['read("rate")', '$.rate']);
+});
+
+test('direct callers combine possible references and actual reads of this draft', () => {
+  const rate = { id: 'rate', kind: 'number', value: { name: 'rate', text: '3' } };
+  const fn = { id: 'cost', kind: 'calculation',
+    value: { name: 'cost', isFunction: true, text: 'n => n * $.rate + read("rate")' } };
+  const items = [{ kind: 'title', retained: [rate, fn,
+    { id: 'maybe', kind: 'calculation',
+      value: { name: 'maybe', text: 'return false ? $["rate"] : 0' } },
+    { id: 'total', kind: 'calculation',
+      value: { name: 'total', text: 'return $.cost(2) // $.rate' } },
+    { id: 'indirect', kind: 'calculation',
+      value: { name: 'indirect', text: 'const key = "rate"; return $[key]' } },
+    { id: 'example', kind: 'calculation',
+      value: { name: 'example', text: 'return "$.rate"' } }
+  ] }];
+  const traces = new Map([
+    ['total', [{ from: 'total', path: 'cost' }, { from: 'cost', path: 'rate' }]],
+    ['indirect', [{ from: 'indirect', path: 'rate' }]]
+  ]);
+  const session = { inspection: { traces }, outcomes: new Map() };
+  const root = { id: 'rate' };
+  const readers = syntax => follow(items, [root], session, syntax)[0].callers
+    .map(row => [row.path, row.observed]);
+  assert.deepEqual(readers(analyse), [['cost', true], ['maybe', false], ['indirect', true]]);
+  assert.deepEqual(readers(null), [['cost', true], ['indirect', true]]);
+  const [number] = follow(items, [root], session, analyse);
+  const [, cost] = follow(items, [root, number.callers[0]], session, analyse);
+  assert.deepEqual(cost.callers.map(row => row.path), ['total']);
+  assert.equal(cost.links[0].observed, true);
+  traces.clear();
+  const original = fn.value.text;
+  fn.value.text = 'n => n';
+  assert.deepEqual(readers(analyse), [['maybe', false]]);
+  fn.value.text = original;
+  assert.deepEqual(readers(analyse), [['cost', false], ['maybe', false]]);
+});
+
+test('local and linked callers keep their receivers and drop revoked bodies', () => {
+  const items = [{ kind: 'title', retained: [
+    { id: 'cost', kind: 'import', value: { name: 'Rates.cost', role: 'function' } },
+    { id: 'num', kind: 'import', value: { name: 'Rates.rate', role: 'number' } },
+    { id: 'alias', kind: 'reference', value: { name: 'cost', origin: 'cost' } },
+    { id: 'rate', kind: 'number', value: { name: 'rate', text: '3' } }
+  ] }];
+  const approved = new Map([['cost', { text: 'n => n * $.rate' }]]);
+  const session = { inspection: { approved, traces: new Map() } };
+  const [local] = follow(items, [{ id: 'rate' }], session, analyse);
+  const [linked] = follow(items, [{ id: 'num' }], session, analyse);
+  assert.deepEqual(local.callers.map(row => row.path), ['cost']);
+  assert.deepEqual(linked.callers.map(row => row.path), ['Rates.cost']);
+  const path = [{ id: 'num' }, linked.callers[0]];
+  assert.equal(follow(items, path, session, analyse)[1].text, 'n => n * $.rate');
+  approved.clear();
+  const blocked = follow(items, path, session, analyse);
+  assert.equal(blocked.length, 1);
+  assert.deepEqual(blocked[0].callers, []);
+});
+
+test('prose links track each annotation independently of names and plain numbers', () => {
+  const id = crypto.randomUUID();
+  const current = { id: 'urn:uuid:' + id, path: 'total' };
+  const text = '📚 total ' + resultMarker + ' or ' + resultMarker;
+  const a = text.indexOf(resultMarker);
+  const b = text.lastIndexOf(resultMarker);
+  const annotations = [a, b].map(start => ({
+    range: [start, start + 1], tag: resultTag(id, crypto.randomUUID())
+  }));
+  const items = [{ id: 'one', kind: 'prose', value: { text, annotations } }];
+  const rows = passages(items, current);
+  assert.deepEqual(rows.map(row => row.start), [a, b]);
+  assert.notEqual(rows[0].id, rows[1].id);
+  assert.deepEqual(rows.map(row => row.text), ['📚 total [total] or …', '📚 total … or [total]']);
+  annotations.shift();
+  assert.deepEqual(passages(items, current), [rows[1]]);
+  assert.deepEqual(passages(items, { id: 'other' }), []);
+});
+
+test('ambiguous targets stay unresolved until only one definition remains', () => {
+  const retained = [
+    { id: 'total', kind: 'calculation', value: { name: 'total', text: 'return $.rate' } },
+    { id: 'a', kind: 'number', value: { name: 'rate', text: '3' } },
+    { id: 'b', kind: 'number', value: { name: 'rate', text: '5' } }
+  ];
+  const items = [{ kind: 'title', retained }];
+  const callers = id => follow(items, [{ id }], null, analyse)[0].callers;
+  assert.deepEqual(callers('a'), []);
+  assert.deepEqual(callers('b'), []);
+  retained.pop();
+  assert.equal(callers('a')[0].path, 'total');
+});
+
+test('passages distinguish adjacent copies from unbound digits', () => {
+  const id = crypto.randomUUID();
+  const current = { id: 'urn:uuid:' + id, path: 'rate' };
+  const annotations = [
+    { range: [0, 1], tag: valueTag(id, 'rate') },
+    { range: [1, 2], tag: valueTag(id, 'rate', crypto.randomUUID()) }
+  ];
+  const items = [{ id: 'one', kind: 'prose', value: { text: '777', annotations } }];
+  const rows = passages(items, current);
+  assert.deepEqual(rows.map(row => row.text), ['[7]77', '7[7]7']);
+  assert.notEqual(rows[0].id, rows[1].id);
 });

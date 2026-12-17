@@ -1,0 +1,22 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:EVD-20261217-8K23W-287 a sd:VerificationEvidence ;
+    dcterms:identifier "EVD-20261217-8K23W-287" ;
+    sd:repositoryPath ".spiral/evidence/EVD-20261217-8K23W-287.md" ;
+    dcterms:isPartOf project:CYC-20261217-8K23W-284 ;
+    dcterms:references project:SRC-20261217-8K23W-283, project:DES-20261217-8K23W-285,
+        project:IMP-20261217-8K23W-270 ;
+    dcterms:references project:IMP-20261217-8K23W-286 ;
+    sd:verifies [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261217-8K23W-270 ;
+        sd:gitCommit "97161b4b9cd2317e42945fdfa770329a7fe0c772"
+    ] ;
+    sd:verifies [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261217-8K23W-286 ;
+        sd:gitCommit "b9168e612813312a2996f573878ec634e93b2ea4"
+    ] ;
+    sd:status sd:Active .

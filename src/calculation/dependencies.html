@@ -3,13 +3,24 @@
     data-simply-value=":value.id" data-simply-field="label"
     data-simply-transform="escape_html"></button></template>
 </div>
-<ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="links">
-  <template>
-    <li><button class="solid-command" data-simply-command="solidCobaltDependency"
-      data-simply-value=":value.name" data-simply-field="attributes"
-      data-simply-transform="attributes" data-simply-attributes="aria-current">
-      <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
-      <span data-simply-field="use" data-simply-transform="escape_html"></span>
-    </button></li>
-  </template>
-</ul>
+<div class="solid-cobalt-relations" role="group" aria-label="Uses">
+  <h3>Uses</h3>
+  <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="links">
+    {{include:./dependency.html}}
+  </ul>
+</div>
+<div class="solid-cobalt-relations solid-cobalt-readers" role="group" aria-label="Used by">
+  <h3>Used by</h3>
+  <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="callers">
+    {{include:./dependency.html}}
+  </ul>
+  <ol class="solid-cobalt-list solid-cobalt-passages" data-simply-list="passages">
+    <template>
+      <li><button class="solid-command" data-simply-command="solidCobaltRevealPassage"
+        data-simply-value=":value.id" data-simply-field="attributes"
+        data-simply-transform="attributes" data-simply-attributes="aria-label">
+        <span data-simply-field="text" data-simply-transform="escape_html"></span>
+      </button></li>
+    </template>
+  </ol>
+</div>

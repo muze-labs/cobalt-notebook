@@ -1,6 +1,7 @@
 import { editDefinition, follow } from './trail.mjs';
 import { binding, resultBinding } from './values.mjs';
 import { indent } from './indent.mjs';
+import { passages } from './uses.mjs';
 import styles from './inspector.css' with { type: 'text' };
 
 function decorate(row, syntax) {
@@ -11,12 +12,16 @@ function decorate(row, syntax) {
     : { hidden: '', title: null, 'aria-label': null };
 }
 
-function dependencyRows(pane, selected) {
-  return pane.links.map(link => ({
-    name: link.path,
-    use: link.observed ? 'Used in this run' : 'In code',
-    attributes: { 'aria-current': link.path === selected?.path ? 'true' : null }
-  }));
+function dependencyRows(links, selected) {
+  return links.map(link => {
+    const evidence = link.observed ? 'Used in this run' : 'In code';
+    const kind = link.fn ? 'Function' : 'Computed';
+    return {
+      name: link.path,
+      use: link.reverse ? kind + ' · ' + evidence : evidence,
+      attributes: { 'aria-current': link.path === selected?.path ? 'true' : null }
+    };
+  });
 }
 
 // Synchronize the native editor before a new label becomes visible.
@@ -94,7 +99,7 @@ export const solidCobaltInspector = {
   styles: { 'solid-cobalt-inspector': styles },
   api: {
     syncField, follow, editDefinition, indent, decorate, numberAt, dependencyRows,
-    inspectorPosition, selectedDefinition,
+    inspectorPosition, selectedDefinition, passages,
     loadSyntax: () => import('./syntax.mjs') },
   events: {
     solidCobaltDivider: {
@@ -192,7 +197,9 @@ export const solidCobaltInspector = {
       const view = this.runtime.inspector;
       const fromCaller = element.closest('.solid-cobalt-caller');
       const parent = fromCaller ? view.previous : view.current;
-      const link = parent?.links.find(item => item.path === path);
+      const reverse = element.closest('.solid-cobalt-readers');
+      const links = reverse ? parent?.callers : parent?.links;
+      const link = links?.find(item => item.path === path);
       if (!link) {
         return;
       }
@@ -200,7 +207,7 @@ export const solidCobaltInspector = {
         view.steps.pop();
       }
       const earlier = view.steps.findIndex(step =>
-        step.id === link.id && (!step.path || link.path === step.path));
+        step.id === link.id && (step.path ?? view.rootPath) === link.path);
       if (earlier >= 0) {
         view.steps.length = earlier + 1;
       }
@@ -209,6 +216,50 @@ export const solidCobaltInspector = {
       }
       this.runtime.timeline.finish();
       return this.actions.solidCobaltInspectRefresh(true);
+    },
+    async solidCobaltRevealPassage(element, id) {
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!view?.current || state.busy || state.mounting) {
+        return;
+      }
+      const pane = element.closest('.solid-cobalt-caller') ? view.previous : view.current;
+      if (!pane) {
+        return;
+      }
+      view.focus = false;
+      if (state.narrow) {
+        await this.actions.solidCobaltFold('inspector');
+      }
+      else if (this.data.solidCobaltSide['data-expanded'] === '') {
+        this.commands.call('solidCobaltExpandInspector');
+      }
+      await this.binding.whenIdle();
+      if (state.inspector !== view || !view.current) {
+        return;
+      }
+      const match = this.api.passages(state.items, pane).find(row => row.id === id);
+      const editor = match && state.editors.get(match.block);
+      if (!editor || editor.readOnly) {
+        state.host.notify('This passage is no longer available.');
+        return;
+      }
+      const { start, end, instance, result } = match;
+      const selector = instance ? '[data-solid-cobalt-instance="' + instance + '"]'
+        : '[data-solid-cobalt-value="' + pane.id.slice(9) + '"]';
+      const target = editor.element.querySelector(selector);
+      view.block = match.block;
+      view.offset = start;
+      view.instance = result ? instance : undefined;
+      view.edge = 0;
+      view.element = target;
+      if (result && target) {
+        target.focus({ preventScroll: true });
+      }
+      else {
+        editor.focus(start, end);
+      }
+      (target ?? editor.element).scrollIntoView({ block: 'center', inline: 'nearest' });
     },
     async solidCobaltDismissInspector() {
       const state = this.runtime;
@@ -546,6 +597,7 @@ export const solidCobaltInspector = {
       view.steps.length = panes.length;
       const old = view.current;
       view.current = current;
+      view.rootPath = panes[0].path;
       const row = this.data.solidCobaltPane[0];
       const { id, text, path, linked, code, outcome } = current;
       const changed = old?.id !== id || old.path !== path;
@@ -564,11 +616,18 @@ export const solidCobaltInspector = {
         this.data.solidCobaltTrail = panes.slice(0, -1).map((pane, index) =>
           ({ id: String(index), name: pane.path }));
       }
+      const passageRows = pane => this.api.passages(state.items, pane)
+        .map(({ id, text }, index) => ({
+          id, text, attributes: { 'aria-label': 'Passage ' + (index + 1) + '. ' + text }
+        }));
       const prior = panes.at(-2);
       view.previous = prior;
       const previous = prior ? [{
         text: prior.text,
-        links: this.api.dependencyRows(prior, current),
+        context: { 'aria-label': current.reading ? 'Previous definition' : 'Calling definition' },
+        links: current.reading ? [] : this.api.dependencyRows(prior.links, current),
+        callers: current.reading ? this.api.dependencyRows(prior.callers, current) : [],
+        passages: current.reading ? passageRows(prior) : [],
         updates: [...prior.updates.values()].filter(item => !current.updates.has(item.id))
       }] : [];
       if (!this.api.sameValue(this.data.solidCobaltPrevious, previous)) {
@@ -593,10 +652,16 @@ export const solidCobaltInspector = {
       if (!this.api.sameValue(row.updates, updates)) {
         row.updates = updates;
       }
-      const links = this.api.dependencyRows(current);
-      // Keep focus on the dependency when a calculation finishes.
-      if (!this.api.sameValue(row.links, links)) {
-        row.links = links;
+      // Leave focused buttons mounted across unrelated edits and runs.
+      const lists = {
+        links: this.api.dependencyRows(current.links),
+        callers: this.api.dependencyRows(current.callers),
+        passages: passageRows(current)
+      };
+      for (const [name, rows] of Object.entries(lists)) {
+        if (!this.api.sameValue(row[name], rows)) {
+          row[name] = rows;
+        }
       }
       await this.binding.whenIdle();
       if (view.current !== current || state.inspector !== view) {
