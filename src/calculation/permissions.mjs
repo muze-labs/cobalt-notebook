@@ -1,7 +1,8 @@
-import { linkedEntry, resolveMember, sourceVersion } from './records.mjs';
+import { fingerprint, linkedEntry, resolveMember, sourceVersion } from './records.mjs';
 import { definitions } from './catalogue.mjs';
 import { decision, execution, sourceKey } from './decisions.mjs';
 import { planFor } from './plan.mjs';
+import { sameValue } from '../history/edits.mjs';
 
 export function providers(members) {
   const groups = new Map();
@@ -32,9 +33,9 @@ function sharedAliases(groups) {
   return ambiguous;
 }
 
-function edition(items) {
+function edition(plan) {
   const code = new Map();
-  for (const rule of planFor(items).rules) {
+  for (const rule of plan.rules) {
     const role = rule.isFunction ? 'function' : 'calculation';
     code.set(rule.id, { role, name: rule.name, text: rule.text });
   }
@@ -55,18 +56,64 @@ function changed(previous, code) {
   return false;
 }
 
+// Send only fingerprints. Readers resolve the actual code from their
+// own shelf and verify both ends of each edit, including rapid typing.
+export async function codeEdit(copy, before, after) {
+  const previous = planFor(before);
+  const next = planFor(after);
+  if (sameValue(previous, next)) {
+    return { type: 'prose', copy };
+  }
+  const from = edition(previous);
+  const to = edition(next);
+  if (!changed(from, to)) {
+    return;
+  }
+  return { type: 'code-edit', copy,
+    before: await fingerprint([...from]), after: await fingerprint([...to]) };
+}
+
 export function permissions(docs) {
   const grants = new Map();
   const status = new Map();
+  const following = new Map();
+
+  function advance(edit) {
+    for (const live of following.values()) {
+      if (live.copy === edit.copy && live.fingerprint === edit.before) {
+        live.fingerprint = edit.after;
+      }
+    }
+  }
+
+  async function followEdits(shown, current) {
+    const { link, copy, previous } = shown;
+    const key = sourceKey(link);
+    if (shown.live) {
+      following.delete(key);
+      return;
+    }
+    const saved = await decision(docs, link).read();
+    const source = await inspect(link, saved, copy);
+    const digest = await fingerprint([...source.code]);
+    if (link.at || !shown.active || !source.active || saved.scope !== previous.scope ||
+        changed(shown.code, source.code) || !current()) {
+      throw new Error('permissions: Review the live source again.');
+    }
+    following.set(key, { copy, scope: saved.scope, fingerprint: digest });
+  }
 
   async function inspect(link, previous, selectedCopy) {
     const version = await sourceVersion(docs, link, selectedCopy);
     const copy = version.copy.id;
-    const code = edition(version.items);
+    const code = edition(planFor(version.items));
     const active = previous.copy === copy &&
       (previous.scope === 'own' || previous.scope === 'caller');
-    const update = active && changed(previous.code, code);
-    return { previous, active, update, copy, code, version };
+    const session = following.get(sourceKey(link));
+    const live = active && session?.copy === copy && session.scope === previous.scope &&
+      session.fingerprint === await fingerprint([...code]);
+    const update = active && !live && changed(previous.code, code);
+    return { previous, active, update, live, copy, code, version };
   }
 
   async function reviewAll(items) {
@@ -93,7 +140,7 @@ export function permissions(docs) {
         sources.push({ group, link, error: error.message });
       }
     }
-    return { local: edition(items), sources, members: plan.members };
+    return { local: edition(plan), sources, members: plan.members };
   }
 
   async function approveAll(review, items, current) {
@@ -108,10 +155,14 @@ export function permissions(docs) {
     for (const [index, source] of fresh.sources.entries()) {
       const shown = review.sources[index];
       if (source.error || shown.error || source.copy !== shown.copy ||
-          changed(shown.code, source.code) ||
+          source.live !== shown.live || changed(shown.code, source.code) ||
           source.previous.scope !== shown.previous.scope ||
           source.previous.copy !== shown.previous.copy) {
         throw new Error('permissions: A linked notebook changed. Review it again.');
+      }
+      // Approving another source must not save a temporary edition.
+      if (source.live) {
+        continue;
       }
       const scope = source.active && source.previous.scope === 'caller'
         ? 'caller' : 'own';
@@ -133,8 +184,13 @@ export function permissions(docs) {
     if (!current()) {
       return;
     }
-    status.set(link.id, info);
+    // A source has one review even when the caller uses several names.
+    info.link = link;
+    for (const member of group) {
+      status.set(member.id, info);
+    }
     if (!info.active || !previous.copy) {
+      following.delete(sourceKey(link));
       return;
     }
     const source = await inspect(link, previous, previous.copy);
@@ -142,6 +198,10 @@ export function permissions(docs) {
       return;
     }
     info.update = source.update;
+    info.live = source.live;
+    if (!source.live) {
+      following.delete(sourceKey(link));
+    }
     const entries = definitions(source.version.items);
     for (const member of group) {
       linkedEntry(entries, member);
@@ -158,8 +218,9 @@ export function permissions(docs) {
           return;
         }
         if (member.role === 'function') {
-          // Keep the reviewed edition together until the next approval.
-          const old = previous.code.get(member.member);
+          // Resolve every alias from the same edition.
+          const code = source.live ? source.code : previous.code;
+          const old = code.get(member.member);
           if (old?.role !== 'function' || old.name !== member.input) {
             continue;
           }
@@ -176,7 +237,13 @@ export function permissions(docs) {
   }
 
   return {
-    grants, status, inspect, reviewAll, approveAll,
+    grants, status, inspect, reviewAll, approveAll, followEdits, advance,
+    watches(copy) {
+      return [...status.values(), ...following.values()].some(entry => entry.copy === copy);
+    },
+    stopFollowing() {
+      following.clear();
+    },
     clear() {
       grants.clear();
       status.clear();
@@ -185,6 +252,11 @@ export function permissions(docs) {
       this.clear();
       const approved = new Map();
       const groups = [...providers(plan.members)];
+      for (const key of following.keys()) {
+        if (!groups.some(([link]) => sourceKey(link) === key)) {
+          following.delete(key);
+        }
+      }
       const ambiguous = sharedAliases(groups);
       for (const group of groups) {
         const [link] = group;
@@ -196,6 +268,7 @@ export function permissions(docs) {
         }
         catch (error) {
           if (current()) {
+            following.delete(sourceKey(link));
             const info = status.get(link.id) ?? {};
             info.error = error.message;
             status.set(link.id, info);

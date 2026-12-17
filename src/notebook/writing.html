@@ -71,6 +71,7 @@
             <div class="solid-cobalt-panes">
               <div class="solid-cobalt-source solid-cobalt-mirror" aria-hidden="true"
                 data-simply-field="mirror" data-simply-transform="escape_html"></div>
+              {{include:../calculation/ink.html}}
               <textarea rows="4" class="solid-cobalt-source" placeholder="Write Markdown…"
                 aria-label="Markdown source" data-simply-field="source"
                 data-simply-transform="attributes" data-simply-attributes="hidden"></textarea>
@@ -85,6 +86,7 @@
                       data-simply-field="text" data-simply-transform="escape_html"></span></span></template></span></div>
                 </template></div>
               </div>
+              {{include:../calculation/marker.html}}
             </div>
             <div class="solid-cobalt-request" data-simply-field="permission"
               data-simply-transform="attributes" data-simply-attributes="hidden" hidden>
@@ -123,9 +125,6 @@
       </ul>
     </div>
   </div>
-  {{include:../calculation/dialogs.html}}
-  {{include:../calculation/list.html}}
-  {{include:../calculation/imports.html}}
   <dialog class="ds-dialog solid-dialog muze-solid-notebook-link-dialog"
     data-simply-behavior="solidDialog" aria-label="Add link">
     <form class="swb-dialog-form" data-simply-command="muzeSolidNotebookLink">

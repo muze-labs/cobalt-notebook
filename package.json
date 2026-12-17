@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.8",
     "@muze-labs/cobalt-code-note": "0.1.0",
     "@muze-labs/cobalt-rich-text-note": "0.2.0",
     "@muze-labs/simplyflow": "0.10.7",

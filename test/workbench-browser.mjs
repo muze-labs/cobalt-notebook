@@ -43,6 +43,10 @@ const server = createServer(async (request, response) => {
     }
     runtimeDownloads++;
   }
+  if (!online && pathname === '/assets/notebook/blocks/syntax.min.js') {
+    response.writeHead(503).end();
+    return;
+  }
   if (pathname === markdownPath) {
     if (!online) {
       response.writeHead(503).end();
@@ -769,6 +773,7 @@ async function exerciseEditor() {
     gzipSync(await readFile(root + path)).length));
   console.log('Page JS through first edit, gzip', sizes.reduce((a, b) => a + b));
   assert(!scripts.includes(markdownPath));
+  assert(!scripts.includes('/assets/notebook/blocks/syntax.min.js'));
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   assert.equal(downloads, 0, 'shell installation must skip Markdown');
   assert.equal(await page.title(), 'Field notes · Notebook');
@@ -1788,7 +1793,14 @@ async function exerciseMap() {
 }
 
 try {
-  if (process.env.VALUES) {
+  if (process.env.INSPECT) {
+    await open();
+    const { trial } = await import('./inspector-browser.mjs');
+    await trial({ page, button, prose, insert, more, checkWidth, waitForDraft,
+      root, setOnline: value => { online = value; } });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.VALUES) {
     await open();
     const { trial } = await import('./values-browser.mjs');
     await trial({ page, button, prose, insert, more, checkWidth, waitForDraft, root });

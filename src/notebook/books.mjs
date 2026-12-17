@@ -228,7 +228,7 @@ export class Books extends DocumentSession {
     return graph.write() + '\n' + historyTurtle(copy, timeline);
   }
 
-  persist() {
+  persist(notice) {
     // Browsing an empty collection must not create an untitled draft.
     if (!this.id) {
       return Promise.resolve();
@@ -254,7 +254,7 @@ export class Books extends DocumentSession {
         index.set(copy, cache + 'book', book ? named(book.id) : undefined);
         await store.save(index.write());
         this.index = index;
-        this.onShelfChange?.(copy.id);
+        this.onShelfChange?.(await notice ?? copy.id);
       };
       if (globalThis.navigator?.locks) {
         return navigator.locks.request('cobalt-notebook-index:' + owner, update);
@@ -325,7 +325,7 @@ export class Books extends DocumentSession {
     await this.start(source, file.url, file.etag);
   }
 
-  edit(draft, timeline = null, { historyMove } = {}) {
+  edit(draft, timeline = null, { historyMove, notice } = {}) {
     this.timeline = timeline;
     if (historyMove) {
       this.parent = selectedParent(this);
@@ -340,7 +340,7 @@ export class Books extends DocumentSession {
     }
     this.draft = draft;
     this.changed();
-    return this.persist();
+    return this.persist(notice);
   }
 
   async keep({ link, description = '' } = {}) {

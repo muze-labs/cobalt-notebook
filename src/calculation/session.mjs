@@ -7,11 +7,12 @@ const reviewLinks = 'Review linked notebooks';
 
 function inlineResult(figure, label, review, before) {
   return {
-    'data-result': String(figure), 'aria-label': label, title: label,
+    'data-result': String(figure), 'aria-label': label,
+    title: review ? label : 'Inspect ' + label,
     'data-caret-before': before ? '' : null,
-    role: review ? 'button' : 'img',
-    tabindex: review ? '0' : null,
-    'data-simply-command': review ? 'solidCobaltLinked' : null
+    role: 'button',
+    tabindex: '0',
+    'data-simply-command': review ? 'solidCobaltLinked' : 'solidCobaltInspect'
   };
 }
 
@@ -21,7 +22,9 @@ export function calculationSession(app) {
   const docs = state.documents;
   const copy = docs.id;
   const outcomes = new Map();
+  const figures = new Map();
   const observed = new Map();
+  const inspection = { traces: new Map() };
   const grants = new Map();
   const access = permissions(docs);
   const preference = execution(docs);
@@ -49,9 +52,10 @@ export function calculationSession(app) {
   function paint(plan, message, outputs = []) {
     clearTimeout(pendingStatus);
     pendingStatus = undefined;
-    // Never redisplay a proposal based on an earlier draft during an edit.
-    display = privateRun() || outputs.some(row => row?.changes?.length)
-      ? undefined : { message, outputs };
+    // A new paragraph remounts page rows even if every input is
+    // unchanged. Only ordinary figures may outlast a real input edit.
+    const reusable = !privateRun() && !outputs.some(row => row?.changes?.length);
+    display = { message, outputs, reusable };
     present(plan, message, outputs);
   }
 
@@ -59,11 +63,20 @@ export function calculationSession(app) {
     const inline = {};
     proposals.clear();
     outcomes.clear();
+    figures.clear();
     observed.clear();
+    inspection.approved = plan.approved;
+    inspection.traces.clear();
     const label = worker ? 'Stop calculations' : 'Enable calculations';
-    app.data.solidCobaltRunLabel = label;
+    app.data.solidCobaltRunLabel = worker ? 'Stop' : 'Run';
+    app.data.solidCobaltRunIcon = {
+      href: '../assets/feather-icons.svg#' + (worker ? 'square' : 'play')
+    };
     // Keep Stop available even before the first rule in History.
-    app.data.solidCobaltHasRules = { hidden: worker || plan.rules.length ? null : '' };
+    app.data.solidCobaltHasRules = {
+      hidden: worker || plan.rules.length ? null : '',
+      'aria-label': worker ? 'Stop calculations' : 'Run calculations', title: label
+    };
     const rows = app.data.solidCobaltBody;
     for (const member of plan.members) {
       if (member.kind !== 'import') {
@@ -76,6 +89,9 @@ export function calculationSession(app) {
       const key = 'r' + member.id.slice(9);
       inline[key] = inlineResult(outcome, label, false, state.beforeResult === key);
       outcomes.set(member.id, outcome);
+      if (value !== undefined && member.role !== 'function') {
+        figures.set(member.id, { value });
+      }
     }
     for (const [index, rule] of plan.rules.entries()) {
       const result = outputs[index];
@@ -85,6 +101,7 @@ export function calculationSession(app) {
       if (hasValue) {
         const prefix = result.recorded !== undefined ? 'Recorded · ' : message;
         outcome = prefix + value;
+        figures.set(rule.id, { value, recorded: result.recorded !== undefined });
       }
       else if (result?.noResult) {
         outcome = 'No result';
@@ -121,11 +138,8 @@ export function calculationSession(app) {
       const description = review ? reviewLinks + ' · ' + rule.name : labelText;
       inline[key] = inlineResult(review ? reviewLinks : inlineValue,
         description, review, state.beforeResult === key);
+      inspection.traces.set(rule.id, result?.trace ?? []);
       observed.set(rule.id, new Set(result?.local));
-      const listed = app.data.solidCobaltValues.find(entry => entry.id === rule.id);
-      if (listed) {
-        listed.outcome = outcome;
-      }
       for (const row of rows) {
         if (row.definition !== rule.id) {
           continue;
@@ -153,6 +167,7 @@ export function calculationSession(app) {
       }
     }
     app.data.solidCobaltInline = inline;
+    app.actions?.solidCobaltInspectRefresh?.();
   }
 
   function finishProgress() {
@@ -173,6 +188,7 @@ export function calculationSession(app) {
     worker?.terminate();
     worker = null;
     ready = false;
+    access.stopFollowing();
     access.clear();
     grants.clear();
     decisions.clear();
@@ -242,16 +258,23 @@ export function calculationSession(app) {
     };
   }
 
-  async function refresh({ ifChanged = false, reopen = false } = {}) {
+  async function refresh({ ifChanged, rebuild, reopen } = {}) {
     const plan = planFor(state.items);
     const hidden = (state.items[0].retained ?? []).filter(item => item.kind === 'calculation')
       .map(item => item.id);
     const links = plan.members.filter(member => member.kind === 'import');
+    if (reopen || !links.length) {
+      access.stopFollowing();
+    }
     const code = JSON.stringify([plan.rules, hidden, links]);
     // Typing beside a result leaves the plan intact. Keep the displayed
     // value and any in-flight work, including a pending offline lookup.
     const nextInputs = JSON.stringify([plan.inputs, plan.members]);
-    if (ifChanged && code === program && nextInputs === inputs) {
+    if (!reopen && (ifChanged || rebuild) && code === program && nextInputs === inputs) {
+      if (rebuild && display) {
+        plan.approved = inspection.approved;
+        present(plan, display.message, display.outputs);
+      }
       return;
     }
     const localEdit = !reopen && code === program && nextInputs !== inputs &&
@@ -309,7 +332,7 @@ export function calculationSession(app) {
     // A quick number edit should go straight from one figure to the next.
     // Never hold a private result across an access or program change.
     const pending = worker ? 'Calculating…' : 'Checking…';
-    if (localEdit && display) {
+    if (localEdit && display?.reusable) {
       // Structural edits also replace the calculation rows. Populate
       // them immediately and bound the wait across successive edits.
       if (!ifChanged) {
@@ -365,7 +388,7 @@ export function calculationSession(app) {
   }
 
   return {
-    refresh, observed, outcomes, access, proposals,
+    refresh, observed, outcomes, figures, access, proposals, inspection,
     current: () => current(version),
     review() {
       const ticket = version;
@@ -414,6 +437,10 @@ export function calculationSession(app) {
       return refresh();
     },
     changed(id) {
+      if (id?.type === 'code-edit') {
+        access.advance(id);
+        id = id.copy;
+      }
       if (id?.type === 'execution' && id.copy === copy) {
         restore = true;
         refresh();
@@ -422,7 +449,7 @@ export function calculationSession(app) {
         refresh();
       }
       else if (typeof id === 'string' && id !== copy &&
-          (grants.size || [...access.status.values()].some(entry => entry.copy === id))) {
+          (grants.size || access.watches(id))) {
         refresh();
       }
     },

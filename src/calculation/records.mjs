@@ -13,10 +13,13 @@ async function keyFor(copy, plan) {
   if (plan.members?.length) {
     fields.push(plan.members);
   }
+  return 'results:' + copy + ':' + await fingerprint(fields);
+}
+
+export async function fingerprint(fields) {
   const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const hex = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
-  return 'results:' + copy + ':' + hex;
+  return Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function recordResults(store, copy, plan, outputs) {

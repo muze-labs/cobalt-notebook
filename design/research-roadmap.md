@@ -2,7 +2,9 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 239 accepted](../.spiral/evidence/ACC-20261217-8K23W-245.md) · [Linked notebooks](#the-current-notebook-in-javascript)*
+*17 December 2026 · [Cycle 246 accepted](../.spiral/evidence/ACC-20261217-8K23W-263.md) · [Calculation inspector](#the-current-notebook-in-javascript)*
+
+**Next cycle** · [Align Notebook with Solid Workbench and Solid Design](#review-notebook-against-wp8-and-solid-design).
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -108,12 +110,83 @@ device. Distinguish locally available drafts from membership recorded in
 a separate collection resource. Identify which Workbench components can
 support the mixed editor and record any integration gaps.
 
+#### Review Notebook against WP8 and Solid Design
+
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-253.md).
+Can a writer move from a Workbench app into Notebook and find the
+commands they need without learning another set of conventions?
+
+**Next cycle after 246.** Start with the inspector and calculation
+controls added in this trial. Compare them with Documents and the
+shared Solid Design components. Remove unnecessary decoration and
+replace custom styling with the established Workbench patterns.
+Preserve the behaviour verified in the functional review, including
+keyboard focus, navigation and the distinction between inspecting
+code and granting permission to run it.
+
+Use the [Windows Phone 8 Design Library][wp8] for the original guidance
+on typography, spacing, motion, navigation and command placement.
+Compare the [Solid Design Notebook example][design-notebook] and its
+[component guide][design-components] with the components actually
+shipped in Workbench. Check where Solid Design has adapted WP8 for
+the web, especially text contrast in light and dark themes.
+
 Compare Notebook with apps already using the
 [Workbench design](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-design-rollout.md).
 Start on a phone. Open a file, edit rich text and Markdown, compare
 revisions and save. Align the toolbar, account corner, panels, controls
 and feedback with shared components. Check focus, reflow, zoom, themes
 and assistive technology, then repeat on desktop.
+
+Try creating an inline calculation, reopening it from the sentence,
+following a dependency and returning to the list and the same sentence.
+Check how much room the side panel leaves for reading and writing code
+and how expanded code blocks fit the page. Can a reader inspect linked
+code without accidentally approving it? Compare the two proposals for
+[repeated Undo and Redo](#can-i-undo-several-changes-without-reopening-the-menu)
+against the space and touch targets available on the phone command bar.
+
+**Align stacked code on narrow screens.**
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-264.md).
+Follow a function call with the inspector narrow enough to stack the
+two code views. Align the gutters and the start of the code in the
+read-only caller and the callee below it. Check both an editable local
+function and a read-only function from a linked notebook. Repeat with
+larger text and a warning in the gutter.
+
+**Scrolling floating toolbar with collapsible subtoolbars.**
+[Maintainer proposal, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-261.md).
+Keep each toolbar row on one line. When its commands no longer fit,
+let the row scroll horizontally. Give each subtoolbar a toggle button
+in the row immediately above it. The button should show and announce
+whether the subtoolbar is expanded.
+
+Start with the [existing designs Auke identified](../.spiral/sources/SRC-20261217-8K23W-262.md).
+Review SimplyEdit’s [mouse and touch scrolling](https://gitlab.muze.nl/muze/simple-edit/-/blob/43d32ca75f74dd4b171022d2505bb94bc9c50bbe/simply/plugin.toolbar-scroll.html)
+and [Text, Style, Align and Insert toggles](https://gitlab.muze.nl/muze/simple-edit/-/blob/43d32ca75f74dd4b171022d2505bb94bc9c50bbe/simply/toolbar.simply-text.html).
+Trace the [earlier SimplyFlow toolbar](https://github.com/muze-labs/simplyflow/blob/252dfa08c4fca34006f063c96bcff99b1e57e882/packages/edit/src/toolbars.mjs)
+through to its [selection and keyboard behaviour](https://github.com/muze-labs/simplyflow/blob/252dfa08c4fca34006f063c96bcff99b1e57e882/docs/reference/edit.md#toolbar-behavior)
+and [expandable Link subtoolbar](https://github.com/muze-labs/simplyflow/blob/252dfa08c4fca34006f063c96bcff99b1e57e882/packages/simplyedit/src/toolbar.mjs).
+Check which behaviours Notebook can reuse through the editor API and
+which still need work for narrow screens.
+
+On a narrow screen, select text, scroll to a toggle, expand its
+subtoolbar and apply formatting. Check that the selection survives,
+keyboard focus scrolls into view and collapsed commands leave the tab
+order. Repeat with touch and at increased text size.
+
+**Floating toolbar after resizing.**
+[Reported 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-260.md).
+With the notebook and inspector side by side, select text in the
+notebook. Narrow the window until only the inspector is visible.
+The floating formatting toolbar stays over the inspector. Hide it
+when the page disappears and keep its commands out of the tab order.
+Widen the window again and check that the toolbar only appears for
+a visible selection.
+
+Capture the same tasks side by side at phone and desktop widths. Record
+which shared patterns to reuse, where Notebook needs different behaviour
+and why, and which gaps belong in Solid Design or Workbench.
 
 Review the JavaScript, templates, CSS and host integration against the
 then-current [engineering rules](https://github.com/muze-labs/solid-workbench/blob/main/AGENTS.md),
@@ -261,6 +334,34 @@ the terms recorded at the revision they used after a source changes?
 Distinguish reading, continuing privately, offering an edit and publishing.
 Try combining two sources with different or missing terms. Show what is
 known and what the writer still needs to establish before sharing.
+
+#### From a blank page to a working notebook
+
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-258.md).
+Build a few complete notebooks that people can use as they stand.
+Give each its own typography and layout.
+Keep the actual editing history from the blank page through the
+finished interactive document. Can a reader learn how to make one
+by stepping back through the work?
+
+Possible examples include the following.
+
+- **A project quotation.** Start with a letter to a client. Name the
+  hours and rate, calculate the fee and lay out a printable quotation.
+  Let the reader change the estimate and see the new total in the letter.
+- **An event report.** Start with the organiser’s question about sales.
+  Bring in ticket records, explain the rule for
+  complimentary tickets and let the reader compare days in the report.
+- **A curriculum proposal.** Start with a learning objective. Reuse
+  [SLO curriculum data](#can-a-notebook-query-a-service-i-approve) and
+  let a teacher explore which objectives a proposed unit covers.
+
+Keep named revisions at the points where the document gains a new
+ability or changes its appearance. Explain why the author made each
+choice. Let a reader compare an early paragraph with the finished
+page, inspect the first calculation, follow the styling changes and
+borrow an intermediate version to try a different approach. Check that
+the original still works and its history remains intact.
 
 ### Explore and prune the provenance chain
 
@@ -417,6 +518,62 @@ loads Markdown on demand and shares the rich editor between title and
 prose. First edit saved 18938 compressed script bytes. The complete
 graph still exceeds the advisory target. Check the registry with a
 second optional type and review the offline fallback with writers.
+
+### Load History and the inspector on demand
+
+[Maintainer proposal, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-255.md).
+Can someone start writing without initialising the full History view
+or the inspector? Try two separate components. Load each into the editor
+when the writer first opens it, including via a result in prose or a
+keyboard command. Reuse it on subsequent visits.
+
+Keep recording edits, Undo, Redo, recovery and ordinary document display
+available independently. Check that opening one view never starts the
+other and that visible code can still use syntax help without opening
+the inspector. Show loading progress and keep the original selection.
+
+Both views are core parts of Notebook. Include both in the offline
+installation and update them with the matching application version.
+Defer loading and initialising each component in the running editor
+until first use. Finish the installation, disconnect before opening
+either view, restart and open both for the first time. Repeat in the
+opposite order. Verify that both work without a connection, that the
+draft survives and that inspection grants no access to code.
+
+Compare with the [inspector trial](../.spiral/evidence/EVD-20261217-8K23W-250.md)
+on a slow phone connection. Measure cold first edit, the first useful
+interaction in each view, repeat visits, offline install and all requests
+including shared assets. Report the full compressed JavaScript graph
+against the 200000-byte advisory alongside the startup saving.
+
+### Install Cobalt Notebook as a PWA
+
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-256.md).
+Include Notebook in the [Solid Workbench PWA rollout](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-apps-roadmap.md#explicit-pwa-support-in-every-app).
+Install it directly on a phone and a desktop. Launch from the app icon,
+follow a notebook link and return to the same collection. After a
+complete installation, disconnect and start the app again. Create a
+notebook, edit it and open [History and the inspector](#load-history-and-the-inspector-on-demand)
+for the first time. Distinguish installed features from linked data
+that has never been on this device. Test an update with an unsynced
+draft and a second window open. Check recovery after sign-in expires.
+
+### Run Cobalt Notebook on Windows, Linux and macOS
+
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-256.md).
+Provide a desktop executable for each platform. Try Electron first and
+record the packaging, download, memory, accessibility and maintenance
+costs before choosing the runtime. Share the editor and notebook format
+with the web app. Keep notebook code inside its existing execution
+boundary, with no inherited filesystem, process or host access.
+
+Install on a clean machine, launch offline, double-click a local
+`.cobalt` file and follow a linked function into a second tab or window.
+Compare the same document in the PWA. Try opening, saving a copy,
+recovery after interruption, a Pod sign-in and a conflicting edit.
+Check file associations, signing, updates and removal on all three
+platforms. Verify that upgrading preserves unsynced work and that
+moving a notebook never transfers another person's grants.
 
 ### Keyboard shortcuts for blocks and contacts
 
@@ -756,6 +913,30 @@ result directly in the sentence. When a calculation needs access,
 **Review linked notebooks** opens the overview from the sentence or
 the calculation. Closing the overview leaves permissions unchanged.
 
+[Cycle 246](../.spiral/cycles/CYC-20261217-8K23W-246.md) lets a writer
+create a calculation in a sentence and reopen it in the inspector.
+Code blocks are optional. Follow a value or function, try another
+dependency from the same caller and review linked changes there.
+A writer editing both notebooks can follow changes for this session.
+The [editor comparison](cobalt-code-editor-review.md) records the
+choice of editing controls.
+
+#### Can I review just the code that changed in a linked notebook?
+
+[Maintainer question, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-265.md).
+Open the update from the inspector. Place the last approved code
+on the left and the proposed code on the right. Show only changed
+functions and calculations, with just the affected lines aligned.
+Label additions and removals in words. Let a reader reveal surrounding
+lines when they need context. On a narrow screen, try stacking each
+pair of changes under the same name.
+
+Try a one-line change to `$.Math.round()` among many unchanged functions,
+a new function and a deletion. Can the reader explain what changed
+before deciding whether to accept the update? Keep permission changes
+visible separately. Opening the comparison must leave running code and
+approvals unchanged.
+
 #### Autocomplete in calculations
 
 [Future work](../.spiral/sources/SRC-20261216-8K23W-219.md). Try suggesting
@@ -794,6 +975,56 @@ language marker and syntax highlighting when the formula is open.
 Keep the collapsed view compact. Check that long lines wrap, the caret
 stays aligned and the code remains legible without color.
 
+#### Explain a definition without surrounding prose
+
+[Maintainer suggestion, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-257.md).
+Try an optional description attached to each function, value or
+calculation. A reader opens a notebook with no explanation on the page.
+Can they tell that `rate` means euros per hour excluding VAT, how to call
+`cost(hours)` and where `total` rounds the result?
+
+Show a short explanation in the inspector and try a first line in the
+list. Keep one description across every occurrence and when the code
+block is hidden. Compare an author’s explanation with a reader’s own
+note. Which should appear in a linked notebook, travel with a borrowed
+definition or print with an explanatory block? Check offline editing,
+Undo, revisions, attribution and private notes. Editing an explanation
+should never require changing or running the code.
+
+#### What can this notebook do and can I build on it?
+
+[Maintainer proposal, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-254.md).
+Try **This notebook** and **Linked notebooks** in the inspector alongside
+**All calculations**. Let a reader start from the whole document or
+follow `$.Math.round()` to the same entry for `$.Math`. Can they answer
+three questions without reading code?
+
+1. **What am I using?** Show this notebook's manifest and list every
+   linked notebook, including links unused by the current calculation.
+   Open each manifest by name. Identify the author, the revision used
+   and any newer local draft. Trace indirect links back to the notebook
+   that introduced them. Keep missing sources visible offline.
+2. **What have I allowed?** Put each manifest's requests beside the
+   capabilities the reader has accepted for that notebook and revision.
+   Show what is still pending, refused or revoked. Try a library that
+   runs in its own notebook and an update requesting access to the
+   caller or [a named service](#can-a-notebook-query-a-service-i-approve).
+   Can the reader explain what data could leave, find the decision and
+   change it? Opening the inspector grants nothing. Keep personal
+   decisions local when sharing or borrowing.
+3. **Can I create a notebook from this one?** Show the licence and
+   explain in plain language what the reader may copy, adapt and share.
+   Try **Create notebook from this one** with a template that permits
+   adaptation but uses a library that must stay linked. Preview what
+   comes along, what stays linked and what credit is due. Identify
+   missing terms or restrictions before the reader starts a new work.
+
+Ask a second writer to borrow the method on a
+phone, then reopen offline. Can they identify the source, keep private
+records out of the copy and tell which permissions they must decide for
+themselves? Leave sales and disclosure dates
+to the separate commercial study.
+
 #### How should a value appear?
 
 [Maintainer direction](../.spiral/sources/SRC-20261216-8K23W-231.md).
@@ -808,6 +1039,25 @@ change the presentation without changing the calculation?
 After that, let the writer turn a value into a SimplyFlow model. Try
 sorting by revenue and filtering by day. Check that the view can change
 without reordering or discarding data in the source.
+
+#### Cut a selection across a computed value
+
+[Reported 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-259.md).
+Select text spanning an inline computed result and press **Ctrl+X**.
+Notebook reports “unsupported formatting retained”. Check a result on
+its own and a selection that includes words on both sides. Cutting
+should remove the selected occurrence and leave the calculation and
+other occurrences intact. Check paste and undo with surrounding styles.
+
+#### Move the cursor across an inline value
+
+[Reported 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-259.md).
+Place the cursor immediately to the left of the value. **End** leaves
+it there. It takes two presses of **Right Arrow** to cross the value,
+with a visible stutter. Try a value at the end of the line, between
+words and at a wrap. **End** should reach the visual line end. A single
+**Right Arrow** should move past the inline result. Type a character
+to check that the insertion point agrees with the visible cursor.
 
 #### Lists and records as named values
 
@@ -834,6 +1084,59 @@ calculations, Undo, offline reload and recovery from the named values
 list. If another notebook needs only Friday’s price, can the reader grant
 access to that field alone? Keep the interaction, formula syntax and
 native RDF representation open until the examples are understood.
+
+#### Can a notebook query a service I approve?
+
+[Maintainer question, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-251.md)
+
+An SLO team is drafting a new curriculum. Let a writer choose an education
+level and a subject, find existing goals in the [SLO curriculum
+portal](https://opendata.slo.nl/curriculum/) and reuse selected goals with
+their original identifiers and wording. Can a colleague see which goals
+came from SLO, which the team adapted and what changed since their review?
+
+Try a **manifest of requested capabilities**. Before any connection,
+let a reader see the purpose, who will receive the request, the exact
+addresses and operations, what leaves the notebook and which code can use
+the result. Start with a human-readable request such as
+
+> **Read curriculum goals from SLO**
+> Download the list of goals from opendata.slo.nl and filter it here.
+> SLO receives no draft wording or reviewer notes.
+> Show request details
+>
+> Allow once · Remember for this notebook · Continue offline
+
+1. **Check the request against the service.** The [SLO Curriculum API
+   v1 guide](https://opendata.slo.nl/curriculum/api/) describes registration
+   and an API key for programmatic JSON access. Verify the supported
+   endpoints, browser access, terms and limits. Try a read of
+   `https://opendata.slo.nl/curriculum/api/v1/kerndoel/` with local
+   filtering. Compare a narrower server query if supported. Show the
+   actual outgoing fields for each option. Can an SLO account be connected
+   through the host without giving the key to notebook code, files,
+   history or recipients?
+2. **Test what an address actually permits.** Even a read can send
+   private text in a query. Compare a fixed download with an operation
+   that accepts only known curriculum identifiers. Have the host enforce
+   the reviewed request through its configured client. Try an unexpected
+   parameter, another path, a redirect and a linked function trying to
+   send the draft. Check that refusal makes no request. Keep running code,
+   reading other notebooks, querying SLO and submitting changes separate.
+3. **Borrow, refresh and revoke.** Keep the grant local. Try sharing a
+   copy, a changed address, a new library and a broader request. Inspect
+   past requests and revoke access before the next refresh. Test a failed
+   sign-in, a slow connection and an unavailable source. Preserve the
+   draft and identify the last usable version, retrieval date and missing
+   data. Where reuse permits, compare an offline snapshot with live results
+   and review upstream changes before replacing accepted wording.
+
+**Decision.** Can a curriculum writer reuse a goal without copying it by
+hand, explain precisely what was disclosed and reproduce a review offline?
+Can another team borrow the query without inheriting credentials or grants?
+Connect this trial to data-driven notebooks,
+execution permissions and
+the lesson review.
 
 ### 2. Recover the thought that changed my mind
 
@@ -1095,6 +1398,16 @@ document recovery. The [maintainer accepted the full trial](../.spiral/evidence/
 How other writers understand those choices remains open. The later
 [merge study](#should-two-tracks-meet-again) tested paragraph identity
 in the opening and closing prose.
+
+#### Can I undo several changes without reopening the menu?
+
+[Maintainer feedback, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-252.md).
+Compare keeping **More** open after **Undo** and **Redo** with placing
+both commands on the main toolbar. Edit a sentence, a formula and a
+number in the inspector. Undo three times, redo twice and continue
+typing. Can the writer see the effects and keep their place without
+reopening the menu? Test touch on a narrow phone and keyboard navigation,
+including disabled controls at either end and Escape to return to work.
 
 #### When was this step written?
 
@@ -1659,3 +1972,7 @@ observations and human acceptance distinct.
 [moldable]: https://github.com/muze-labs/solid-workbench/blob/main/design/Moldable-Solid-Apps.md
 [assistant]: https://github.com/muze-labs/solid-workbench/blob/main/design/solid-workbench-ai-composition-design.md
 [preview]: https://github.com/muze-labs/solid-workbench/blob/62cf90c558f097eb224e0616b35eddcba4b488a7/examples/assistant/panel.mjs
+
+[wp8]: https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915(v=vs.105)
+[design-notebook]: https://github.com/muze-labs/solid-design/blob/6e3e2d7d9471906e566a9aa4f61f00f3f433acfb/examples/notebook.html
+[design-components]: https://github.com/muze-labs/solid-design/blob/6e3e2d7d9471906e566a9aa4f61f00f3f433acfb/examples/index.html

@@ -11,12 +11,13 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     await page.waitForFunction(expected => {
       const row = document.querySelector('[data-kind=calculation] .solid-cobalt-equation output');
       const inline = document.querySelector('[data-solid-cobalt-result]');
+      // A repeated evaluation can be pending between two browser reads.
+      const label = 'total · Result · ' + expected + ' · Read-only result';
       return row?.textContent.trim() === expected &&
-        inline?.getAttribute('data-result') === expected;
+        inline?.getAttribute('data-result') === expected &&
+        row.getAttribute('aria-label') === label &&
+        inline.getAttribute('aria-label') === label;
     }, text);
-    assert.equal(await result.getAttribute('aria-label'),
-      'total · Result · ' + text + ' · Read-only result');
-    assert.equal(await inline.getAttribute('aria-label'), await result.getAttribute('aria-label'));
   }
 
   await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -43,22 +44,30 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await show('return "Off"', 'Off');
   await show('return "Review linked notebooks"', 'Review linked notebooks');
   assert.equal(await button('Review linked notebooks').count(), 0);
-  assert.equal(await inline.getAttribute('role'), 'img');
-  assert.equal(await inline.getAttribute('data-simply-command'), null);
+  assert.equal(await inline.getAttribute('role'), 'button');
+  assert.equal(await inline.getAttribute('data-simply-command'), 'solidCobaltInspect');
   await show('return ""', '');
   await code.fill('let x = 1');
   await result.getByText('No result').waitFor();
   assert.equal(await inline.getAttribute('data-result'), '');
   await show('return "x".repeat(160)', 'x'.repeat(160));
   await checkWidth();
+  const panel = page.getByRole('complementary', { name: 'Inspector' });
+  await more('Show all calculations');
+  await panel.getByText('= ' + 'x'.repeat(160), { exact: true }).waitFor();
+  await checkWidth();
+  await panel.getByRole('button', { name: /^total/ }).tap();
+  await panel.getByText('Result · ' + 'x'.repeat(160), { exact: true }).waitFor();
+  await checkWidth();
+  await button('Close inspector').tap();
   const literal = '<b>Ready</b> & "safe"';
   await show('return ' + JSON.stringify(literal), literal);
   assert.equal(await result.locator('b').count(), 0);
   await page.screenshot({path: root + '/../string.png'});
-  await more('Named values and calculations');
-  await dialog.getByText('Result · ' + literal, { exact: true }).waitFor();
-  assert.equal(await dialog.locator('b').count(), 0);
-  await dialog.getByRole('button', { name: 'Close', exact: true }).tap();
+  await more('Show all calculations');
+  await panel.getByText('= ' + literal, { exact: true }).waitFor();
+  assert.equal(await panel.locator('b').count(), 0);
+  await button('Close inspector').tap();
   await waitForDraft();
   await page.context().setOffline(true);
   await page.reload();

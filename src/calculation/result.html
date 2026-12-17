@@ -11,6 +11,8 @@
     data-simply-attributes="id aria-label">
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltToggleRun"
       data-simply-field="runLabel" data-simply-transform="escape_html"></button>
+    <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltInspect"
+      data-simply-value=":value.definition">Inspect</button>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRename"
       data-simply-value=":value.id" data-simply-field="renameLabel"
       data-simply-transform="escape_html"></button>
@@ -29,7 +31,7 @@
         data-simply-value=":value.id">Remove link</button>
     </div>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRemove"
-      data-simply-value=":value.id" title="Keep in Named values and calculations"
+      data-simply-value=":value.id" title="Keep the definition in the inspector"
       data-simply-field="hideLabel" data-simply-transform="escape_html"></button>
     <div class="solid-cobalt-dependencies" data-simply-field="reads"
       data-simply-transform="escape_html"></div>

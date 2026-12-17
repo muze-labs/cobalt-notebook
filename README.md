@@ -33,6 +33,80 @@ and check **More → Linked notebooks**. A tab left open can keep the earlier
 offline version running, even after a reload. Keep site data intact
 to preserve local drafts and history.
 
+### Write a figure into a sentence
+
+1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
+   choose **Name value** and call it `rate`.
+2. At the end of the sentence choose **Inspect → Inline calculation** and
+   call it `total`. Enter `return 2 * $.rate` in the inspector. Use
+   **Run** in the bottom toolbar and review the notebook's code if
+   prompted. **Stop** pauses calculations throughout the notebook.
+3. Close the inspector. The sentence ends in **300**. Tap the result or
+   focus it and press Enter. Follow **rate**, change it to **125** and
+   see the total change to **250**. Use **Undo** to restore both values.
+   On a phone the inspector takes the page's place until you close it.
+4. Choose **total** in the trail. Use **Include code block** to append
+   an explanation. **Hide code blocks** removes every placement of this
+   definition. The figure, its calculation and its inputs stay connected.
+
+Place the cursor beside a result, in a named number or in a code block
+and choose **Inspect** on the bottom toolbar. Elsewhere **Inspect** opens
+the list. **More → Show all calculations** always opens the full list.
+Choose **Values** for named inputs, **Computed** for calculations or
+**Functions** for reusable code. Under **Notebooks**, expand a source
+such as **$.Math** to see its linked names. Left and Right move between
+tabs. Home and End take you to the first and last. Choose a row such as
+**total = 300** for the full result and definition. The selected tab
+follows the definition as you explore. Choose a tab to see its list.
+Choose the active tab again to return to the current entry in its list.
+For a linked name this also expands the source notebook.
+
+On wider screens drag the divider or focus it and use Left and Right.
+Hold Shift for larger steps. Home and End set the narrowest and widest
+sizes. Following a reference keeps the inspector at its current width.
+If both definitions fit, the caller appears on the left. Otherwise it
+appears above the definition you opened. Choose another name under
+the caller to switch between its dependencies. Choose a name under
+the open definition to go one level deeper. For a value like
+**rate = 150**, edit the number in place.
+**Expand** gives the editor the full width and **Side by side** brings
+the page back.
+
+**Used in this run** follows actual reads and function calls. **In code**
+also includes possible references that a branch may skip. Names computed
+at runtime can be absent until the calculation runs. Linked definitions
+are read-only and use the approved edition. Inspection itself grants no
+access. A blocked result opens the linked review in the inspector’s
+**Notebooks** tab. Use **Link** in its bottom bar to add a source.
+Choose **Review** from that tab or a linked definition to examine code
+and access. Use the name above the review to return to the definition.
+Choose **Allow all code** only when you are ready to run it.
+
+When inspecting `$.Math.round()`, choose **$.Math** beside **Read only**
+or **Open $.Math** on the bottom toolbar. You can also open the source
+from its expanded review. These links open the current local draft in
+a new tab when Notebook can identify it on this device. The draft may
+differ from the version you approved or pinned. Your place in the
+original notebook and the inspector trail stay put.
+
+With a definition open, look for the gold background on its uses in
+visible code, named numbers and results in prose. In high contrast,
+look for an underline in the read-only code. Follow a function into
+another notebook and compare `$.rate` in the two scopes.
+The inspector highlights literal references, including `read("rate")`
+and `$["rate"]`. It cannot predict a name built by running JavaScript.
+The trail, code review and comparison views also use syntax colours.
+
+Choose **Help** on the inspector’s bottom toolbar for navigation and
+editing tips. When a definition has a **More** menu, find **Help** there.
+Tab indents the current line or selected lines by two spaces. Shift+Tab
+outdents. Use **Escape** then **Tab** to move on.
+The gutter turns blue while you edit. When it shows **!**, tap the
+gutter or press **Escape**, **Tab**, then **Enter** to jump to the
+first syntax problem. Colour and syntax hints load separately on first
+use. Editing works without them.
+See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
+
 ### Try a calculation
 
 1. Write “We expect 10 hours per month.” Select just **10** and choose
@@ -62,24 +136,24 @@ to preserve local drafts and history.
    result. Both use the surrounding text color and formatting. Change
    the formula or its inputs to update the result.
 
-New calculations open for editing. On reopening a notebook, each block
-shows its name and outcome. Select the name to expand or collapse the
-formula. Choose **⋯** beside a result to see its inputs, rename the
-calculation or manage links. **More → Show all calculations** on the
-notebook toolbar opens all formulas together. Use
-**Collapse all calculations** to return to the compact view. If any
-formula is collapsed or hidden, **Enable calculations** first opens
-the list for review. Choose **Enable calculations** there to start.
+Included calculations and functions open for editing, also after
+reload. Select the name to fold or reopen one block. Choose **⋯**
+beside the result to see inputs, rename the calculation or manage
+links. If code is folded or hidden, **Enable calculations** first
+shows the code for review. Choose **Run** in the inspector to start.
 
-**More → Named values and calculations** lists every definition.
-Use **Go to block** to find it or **Show again** to add another
-editable appearance at the end. Delete a number or inline result, or
-choose **⋯ → Hide calculation** beside a result, to remove that
-appearance. **Put back in notebook** restores a hidden definition.
+Choose a definition under **More → Show all calculations**. Open
+**More** in the inspector. Use **Go to block** to find it or **Show again**
+to add another editable appearance at the end. Delete a number or
+inline result, or choose
+**⋯ → Hide calculation** beside a result, to remove that appearance.
+**Put back in notebook** restores a hidden number. **Include code block**
+restores a calculation or function.
 
 **Hidden items still travel with the notebook.** Calculations can still
 read them. To discard a definition, use **Remove named value** or
-**Remove calculation** in the list. Review the warning before confirming.
+**Remove calculation** in the inspector’s **More** menu. Review the
+warning before confirming.
 A JavaScript expression can construct a name, and another notebook may
 refer to it. The list of affected rules can be incomplete. Removing a
 number leaves plain text where it appeared. Removing a calculation
@@ -171,15 +245,15 @@ calculation stays in its own notebook.
    the local call. **Revoke** withdraws access through both names and
    pauses the report until all its links are approved or removed.
    Choose **Review linked notebooks** in a calculation or directly in
-   a sentence to inspect the links. Closing the dialog leaves access
-   unchanged. A fixed revision always uses its kept source.
+   a sentence to inspect the links. Closing the inspector or switching
+   tabs leaves access unchanged. A fixed revision always uses its kept source.
 
 `$` means the notebook you call the function on. A linked function can
 use only names you have made available there. Functions can take and
 return ordinary data. A calculation can also propose edits to numbers.
 For example, `$.hours = 10` creates a named number when you approve the
-edit. Check **More → Named values and calculations** for spelling mistakes
-and use **Put back in notebook** to edit a new number in prose.
+edit. Check **More → Show all calculations** for spelling mistakes
+and use **More → Put back in notebook** to edit a new number in prose.
 
 Review each set of changes before it enters the draft and can sync.
 A calculation can change one notebook at a time. To change an existing
@@ -192,9 +266,33 @@ aliases for the same source and revision share one review. Editing the
 report, changing a number or stopping calculations leaves that decision
 alone. You can still insert a linked number with calculations off.
 
+### Try changes across tabs
+
+While you edit a linked function in another tab, the inspector in the
+calling notebook offers **Review $.foo update** under the calling code
+or the linked definition. Choose it to open the source in **Notebooks**
+and compare its code. Choose the name in the trail to go back.
+
+For a live source you already approved, open **Notebooks → Review**,
+expand the source and choose **Follow edits this session**. It uses
+the displayed draft straight away. Keep editing the function in the
+other tab and watch the caller recalculate after each local save. This
+works offline when both notebooks and the interpreter are available.
+
+Choose **Following $.foo edits → Stop following edits** to go back to
+the last manually approved code. Stopping calculations, closing the
+caller or reloading it also ends the session. To keep the update, stop
+following and use **Allow all code** in Review.
+
+The setting covers one source copy and its aliases in this caller tab.
+It follows matching edits from the local editor. It cannot tell who is
+at the keyboard. Code arriving through sync or a missed edit needs
+review. Pinned revisions stay fixed. Caller access and saving proposed
+changes still require their own decisions.
+
 The overview covers the open report and its directly linked sources.
 Approving code here does not turn on another copy's calculations or
-follow its links. A linked code update needs one new review. Until then
+follow its links. By default a linked code update needs one new review. Until then
 the last approved functions remain available while their identities
 still match. Linked calculated results wait for approval and a
 matching local run in the source notebook. When a run has access to

@@ -30,7 +30,7 @@ export function resultTag(id, instance) {
     instance + '" role="img" data-simply-field="solidCobaltInline.r' + id +
     '" data-simply-transform="attributes" ' +
     'data-simply-attributes="data-result aria-label title data-caret-before ' +
-    'role tabindex data-simply-command">';
+    'role tabindex data-simply-command data-inspected">';
 }
 
 export function resultBinding(tag) {
@@ -41,8 +41,9 @@ export function resultBinding(tag) {
   const expected = resultTag(match[1], match[2]);
   // Older clipboard fragments predate the review command. Accept only
   // the exact earlier binding. Turtle already reconstructs the new one.
-  if (tag === expected ||
-      tag === expected.replace(' role tabindex data-simply-command', '')) {
+  const previous = expected.replace(' data-inspected', '');
+  if (tag === expected || tag === previous ||
+      tag === previous.replace(' role tabindex data-simply-command', '')) {
     return { id: match[1], instance: match[2] };
   }
 }

@@ -25,6 +25,11 @@ test('the call selects the receiver and tracks only its rate', () => {
   const first = run(data);
   assert.deepEqual(first.map(row => row.number), [200, 300, 300]);
   assert.equal(first[2].changes[0].origin, 'bar');
+  assert.deepEqual(first.map(row => row.trace.map(edge => [edge.from, edge.path])), [
+    [['rule0', 'foo.bar'], ['foo.bar', 'foo.rate']],
+    [['rule1', 'bar'], ['bar', 'rate']],
+    [['rule2', 'other'], ['other', 'rate']]
+  ]);
   data.inputs[0].number = 160;
   const second = run(data);
   assert.deepEqual(second.map(row => row.number), [200, 320, 320]);

@@ -25,6 +25,9 @@ run('tar', '-xf', 'host.tar');
 const manifest = JSON.parse(await readFile(cwd + '/package.json'));
 delete manifest.overrides['@muze-labs/oldm-shape@0.4.1'];
 const study = JSON.parse(await readFile(root + '/package.json'));
+for (const name of ['@lezer/javascript', '@lezer/highlight']) {
+  manifest.devDependencies[name] = study.dependencies[name];
+}
 manifest.devDependencies.diff = study.dependencies.diff;
 manifest.devDependencies.marked = '18.4.2';
 manifest.devDependencies['@muze-labs/cobalt-code-note'] =
@@ -37,7 +40,7 @@ run('npm', 'install', '--no-audit', '--no-fund', '--ignore-scripts',
   '@muze-labs/solid-workspace@0.2.4');
 run('npm', 'update', '--ignore-scripts', '--no-audit', '--no-fund',
   '@muze-labs/oldm-shape', '@muze-nl/oldm-n3', 'diff', 'marked',
-  '@muze-labs/cobalt-code-note');
+  '@muze-labs/cobalt-code-note', '@lezer/javascript', '@lezer/highlight');
 
 await cp(appSource, cwd + '/apps/notebook/src', { recursive: true });
 await cp(cwd + '/packages/solid-design/src/confirm.html',

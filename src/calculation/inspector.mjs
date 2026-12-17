@@ -1,0 +1,659 @@
+import { editDefinition, follow } from './trail.mjs';
+import { binding, resultBinding } from './values.mjs';
+import { indent } from './indent.mjs';
+import styles from './inspector.css' with { type: 'text' };
+
+function decorate(row, syntax) {
+  row.tokens = syntax?.tokens ?? [];
+  const problem = syntax?.problem;
+  row.marker = problem
+    ? { hidden: null, title: problem, 'aria-label': problem }
+    : { hidden: '', title: null, 'aria-label': null };
+}
+
+function dependencyRows(pane, selected) {
+  return pane.links.map(link => ({
+    name: link.path,
+    use: link.observed ? 'Used in this run' : 'In code',
+    attributes: { 'aria-current': link.path === selected?.path ? 'true' : null }
+  }));
+}
+
+// Synchronize the native editor before a new label becomes visible.
+// In particular, clear approved source immediately when access changes.
+function syncField(panel, current) {
+  const field = panel.querySelector(current.code ? 'textarea' : 'input');
+  const other = panel.querySelector(current.code ? 'input' : 'textarea');
+  other.value = '';
+  if (field.value !== current.text) {
+    field.value = current.text;
+  }
+  return field;
+}
+
+function numberAt(state, range) {
+  const item = state.items?.find(row => row.id === state.active);
+  if (!range || item?.kind !== 'prose') {
+    return;
+  }
+  return item.value.annotations.find(mark =>
+    mark.range[0] <= range.start && mark.range[1] >= range.end &&
+    binding(mark.tag));
+}
+
+// Keep the place in the document across catalogue and trail changes.
+// A number edited earlier in the sentence can move an inline result.
+function inspectorPosition(state, element, point) {
+  const prior = state.inspector;
+  if (prior && !point && (!element || element.closest('.solid-cobalt-values'))) {
+    const { block, offset, instance, edge } = prior;
+    return { block, offset, instance, edge, element: prior.element, steps: [] };
+  }
+  const block = point?.id ?? state.active;
+  const offset = point?.offset ?? state.range?.end ?? 0;
+  const row = state.items.find(item => item.id === block);
+  const position = { block, offset, element, steps: [] };
+  if (row?.kind === 'prose') {
+    for (const mark of row.value.annotations) {
+      const result = resultBinding(mark.tag);
+      if (result && (element?.dataset.solidCobaltInstance === result.instance ||
+          mark.range.includes(offset))) {
+        position.instance = result.instance;
+        position.edge = mark.range[0] === offset ? 0 : 1;
+        break;
+      }
+    }
+  }
+  return position;
+}
+
+// A result is one character. A caret on either side or a selection
+// of that character should take the writer straight to its definition.
+function selectedDefinition(state) {
+  const item = state.items.find(row => row.id === state.active);
+  if (item?.kind === 'calculation') {
+    return item.definition ?? item.id;
+  }
+  if (item?.kind !== 'prose' || !state.range) {
+    return;
+  }
+  const { start, end } = state.range;
+  const number = numberAt(state, state.range);
+  if (number) {
+    return 'urn:uuid:' + binding(number.tag).id;
+  }
+  for (const mark of item.value.annotations) {
+    const result = resultBinding(mark.tag);
+    if (result && start >= mark.range[0] && end <= mark.range[1]) {
+      return 'urn:uuid:' + result.id;
+    }
+  }
+}
+
+export const solidCobaltInspector = {
+  styles: { 'solid-cobalt-inspector': styles },
+  api: {
+    syncField, follow, editDefinition, indent, decorate, numberAt, dependencyRows,
+    inspectorPosition, selectedDefinition,
+    loadSyntax: () => import('./syntax.mjs') },
+  events: {
+    solidCobaltDivider: {
+      subscribe(notify) {
+        const panel = this.container.querySelector('.solid-cobalt-inspector');
+        const handle = panel.querySelector('.solid-side-handle');
+        const observer = new ResizeObserver(() => notify({ type: 'resize' }));
+        observer.observe(panel);
+        observer.observe(panel.parentElement);
+        const types = ['keydown', 'pointerdown', 'pointermove', 'pointerup',
+          'pointercancel', 'lostpointercapture'];
+        for (const type of types) {
+          handle.addEventListener(type, notify);
+        }
+        return () => {
+          observer.disconnect();
+          for (const type of types) {
+            handle.removeEventListener(type, notify);
+          }
+        };
+      },
+      action: 'solidCobaltResizeInspector'
+    },
+    solidCobaltSideInput: {
+      target() {
+        return this.container;
+      },
+      type: 'input', action: 'solidCobaltSideInput'
+    }
+  },
+  commands: {
+    solidCobaltInspectorHelp(element) {
+      const menu = element.closest(':popover-open');
+      if (menu) {
+        menu.hidePopover();
+        menu.parentElement.querySelector('.solid-menu-trigger').focus();
+      }
+      return this.actions.solidOpenDialog(
+        this.container.querySelector('.solid-cobalt-inspector-help'));
+    },
+    solidCobaltExpandInspector() {
+      const side = this.data.solidCobaltSide;
+      const expand = side['data-expanded'] !== '';
+      side['data-expanded'] = expand ? '' : null;
+      this.data.solidCobaltExpandLabel = expand ? 'Side by side' : 'Expand';
+    },
+    solidCobaltInspectSelection() {
+      const id = this.api.selectedDefinition(this.runtime);
+      if (id) {
+        return this.actions.solidCobaltExplore(id);
+      }
+      return this.actions.solidCobaltCatalogue();
+    },
+    solidCobaltInlineCalculation() {
+      const state = this.runtime;
+      const field = this.api.insertionPoint(state, state.range);
+      if (!field) {
+        this.commands.call('solidCobaltDismissInspector');
+        state.host.notify('Place the cursor in a paragraph, then choose Inspect.');
+        return;
+      }
+      return this.actions.solidCobaltAskName('Name calculation', {
+        inline: field, original: field.item.value
+      });
+    },
+    solidCobaltInspectNumber() {
+      const mark = this.api.numberAt(this.runtime, this.runtime.range);
+      const field = mark && this.api.binding(mark.tag);
+      if (field) {
+        return this.actions.solidCobaltExplore('urn:uuid:' + field.id);
+      }
+    },
+    solidCobaltInspect(element, id) {
+      const result = element.dataset.solidCobaltResult;
+      return this.actions.solidCobaltExplore(result ? 'urn:uuid:' + result : id, element);
+    },
+    solidCobaltBack(element, index) {
+      if (index === 'return') {
+        return this.actions.solidCobaltReturnFromReview();
+      }
+      const view = this.runtime.inspector;
+      view.steps.length = Number(index) + 1;
+      this.runtime.timeline.finish();
+      return this.actions.solidCobaltInspectRefresh(true);
+    },
+    solidCobaltDependency(element, path) {
+      const view = this.runtime.inspector;
+      const fromCaller = element.closest('.solid-cobalt-caller');
+      const parent = fromCaller ? view.previous : view.current;
+      const link = parent?.links.find(item => item.path === path);
+      if (!link) {
+        return;
+      }
+      if (fromCaller) {
+        view.steps.pop();
+      }
+      const earlier = view.steps.findIndex(step =>
+        step.id === link.id && (!step.path || link.path === step.path));
+      if (earlier >= 0) {
+        view.steps.length = earlier + 1;
+      }
+      else {
+        view.steps.push(link);
+      }
+      this.runtime.timeline.finish();
+      return this.actions.solidCobaltInspectRefresh(true);
+    },
+    async solidCobaltDismissInspector() {
+      const state = this.runtime;
+      const view = state.inspector;
+      this.actions.solidCobaltClearInspector();
+      await this.binding.whenIdle();
+      const active = this.container.ownerDocument.activeElement;
+      if (state.inspector || active?.closest('[data-block-id]')) {
+        return;
+      }
+      if (view?.element?.isConnected && view.element.matches('[data-solid-cobalt-result]')) {
+        view.element.focus();
+      }
+      else if (view && state.editors.has(view.block)) {
+        const item = state.items.find(row => row.id === view.block);
+        const mark = view.instance && item?.value.annotations?.find(annotation =>
+          resultBinding(annotation.tag)?.instance === view.instance);
+        const offset = mark ? mark.range[view.edge] : view.offset;
+        this.actions.solidCobaltPlace(view.block, offset);
+      }
+      else if (state.active) {
+        this.actions.solidCobaltPlace(state.active, 0);
+      }
+    },
+    async solidCobaltPlacement() {
+      const state = this.runtime;
+      const { items, inspector } = state;
+      const { id, visible, code, linked } = inspector.current;
+      if (linked || !code || state.busy || state.mounting) {
+        return;
+      }
+      const entry = this.api.definitions(items).find(item => item.id === id);
+      let next;
+      if (visible) {
+        next = items.filter(item => (item.definition ?? item.id) !== id);
+        this.api.retainMissing(items, next);
+      }
+      else {
+        if (!state.modules.get('calculation')) {
+          state.host.notify('Loading block editor…', { progress: true });
+          try {
+            await this.actions.solidCobaltPrepare([entry]);
+          }
+          finally {
+            state.host.clearProgress();
+          }
+        }
+        if (state.items !== items || state.inspector !== inspector ||
+            state.documents?.owner !== state.host.selectedWebId) {
+          return;
+        }
+        if (!state.modules.get('calculation')) {
+          state.host.notify('Reconnect to load the code block editor.');
+          return;
+        }
+        next = this.api.restore(items, entry, this.api.block);
+        state.modes.set(next.at(-1).id, 'edit');
+      }
+      const anchor = next.find(row => row.id === inspector.block) ?? next.at(-1);
+      this.actions.solidCobaltStructure(next, anchor.id, inspector.offset);
+      await this.binding.whenIdle();
+      return this.actions.solidCobaltInspectRefresh(true);
+    },
+    solidCobaltLocate(element) {
+      const field = element.closest('.solid-cobalt-panes').querySelector('textarea');
+      const block = field.closest('[data-block-id]');
+      const fn = block
+        ? this.runtime.items.find(row => row.id === block.dataset.blockId).value.isFunction
+        : this.runtime.inspector.current.fn;
+      const { offset } = this.runtime.analyse(field.value, fn);
+      field.focus();
+      field.setSelectionRange(offset, offset);
+    }
+  },
+  actions: {
+    solidCobaltResizeInspector(event) {
+      const state = this.runtime;
+      const drag = state.inspectorDrag;
+      if (event.type === 'pointermove' && !drag) {
+        return;
+      }
+      const panel = this.container.querySelector('.solid-cobalt-inspector');
+      const handle = panel.querySelector('.solid-side-handle');
+      if (!handle.getClientRects().length) {
+        state.inspectorDrag = null;
+        return;
+      }
+      // Match the layout's minimum readable width on each side.
+      const root = panel.ownerDocument.documentElement;
+      const min = Math.round(22 * parseFloat(getComputedStyle(root).fontSize));
+      const max = panel.parentElement.clientWidth - min;
+      const width = panel.offsetWidth;
+      const direction = getComputedStyle(panel).direction === 'rtl' ? -1 : 1;
+      let next;
+      if (event.type === 'keydown') {
+        const step = (event.shiftKey ? 64 : 16) * direction;
+        next = { ArrowLeft: width + step, ArrowRight: width - step,
+          Home: min, End: max }[event.key];
+        if (next === undefined) {
+          return;
+        }
+        event.preventDefault();
+      }
+      else if (event.type === 'pointerdown' && event.button === 0 && !drag) {
+        handle.setPointerCapture(event.pointerId);
+        state.inspectorDrag = { id: event.pointerId, x: event.clientX, width };
+      }
+      else if (drag && drag.id === event.pointerId) {
+        if (event.type === 'pointermove') {
+          next = drag.width + (drag.x - event.clientX) * direction;
+        }
+        else {
+          state.inspectorDrag = null;
+        }
+      }
+      if (next !== undefined) {
+        const size = Math.max(min, Math.min(max, Math.round(next)));
+        this.data.solidCobaltSide.style = '--solid-cobalt-inspector-size: ' + size + 'px';
+        return;
+      }
+      this.data.solidCobaltDivider = {
+        'aria-valuemin': min, 'aria-valuemax': max,
+        'aria-valuenow': width, 'aria-valuetext': width + ' pixels',
+        'data-solid-dragging': state.inspectorDrag ? '' : null
+      };
+    },
+    solidCobaltClearInspector() {
+      this.actions.solidCobaltEndLinkReview();
+      this.runtime.inspector = null;
+      this.actions.solidCobaltSourceLink(null);
+      this.actions.solidCobaltHighlight();
+      this.data.solidCobaltSide.hidden = '';
+      this.data.solidCobaltSide['data-expanded'] = null;
+      this.data.solidCobaltCatalogue = { hidden: '' };
+      this.data.solidCobaltExpandLabel = 'Expand';
+      this.data.solidCobaltValues = [];
+      this.data.solidCobaltProviders = [];
+      this.data.solidCobaltPane = [];
+      this.data.solidCobaltTrail = [];
+      this.data.solidCobaltPrevious = [];
+    },
+    async solidCobaltExplore(id, element, point) {
+      const state = this.runtime;
+      state.timeline.finish();
+      this.actions.solidCobaltEndLinkReview();
+      state.inspector = this.api.inspectorPosition(state, element, point);
+      state.inspector.steps.push({ id });
+      this.data.solidCobaltSide.hidden = null;
+      this.data.solidCobaltCatalogue = { hidden: '' };
+      this.data.solidCobaltValues = [];
+      this.data.solidCobaltProviders = [];
+      this.data.solidCobaltPane = [{}];
+      const opening = this.actions.solidCobaltInspectRefresh(true);
+      this.actions.solidCobaltColour();
+      return opening;
+    },
+    async solidCobaltHighlight() {
+      const state = this.runtime;
+      const selected = state.inspector?.current?.id;
+      const inline = this.data.solidCobaltInline;
+      const active = selected ? 'r' + selected.slice(9) : '';
+      if (state.markedResult && inline[state.markedResult] && state.markedResult !== active) {
+        inline[state.markedResult]['data-inspected'] = null;
+      }
+      if (inline[active]) {
+        inline[active]['data-inspected'] = '';
+      }
+      state.markedResult = active;
+      if (!state.paintCode || state.paintPending) {
+        return;
+      }
+      state.paintPending = true;
+      await this.binding.whenIdle();
+      state.paintPending = false;
+      state.paintCode(this.container, state, this.api.addRanges);
+    },
+    solidCobaltColour(review = false) {
+      const state = this.runtime;
+      const open = (state.items ?? []).filter(row => row.kind === 'calculation' &&
+        state.modes.get(row.id) === 'edit');
+      if (!state.analyse) {
+        const needed = review || state.inspector?.current || open.length;
+        if (needed && !state.syntaxLoading) {
+          state.syntaxLoading = true;
+          this.api.loadSyntax().then(module => {
+            state.analyse = module.analyse;
+            state.paintCode = module.paintCode;
+            if (state.items && state.documents) {
+              this.actions.solidCobaltColour();
+              this.actions.solidCobaltInspectRefresh();
+            }
+          }).catch(() => {
+            state.host.notify('Syntax help unavailable. Text editing still works.');
+          });
+        }
+        return;
+      }
+      for (const item of open) {
+        const row = this.data.solidCobaltBody.find(row => row.id === item.id);
+        if (row && row.inkSource !== item.value.text) {
+          row.inkSource = item.value.text;
+          this.api.decorate(row, state.analyse(item.value.text, item.value.isFunction));
+        }
+      }
+      this.actions.solidCobaltHighlight();
+    },
+    solidCobaltSourceAddress(link, copy) {
+      const { documents, host } = this.runtime;
+      if (!copy || !documents || documents.owner !== host.selectedWebId ||
+          copy === documents.id || link.target === documents.book?.id) {
+        return { hidden: '', href: null };
+      }
+      const address = new URL(location.pathname, location.origin);
+      const href = this.api.writeFragmentRoute(address.href, {
+        webid: documents.owner, draft: copy
+      });
+      const title = link.at ? 'Open the current draft in a new tab. The link stays pinned.'
+        : 'Open the source notebook in a new tab';
+      return { hidden: null, href, title, 'aria-description': title };
+    },
+    async solidCobaltSourceLink(current) {
+      const state = this.runtime;
+      const { documents, calculations } = state;
+      const provider = current?.provider;
+      const row = this.data.solidCobaltPane[0];
+      if (row) {
+        row.sourceLink = { hidden: '', href: null };
+      }
+      if (!provider || documents.owner !== state.host.selectedWebId ||
+          provider.value.target === documents.book?.id) {
+        this.data.solidCobaltOpenSource = { hidden: '', href: null };
+        return;
+      }
+      const link = provider.value;
+      let copy = calculations?.access.grants.get(provider.id)?.copy;
+      if (!copy) {
+        // A reader can open a local notebook before allowing its code.
+        // Another tab may have created it since this editor opened.
+        this.data.solidCobaltOpenSource = { hidden: '', href: null };
+        try {
+          const entries = await documents.localShelf().refreshIndex();
+          copy = this.api.sourceCopy(entries, link).id;
+        }
+        catch {
+          // No unique local source. Leave link review available.
+          return;
+        }
+      }
+      if (state.inspector?.current !== current || documents !== state.documents) {
+        return;
+      }
+      const address = this.actions.solidCobaltSourceAddress(link, copy);
+      this.data.solidCobaltSourceLabel = 'Open $.' + link.alias;
+      this.data.solidCobaltOpenSource = address;
+      if (current.fn) {
+        row.sourceName = '$.' + link.alias;
+        row.sourceLink = { ...address };
+      }
+    },
+    solidCobaltToolbar(tab, current) {
+      const view = this.runtime.inspector;
+      const notebooks = tab === 'Notebooks' && view.list;
+      const review = notebooks || current?.linked ||
+        current?.outcome === 'Review linked notebooks';
+      const visible = show => ({ hidden: show ? null : '' });
+      const manage = current && current.kind !== 'import';
+      const data = this.data;
+      data.solidCobaltAddRule = visible(tab === 'Computed' && view.list);
+      data.solidCobaltAddLink = visible(notebooks || view.linkReview);
+      data.solidCobaltReviewLinks = visible(review);
+      data.solidCobaltPlacementButton = visible(current?.code && !current.linked);
+      data.solidCobaltPlacementLabel = current?.visible ? 'Hide code blocks' : 'Include code block';
+      data.solidCobaltMoreButton = visible(manage);
+      data.solidCobaltHelpButton = visible(!manage);
+      if (!manage) {
+        data.solidCobaltManagement = [];
+        return;
+      }
+      const { id, linked, code, fn } = current;
+      const placed = !this.runtime.items[0].retained?.some(entry => entry.id === id);
+      const menu = {
+        id,
+        show: visible(!linked && (!code || placed)),
+        repeat: visible(placed && !linked),
+        action: placed ? 'Go to block' : 'Put back in notebook',
+        remove: fn ? 'Remove function' : code ? 'Remove calculation' : 'Remove named value'
+      };
+      if (!this.api.sameValue(data.solidCobaltManagement[0], menu)) {
+        data.solidCobaltManagement = [menu];
+      }
+    },
+    async solidCobaltInspectRefresh(focus = false) {
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!view || view.linkReview) {
+        return;
+      }
+      if (!view.steps.length) {
+        this.actions.solidCobaltListRefresh();
+        return;
+      }
+      const panes = this.api.follow(state.items, view.steps, state.calculations, state.analyse);
+      const current = panes.at(-1);
+      if (!current) {
+        this.actions.solidCobaltClearInspector();
+        return;
+      }
+      view.steps.length = panes.length;
+      const old = view.current;
+      view.current = current;
+      const row = this.data.solidCobaltPane[0];
+      const { id, text, path, linked, code, outcome } = current;
+      const changed = old?.id !== id || old.path !== path;
+      view.focus ||= focus || changed;
+      const mounted = this.container.querySelector('.solid-cobalt-detail');
+      if (mounted) {
+        this.api.syncField(mounted, current);
+      }
+      if (changed || old.text !== text || Boolean(old.syntax) !== Boolean(current.syntax)) {
+        this.api.decorate(row, current.syntax);
+      }
+      if (changed || focus) {
+        const tab = linked ? 'Notebooks' : current.fn ? 'Functions'
+          : code ? 'Computed' : 'Values';
+        this.actions.solidCobaltOrient(tab);
+        this.data.solidCobaltTrail = panes.slice(0, -1).map((pane, index) =>
+          ({ id: String(index), name: pane.path }));
+      }
+      const prior = panes.at(-2);
+      view.previous = prior;
+      const previous = prior ? [{
+        id: String(panes.length - 2), name: prior.path, text: prior.text,
+        links: this.api.dependencyRows(prior, current),
+        updates: [...prior.updates.values()].filter(item => !current.updates.has(item.id))
+      }] : [];
+      if (!this.api.sameValue(this.data.solidCobaltPrevious, previous)) {
+        this.data.solidCobaltPrevious = previous;
+      }
+      this.actions.solidCobaltToolbar(null, current);
+      row.id = id;
+      row.name = path;
+      row.origin = { hidden: linked ? null : '' };
+      row.detail = current.detail;
+      this.actions.solidCobaltSourceLink(current);
+      row.outcome = outcome;
+      row.code = { hidden: code ? null : '' };
+      row.number = { hidden: code || (linked && !text) ? '' : null };
+      row.field = {
+        readonly: linked ? '' : null,
+        'aria-label': (code ? 'Code for ' : 'Value of ') + path,
+        'aria-description': code && !linked
+          ? 'Tab indents. Shift+Tab outdents. Press Escape then Tab to leave.' : null
+      };
+      const updates = [...current.updates.values()];
+      if (!this.api.sameValue(row.updates, updates)) {
+        row.updates = updates;
+      }
+      const links = this.api.dependencyRows(current);
+      // Keep focus on the dependency when a calculation finishes.
+      if (!this.api.sameValue(row.links, links)) {
+        row.links = links;
+      }
+      await this.binding.whenIdle();
+      if (view.current !== current || state.inspector !== view) {
+        return;
+      }
+      this.actions.solidCobaltHighlight();
+      const panel = this.container.querySelector('.solid-cobalt-detail');
+      const field = this.api.syncField(panel, current);
+      if (view.focus) {
+        view.focus = false;
+        const target = linked ? panel.querySelector('h2') : field;
+        target.focus();
+      }
+    },
+    solidCobaltCodeKey(event) {
+      const field = event.target;
+      const state = this.runtime;
+      if (event.isComposing || event.type !== 'keydown') {
+        return;
+      }
+      if (field.closest('.solid-cobalt-detail') &&
+          (event.ctrlKey || event.metaKey) &&
+          ['z', 'y'].includes(event.key.toLowerCase())) {
+        event.preventDefault();
+        const redo = event.shiftKey || event.key.toLowerCase() === 'y';
+        this.actions.solidCobaltTravel(redo ? 'redo' : 'undo');
+        this.binding.whenIdle().then(() => this.actions.solidCobaltInspectRefresh(true));
+        return true;
+      }
+      if (field.readOnly || !field.matches('textarea') || event.metaKey ||
+          event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (event.key === 'Escape') {
+        state.escapeTab = field;
+        return;
+      }
+      const exit = state.escapeTab === field;
+      state.escapeTab = null;
+      if (event.key !== 'Tab' || exit) {
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const next = this.api.indent(field.value, field.selectionStart,
+        field.selectionEnd, event.shiftKey);
+      if (next.text !== field.value) {
+        field.value = next.text;
+        field.setSelectionRange(next.start, next.end);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return true;
+    },
+    solidCobaltSideInput(event) {
+      const field = event.target;
+      if (!field.matches('.solid-cobalt-detail :is(input,textarea)')) {
+        return;
+      }
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!view || view.current.linked || state.busy || state.mounting ||
+          state.documents?.owner !== state.host.selectedWebId ||
+          field.value === view.current.text) {
+        return;
+      }
+      const changed = this.api.editDefinition(state.items, view.current.id, field.value);
+      if (!changed.length) {
+        return;
+      }
+      state.structuring = true;
+      try {
+        for (const row of changed) {
+          if (row.kind !== 'title' && !state.editors.get(row.id).readOnly) {
+            state.editors.get(row.id).setValue(structuredClone(row.value));
+          }
+        }
+      }
+      finally {
+        state.structuring = false;
+      }
+      if (changed.length === 1) {
+        const now = performance.now();
+        state.timeline.record(changed[0].id, changed[0], now - view.typedAt < 1200);
+        view.typedAt = now;
+      }
+      else {
+        state.timeline.append({ document: this.api.snapshot(state.items),
+          caret: { before: view.block, after: view.block } });
+      }
+      this.actions.solidCobaltRefreshResults({ ifChanged: true });
+      this.actions.solidCobaltUndoState();
+      this.actions.solidCobaltStore();
+    }
+  }
+};
