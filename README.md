@@ -33,6 +33,24 @@ and check **More → Linked notebooks**. A tab left open can keep the earlier
 offline version running, even after a reload. Keep site data intact
 to preserve local drafts and history.
 
+### Move between the notebook and its panels
+
+**History** opens on the left and **Inspect** on the right. You can
+keep both open when the window is wide enough. Narrow the window and
+History folds away first. Widen it again to recover the folded panels.
+
+On a phone, use the clock on the left or the inspector icon on the
+right above the bottom bar. The panel opens over the page and both
+icons disappear. Its toolbar covers part of the notebook toolbar at
+the bottom of the screen. Choose **×** to return to the notebook commands.
+
+Drag the row of inspector tabs with the mouse or swipe across it.
+With a tab focused, use Left and Right, Home or End. Choosing a tab
+brings its neighbours back into reach.
+
+For several edits in a row, choose **More** once. **Undo** and **Redo**
+leave the menu open. Press Escape or tap outside to dismiss it.
+
 ### Write a figure into a sentence
 
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
@@ -50,7 +68,7 @@ to preserve local drafts and history.
    definition. The figure, its calculation and its inputs stay connected.
 
 Place the cursor beside a result, in a named number or in a code block
-and choose **Inspect** on the bottom toolbar. Elsewhere **Inspect** opens
+and choose **Inspect**. Elsewhere **Inspect** opens
 the list. **More → Show all calculations** always opens the full list.
 Choose **Values** for named inputs, **Computed** for calculations or
 **Functions** for reusable code. Under **Notebooks**, expand a source
@@ -490,6 +508,8 @@ Solid server instead. That option creates a new Turtle resource per run.
 ```sh
 (cd "$TRIAL" && node --import ./scripts/oldm-loader.mjs --test test/cobalt.test.mjs)
 node test/workbench-browser.mjs "$TRIAL"
+DESIGN=1 node test/workbench-browser.mjs "$TRIAL"
+INSPECT=1 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 VALUES=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"

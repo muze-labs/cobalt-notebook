@@ -164,7 +164,9 @@ async function insert(kind) {
   await button(kind).tap();
 }
 async function more(command) {
-  await button('More').tap();
+  if (!await page.locator('#solid-cobalt-more:popover-open').count()) {
+    await button('More').tap();
+  }
   await button(command).tap();
 }
 async function saveHere() {
@@ -188,6 +190,10 @@ async function checkHistoryBar(overlay) {
   const actions = panel.getByRole('group', { name: 'History actions' });
   const bar = await actions.boundingBox();
   assert(Math.abs(bar.y + bar.height - page.viewportSize().height) < 1);
+  assert(await actions.evaluate(el => {
+    const style = getComputedStyle(el);
+    return style.borderRightWidth === '1px' && style.borderRightColor === 'rgb(0, 0, 0)';
+  }));
   const buttons = actions.getByRole('button');
   assert.deepEqual(await buttons.evaluateAll(items =>
     items.map(item => item.textContent.trim())), ['Undo', 'Redo', 'Keep', 'Compact']);
@@ -199,12 +205,14 @@ async function checkHistoryBar(overlay) {
   const notebook = page.getByRole('navigation', { name: 'Notebook' });
   if (overlay) {
     assert(await notebook.evaluate(el => Boolean(el.closest('[inert]'))));
+    const behind = await notebook.boundingBox();
+    assert(bar.y < behind.y + behind.height && bar.x + bar.width < behind.width);
   }
   else {
     const main = await notebook.boundingBox();
     assert.equal(bar.y, main.y);
     assert.equal(bar.height, main.height);
-    assert(Math.abs(bar.x - main.x - main.width) < 2);
+    assert(Math.abs(main.x - bar.x - bar.width) < 2);
   }
 }
 
@@ -743,6 +751,323 @@ async function exerciseCollections() {
   console.log('Default, category, search, fresh device, conflict, choice and reference passed');
 }
 
+async function checkPivotReach() {
+  // A locator tap would scroll the target into view and hide the bug.
+  const strip = page.getByRole('tablist', { name: 'Inspect' });
+  async function tapVisible(name) {
+    const button = strip.getByRole('tab', { name, exact: true });
+    const target = await button.evaluate(tab => {
+      const row = tab.parentElement.getBoundingClientRect();
+      const box = tab.getBoundingClientRect();
+      const left = Math.max(row.left, box.left);
+      const right = Math.min(row.right, box.right);
+      return { x: (left + right) / 2, y: box.top + box.height / 2,
+        width: right - left };
+    });
+    assert(target.width >= 44, name + ' needs a tappable area');
+    await page.touchscreen.tap(target.x, target.y);
+    await button.and(page.locator('[aria-selected=true]')).waitFor();
+    await page.waitForFunction(name => {
+      const selected = document.querySelector('.solid-cobalt-inspector [role=tab][aria-selected=true]');
+      if (selected?.textContent !== name) {
+        return false;
+      }
+      const strip = selected.parentElement.getBoundingClientRect();
+      const box = selected.getBoundingClientRect();
+      if (box.left < strip.left - 1 || box.right > strip.right + 1) {
+        return false;
+      }
+      return [selected.previousElementSibling, selected.nextElementSibling]
+        .filter(tab => tab?.matches('[role=tab]')).every(tab => {
+          const rect = tab.getBoundingClientRect();
+          return Math.min(strip.right, rect.right) - Math.max(strip.left, rect.left) >= 44;
+        });
+    }, name);
+  }
+  if (page.viewportSize().width < 640) {
+    await tapVisible('Functions');
+  }
+  await tapVisible('Notebooks');
+  await tapVisible('Computed');
+  await tapVisible('Values');
+  await tapVisible('Computed');
+}
+
+async function checkLongTitle() {
+  const name = page.locator('.swb-account-name[data-simply-command="muzeSolidUiOwnProfile"]');
+  const corner = page.locator('.swb-account.solid-app-corner');
+  const text = 'Observations from a long field study of summer birds in the Netherlands';
+  await title().click();
+  await page.keyboard.insertText(text);
+  await title().press('Home');
+  await page.waitForFunction(() => document.activeElement.scrollLeft === 0);
+  await title().press('End');
+  await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+  await page.keyboard.insertText(' 2026');
+  await prose().click();
+  for (const width of [320, 680, 850, 851, 1152, 360]) {
+    await page.setViewportSize({width, height: 800});
+    await page.waitForFunction(() => {
+      const field = document.querySelector('.solid-cobalt-heading');
+      const corner = document.querySelector('.swb-account.solid-app-corner');
+      const right = field.getBoundingClientRect().right;
+      const left = corner.getBoundingClientRect().left;
+      return left >= right && left - right < 40;
+    });
+    assert.equal(await name.isVisible(), width > 850);
+    assert(await corner.locator('.muze-solid-ui-account-status').isVisible());
+    assert(await button('Account and preferences').isVisible());
+    assert.equal(await title().innerText(), text + ' 2026');
+    assert(await title().evaluate(el => {
+      const style = getComputedStyle(el);
+      return el.scrollLeft === 0 && el.clientHeight <= parseFloat(style.lineHeight) + 1 &&
+        el.scrollWidth > el.clientWidth && style.textOverflow === 'ellipsis';
+    }));
+    if (width === 320 || width === 851) {
+      await page.screenshot({path: resolve(root, '../design-title-' + width + '.png')});
+    }
+  }
+  console.log('One-line title, keyboard editing and compact account corner passed');
+}
+
+async function exerciseMousePivots() {
+  await open(false, false, false);
+  await page.getByRole('link', { name: 'New notebook' }).click();
+  await button('Inspect').click();
+  const strip = page.getByRole('tablist', { name: 'Inspect' });
+  const selected = name => strip.getByRole('tab', { name, selected: true });
+  await selected('Computed').waitFor();
+  const row = await strip.boundingBox();
+  const y = row.y + row.height / 2;
+  const left = row.x + 14;
+  const right = row.x + row.width - 14;
+  async function drag(from, to) {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, {steps: 10});
+    await page.mouse.up();
+    assert(await selected('Computed').isVisible());
+  }
+  await drag(right, left);
+  assert(await strip.evaluate(el => el.scrollLeft > 0));
+  await drag(left, right);
+  assert.equal(await strip.evaluate(el => el.scrollLeft), 0);
+  await drag(right, left);
+  await page.mouse.click(right, y);
+  await selected('Notebooks').waitFor();
+  await page.setViewportSize({ width: 680, height: 800 });
+  const computed = strip.getByRole('tab', { name: 'Computed' });
+  const tab = await computed.boundingBox();
+  await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2);
+  await selected('Computed').waitFor();
+  await page.waitForFunction(() => {
+    const values = document.querySelector('[role=tab]');
+    const row = values.parentElement.getBoundingClientRect();
+    return values.getBoundingClientRect().right - row.left >= 44;
+  });
+  const box = await strip.boundingBox();
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  await selected('Values').waitFor();
+  console.log('Mouse drag, release and click back through Computed to Values passed');
+
+  await button('Close inspector').click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  // Simulate the planned single-row toolbar without changing its layout yet.
+  await page.addStyleTag({ content:
+    '.muze-solid-notebook-block-tools { flex-wrap: nowrap; max-inline-size: 15rem; transition: none }'
+  });
+  await prose().click();
+  await page.keyboard.insertText('Estimate');
+  await page.keyboard.press('Control+a');
+  const bold = button('Bold');
+  await bold.waitFor();
+  const toolbar = page.locator('.muze-solid-notebook-block-tools');
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('.muze-solid-notebook-block-tools');
+    return bar.getBoundingClientRect().right <= innerWidth && bar.scrollWidth > bar.clientWidth;
+  });
+  const tools = await toolbar.boundingBox();
+  const start = tools.x + tools.width - 18;
+  const middle = tools.y + tools.height / 2;
+  await page.mouse.move(start, middle);
+  await page.mouse.down();
+  await page.mouse.move(tools.x + 18, middle, { steps: 10 });
+  await page.mouse.up();
+  assert(await toolbar.evaluate(el => el.scrollLeft > 0));
+  assert.equal(await page.evaluate(() => getSelection().toString()), 'Estimate');
+  assert.equal(await prose().locator('strong, em, a').count(), 0);
+  console.log('Dragging an overflowing formatting row kept the text selected');
+  await checkLongTitle();
+}
+
+async function exerciseDesign() {
+  await open();
+  const narrow = { width: 360, height: 800 };
+  const wide = { width: 1152, height: 800 };
+  const history = page.getByRole('complementary', { name: 'History' });
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  const moreMenu = page.locator('#solid-cobalt-more:popover-open');
+  const bar = page.getByRole('navigation', { name: 'Notebook' });
+  const toggle = button('Inspect');
+  await title().tap();
+  await page.keyboard.insertText('Estimate');
+  await prose().tap();
+  await page.keyboard.insertText('One day of work');
+  await waitForDraft();
+  const left = await button('History').boundingBox();
+  const right = await toggle.boundingBox();
+  const bottom = await bar.boundingBox();
+  assert.equal(left.x, 0);
+  assert.equal(right.x + right.width, narrow.width);
+  for (const handle of [left, right]) {
+    assert.equal(handle.width, 24);
+    assert(handle.height >= 44 && handle.y + handle.height <= bottom.y);
+  }
+  const handles = page.locator('.solid-cobalt-panel-toggle');
+  assert.equal(await handles.count(), 2);
+  assert.equal(await handles.locator('span:visible').count(), 0);
+  assert.equal(await handles.locator('svg:visible').count(), 2);
+  const draft = await page.locator('.solid-cobalt-draft').boundingBox();
+  assert.equal(draft.y + draft.height, bottom.y);
+  await page.screenshot({path: resolve(root, '../design-phone.png')});
+  await more('Undo');
+  await button('Undo').and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('Enter');
+  await button('Redo').and(page.locator(':focus')).waitFor();
+  assert(await button('Undo').isDisabled());
+  await page.keyboard.press('Enter');
+  await button('Redo').and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('Enter');
+  await button('Undo').and(page.locator(':focus')).waitFor();
+  assert(await button('Redo').isDisabled());
+  assert.equal(await prose().innerText(), 'One day of work');
+  await page.keyboard.press('Escape');
+  await moreMenu.waitFor({ state: 'hidden' });
+  await historyPanel();
+  await checkHistoryBar(true);
+  assert.equal(await handles.filter({ visible: true }).count(), 0);
+  const historyEdge = await history.evaluate(el => getComputedStyle(el).borderInlineEnd);
+  assert.match(historyEdge, /^1px solid /);
+  await page.screenshot({path: resolve(root, '../design-history.png')});
+  await button('Close history').tap();
+  await history.waitFor({state: 'hidden'});
+  await button('History').and(page.locator(':focus')).waitFor();
+  await toggle.tap();
+  await inspector.waitFor();
+  assert.equal(await handles.filter({ visible: true }).count(), 0);
+  const actions = inspector.getByRole('group', {name: 'Inspector actions'});
+  const inspectEdge = await inspector.evaluate(el => getComputedStyle(el).borderInlineStart);
+  assert.equal(inspectEdge, historyEdge);
+  const front = await actions.boundingBox();
+  const behind = await bar.boundingBox();
+  assert.equal(behind.y, bottom.y);
+  assert.equal(front.y + front.height, narrow.height);
+  assert(front.y < behind.y + behind.height && front.x > behind.x);
+  assert.equal(front.x + front.width, narrow.width);
+  assert(await actions.evaluate(el => {
+    const style = getComputedStyle(el);
+    return style.borderLeftWidth === '1px' && style.borderLeftColor === 'rgb(0, 0, 0)';
+  }));
+  assert(await bar.evaluate(el => el.inert));
+  await page.screenshot({path: resolve(root, '../design-bars.png')});
+  await button('Close inspector').tap();
+  await inspector.waitFor({state: 'hidden'});
+  await toggle.waitFor();
+  await bar.getByRole('button', { name: 'More' }).press('Enter');
+  await moreMenu.waitFor();
+  await page.keyboard.press('Escape');
+  await moreMenu.waitFor({state: 'hidden'});
+  // History overlays the full-width draft up to the split threshold.
+  await page.setViewportSize({width: 680, height: 800});
+  await historyPanel();
+  await checkHistoryBar(true);
+  const canvas = page.locator('.solid-cobalt-draft');
+  assert.equal((await canvas.boundingBox()).width, 680);
+  assert.equal(await handles.filter({ visible: true }).count(), 0);
+  await button('Close history').press('Enter');
+  await button('History').and(page.locator(':focus')).waitFor();
+  await page.setViewportSize(wide);
+  assert.equal(await handles.locator('span:visible').count(), 2);
+  await historyPanel();
+  const bounds = await history.boundingBox();
+  assert(bounds.x + bounds.width <= (await prose().boundingBox()).x);
+  await checkHistoryBar(false);
+  await toggle.click();
+  await inspector.waitFor();
+  await history.waitFor();
+  const centre = await canvas.boundingBox();
+  assert(centre.width >= 352 && centre.x >= bounds.width);
+  assert((await inspector.boundingBox()).x >= centre.x + centre.width);
+  await page.screenshot({path: resolve(root, '../design-both.png')});
+  await page.getByRole('tab', {selected: true}).press('Escape');
+  await inspector.waitFor({ state: 'hidden' });
+  await history.waitFor();
+  await toggle.click();
+  await inspector.waitFor();
+  await button('Close history').click();
+  await history.waitFor({ state: 'hidden' });
+  await inspector.waitFor();
+  await historyPanel();
+  await inspector.waitFor();
+  await page.setViewportSize({width: 900, height: 800});
+  await history.waitFor({ state: 'hidden' });
+  await inspector.waitFor();
+  assert((await canvas.boundingBox()).width >= 352);
+  await page.setViewportSize(wide);
+  await history.waitFor();
+  await button('Close history').focus();
+  await page.setViewportSize(narrow);
+  await history.waitFor({ state: 'hidden' });
+  await inspector.waitFor({ state: 'hidden' });
+  await button('History').and(page.locator(':focus')).waitFor();
+  await page.setViewportSize(wide);
+  await history.waitFor();
+  await inspector.waitFor();
+  await button('Close history').click();
+  await page.setViewportSize({width: 900, height: 800});
+  await historyPanel();
+  await inspector.waitFor({state: 'hidden'});
+  await toggle.click();
+  await inspector.waitFor();
+  await history.waitFor({state: 'hidden'});
+  await page.getByRole('tab', {selected: true}).and(page.locator(':focus')).waitFor();
+  await page.setViewportSize(wide);
+  await prose().click();
+  await page.keyboard.press('Control+a');
+  await button('Bold').waitFor();
+  await page.setViewportSize(narrow);
+  await inspector.waitFor({state: 'hidden'});
+  await toggle.tap();
+  await inspector.waitFor();
+  await button('Bold').waitFor({ state: 'hidden' });
+  await checkPivotReach();
+  await page.setViewportSize({ width: 320, height: 600 });
+  await checkPivotReach();
+  // At this width the beginning of Notebooks is visible from Computed.
+  await page.setViewportSize({ width: 688, height: 800 });
+  assert.equal((await canvas.boundingBox()).width, 688);
+  assert(await canvas.evaluate(el => el.inert));
+  const overlay = await inspector.boundingBox();
+  assert(overlay.x > 0 && overlay.x + overlay.width === 688);
+  await checkPivotReach();
+  await page.screenshot({path: resolve(root, '../design-overlay.png')});
+  await page.getByRole('tab', { selected: true }).press('End');
+  const active = page.getByRole('tab', { name: /notebooks/i, selected: true });
+  await active.waitFor();
+  await page.setViewportSize({ width: 340, height: 600 });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await checkWidth();
+  await page.waitForFunction(() => {
+    const active = document.querySelector('[role=tab][aria-selected=true]');
+    const rect = active.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= innerWidth;
+  });
+  await active.press('Escape');
+  await inspector.waitFor({ state: 'hidden' });
+  assert.equal(await prose().innerText(), 'One day of work');
+  console.log('Panel sides, auto-hide, keyboard, selection and repeated history passed');
+}
+
 async function exerciseEditor() {
   await open(Boolean(process.env.MEASURE));
   await checkWidth();
@@ -825,7 +1150,9 @@ async function exerciseEditor() {
     document.querySelector('[data-kind=markdown] textarea')?.value.includes('First'));
   assert.equal(await editor().inputValue(), '## Birds\nFirst **draft** <b>test</b>');
   await more('Redo');
-  await editor().waitFor();
+  await button('Undo').and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('Escape');
+  await editor().focus();
   await page.waitForFunction(() =>
     document.querySelector('[data-kind=markdown] textarea')?.value.includes('A First'));
   await page.keyboard.press('Control+End');
@@ -951,6 +1278,9 @@ async function exerciseEditor() {
   await page.getByText('Origin', { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.opener), null);
   assert.match(page.url(), /draft=urn/);
+  // Origin can render before the borrowed Markdown editor has mounted.
+  await page.waitForFunction(() =>
+    document.querySelector('[data-kind=markdown] textarea')?.value === 'First <b>draft</b>');
   assert.equal(await editor().inputValue(), 'First <b>draft</b>');
   assert.equal(await copies(), count + 1);
   assert.equal(source.url(), before);
@@ -973,7 +1303,8 @@ async function exerciseEditor() {
   await page.setViewportSize({ width: 1152, height: 800 });
   await historyPanel();
   const side = page.getByRole('complementary', { name: 'History' });
-  assert((await side.boundingBox()).x >= (await editor().boundingBox()).width);
+  const historyBounds = await side.boundingBox();
+  assert(historyBounds.x + historyBounds.width <= (await editor().boundingBox()).x);
   await page.screenshot({ path: resolve(root, '../desktop.png'), fullPage: true });
   await button('Close history').click();
   await page.evaluate(() => {
@@ -1793,7 +2124,13 @@ async function exerciseMap() {
 }
 
 try {
-  if (process.env.INSPECT) {
+  if (process.env.DESIGN) {
+    await exerciseDesign();
+    await page.context().close();
+    await exerciseMousePivots();
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.INSPECT) {
     await open();
     const { trial } = await import('./inspector-browser.mjs');
     await trial({ page, button, prose, insert, more, checkWidth, waitForDraft,

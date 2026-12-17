@@ -141,7 +141,15 @@ export const solidCobaltInspector = {
       side['data-expanded'] = expand ? '' : null;
       this.data.solidCobaltExpandLabel = expand ? 'Side by side' : 'Expand';
     },
-    solidCobaltInspectSelection() {
+    async solidCobaltInspectSelection() {
+      if (this.runtime.inspectorFolded) {
+        await this.actions.solidCobaltRestoreInspector();
+        const panel = this.container.querySelector('.solid-cobalt-inspector');
+        const target = panel.querySelector('.solid-cobalt-detail h2') ??
+          panel.querySelector('[aria-selected="true"]');
+        (target ?? panel.querySelector('.solid-side-close')).focus({ preventScroll: true });
+        return;
+      }
       const id = this.api.selectedDefinition(this.runtime);
       if (id) {
         return this.actions.solidCobaltExplore(id);
@@ -205,6 +213,9 @@ export const solidCobaltInspector = {
     async solidCobaltDismissInspector() {
       const state = this.runtime;
       const view = state.inspector;
+      // An undo behind the overlay can queue a different draft caret.
+      // Dismissal restores the inspected result when the draft unlocks.
+      state.pendingCaret = null;
       this.actions.solidCobaltClearInspector();
       await this.binding.whenIdle();
       const active = this.container.ownerDocument.activeElement;
@@ -279,6 +290,9 @@ export const solidCobaltInspector = {
     solidCobaltResizeInspector(event) {
       const state = this.runtime;
       const drag = state.inspectorDrag;
+      if (event.type === 'resize') {
+        this.actions.solidCobaltRevealPivot();
+      }
       if (event.type === 'pointermove' && !drag) {
         return;
       }
@@ -327,12 +341,33 @@ export const solidCobaltInspector = {
         'data-solid-dragging': state.inspectorDrag ? '' : null
       };
     },
+    async solidCobaltRestoreInspector() {
+      this.actions.solidCobaltInspectorVisible(true);
+      await this.binding.whenIdle();
+      this.actions.solidCobaltRevealPivot();
+    },
+    solidCobaltDraftAccess() {
+      const overlay = this.runtime.narrow && this.data.solidCobaltSide.hidden === null;
+      this.data.solidCobaltUnderInspector = { inert: overlay ? '' : null };
+    },
+    solidCobaltInspectorVisible(open) {
+      const state = this.runtime;
+      const paired = state.panel === 'history' && state.roomForBoth;
+      if (open && state.panel && !paired) {
+        this.actions.solidCobaltPanel(null);
+      }
+      state.inspectorFolded = false;
+      this.data.solidCobaltSide.hidden = open ? null : '';
+      this.actions.solidCobaltDraftAccess();
+      this.data.solidCobaltInspectToggle = { 'aria-expanded': String(open) };
+    },
     solidCobaltClearInspector() {
       this.actions.solidCobaltEndLinkReview();
       this.runtime.inspector = null;
+      this.runtime.historyFolded = false;
       this.actions.solidCobaltSourceLink(null);
       this.actions.solidCobaltHighlight();
-      this.data.solidCobaltSide.hidden = '';
+      this.actions.solidCobaltInspectorVisible(false);
       this.data.solidCobaltSide['data-expanded'] = null;
       this.data.solidCobaltCatalogue = { hidden: '' };
       this.data.solidCobaltExpandLabel = 'Expand';
@@ -348,7 +383,7 @@ export const solidCobaltInspector = {
       this.actions.solidCobaltEndLinkReview();
       state.inspector = this.api.inspectorPosition(state, element, point);
       state.inspector.steps.push({ id });
-      this.data.solidCobaltSide.hidden = null;
+      this.actions.solidCobaltInspectorVisible(true);
       this.data.solidCobaltCatalogue = { hidden: '' };
       this.data.solidCobaltValues = [];
       this.data.solidCobaltProviders = [];
@@ -532,7 +567,7 @@ export const solidCobaltInspector = {
       const prior = panes.at(-2);
       view.previous = prior;
       const previous = prior ? [{
-        id: String(panes.length - 2), name: prior.path, text: prior.text,
+        text: prior.text,
         links: this.api.dependencyRows(prior, current),
         updates: [...prior.updates.values()].filter(item => !current.updates.has(item.id))
       }] : [];

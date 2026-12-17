@@ -2,9 +2,21 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 246 accepted](../.spiral/evidence/ACC-20261217-8K23W-263.md) · [Calculation inspector](#the-current-notebook-in-javascript)*
+*17 December 2026 · [Cycle 267 accepted](../.spiral/evidence/ACC-20261217-8K23W-282.md) · [Workbench design review](#review-notebook-against-wp8-and-solid-design)*
 
-**Next cycle** · [Align Notebook with Solid Workbench and Solid Design](#review-notebook-against-wp8-and-solid-design).
+**Next cycle** · [Where is this definition used?](#where-is-this-definition-used)
+
+**[Following the design review](../.spiral/sources/SRC-20261217-8K23W-268.md)**
+
+1. Follow [uses of a definition](#where-is-this-definition-used) in code and prose.
+2. Improve [writing around inline values](#cut-a-selection-across-a-computed-value)
+   and the floating formatting toolbar.
+3. Make inspector edits visible in History
+   and [compare changed code](#can-i-review-just-the-code-that-changed-in-a-linked-notebook).
+4. Build a [complete example](#from-a-blank-page-to-a-working-notebook)
+   from a blank page through to a finished document.
+
+Revisit [startup cost](#load-history-and-the-inspector-on-demand) as measurements warrant.
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -116,10 +128,11 @@ support the mixed editor and record any integration gaps.
 Can a writer move from a Workbench app into Notebook and find the
 commands they need without learning another set of conventions?
 
-**Next cycle after 246.** Start with the inspector and calculation
-controls added in this trial. Compare them with Documents and the
-shared Solid Design components. Remove unnecessary decoration and
-replace custom styling with the established Workbench patterns.
+[Cycle 267 accepted](../.spiral/evidence/ACC-20261217-8K23W-282.md).
+The trial covered the inspector and calculation
+controls introduced in cycle 246. Writers can open both panels when
+space permits and return to the same inspection trail after resizing.
+The next sections keep the original questions for wider usability tests.
 Preserve the behaviour verified in the functional review, including
 keyboard focus, navigation and the distinction between inspecting
 code and granting permission to run it.
@@ -146,6 +159,15 @@ code without accidentally approving it? Compare the two proposals for
 [repeated Undo and Redo](#can-i-undo-several-changes-without-reopening-the-menu)
 against the space and touch targets available on the phone command bar.
 
+**History and Inspector on opposite sides.**
+[Maintainer feedback](../.spiral/sources/SRC-20261217-8K23W-268.md).
+[Keep both panels open](../.spiral/sources/SRC-20261217-8K23W-276.md)
+when they fit beside the page. Narrow the window and try History and
+Inspect over the notebook. Can the writer reopen a panel from a floating
+control without losing their place? Check the separate
+[overlapping command bars](../.spiral/sources/SRC-20261217-8K23W-280.md) and
+[long titles beside the account controls](../.spiral/sources/SRC-20261217-8K23W-278.md).
+
 **Align stacked code on narrow screens.**
 [Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-264.md).
 Follow a function call with the inspector narrow enough to stack the
@@ -157,7 +179,10 @@ larger text and a warning in the gutter.
 **Scrolling floating toolbar with collapsible subtoolbars.**
 [Maintainer proposal, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-261.md).
 Keep each toolbar row on one line. When its commands no longer fit,
-let the row scroll horizontally. Give each subtoolbar a toggle button
+let the row scroll horizontally. Reuse the inspector's
+[mouse drag gesture](../.spiral/sources/SRC-20261217-8K23W-277.md)
+on overflowing rows. Verify that dragging preserves the selection and
+releasing the mouse does not apply formatting. Give each subtoolbar a toggle button
 in the row immediately above it. The button should show and announce
 whether the subtoolbar is expanded.
 
@@ -921,6 +946,25 @@ A writer editing both notebooks can follow changes for this session.
 The [editor comparison](cobalt-code-editor-review.md) records the
 choice of editing controls.
 
+#### Where is this definition used?
+
+[Agreed next cycle, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-283.md).
+Before changing a rate, can a writer see which functions, calculations
+and passages might change? In the inspector, follow **Uses** to an
+input and **Used by** to a caller. Choose a passage to reveal and
+highlight that occurrence. Keep the trail back to the starting point.
+
+Try a **rate** used by **cost**, a **total** that calls **cost**, and
+two sentences showing **total**. Can a reader reach either sentence
+from the rate? Repeat with a linked function and a local alias that
+reads a different rate. Limit the search to this notebook, including
+its references to linked definitions.
+
+Distinguish references visible in code from uses observed in a run.
+Try a branch that did not run and a name constructed at runtime.
+Keep inspection available offline without running code, changing
+permissions or claiming that all possible uses have been found.
+
 #### Can I review just the code that changed in a linked notebook?
 
 [Maintainer question, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-265.md).
@@ -974,6 +1018,18 @@ Can the writer tell that case apart from a lost link to the passage?
 language marker and syntax highlighting when the formula is open.
 Keep the collapsed view compact. Check that long lines wrap, the caret
 stays aligned and the code remains legible without color.
+
+#### Can modules make a large notebook easier to navigate?
+
+[Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-272.md).
+Group related values, calculations and functions in modules within one
+notebook. Try a quotation with Labour, Materials and Tax. Can a writer
+browse Tax across the three pivots, follow a dependency into Labour
+and return to the same group? Keep ungrouped definitions easy to find.
+
+Start with organisation alone. Moving or renaming a group should
+preserve existing names, references and results. Keep one notebook,
+with no additional imports, execution boundaries or approvals.
 
 #### Explain a definition without surrounding prose
 
@@ -1269,6 +1325,29 @@ Try replacing the provider and reopening without it.
 required a private API or a change to the editor, and what stayed useful
 after removal. Promote an agreement into shared infrastructure only when
 independent uses show what they actually need in common.
+
+#### Can a notebook become a SimplyFlow web app?
+
+[Maintainer question, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-273.md).
+Take the project quotation notebook. Could its author turn it into a
+working quotation app that cooperates fully with Solid Workbench?
+Try choosing a customer in Contacts, editing line items, saving the
+quotation through Files and reopening it from the workspace.
+
+- Map named values, computations and functions to SimplyFlow data,
+  actions and commands. Try a SimplyFlow model for sorting and filtering
+  line items while preserving their identities. Can the author arrange
+  editable views and change the calculation back in the notebook?
+- Try launching the app independently and from Workbench. Test both
+  requesting and offering capabilities, opening a specific quotation,
+  returning the result, shared preferences, offline edits and reconnect.
+- Let a second person use the app with their own data. Inspect what
+  code, assets, data and permissions it needs. Keep private notebook
+  history and the author's grants out of the app. What must be reviewed
+  when a new notebook revision changes the app?
+
+Compare with [publishing a form](#5-publish-a-form-from-a-private-document).
+Where does the author first need to understand application development?
 
 #### Discover a third use
 

@@ -1,3 +1,39 @@
+/* Resolve the theme on the notebook. In Chrome highlight pseudo-elements
+   otherwise resolve light-dark() against the document's default scheme. */
+@property --solid-cobalt-keyword {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8339a8;
+}
+@property --solid-cobalt-literal {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #176b49;
+}
+@property --solid-cobalt-property {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0050ef;
+}
+@property --solid-cobalt-use {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #302400;
+}
+@property --solid-cobalt-use-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffe69b;
+}
+@layer theme {
+  .solid-cobalt {
+    --solid-cobalt-keyword: light-dark(#8339a8, #e1aaff);
+    --solid-cobalt-literal: light-dark(#176b49, #8ee3bd);
+    --solid-cobalt-property: var(--solid-cobalt-blue);
+    --solid-cobalt-use: light-dark(#302400, #fff4cd);
+    --solid-cobalt-use-surface: light-dark(#ffe69b, #634915);
+  }
+}
 @layer page {
   .solid-cobalt-readings > .solid-cobalt-bar {
     grid-row: 3;
@@ -26,10 +62,8 @@
   .solid-cobalt-inspector-content > .solid-side-header {
     flex: none;
   }
-  #solid-cobalt-tab-panel {
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 0 1rem 2rem;
+  .solid-cobalt-tab-panel {
+    padding-block-end: 2rem;
     scroll-padding-block: .75rem;
   }
   .solid-cobalt-inspector:has(.solid-cobalt-imports:not([hidden]))
@@ -38,6 +72,7 @@
   }
   .solid-cobalt-inspector-bar {
     padding-inline: 0;
+    border-inline-start: 1px solid black;
   }
   .solid-cobalt-inspector-bar .solid-command {
     padding-inline: .5rem;
@@ -66,9 +101,11 @@
   .solid-cobalt-inspector .solid-pivot-headers {
     flex: none;
     margin-inline: 1rem;
-    padding-block: 0;
-    gap: clamp(.5rem, 2.8cqi, 1.25rem);
-    flex-wrap: wrap;
+  }
+  @container solid-cobalt-inspector (width < 20rem) {
+    .solid-cobalt-inspector .solid-pivot-headers {
+      gap: .625rem;
+    }
   }
   .solid-cobalt-inspector nav:not(:has(button)),
   .solid-cobalt-inspector .solid-pivot-headers:not(:has(button)),
@@ -80,7 +117,7 @@
     border: 0;
     padding: 0;
     font-family: inherit;
-    font-size: clamp(1rem, 4.5cqi, 1.75rem);
+    outline-offset: -2px;
     cursor: pointer;
   }
   .solid-cobalt-values .solid-cobalt-definition {
@@ -132,6 +169,11 @@
     margin-block-end: 1rem;
     background: color-mix(in srgb, currentColor 5%, transparent);
   }
+  .solid-cobalt-inspector nav button {
+    padding-inline: 0 .5rem;
+    color: var(--solid-cobalt-blue);
+    text-transform: none;
+  }
   .solid-cobalt-inspector nav button::after {
     content: " ›";
     margin-inline-start: .45rem;
@@ -144,21 +186,37 @@
   .solid-cobalt-columns > :first-child:not(:has(section)) {
     display: none;
   }
-  .solid-cobalt-columns pre {
-    white-space: pre-wrap;
-  }
-  .solid-cobalt-example {
-    margin: 0;
-    font: .9375rem/1.5 ui-monospace, monospace;
-    tab-size: 2;
-  }
   @media screen {
     .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden])) {
       grid-template-columns: minmax(0, 1fr);
     }
     .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden]))
-        > :is(.solid-cobalt-fixed, .solid-cobalt-draft, .solid-cobalt-review, .solid-cobalt-bar) {
+        > :is(.solid-cobalt-fixed, .solid-cobalt-review) {
       display: none;
+    }
+    @container solid-cobalt-reader (width < 46rem) {
+      .solid-cobalt-readings {
+        position: relative;
+      }
+      .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden]))
+          > :is(.solid-cobalt-draft, .solid-cobalt-bar) {
+        opacity: .5;
+      }
+      .solid-cobalt-draft[inert] .muze-solid-notebook-block-tools {
+        display: none;
+      }
+      .solid-cobalt-inspector:not([hidden]) {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        grid-row: 1 / -1;
+        grid-template-rows: minmax(0, 1fr) auto;
+        box-sizing: border-box;
+        border-inline-start: 1px solid var(--solid-cobalt-rule);
+        inline-size: calc(100% - min(3rem, 10%));
+        background: var(--solid-surface);
+        z-index: 4;
+      }
     }
     @container solid-cobalt-reader (min-width: 46rem) {
       .solid-cobalt-inspector .solid-cobalt-expand {
@@ -167,13 +225,12 @@
       .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden], [data-expanded])) {
         grid-template-columns: minmax(0, 1fr) auto;
       }
-      .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden], [data-expanded]))
-          > .solid-cobalt-draft {
-        display: block;
+      .solid-cobalt-readings:has(> .solid-cobalt-inspector[data-expanded]:not([hidden]))
+          > :is(.solid-cobalt-draft, .solid-cobalt-bar) {
+        display: none;
       }
       .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden], [data-expanded]))
           > .solid-cobalt-bar {
-        display: flex;
         grid-column: 1;
         padding-inline: 0;
       }
@@ -337,7 +394,7 @@
     display: none;
   }
   :is([data-kind="calculation"], .solid-cobalt-procedure) .solid-cobalt-panes
-      :is(.solid-cobalt-source, .solid-cobalt-ink) {
+      :is(.solid-cobalt-source, .solid-cobalt-ink, .solid-cobalt-example) {
     grid-area: 1 / 1;
     box-sizing: border-box;
     font: .9375rem/1.5 ui-monospace, monospace;
@@ -383,8 +440,8 @@
   }
   .solid-cobalt [data-solid-cobalt-result][data-inspected],
   .solid-cobalt ::highlight(solid-cobalt-uses) {
-    background-color: light-dark(#ffe69b, #634915);
-    color: light-dark(#302400, #fff4cd);
+    background-color: var(--solid-cobalt-use-surface);
+    color: var(--solid-cobalt-use);
   }
   @media (forced-colors: active), (prefers-contrast: more) {
     .solid-cobalt [data-solid-cobalt-result][data-inspected],
@@ -394,15 +451,15 @@
   }
   .solid-cobalt ::highlight(solid-cobalt-keywords),
   .solid-cobalt-ink [data-token~="tok-keyword"] {
-    color: light-dark(#8339a8, #e1aaff);
+    color: var(--solid-cobalt-keyword);
   }
   .solid-cobalt ::highlight(solid-cobalt-properties),
   .solid-cobalt-ink :is([data-token~="tok-propertyName"], [data-token~="tok-number"]) {
-    color: var(--solid-cobalt-blue);
+    color: var(--solid-cobalt-property);
   }
   .solid-cobalt ::highlight(solid-cobalt-strings),
   .solid-cobalt-ink :is([data-token~="tok-string"], [data-token~="tok-comment"]) {
-    color: light-dark(#176b49, #8ee3bd);
+    color: var(--solid-cobalt-literal);
   }
   .solid-cobalt-ink:has([data-token]) ~ textarea {
     caret-color: var(--solid-text, CanvasText);

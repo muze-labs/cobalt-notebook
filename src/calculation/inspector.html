@@ -16,7 +16,7 @@
         </svg>
       </button>
     </header>
-    <div class="solid-pivot-headers" role="tablist" aria-label="Inspect"
+    <div class="solid-pivot-headers" data-solid-cobalt-drag-scroll role="tablist" aria-label="Inspect"
       data-simply-list="solidCobaltTabs">
       <template><button class="solid-pivot-header" role="tab"
         aria-controls="solid-cobalt-tab-panel" data-simply-command="solidCobaltChoosePivot"
@@ -24,7 +24,7 @@
         data-simply-transform="attributes" data-simply-attributes="id aria-selected tabindex"><span
         data-simply-field="name" data-simply-transform="escape_html"></span></button></template>
     </div>
-    <div id="solid-cobalt-tab-panel" data-simply-field="solidCobaltTabPanel"
+    <div class="solid-side-content solid-cobalt-tab-panel" id="solid-cobalt-tab-panel" data-simply-field="solidCobaltTabPanel"
       data-simply-transform="attributes" data-simply-attributes="role aria-labelledby">
       <nav aria-label="Calculation trail" data-simply-list="solidCobaltTrail">
         <template><button class="solid-command" data-simply-command="solidCobaltBack"
@@ -36,11 +36,12 @@
       <div class="solid-cobalt-columns">
         <div data-simply-list="solidCobaltPrevious"><template>
           <section class="solid-cobalt-caller" aria-label="Calling definition">
-            <button class="solid-command" data-simply-command="solidCobaltBack"
-              data-simply-value=":value.id" data-simply-field="name"
-              data-simply-transform="escape_html"></button>
-            <pre class="solid-cobalt-example" data-simply-field="text"
-              data-simply-transform="escape_html"></pre>
+            <div class="solid-cobalt-procedure">
+              <div class="solid-cobalt-panes">
+                <pre class="solid-cobalt-example" data-simply-field="text"
+                  data-simply-transform="escape_html"></pre>
+              </div>
+            </div>
             {{include:./dependencies.html}}
           </section>
         </template></div>

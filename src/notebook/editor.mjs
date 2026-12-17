@@ -19,6 +19,20 @@ export const solidCobaltEditor = {
       type: 'keydown',
       action: 'solidCobaltEscape'
     },
+    solidCobaltDragScroll: {
+      subscribe(notify) {
+        const rows = this.container.querySelectorAll('[data-solid-cobalt-drag-scroll]');
+        const events = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
+        const listeners = new AbortController();
+        for (const row of rows) {
+          for (const type of events) {
+            row.addEventListener(type, notify, { signal: listeners.signal });
+          }
+        }
+        return () => listeners.abort();
+      },
+      action: 'solidCobaltDragScroll'
+    },
     solidCobaltLayout: {
       subscribe(notify) {
         const observer = new ResizeObserver(notify);
@@ -58,9 +72,13 @@ export const solidCobaltEditor = {
         '[popovertarget="solid-cobalt-more"]');
       return this.actions.solidCobaltPanel('local');
     },
-    solidCobaltDismiss() {
+    async solidCobaltDismiss() {
+      const trigger = this.runtime.panelTrigger;
       this.actions.solidCobaltPanel(null);
-      this.runtime.panelTrigger?.focus();
+      await this.binding.whenIdle();
+      if (!this.runtime.panel) {
+        trigger?.focus();
+      }
     },
     solidCobaltOpen() {
       return this.actions.solidCobaltFile('open');
@@ -174,22 +192,121 @@ export const solidCobaltEditor = {
         return;
       }
       const item = event.target.closest('.solid-menu-item');
-      item?.closest(':popover-open')?.hidePopover();
+      if (item && !item.hasAttribute('data-solid-cobalt-repeat')) {
+        item.closest(':popover-open')?.hidePopover();
+      }
     },
     solidCobaltEscape(event) {
-      if (event.key === 'Escape' && this.runtime.panel &&
-          !this.container.querySelector('dialog[open], :popover-open')) {
+      if (event.key !== 'Escape' ||
+          this.container.querySelector('dialog[open], :popover-open')) {
+        return;
+      }
+      if (event.target.closest('.solid-cobalt-inspector')) {
+        // Escape in a code field lets the next Tab leave the editor.
+        if (!event.target.matches('textarea')) {
+          event.preventDefault();
+          this.commands.call('solidCobaltDismissInspector');
+        }
+      }
+      else if (this.runtime.panel) {
         event.preventDefault();
         this.commands.call('solidCobaltDismiss');
       }
     },
+    solidCobaltDragScroll(event) {
+      const row = event.currentTarget;
+      if (event.pointerType !== 'mouse') {
+        return;
+      }
+      if (event.type === 'pointerdown') {
+        if (event.button !== 0 || row.scrollWidth <= row.clientWidth) {
+          return;
+        }
+        event.target.setPointerCapture(event.pointerId);
+        this.runtime.scrollDrag = {
+          id: event.pointerId, x: event.clientX, left: row.scrollLeft
+        };
+        return;
+      }
+      const drag = this.runtime.scrollDrag;
+      if (!drag || drag.id !== event.pointerId) {
+        return;
+      }
+      if (event.type !== 'pointermove' || !(event.buttons & 1)) {
+        this.runtime.scrollDrag = null;
+        return;
+      }
+      const distance = drag.x - event.clientX;
+      if (!drag.moved && Math.abs(distance) >= 5) {
+        // Release over the row so a drag never clicks its original button.
+        row.setPointerCapture(event.pointerId);
+        drag.moved = true;
+      }
+      if (drag.moved) {
+        row.scrollLeft = drag.left + distance;
+      }
+    },
     solidCobaltPanelLayout() {
+      const state = this.runtime;
+      const layout = this.container.querySelector('.solid-cobalt-workspace');
+      if (!layout.clientWidth) {
+        return;
+      }
+      const root = layout.ownerDocument.documentElement;
+      const rem = parseFloat(getComputedStyle(root).fontSize);
+      const width = layout.clientWidth / rem;
+      const wasWide = state.narrow === false;
+      state.narrow = width < 46;
+      // History takes 21rem alongside the 46rem page and inspector split.
+      state.roomForBoth = width >= 67;
+      const fold = state.narrow && wasWide && !state.busy;
+      const inspecting = state.inspector && !state.inspectorFolded;
+      if (state.panel === 'history' && (fold || (inspecting && !state.roomForBoth))) {
+        this.actions.solidCobaltFold('history');
+      }
+      // A soft keyboard or rotation within the overlay layout should
+      // leave a deliberately opened drawer alone.
+      if (fold && inspecting) {
+        this.actions.solidCobaltFold('inspector');
+      }
+      if (!state.narrow) {
+        if (state.inspectorFolded) {
+          this.actions.solidCobaltRestoreInspector();
+        }
+        if (state.historyFolded && (!state.inspector || state.roomForBoth)) {
+          this.actions.solidCobaltPanel('history', false);
+        }
+      }
+      this.actions.solidCobaltDraftAccess();
       // The shared layout overlays the canvas on small screens.
-      const panel = this.container.querySelector('.solid-side:not([hidden])');
+      // A folded drawer may still be visible until the next binding turn.
+      const panel = state.panel && layout.querySelector('.solid-side:not([hidden])');
       const overlay = panel && getComputedStyle(panel).position === 'absolute';
       this.data.solidCobaltCanvas = { inert: overlay ? '' : null };
     },
-    async solidCobaltPanel(name) {
+    async solidCobaltFold(name) {
+      const panel = this.container.querySelector('#solid-cobalt-' + name);
+      const focused = panel.contains(panel.ownerDocument.activeElement);
+      if (name === 'history') {
+        this.actions.solidCobaltPanel(null);
+        this.runtime.historyFolded = true;
+      }
+      else {
+        this.actions.solidCobaltInspectorVisible(false);
+        this.runtime.inspectorFolded = true;
+      }
+      await this.binding.whenIdle();
+      if (focused && panel.hidden) {
+        this.container.querySelector('[data-solid-side-toggle][aria-controls="' +
+          panel.id + '"]').focus();
+      }
+    },
+    async solidCobaltPanel(name, focus = true) {
+      const paired = name === 'history' && this.runtime.roomForBoth;
+      if (name && this.runtime.inspector && !paired) {
+        this.actions.solidCobaltClearInspector();
+      }
+      this.runtime.historyFolded = false;
       this.runtime.panel = name;
       if (name === 'history') {
         this.runtime.timeline.finish();
@@ -207,7 +324,9 @@ export const solidCobaltEditor = {
       await this.binding.whenIdle();
       if (this.runtime.panel === name) {
         this.actions.solidCobaltPanelLayout();
-        this.container.querySelector('#solid-cobalt-' + name).focus();
+        if (focus) {
+          this.container.querySelector('#solid-cobalt-' + name).focus();
+        }
       }
     },
     async solidCobaltStart() {

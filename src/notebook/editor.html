@@ -148,8 +148,11 @@
                   </svg>
                 </button>
               </div>
-              <div class="solid-cobalt-draft solid-cobalt-scroll">
+              <div class="solid-cobalt-draft solid-cobalt-scroll"
+                data-simply-field="solidCobaltUnderInspector" data-simply-transform="attributes"
+                data-simply-attributes="inert">
                 <div class="solid-cobalt-caption">Editing · Current draft</div>
+                {{view:muze-solid-notebook-block-tools:../block-tools.html}}
                 {{view:solid-cobalt-writing:./writing.html}}
                 <ul class="solid-cobalt-list" data-simply-list="solidCobaltLinks">
                   <template><li class="solid-cobalt-row">
@@ -186,7 +189,9 @@
                 <p class="solid-cobalt-text solid-cobalt-details" data-simply-field="solidCobaltDetails"
                   data-simply-transform="escape_html"></p>
               </section>
-              <nav class="solid-command-bar solid-app-bar solid-cobalt-bar" aria-label="Notebook">
+              <nav class="solid-command-bar solid-app-bar solid-cobalt-bar" aria-label="Notebook"
+                data-simply-field="solidCobaltUnderInspector" data-simply-transform="attributes"
+                data-simply-attributes="inert">
                 <button class="solid-command" data-simply-command="solidCobaltOverview">
                   <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
                     <use href="../assets/feather-icons.svg#arrow-left"></use>
@@ -197,19 +202,25 @@
                     <use href="../assets/feather-icons.svg#save"></use>
                   </svg>Save to Pod
                 </button>
-                <button class="solid-command" data-simply-command="solidCobaltHistory"
+                <button class="solid-command solid-cobalt-panel-toggle solid-cobalt-history-toggle"
+                  aria-label="History" title="History"
+                  data-simply-command="solidCobaltHistory"
                   data-solid-side-toggle aria-controls="solid-cobalt-history"
                   data-simply-field="solidCobaltHistoryToggle" data-simply-transform="attributes"
                   data-simply-attributes="aria-expanded">
                   <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
                     <use href="../assets/feather-icons.svg#clock"></use>
-                  </svg>History
+                  </svg><span>History</span>
                 </button>
-                <button class="solid-command" data-simply-command="solidCobaltInspectSelection"
+                <button class="solid-command solid-cobalt-panel-toggle solid-cobalt-inspect-toggle"
+                  aria-label="Inspect"
+                  data-simply-command="solidCobaltInspectSelection" data-solid-side-toggle
+                  data-simply-field="solidCobaltInspectToggle" data-simply-transform="attributes"
+                  data-simply-attributes="aria-expanded"
                   aria-controls="solid-cobalt-inspector" title="Inspect selection or show all calculations">
                   <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
                     <use href="../assets/feather-icons.svg#sidebar"></use>
-                  </svg>Inspect
+                  </svg><span>Inspect</span>
                 </button>
                 <div class="solid-menu-scope">
                   <button class="solid-command solid-menu-trigger" popovertarget="solid-cobalt-more">
@@ -219,10 +230,12 @@
                   </button>
                   <div class="solid-menu" popover id="solid-cobalt-more" aria-label="More">
                     <ul>
-                      <li><button class="solid-menu-item" data-simply-command="solidCobaltUndo"
+                      <li><button class="solid-menu-item" data-solid-cobalt-repeat
+                        data-simply-command="solidCobaltUndo"
                         data-simply-field="solidCobaltUndoState" data-simply-transform="attributes"
                         data-simply-attributes="disabled">Undo</button></li>
-                      <li><button class="solid-menu-item" data-simply-command="solidCobaltRedo"
+                      <li><button class="solid-menu-item" data-solid-cobalt-repeat
+                        data-simply-command="solidCobaltRedo"
                         data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
                         data-simply-attributes="disabled">Redo</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltListValues">
@@ -240,7 +253,7 @@
               </nav>
             </div>
           </section>
-          <aside class="solid-side solid-side-end" hidden tabindex="-1"
+          <aside class="solid-side solid-side-start" hidden tabindex="-1"
             id="solid-cobalt-history" aria-labelledby="solid-cobalt-history-title"
             data-simply-field="solidCobaltHistoryPanel"
             data-simply-transform="attributes" data-simply-attributes="hidden">

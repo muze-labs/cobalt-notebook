@@ -267,9 +267,6 @@
       padding-inline: .45rem;
       font-size: .875rem;
     }
-    .solid-cobalt-switch > [aria-pressed="true"] {
-      box-shadow: inset 0 -3px var(--solid-cobalt-blue);
-    }
     .solid-cobalt-review > h2 {
       flex: none;
       min-inline-size: max-content;

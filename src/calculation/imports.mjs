@@ -375,7 +375,7 @@ export const solidCobaltImports = {
       state.inspector = view;
       this.actions.solidCobaltSourceLink(null);
       this.actions.solidCobaltOrient('Notebooks');
-      this.data.solidCobaltSide.hidden = null;
+      this.actions.solidCobaltInspectorVisible(true);
       this.data.solidCobaltCatalogue = { hidden: '' };
       this.data.solidCobaltLinkReview = { hidden: null };
       this.data.solidCobaltPane = [];

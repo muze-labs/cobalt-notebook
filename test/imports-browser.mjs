@@ -173,6 +173,9 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await page.screenshot({path: root + '/../review-wide.png'});
   await first.fill(originalCode);
   await page.setViewportSize(phone);
+  await panel.waitFor({ state: 'hidden' });
+  await button('Inspect').tap();
+  await list.waitFor();
   await close();
   console.log('Pivot navigation and side-by-side draft changes left code off');
   await page.getByText('Off', { exact: true }).first().waitFor();
@@ -197,7 +200,8 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await result('No changes');
   await more('Undo');
   await result('Changes ready');
-  await more('Redo');
+  await button('Redo').tap();
+  await page.keyboard.press('Escape');
   await result('No changes');
   console.log('Local assignment, Undo and Redo passed');
   await result('200');
@@ -264,6 +268,10 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     if (fn === 'foo.bar') {
       assert.match(await open.getAttribute('aria-description'), /new tab/);
       await checkWidth();
+      const caller = panel.locator('.solid-cobalt-example');
+      const start = field => field.evaluate(element =>
+        element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft));
+      assert.equal(await start(caller), await start(code));
       await page.screenshot({path: root + '/../inspector-source.png'});
       await openSource(besideCode);
       await code.waitFor();

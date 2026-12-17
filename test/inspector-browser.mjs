@@ -129,9 +129,12 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await checkBar();
   const bar = await actions.boundingBox();
   const side = await panel.boundingBox();
-  assert(Math.abs(bar.y + bar.height - page.viewportSize().height) < 1);
   const notebook = page.getByRole('navigation', { name: 'Notebook', exact: true });
-  assert(await notebook.isHidden());
+  const commands = await notebook.boundingBox();
+  assert(Math.abs(commands.y + commands.height - page.viewportSize().height) < 1);
+  assert(Math.abs(bar.y + bar.height - page.viewportSize().height) < 1);
+  assert(bar.x > commands.x && bar.x < commands.x + commands.width);
+  assert(await notebook.evaluate(el => el.inert));
   assert.equal(await panel.getByRole('tab', { selected: true }).textContent(), 'Computed');
   assert(Math.abs(bar.y + bar.height - side.y - side.height) < 1);
   await panel.locator('[data-token="tok-keyword"]').waitFor();
@@ -168,11 +171,15 @@ export async function trial({ page, button, prose, insert, checkWidth,
     }));
   }
   await checkValue();
+  const keyword = () => panel.locator('.solid-cobalt-example').evaluate(element =>
+    getComputedStyle(element, '::highlight(solid-cobalt-keywords)').color);
+  const lightKeyword = await keyword();
   await page.screenshot({ path: resolve(root, '../inspector-stack.png') });
   await page.emulateMedia({ colorScheme: 'dark' });
   await number.and(page.locator(':focus')).waitFor();
   await checkValue();
   assert.equal(await number.evaluate(input => getComputedStyle(input).colorScheme), 'dark');
+  assert.notEqual(await keyword(), lightKeyword);
   await page.screenshot({ path: resolve(root, '../inspector-value-dark.png') });
   await number.fill('125');
   await figure('250');
@@ -350,6 +357,10 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await code.fill('return $.cost(3) + $.rate');
   await figure('600');
   await page.setViewportSize({ width: 360, height: 800 });
+  await panel.waitFor({ state: 'hidden' });
+  await button('Inspect').press('Enter');
+  await code.waitFor();
+  assert.equal(await code.inputValue(), 'return $.cost(3) + $.rate');
   await panel.getByRole('button', { name: /cost.*Used in this run/ }).tap();
   const parent = panel.getByRole('region', { name: 'Calling definition' });
   const sibling = name => parent.getByRole('button', { name: name + ' Used in this run' });
@@ -357,6 +368,12 @@ export async function trial({ page, button, prose, insert, checkWidth,
   const trail = panel.getByRole('navigation');
   await current.getByText('cost', { exact: true }).waitFor();
   await checkPanes(true);
+  const starts = await panel.locator('.solid-cobalt-example, .solid-cobalt-detail textarea')
+    .evaluateAll(fields => fields.map(field =>
+      field.getBoundingClientRect().left + parseFloat(getComputedStyle(field).paddingLeft)));
+  assert.equal(starts.length, 2);
+  assert.equal(starts[0], starts[1]);
+  await page.screenshot({ path: resolve(root, '../inspector-aligned.png') });
   await sibling('rate').tap();
   await number.and(page.locator(':focus')).waitFor();
   await current.getByText('rate', { exact: true }).waitFor();

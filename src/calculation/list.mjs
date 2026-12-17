@@ -140,7 +140,22 @@ export const solidCobaltValueList = {
         return this.actions.solidCobaltCatalogue({ tab, id });
       }
       view.list.state.options.tab = tab;
+      this.actions.solidCobaltOrient(tab);
       this.actions.solidCobaltListRefresh();
+    },
+    solidCobaltRevealPivot() {
+      const active = this.container.querySelector(
+        '.solid-cobalt-inspector [role=tab][aria-selected=true]');
+      if (!active) {
+        return;
+      }
+      // Even a fully visible tab can leave its neighbour out of reach.
+      // Centre it in the strip. The browser clamps the first and last tabs.
+      const strip = active.parentElement;
+      const bounds = strip.getBoundingClientRect();
+      const tab = active.getBoundingClientRect();
+      const centre = tab.left + tab.width / 2;
+      strip.scrollLeft += centre - (bounds.left + bounds.width / 2);
     },
     solidCobaltOrient(tab) {
       if (!this.runtime.inspector.current) {
@@ -161,6 +176,7 @@ export const solidCobaltValueList = {
         header.attributes['aria-selected'] = String(active);
         header.attributes.tabindex = active ? '0' : '-1';
       }
+      this.binding.whenIdle().then(() => this.actions.solidCobaltRevealPivot());
       this.data.solidCobaltTabPanel = {
         role: 'tabpanel', 'aria-labelledby': 'solid-cobalt-tab-' + tab
       };
@@ -180,10 +196,11 @@ export const solidCobaltValueList = {
       state.inspector = view;
       this.actions.solidCobaltSourceLink(null);
       this.data.solidCobaltCatalogue = { hidden: null };
-      this.data.solidCobaltSide.hidden = null;
+      this.actions.solidCobaltInspectorVisible(true);
       this.data.solidCobaltPane = [];
       this.data.solidCobaltTrail = [];
       this.data.solidCobaltPrevious = [];
+      this.actions.solidCobaltOrient(review ? 'Review' : tab);
       this.actions.solidCobaltListRefresh();
       this.actions.solidCobaltColour(review);
       await this.binding.whenIdle();
@@ -220,7 +237,6 @@ export const solidCobaltValueList = {
       }
       model.state.data = local;
       const tab = model.state.options.tab;
-      this.actions.solidCobaltOrient(tab);
       this.data.solidCobaltNotebookTab = { hidden: tab === 'Notebooks' ? null : '' };
       const rows = model.view.current;
       const groups = this.data.solidCobaltProviders;
