@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 221 accepted](../.spiral/evidence/ACC-20261217-8K23W-238.md) · [Linked notebooks](#the-current-notebook-in-javascript)*
+*17 December 2026 · [Cycle 239 accepted](../.spiral/evidence/ACC-20261217-8K23W-245.md) · [Linked notebooks](#the-current-notebook-in-javascript)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -750,6 +750,11 @@ then a function or calculation. **Allow all code** covers the report and
 its directly linked sources. Saving changes needs separate approval.
 Return to the interface later. Can another writer tell which rate each
 call uses and what stays available while an update awaits review?
+
+[Cycle 239](../.spiral/cycles/CYC-20261217-8K23W-239.md) shows a live
+result directly in the sentence. When a calculation needs access,
+**Review linked notebooks** opens the overview from the sentence or
+the calculation. Closing the overview leaves permissions unchanged.
 
 #### Autocomplete in calculations
 
