@@ -7,10 +7,21 @@ that other people can inspect, adapt and pass on. We want you to be able to
 send a notebook as a file or share access to a single copy through [Solid](https://solidproject.org/).
 Either way, you decide which changes to keep.
 
-Imagine sending a project estimate to two colleagues. One changes the
-hourly rate. The other spots a mistake in the calculation. You want to
-use the correction, keep both rates for comparison and see who proposed
-each change.
+Write “Allow 2 hours per interview at €125 an hour.” Give those numbers
+names and use them to calculate the fee. **The sentence is now part of
+the program.** Change the rate in the text and the budget for all six
+interviews changes with it.
+
+![History branches from the €150 rate. The Inspector traces the €1,500 budget back to six interviews at €250 each, then to two hours at €125.](design/voices-of-the-harbour.png)
+
+Imagine sending this estimate to two colleagues. One finds a lower
+hourly rate. The other remembers that we promised each speaker time
+to review their recording. Will the savings cover an extra hour per
+interview?
+
+In **History**, we [kept both proposals](#keep-a-revision) as branches
+of the original estimate. Try them together and the budget comes to
+€2,250. You can still reopen the €1,800 estimate and see what we left out.
 
 **What you can try today**
 
