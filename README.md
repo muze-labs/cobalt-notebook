@@ -14,7 +14,8 @@ each change.
 
 **What you can try today**
 
-- In Solid Workbench, [put a calculation in a sentence](#write-a-figure-into-a-sentence).
+- In [Solid Workbench](https://github.com/muze-labs/solid-workbench),
+  [put a calculation in a sentence](#write-a-figure-into-a-sentence).
   Change the hourly rate from €150 to €125 and the cost of two hours
   changes from €300 to €250. Follow the result back to its inputs.
 - In a [sharing experiment](#can-i-share-just-one-correction), two
@@ -46,10 +47,12 @@ write that preference on first launch. Connected notebooks sync
 automatically, including newly created collection notebooks. Keep other
 Workbench data separate.
 
-With Node 24, run `npm ci` here, then run the following command with
-the path to a local Solid Workbench Git checkout.
+To run the editor, clone [Solid Workbench](https://github.com/muze-labs/solid-workbench)
+alongside this repository. From the Cobalt Notebook directory, run the
+following commands with Node 24.
 
 ```sh
+npm ci
 node scripts/workbench/prepare.mjs ../solid-workbench
 ```
 
