@@ -2,9 +2,9 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 267 accepted](../.spiral/evidence/ACC-20261217-8K23W-282.md) · [Workbench design review](#review-notebook-against-wp8-and-solid-design)*
+*17 December 2026 · [Cycle 284 accepted](../.spiral/evidence/ACC-20261217-8K23W-288.md) · [Where is this definition used?](#where-is-this-definition-used)*
 
-**Next cycle** · [Where is this definition used?](#where-is-this-definition-used)
+**Next on the roadmap** · [Writing around inline values](#cut-a-selection-across-a-computed-value) and the floating formatting toolbar
 
 **[Following the design review](../.spiral/sources/SRC-20261217-8K23W-268.md)**
 
@@ -948,7 +948,11 @@ choice of editing controls.
 
 #### Where is this definition used?
 
-[Agreed next cycle, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-283.md).
+[Cycle 284 accepted, 17 December 2026](../.spiral/evidence/ACC-20261217-8K23W-288.md).
+[Try the inspector](../README.md#find-where-a-value-is-used).
+Following a function keeps the other callers and passages of the
+previous definition available. Opening a passage preserves the trail.
+
 Before changing a rate, can a writer see which functions, calculations
 and passages might change? In the inspector, follow **Uses** to an
 input and **Used by** to a caller. Choose a passage to reveal and
