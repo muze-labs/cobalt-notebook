@@ -25,6 +25,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await prose().tap();
   await page.keyboard.insertText('150');
   await page.keyboard.press('Control+a');
+  await button('Values').tap();
   await button('Name value').tap();
   await name('rate');
   await page.locator('[data-solid-cobalt-value]').waitFor();
@@ -35,6 +36,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   for (let i = 0; i < 'amount'.length; i++) {
     await page.keyboard.press('Shift+ArrowLeft');
   }
+  await button('Values').tap();
   await button('Insert value').waitFor();
   await button('Inspect').tap();
   await panel.getByRole('tab', { name: /computed/i, selected: true }).waitFor();
@@ -333,6 +335,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await prose().tap();
   await page.keyboard.press('Control+Home');
   await page.keyboard.press('Shift+ArrowRight');
+  await button('Values').tap();
   await button('Inspect number').tap();
   await number.and(page.locator(':focus')).waitFor();
   assert.equal(await number.inputValue(), '150');

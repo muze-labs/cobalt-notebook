@@ -1462,3 +1462,28 @@ test('pasting an earlier result preserves the reference without accepting a fore
   assert.equal(paste(former).annotations[0].tag, canonical);
   assert.throws(() => paste(tag.replace('>', ' data-simply-command="solidCobaltAllowAll">')));
 });
+
+import { pastePassages } from '../apps/notebook/src/calculation/clipboard.mjs';
+import { validateFragment } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
+
+test('live paste only reconnects existing results at distinct marker positions', () => {
+  const id = crypto.randomUUID();
+  const entry = { id: 'urn:uuid:' + id, kind: 'calculation' };
+  const passage = {
+    text: 'a' + resultMarker,
+    annotations: [{ tag: '<em>', range: [0, 2], order: 4 }],
+    results: [{ offset: 1, id }]
+  };
+  const paste = (change, entries = [entry]) => pastePassages(
+    [{ ...passage, ...change }], entries, { validateFragment, fragmentEdit });
+  const first = paste()[0].data;
+  assert.deepEqual(first.annotations[0], passage.annotations[0]);
+  assert.notEqual(first.annotations[1].tag, paste()[0].data.annotations[1].tag);
+  assert.equal(paste({}, []), undefined);
+  assert.equal(paste({}, [{ ...entry, kind: 'number' }]), undefined);
+  assert.throws(() => paste({ results: [{ offset: 0, id }] }), /position/);
+  assert.throws(() => paste({ results: passage.results.concat(passage.results) }), /position/);
+  assert.throws(() => paste({ annotations: [
+    { range: [0, 1], tag: '<span data-simply-command="solidCobaltAllowAll">', order: 1 }
+  ] }), /Unsupported formatting/);
+});

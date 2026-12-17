@@ -872,18 +872,16 @@ async function exerciseMousePivots() {
 
   await button('Close inspector').click();
   await page.setViewportSize({ width: 360, height: 800 });
-  // Simulate the planned single-row toolbar without changing its layout yet.
-  await page.addStyleTag({ content:
-    '.muze-solid-notebook-block-tools { flex-wrap: nowrap; max-inline-size: 15rem; transition: none }'
-  });
+  // At larger text sizes the real formatting row needs horizontal space.
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   await prose().click();
   await page.keyboard.insertText('Estimate');
   await page.keyboard.press('Control+a');
-  const bold = button('Bold');
-  await bold.waitFor();
-  const toolbar = page.locator('.muze-solid-notebook-block-tools');
+  await button('Text').click();
+  await button('Bold').waitFor();
+  const toolbar = page.getByRole('group', {name: 'Text formatting'});
   await page.waitForFunction(() => {
-    const bar = document.querySelector('.muze-solid-notebook-block-tools');
+    const bar = document.querySelector('#solid-cobalt-text-tools');
     return bar.getBoundingClientRect().right <= innerWidth && bar.scrollWidth > bar.clientWidth;
   });
   const tools = await toolbar.boundingBox();
@@ -897,6 +895,7 @@ async function exerciseMousePivots() {
   assert.equal(await page.evaluate(() => getSelection().toString()), 'Estimate');
   assert.equal(await prose().locator('strong, em, a').count(), 0);
   console.log('Dragging an overflowing formatting row kept the text selected');
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
   await checkLongTitle();
 }
 
@@ -1034,6 +1033,7 @@ async function exerciseDesign() {
   await page.setViewportSize(wide);
   await prose().click();
   await page.keyboard.press('Control+a');
+  await button('Text').tap();
   await button('Bold').waitFor();
   await page.setViewportSize(narrow);
   await inspector.waitFor({state: 'hidden'});
@@ -1109,6 +1109,7 @@ async function exerciseEditor() {
   assert.equal(await title().innerText(), 'Field notes');
   await page.keyboard.insertText('First paragraph');
   await page.keyboard.press('Control+a');
+  await button('Text').tap();
   await button('Bold').waitFor();
   await page.screenshot({path: resolve(root, '../format.png')});
   await button('Bold').tap();
@@ -2128,6 +2129,12 @@ try {
     await exerciseDesign();
     await page.context().close();
     await exerciseMousePivots();
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.WRITING) {
+    await open();
+    const { trial } = await import('./writing-browser.mjs');
+    await trial({ page, button, prose, insert, checkWidth, waitForDraft, root });
     assert.deepEqual(errors, []);
   }
   else if (process.env.USES) {

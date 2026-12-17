@@ -4,6 +4,8 @@
     --solid-cobalt-muted: var(--solid-muted, GrayText);
     --solid-cobalt-blue: var(--solid-accent-text, LinkText);
     --solid-cobalt-rule: var(--solid-divider, GrayText);
+    --solid-cobalt-tools: var(--solid-surface, Canvas);
+    --solid-cobalt-subtools: var(--solid-chrome, ButtonFace);
   }
 }
 @layer component {
@@ -202,12 +204,48 @@
   /* The host measures this bar before revealing it. Its placement and
      visibility belong to the existing selection controller. */
   .muze-solid-notebook-block-tools.solid-floating-bar {
+    /* Keep the toggles in place as their rows open and close. */
+    inline-size: 17rem;
     opacity: 1;
     overflow: auto;
     gap: 0;
     padding: 0;
   }
+  .solid-command-bar.solid-cobalt-tool-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0;
+    justify-content: space-evenly;
+  }
+  /* Keep the whole focus ring inside each scrolling row. */
+  .solid-cobalt-tool-row .solid-command:focus-visible {
+    outline-offset: -3px;
+  }
+  .solid-cobalt-tool-row:first-child {
+    background: var(--solid-cobalt-tools);
+  }
+  /* Join the open toggle to the row it reveals. Pressed formatting
+     commands in that row keep the normal blue underline. */
+  .solid-cobalt-tool-row [aria-expanded="true"],
+  .solid-cobalt-tool-row[role="group"] {
+    background: var(--solid-cobalt-subtools);
+    box-shadow: none;
+  }
+  .solid-cobalt-tool-row[role="group"] .solid-command-icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+  .solid-cobalt-tool-row[role="group"] .solid-command {
+    padding-block: .25rem;
+  }
+  @media (forced-colors: active) {
+    .solid-cobalt-tool-row [aria-expanded="true"] {
+      border-block-end: 3px solid Highlight;
+    }
+  }
   .muze-solid-notebook-block-tools .solid-command {
+    flex: none;
+    white-space: nowrap;
     padding-inline: .35rem;
   }
   .solid-cobalt-head > div,
