@@ -19,4 +19,4 @@ project:CYC-20261216-8K23W-221 a sd:Cycle ;
         sd:artifact project:CTX-20261212-8K23W-2 ;
         sd:gitCommit "b3ba260099cede341659505e522da516be5a8f05"
     ] ;
-    sd:status sd:Active .
+    sd:status sd:Accepted .

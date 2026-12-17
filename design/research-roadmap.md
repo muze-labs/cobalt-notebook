@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*16 December 2026 · [Cycle 190](../.spiral/cycles/CYC-20261216-8K23W-190.md) accepted · [Reactive calculations](#reactive-calculations)*
+*17 December 2026 · [Cycle 221 accepted](../.spiral/evidence/ACC-20261217-8K23W-238.md) · [Linked notebooks](#the-current-notebook-in-javascript)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -743,8 +743,13 @@ assignment and see whether the writer spots the extra name in the list.
 with `$.bar = $.foo.bar`. The code stays linked to its source. Calling
 `$.foo.bar()` uses the values in `foo`, while `$.bar()` uses this notebook’s
 values after a separate [caller access decision](../.spiral/sources/SRC-20261216-8K23W-233.md).
-Can the writer inspect one update for the whole notebook and decide
-whether to run it before it can affect either notebook?
+
+[Accepted on 17 December](../.spiral/evidence/ACC-20261217-8K23W-238.md).
+[Try the two rates](../README.md#try-a-linked-function). Expand a notebook,
+then a function or calculation. **Allow all code** covers the report and
+its directly linked sources. Saving changes needs separate approval.
+Return to the interface later. Can another writer tell which rate each
+call uses and what stays available while an update awaits review?
 
 #### Autocomplete in calculations
 
