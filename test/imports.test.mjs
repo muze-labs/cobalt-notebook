@@ -256,9 +256,28 @@ test('caller access is separate for pending and saved aliases, including revocat
         assert.equal(local.number, 300);
       }
       else {
-        assert.match(local.error, /Allow foo to use this notebook/);
+        assert.match(local.error, /foo needs caller access/);
+        assert.equal(local.reviewLinks, true);
         assert.equal(local.changes, undefined);
       }
     }
   }
+});
+
+test('only blocked operations request review, never a lookalike value', () => {
+  const run = calculations(engine);
+  const data = plan('return $.foo.rate', 'return "Review linked notebooks"',
+    'return $.missing', 'return $.rule0');
+  data.approved.clear();
+  const [unavailable, literal, error, dependent] = run(data);
+  assert.equal(dependent.reviewLinks, true);
+  assert.equal(unavailable.reviewLinks, true);
+  assert.equal(literal.text, 'Review linked notebooks');
+  assert.equal(literal.reviewLinks, undefined);
+  assert.match(error.error, /Missing value/);
+  assert.equal(error.reviewLinks, undefined);
+  data.approved.set('rate', { number: 0 });
+  const [ready] = run(data);
+  assert.equal(ready.number, 0);
+  assert.equal(ready.reviewLinks, undefined);
 });

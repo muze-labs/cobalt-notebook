@@ -444,6 +444,18 @@ export const solidCobaltWriting = {
       if (event.type === 'mousedown' || event.type === 'beforeinput') {
         state.desiredX = undefined;
       }
+      // A result in editable prose occupies one character. Activate its
+      // review command without inserting a space or splitting the paragraph.
+      if (event.type === 'keydown' && !event.isComposing &&
+          (event.key === 'Enter' || event.key === ' ') &&
+          element.matches('[data-solid-cobalt-result][role="button"]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) {
+          this.commands.call('solidCobaltLinked', element);
+        }
+        return;
+      }
       const editing = element === editor.element;
       if (editing && event.type === 'beforeinput' && element.isContentEditable) {
         state.beforeInput = { id, range: editor.getSelection() };

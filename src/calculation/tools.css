@@ -144,6 +144,18 @@
     display: inline-block;
     max-inline-size: 100%;
   }
+  [data-solid-cobalt-result][role="button"] {
+    cursor: pointer;
+    color: var(--solid-cobalt-blue);
+  }
+  .solid-cobalt-equation [data-simply-command="solidCobaltLinked"] {
+    color: var(--solid-cobalt-blue);
+    text-decoration: underline;
+  }
+  [data-solid-cobalt-result][role="button"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
   [data-solid-cobalt-result]:not([data-caret-before])::before,
   [data-solid-cobalt-result][data-caret-before]::after {
     content: attr(data-result);

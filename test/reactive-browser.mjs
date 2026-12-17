@@ -498,14 +498,14 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await option('Allow read');
   await confirm.getByText(/Previous year/).waitFor();
   await confirm.getByText('Allow read').tap();
-  await result('Private · 8234512345678');
+  await result('8234512345678');
   await previous.bringToFront();
   await source.press('Control+a');
   await previous.keyboard.insertText('8265412345678');
   await previous.evaluate(() => solidCobaltApp.runtime.documents.pending);
   await page.bringToFront();
-  await result('Private · 8265412345678');
-  await page.locator('[data-result="Private · 8265412345678"]').waitFor();
+  await result('8265412345678');
+  await page.locator('[data-result="8265412345678"]').waitFor();
   await option('Revoke access');
   await result('340');
   assert.doesNotMatch(await inline.getAttribute('data-result'), /8265412345678/);

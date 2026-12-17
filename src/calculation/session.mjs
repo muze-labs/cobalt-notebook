@@ -3,6 +3,18 @@ import { permissions } from './permissions.mjs';
 import { planFor, linkLabel } from './plan.mjs';
 import { recorded, recordResults, resolveValue } from './records.mjs';
 
+const reviewLinks = 'Review linked notebooks';
+
+function inlineResult(figure, label, review, before) {
+  return {
+    'data-result': String(figure), 'aria-label': label, title: label,
+    'data-caret-before': before ? '' : null,
+    role: review ? 'button' : 'img',
+    tabindex: review ? '0' : null,
+    'data-simply-command': review ? 'solidCobaltLinked' : null
+  };
+}
+
 // One session belongs to one open copy. Ignore replies from older runs.
 export function calculationSession(app) {
   const state = app.runtime;
@@ -59,12 +71,10 @@ export function calculationSession(app) {
       }
       const source = plan.approved?.get(member.id);
       const value = source?.number ?? source?.text;
-      const outcome = value !== undefined ? 'Private · ' + value : '[' + member.name + ']';
+      const outcome = value !== undefined ? String(value) : '[' + member.name + ']';
       const label = member.name + ' · ' + outcome;
-      inline['r' + member.id.slice(9)] = {
-        'data-result': outcome, 'aria-label': label, title: label,
-        'data-caret-before': state.beforeResult === 'r' + member.id.slice(9) ? '' : null
-      };
+      const key = 'r' + member.id.slice(9);
+      inline[key] = inlineResult(outcome, label, false, state.beforeResult === key);
       outcomes.set(member.id, outcome);
     }
     for (const [index, rule] of plan.rules.entries()) {
@@ -95,7 +105,8 @@ export function calculationSession(app) {
       outcomes.set(rule.id, outcome);
       const labelText = definition ? 'Function ' + rule.name
         : rule.name + ' · ' + outcome + ' · Read-only result';
-      const figure = hasValue && message !== 'Private · ' ? String(value) : outcome;
+      const review = !definition && (message === reviewLinks || result?.reviewLinks);
+      const figure = hasValue ? String(value) : outcome;
       let inlineValue = figure;
       if (result?.noResult) {
         inlineValue = '';
@@ -107,11 +118,9 @@ export function calculationSession(app) {
         inlineValue = '…';
       }
       const key = 'r' + rule.id.slice(9);
-      inline[key] = {
-        'data-result': String(inlineValue),
-        'data-caret-before': state.beforeResult === key ? '' : null,
-        'aria-label': labelText, title: labelText
-      };
+      const description = review ? reviewLinks + ' · ' + rule.name : labelText;
+      inline[key] = inlineResult(review ? reviewLinks : inlineValue,
+        description, review, state.beforeResult === key);
       observed.set(rule.id, new Set(result?.local));
       const listed = app.data.solidCobaltValues.find(entry => entry.id === rule.id);
       if (listed) {
@@ -134,9 +143,11 @@ export function calculationSession(app) {
         row.allowLabel = grants.has(rule.id) ? 'Revoke access' : 'Allow read';
         row.refuse = { hidden: grants.has(rule.id) ? '' : null };
         row.figure = {
+          hidden: review && message === reviewLinks ? '' : null,
           'data-figure': hasValue ? '' : null,
           'aria-label': labelText, title: labelText
         };
+        row.reviewLinks = { hidden: review ? null : '' };
         row.outcome = figure;
         row.reads = result?.reads?.join(' · ') ?? '';
       }
@@ -218,7 +229,7 @@ export function calculationSession(app) {
         return;
       }
       const { plan } = latest;
-      paint(plan, privateRun() ? 'Private · ' : 'Result · ', data.outputs);
+      paint(plan, 'Result · ', data.outputs);
       if (plan.rules.length && !privateRun()) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
           docs.onShelfChange?.(copy);
@@ -282,7 +293,7 @@ export function calculationSession(app) {
         return;
       }
       if (worker && [...access.status.values()].some(info => !info.ready)) {
-        paint(plan, 'Review access in Linked notebooks');
+        paint(plan, reviewLinks);
         return;
       }
     }

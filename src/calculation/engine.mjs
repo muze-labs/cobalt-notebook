@@ -224,7 +224,10 @@ function graph(engine, inputs, rules, external, members, approved) {
         }
         const value = item.id ? resultFor(item) : inputsByName.get(name).current;
         if (value === failed) {
-          throw new Error('Check ' + name + '. ' + outputs.get(item.id)?.error);
+          const dependency = outputs.get(item.id);
+          const error = new Error('Check ' + name + '. ' + dependency?.error);
+          error.reviewLinks = dependency?.reviewLinks;
+          throw error;
         }
         reads.add(name + ' = ' + displayText(value));
         return value;
@@ -243,6 +246,9 @@ function graph(engine, inputs, rules, external, members, approved) {
       return value;
     }
     catch (error) {
+      if (error.reviewLinks) {
+        output.reviewLinks = true;
+      }
       output.error = error.message.slice(0, 300);
       return failed;
     }
