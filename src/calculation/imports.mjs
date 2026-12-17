@@ -1,29 +1,14 @@
 import { roleOf, sourceVersion } from './records.mjs';
 import { decision } from './decisions.mjs';
 import { applyChanges } from './changes.mjs';
+import { inputKinds } from './plan.mjs';
+import { changedEntries } from '../history/definitions.mjs';
+import { lineReview } from '../history/lines.mjs';
 
-function programs(code, previous) {
-  const rows = [];
-  for (const [id, rule] of code ?? []) {
-    const old = previous?.get(id);
-    const label = rule.role + ' ' + rule.name;
-    const same = old && old.text === rule.text && old.name === rule.name &&
-      old.role === rule.role;
-    let summary = label;
-    if (previous && !same) {
-      summary += old ? ' · changed' : ' · new';
-    }
-    const before = old && !same
-      ? 'Previously reviewed · ' + old.role + ' ' + old.name + '\n' + old.text : '';
-    rows.push({ summary, text: rule.text, before });
-  }
-  for (const [id, old] of previous ?? []) {
-    if (!code.has(id)) {
-      rows.push({ summary: old.role + ' ' + old.name + ' · removed',
-        text: '', before: 'Previously reviewed\n' + old.text });
-    }
-  }
-  return rows;
+function programs(code) {
+  return Array.from(code?.values() ?? [], rule => ({
+    summary: rule.role + ' ' + rule.name, text: rule.text
+  }));
 }
 
 function importRows(review, running, sourceAddress) {
@@ -31,7 +16,7 @@ function importRows(review, running, sourceAddress) {
     id: '', name: 'This notebook', source: '',
     open: { hidden: '', href: null }, label: '',
     status: running ? 'Calculations enabled' : 'Calculations off',
-    programs: programs(review.local), links: [], controls: { hidden: '' },
+    programs: programs(review.local), changes: [], links: [], controls: { hidden: '' },
     functions: { hidden: '' }, caller: '', session: { hidden: '' }, follow: '', hint: ''
   }];
   for (const source of review.sources) {
@@ -41,7 +26,7 @@ function importRows(review, running, sourceAddress) {
     const scope = caller ? 'Can also use this notebook' : 'Runs in its own notebook';
     const status = active ? scope : 'Inactive';
     const session = active && running && !link.at && source.code.size &&
-      group.some(item => item.role !== 'number');
+      group.some(item => !inputKinds.includes(item.role));
     const hint = source.live
       ? 'Stopping restores the last approved code.'
       : 'Use this draft and run edits from other tabs until you stop or reload.';
@@ -55,7 +40,11 @@ function importRows(review, running, sourceAddress) {
       caller: caller ? 'Remove caller access' : 'Allow caller access',
       controls: { hidden: active ? null : '' },
       functions: { hidden: group.some(item => item.role === 'function') ? null : '' },
-      programs: programs(source.code, update ? previous.code : null),
+      // First approval needs the whole edition. Only an update has
+      // an approved baseline, and its unchanged code can stay out.
+      programs: update ? [] : programs(source.code),
+      changes: update ? changedEntries(previous.code, source.code)
+        .map(change => lineReview(change, 'Approved', 'Proposed')) : [],
       links: group.map(item => ({
         id: item.id, name: '$.' + item.name, role: item.role
       }))
@@ -434,11 +423,11 @@ export const solidCobaltImports = {
           return;
         }
         const choices = this.api.definitions(version.items).filter(entry =>
-          ['number', 'calculation'].includes(entry.kind) &&
+          (inputKinds.includes(entry.kind) || entry.kind === 'calculation') &&
           this.api.validName(entry.value.name) &&
           !previous.some(old => old.value.input === entry.value.name));
         if (!choices.length) {
-          throw new Error('imports: No more names to link. Add a number or function to the source.');
+          throw new Error('imports: No more names to link. Add a value or function to the source.');
         }
         state.importing = { choices, link, items };
         this.data.solidCobaltMembers = choices.map(entry => ({

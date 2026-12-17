@@ -3,6 +3,12 @@ import { numeric } from './values.mjs';
 
 export const validName = name => /^[a-zA-Z_][a-zA-Z_0-9]{0,63}$/.test(name);
 
+export function inputValue(input) {
+  return input?.number ?? input?.boolean ?? input?.text;
+}
+
+export const inputKinds = ['number', 'text', 'boolean'];
+
 export function planFor(items) {
   const inputs = [];
   const rules = [];
@@ -23,6 +29,11 @@ export function planFor(items) {
       continue;
     }
     const { name, text } = value;
+    if (kind === 'text' || kind === 'boolean') {
+      const typed = kind === 'text' ? text : text === 'true';
+      inputs.push({ name, type: kind, [kind]: typed, raw: text, identity: id });
+      continue;
+    }
     const number = numeric(text);
     const error = !text ? 'Enter a value for ' + name + '.'
       : !Number.isFinite(number) ? 'Check the number for ' + name + '.' : '';
@@ -43,6 +54,6 @@ export function linkLabel(link) {
 
 export function insertable(items) {
   return definitions(items).filter(({ kind, value }) =>
-    kind === 'number' || (kind === 'calculation' && !value.isFunction) ||
+    inputKinds.includes(kind) || (kind === 'calculation' && !value.isFunction) ||
     (kind === 'import' && value.role !== 'function'));
 }

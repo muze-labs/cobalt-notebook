@@ -6,7 +6,7 @@ import {
 } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
 import { validId } from '../notebook/identity.mjs';
 import { binding, valueTag, resultBinding, resultTag, resultMarker } from './values.mjs';
-import { validName } from './plan.mjs';
+import { validName, inputKinds } from './plan.mjs';
 
 const cn = 'urn:muze:cobalt:trial:';
 const integer = n => literal(n, xsd + 'integer');
@@ -238,7 +238,11 @@ export function writeRetained(graph, item, retained) {
     }
     else {
       graph.set(node, cn + 'name', literal(entry.value.name));
-      graph.set(node, rdf + 'value', literal(entry.value.text));
+      check(inputKinds.includes(entry.kind));
+      const boolean = entry.kind === 'boolean';
+      const text = entry.value.text;
+      check(!boolean || text === 'true' || text === 'false');
+      graph.set(node, rdf + 'value', literal(text, xsd + (boolean ? 'boolean' : 'string')));
     }
   }
 }
@@ -272,18 +276,24 @@ export function readRetained(graph, item) {
       const at = iri('at');
       const location = iri('location');
       check(validName(alias) && validName(input) && (!at || identity(at)));
-      check(['number', 'calculation', 'function'].includes(role));
+      check(inputKinds.includes(role) || ['calculation', 'function'].includes(role));
       check(!location || (/^https?:\/\//.test(location) && URL.canParse(location)));
       const name = alias + '.' + input;
       retained[position] = { id, kind: 'import',
         value: { name, alias, input, target, at, location, member, role } };
     }
     else {
-      check(type === cn + 'number');
-      const text = graph.one(node, rdf + 'value', 'string', true).value;
+      const kind = inputKinds.find(kind => type === cn + kind);
+      check(kind);
+      const datatype = kind === 'boolean' ? 'boolean' : 'string';
+      let text = graph.one(node, rdf + 'value', datatype, true).value;
+      if (kind === 'boolean') {
+        check(['true', 'false', '1', '0'].includes(text));
+        text = String(text === 'true' || text === '1');
+      }
       const name = graph.one(node, cn + 'name', 'string', true).value;
       check(validName(name));
-      retained[position] = { id, kind: 'number', value: { text, name } };
+      retained[position] = { id, kind, value: { text, name } };
     }
   }
   return retained;

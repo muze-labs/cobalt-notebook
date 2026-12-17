@@ -181,12 +181,11 @@ export function paintCode(container, state, addRanges) {
   // The review includes the proposed and previously approved editions.
   // Never treat their labels as JavaScript or run either edition.
   for (const code of container.querySelectorAll(
-    '.solid-cobalt-imports:not([hidden]) code, .solid-cobalt-values code')) {
+    '.solid-cobalt-imports:not([hidden]) code, .solid-cobalt-values code, ' +
+    '.solid-cobalt-fixed .solid-cobalt-change code')) {
     const text = code.textContent;
     if (text) {
-      const offset = code.matches('.solid-cobalt-code-review code + code')
-        ? text.indexOf('\n') + 1 : 0;
-      colour(code, analyse(text.slice(offset)), offset);
+      colour(code, analyse(text), 0);
     }
   }
   if (state.reference) {

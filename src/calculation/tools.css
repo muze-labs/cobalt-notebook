@@ -1,4 +1,9 @@
 @layer component {
+  .solid-cobalt-initial:not([hidden]) {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
   [data-solid-cobalt-value] {
     border-block-end: 1px dotted var(--solid-cobalt-blue);
     font-variant-numeric: tabular-nums;

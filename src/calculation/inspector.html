@@ -56,6 +56,15 @@
                 <input inputmode="decimal" size="7" data-simply-field="field"
                   data-simply-transform="attributes" data-simply-attributes="aria-label readonly">
               </label>
+              <label hidden data-simply-field="booleanValue"
+                data-simply-transform="attributes" data-simply-attributes="hidden">
+                <span aria-hidden="true">=</span>
+                <select class="solid-control" data-simply-field="field"
+                  data-simply-transform="attributes" data-simply-attributes="aria-label disabled">
+                  <option>true</option>
+                  <option>false</option>
+                </select>
+              </label>
             </div>
             <div class="solid-cobalt-meta solid-cobalt-origin" hidden
               data-simply-field="origin" data-simply-transform="attributes"
@@ -79,6 +88,12 @@
                   data-simply-attributes="aria-label readonly aria-description"></textarea>
                 {{include:./marker.html}}
               </div>
+            </div>
+            <div hidden data-simply-field="textValue"
+              data-simply-transform="attributes" data-simply-attributes="hidden">
+              <textarea class="solid-control solid-cobalt-text-value" rows="3"
+                data-simply-field="field" data-simply-transform="attributes"
+                data-simply-attributes="aria-label readonly"></textarea>
             </div>
             <div class="solid-cobalt-outcome" role="status" data-simply-field="outcome"
               data-simply-transform="escape_html"></div>

@@ -1,3 +1,4 @@
+import { describeDefinitions } from './definitions.mjs';
 import { trackTree, track, trackColour } from './tracks.mjs';
 
 // Only the two paths involved in a switch exchange colours. At nested
@@ -108,9 +109,17 @@ function excerpt(text, offset = 0) {
     (text.length > start + 72 ? '…' : '');
 }
 
-function describe(timeline, step) {
+function describe(timeline, step, kept) {
   if (step.part) {
-    const before = timeline.valueAt(step.parent, step.part).value.text;
+    const previous = timeline.valueAt(step.parent, step.part);
+    const definition = describeDefinitions([previous], [step.value], () => {
+      const doc = timeline.stateAt(step.id);
+      return doc.order.map(key => doc[key]);
+    });
+    if (definition) {
+      return definition;
+    }
+    const before = previous.value.text;
     const after = step.value.value.text;
     const kind = names[step.value.kind];
     let offset = 0;
@@ -140,8 +149,24 @@ function describe(timeline, step) {
     return { label: 'Opening state', excerpt: '' };
   }
   const before = timeline.stateAt(step.parent);
+  // Keep marks the original step. Continuing from that revision later
+  // creates a separate step pointing back to the same revision.
+  if (!step.revision || kept) {
+    const prior = before.order.map(key => before[key]);
+    const current = step.document.order.map(key => step.document[key]);
+    const definition = describeDefinitions(prior, current);
+    if (definition) {
+      return definition;
+    }
+  }
   const added = step.document.order.find(key => !before[key]);
   const removed = before.order.find(key => !step.document[key]);
+  // Showing or hiding code need not create or delete the definition.
+  const block = step.document[added] ?? before[removed];
+  if ((!step.revision || kept) && block?.kind === 'calculation') {
+    const action = added ? 'Showed code for ' : 'Hid code for ';
+    return { label: action + block.value.name, excerpt: excerpt(block.value.text) };
+  }
   const label = step.revision ? 'Revision opened'
     : added ? names[step.document[added].kind] + ' added'
     : removed ? names[before[removed].kind] + ' removed' : 'Blocks edited';
@@ -221,9 +246,10 @@ export function describeSteps(timeline, reference, revisions, colours, base) {
         (step.revision && step.revision === reference?.revision)) {
       marks.push('Reference');
     }
+    const original = step.id === entries[0].id ? entries[0] : step;
     const detail = savedOnly
       ? { label: 'Compare saved version', excerpt: revision.excerpt }
-      : describe(timeline, step.id === entries[0].id ? entries[0] : step);
+      : describe(timeline, original, kept);
     return {
       id: String(step.id), ...detail, status: marks.join(' · '),
       landmark: Boolean(active || kept || fork || !children || step.id === entries[0].id),

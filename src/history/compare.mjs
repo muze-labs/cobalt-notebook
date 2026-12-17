@@ -12,13 +12,15 @@ export function differences(items, fixed) {
   for (const item of items) {
     const before = prior.get(item.id);
     prior.delete(item.id);
+    // Inspector-only definitions live with the title but are reviewed
+    // in their own right. Only mark an actual title edit here.
     if (before && item.kind === before.kind &&
-        sameValue(item, before)) {
+        (item.kind === 'title' ? sameValue(item.value, before.value)
+          : sameValue(item, before))) {
       continue;
     }
     const ranges = inlineChanges(item.value, before?.value ?? '');
     const label = !before ? 'Added'
-      : !sameValue(item.retained, before.retained) ? 'Named items changed'
       : item.kind === 'calculation' ? 'Calculation changed'
       : before.value.text === item.value.text ? 'Formatting changed' : 'Edited';
     changes.push({ id: item.id, label, before, item, ...ranges });

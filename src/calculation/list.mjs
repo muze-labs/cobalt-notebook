@@ -1,5 +1,5 @@
 import { definitions, readers, forget, restore, synchronize, retainMissing, referenceCount } from './catalogue.mjs';
-import { linkLabel } from './plan.mjs';
+import { inputKinds, linkLabel } from './plan.mjs';
 import { binding } from './values.mjs';
 import { providers } from './permissions.mjs';
 
@@ -36,16 +36,18 @@ function definitionRows(items, calculations, review) {
   for (const { id, kind, value } of entries) {
     const linked = kind === 'import' || kind === 'reference';
     const fn = value.isFunction || kind === 'reference' || value.role === 'function';
-    const number = kind === 'number' || value.role === 'number';
-    const type = fn ? 'Function' : number ? 'Number' : 'Calculation';
+    const role = value.role ?? kind;
+    const input = inputKinds.includes(role);
+    const type = fn ? 'Function' : role === 'text' ? 'Text'
+      : role === 'boolean' ? 'True/false' : input ? 'Number' : 'Calculation';
     const figure = calculations?.figures.get(id);
-    const result = kind === 'number' ? value.text : figure?.value;
+    const result = inputKinds.includes(kind) ? value.text : figure?.value;
     const outcome = fn ? '' : calculations?.outcomes.get(id) ?? '';
     const notes = [];
-    if (linked || review) {
+    if (linked || review || input) {
       notes.push(type);
     }
-    if (!linked && !number && !hidden.has(id)) {
+    if (!linked && !input && !hidden.has(id)) {
       notes.push('Code on page');
     }
     if (figure?.recorded) {
@@ -55,7 +57,7 @@ function definitionRows(items, calculations, review) {
     const notebook = byOrigin.get(kind === 'reference' ? value.origin : id);
     const rows = notebook ? notebook.members : local;
     rows.push({
-      id, name: value.name, tab: number ? 'Values' : fn ? 'Functions' : 'Computed',
+      id, name: value.name, tab: input ? 'Values' : fn ? 'Functions' : 'Computed',
       description: notes.join(' · '),
       outcome: result === undefined ? outcome : '= ' + (result === '' ? '""' : result),
       review: { hidden: preview ? null : '' },
@@ -255,7 +257,8 @@ export const solidCobaltValueList = {
         }
       }
       const empty = {
-        Values: 'Select a number in a paragraph and choose Name value.',
+        Values: 'Choose Add value here, or select a number in a paragraph ' +
+          'and choose Name value.',
         Computed: 'Place the cursor in a paragraph and choose Inline calculation.',
         Functions: 'Use the + beside a paragraph and choose Function.',
         Notebooks: 'Link a notebook to use its values and functions here.'

@@ -1,3 +1,4 @@
+import { inputValue, inputKinds } from './plan.mjs';
 import { binding } from './values.mjs';
 import { callersByName } from './uses.mjs';
 import { definitions, replaceNumber } from './catalogue.mjs';
@@ -39,7 +40,7 @@ export function follow(items, steps, session, analyse) {
     if (kind === 'calculation' && !fn) {
       trace = inspection?.traces.get(id) ?? [];
     }
-    const text = linked ? String(approved?.number ?? approved?.text ?? '') : value.text;
+    const text = linked ? String(inputValue(approved) ?? '') : value.text;
     const scope = path.slice(0, path.lastIndexOf('.') + 1);
     // With no particular calculation selected, combine calls across runs
     // of this function in the current evaluation.
@@ -82,7 +83,9 @@ export function follow(items, steps, session, analyse) {
     const detail = linked ? (origin === path ? 'Read only' : origin + ' · Read only') : '';
     const outcome = linked && !approved ? 'Review linked notebooks'
       : !linked && code && !fn ? session?.outcomes.get(id) ?? '' : '';
-    previous = { id, kind, path, scope, text, syntax, links, updates,
+    const type = linked ? source?.value.role : kind;
+    previous = { id, kind, type, path, scope, text, syntax, links, updates,
+      available: !linked || Boolean(approved),
       callers: [...(callers.get(path)?.values() ?? [])],
       reading: step.reverse ? previous?.path : undefined,
       detail, outcome, code, linked, fn,
@@ -127,7 +130,8 @@ export function editDefinition(items, id, text) {
       }
     }
     const retained = item.retained?.find(entry => entry.id === id);
-    if (retained && ['number', 'calculation'].includes(retained.kind)) {
+    if (retained &&
+        (inputKinds.includes(retained.kind) || retained.kind === 'calculation')) {
       retained.value = { ...retained.value, text };
       changed.push(item);
     }

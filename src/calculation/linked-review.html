@@ -28,10 +28,11 @@
               <summary data-simply-field="summary" data-simply-transform="escape_html"></summary>
               <code class="solid-cobalt-text" data-simply-field="text"
                 data-simply-transform="escape_html"></code>
-              <code class="solid-cobalt-text" data-simply-field="before"
-                data-simply-transform="escape_html"></code>
             </details></li>
           </template></ul>
+          <div data-simply-list="changes">
+            {{include:../history/changed-lines.html}}
+          </div>
           <div data-simply-field="controls" data-simply-transform="attributes"
             data-simply-attributes="hidden">
             <div class="solid-cobalt-follow" hidden data-simply-field="session"

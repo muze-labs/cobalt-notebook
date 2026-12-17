@@ -194,6 +194,13 @@ export function forget(items, id) {
 export function restore(items, definition, block) {
   const next = items.slice();
   const retained = next[0].retained ?? [];
+  if (definition.kind === 'text' || definition.kind === 'boolean') {
+    const paragraph = block('prose', resultMarker);
+    const tag = resultTag(definition.id.slice(9), crypto.randomUUID());
+    paragraph.value.annotations.push({ range: [0, 1], tag, order: 0 });
+    next.push(paragraph);
+    return next;
+  }
   setRetained(next, retained.filter(item => item.id !== definition.id));
   if (definition.kind === 'calculation') {
     if (next.some(item => item.id === definition.id)) {

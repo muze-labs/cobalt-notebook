@@ -4,13 +4,15 @@ import { planCompaction, planBranchRemoval } from '../history/compact.mjs';
 import styles from './review.css' with { type: 'text' };
 import { describeSteps, revisionRows } from '../history/map.mjs';
 import { differences, reading } from '../history/compare.mjs';
+import { definitionChanges } from '../history/definitions.mjs';
+import { lineReview } from '../history/lines.mjs';
 import { addRanges } from '../history/inline-changes.mjs';
 
 export const solidCobaltReview = {
   styles: { 'solid-cobalt-review': styles },
   components: { solidConfirm },
   api: { planCompaction, planBranchRemoval, describeSteps, revisionRows, differences,
-    reading, addRanges, comparisonFigures },
+    reading, addRanges, comparisonFigures, definitionChanges, lineReview },
   events: {
     solidCobaltMirror: {
       subscribe(notify) {
@@ -206,8 +208,29 @@ export const solidCobaltReview = {
       if (!reference) {
         return;
       }
-      const changes = this.api.differences(items, reference.items);
-      const byId = new Map(changes.map(change => [change.id, change]));
+      const blocks = this.api.differences(items, reference.items);
+      const byId = new Map(blocks.map(change => [change.id, change]));
+      const definitions = this.api.definitionChanges(reference.items, items);
+      this.data.solidCobaltDefinitionChanges = definitions.map(change =>
+        this.api.lineReview(change, 'Reference', 'Draft'));
+
+      // Keep highlights on all visible copies. Navigate to the before
+      // and after pair just once per changed calculation.
+      const changes = definitions.map(({ id, label }) => ({
+        id: 'definition:' + id, definition: id, label
+      }));
+      const named = new Map(changes.map(change => [change.definition, change]));
+      for (const block of blocks) {
+        const item = block.item ?? block.before;
+        const change = item.kind === 'calculation' &&
+          named.get(item.definition ?? item.id);
+        if (change) {
+          change.block ??= item.id;
+        }
+        else {
+          changes.push(block);
+        }
+      }
       reference.changes = changes;
       this.data.solidCobaltNext = { disabled: changes.length ? null : '' };
       this.actions.solidCobaltJump(0, false);
@@ -225,7 +248,7 @@ export const solidCobaltReview = {
       }
       if (CSS.highlights) {
         const marks = new Highlight();
-        for (const change of changes) {
+        for (const change of blocks) {
           const field = this.runtime.editors.get(change.id)?.element;
           if (!field || !change.draft.length) {
             continue;
@@ -267,9 +290,13 @@ export const solidCobaltReview = {
       if (!reveal) {
         return;
       }
-      const draft = this.runtime.editors.get(change.id)?.element;
-      const fixed = this.container.querySelector(
-        '[data-reference-id="' + CSS.escape(change.id) + '"]');
+      const draft = this.runtime.editors.get(change.block ?? change.id)?.element;
+      const fixed = this.container.querySelector(change.definition
+        ? '.solid-cobalt-fixed [data-change-id="' + CSS.escape(change.definition) + '"]'
+        : '[data-reference-id="' + CSS.escape(change.id) + '"]');
+      if (delta && change.definition && fixed && !fixed.getClientRects().length) {
+        return this.actions.solidCobaltReading('fixed');
+      }
       for (const element of [draft, fixed]) {
         element?.scrollIntoView({ block: 'nearest' });
       }
@@ -287,6 +314,7 @@ export const solidCobaltReview = {
       this.data.solidCobaltReading = { 'data-reading': null };
       this.data.solidCobaltComparison = { hidden: '' };
       this.data.solidCobaltFixed = [];
+      this.data.solidCobaltDefinitionChanges = [];
       this.data.solidCobaltReference = '';
       this.data.solidCobaltDetails = '';
       if (state.panel === 'history') {

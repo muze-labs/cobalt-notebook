@@ -123,12 +123,19 @@ export function permissions(docs) {
     const sources = [];
     for (const group of groups) {
       const [link] = group;
+      let comparison;
       try {
         if (group.some(item => ambiguous.has(item.alias))) {
           throw new Error('permissions: Use a different name for each notebook.');
         }
         const previous = await decision(docs, link).read();
         const source = await inspect(link, previous);
+        // A removed or renamed import invalidates the link. Keep the
+        // change readable for this same approved copy, without enabling
+        // approval, caller access or following the broken link.
+        if (source.update) {
+          comparison = { previous, code: source.code, update: true };
+        }
         const entries = definitions(source.version.items);
         for (const member of group) {
           linkedEntry(entries, member);
@@ -137,7 +144,7 @@ export function permissions(docs) {
         sources.push({ group, link, ...review, description: version.description });
       }
       catch (error) {
-        sources.push({ group, link, error: error.message });
+        sources.push({ group, link, ...comparison, error: error.message });
       }
     }
     return { local: edition(plan), sources, members: plan.members };

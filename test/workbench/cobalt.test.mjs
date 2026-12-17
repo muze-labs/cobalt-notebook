@@ -923,7 +923,7 @@ test('a private fork syncs under its kept ancestor after reload', async () => {
 
 import { block } from '../apps/notebook/src/blocks/blocks.mjs';
 import { valueTag, resultTag, resultMarker } from '../apps/notebook/src/calculation/values.mjs';
-import { validateProse } from '../apps/notebook/src/calculation/storage.mjs';
+import { validateProse, readRetained, writeRetained } from '../apps/notebook/src/calculation/storage.mjs';
 import { retainMissing, forget } from '../apps/notebook/src/calculation/catalogue.mjs';
 import { planFor } from '../apps/notebook/src/calculation/plan.mjs';
 import { calculationSession } from '../apps/notebook/src/calculation/session.mjs';
@@ -1440,6 +1440,20 @@ test('one decision enables the report and two sources or changes none', async ()
   await allow(await review());
   assert.equal((await first.read()).code.get(source.fn.id).text, 'function() { return 1 }');
   assert.equal((await second.read()).code.get(sources[1].fn.id).text, sources[1].fn.value.text);
+  const other = sources[1];
+  const approval = await second.read();
+  await other.book.edit(other.draft.slice(0, -1));
+  const missing = await review();
+  const removed = missing.sources[1];
+  assert.match(removed.error, /selected name or definition changed/);
+  assert.equal(removed.update, true);
+  assert(!removed.active);
+  assert.equal(removed.previous.code.get(other.fn.id).text, other.fn.value.text);
+  assert(!removed.code.has(other.fn.id));
+  await assert.rejects(allow(missing), /changed/);
+  await assert.rejects(access.followEdits(removed, () => true), /Review/);
+  assert.deepEqual(await second.read(), approval);
+
   await first.save({ scope: 'off' });
   await access.load(plan, () => true);
   assert(!plan.approved.has(a.id));
@@ -1486,4 +1500,76 @@ test('live paste only reconnects existing results at distinct marker positions',
   assert.throws(() => paste({ annotations: [
     { range: [0, 1], tag: '<span data-simply-command="solidCobaltAllowAll">', order: 1 }
   ] }), /Unsupported formatting/);
+});
+
+test('standalone text and booleans survive Turtle, fresh load and approved reads', async () => {
+  const store = device();
+  const provider = await new Books(owner, store).open();
+  const retained = [
+    { kind: 'text', value: { name: 'ticket', text: '0012' } },
+    { kind: 'text', value: { name: 'notes', text: 'a\n<b> & "quotes" ' } },
+    { kind: 'text', value: { name: 'empty', text: '' } },
+    { kind: 'boolean', value: { name: 'paid', text: 'false' } },
+    { kind: 'boolean', value: { name: 'sent', text: 'true' } }
+  ].map(item => ({ ...item, id: 'urn:uuid:' + crypto.randomUUID() }));
+  const items = [block('title', 'Tickets'), block('prose')];
+  items[0].retained = retained;
+  await provider.edit(items);
+  await provider.keep();
+  const { session, files } = pod();
+  await provider.save(session, url, true);
+  const graph = new StateGraph(files.get(url).body);
+  const flags = graph.quads.filter(({ object }) =>
+    object.datatype?.id === 'http://www.w3.org/2001/XMLSchema#boolean');
+  assert.deepEqual(new Set(flags.map(row => row.object.value)), new Set(['true', 'false']));
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, url);
+  assert.deepEqual(reader.draft[0].retained, retained);
+
+  const consumer = await new Books(owner, store).open();
+  await consumer.start();
+  const draft = [block('title', 'Report'), block('prose')];
+  draft[0].retained = retained.map(({ id, kind, value }) => ({
+    id: 'urn:uuid:' + crypto.randomUUID(), kind: 'import',
+    value: { name: 'source.' + value.name, input: value.name, role: kind,
+      alias: 'source', member: id, target: provider.book.id, location: '', at: '' }
+  }));
+  await consumer.edit(draft);
+  await consumer.keep();
+  const plan = planFor(draft);
+  const access = permissions(consumer);
+  await access.load(plan, () => true);
+  assert.equal(plan.approved.size, 0);
+  const [link] = plan.members;
+  const saved = decision(consumer, link);
+  const review = await access.inspect(link, await saved.read(), provider.id);
+  await saved.save({ ...review, scope: 'own' });
+  await access.load(plan, () => true);
+  assert.equal(plan.approved.size, retained.length);
+  for (const member of plan.members) {
+    const source = retained.find(item => item.id === member.member);
+    const raw = source.value.text;
+    const expected = source.kind === 'boolean' ? raw === 'true' : raw;
+    assert.equal(plan.approved.get(member.id)[member.role], expected);
+  }
+  assert.equal(await execution(provider).enabled(), false);
+});
+
+test('boolean declarations accept both RDF spellings and reject ambiguous input', () => {
+  const title = named('urn:book:title');
+  const id = 'urn:uuid:' + crypto.randomUUID();
+  const entry = { id, kind: 'boolean', value: { name: 'paid', text: 'true' } };
+  const graph = new StateGraph();
+  writeRetained(graph, title, [entry]);
+  const term = graph.quads.find(({ object }) =>
+    object.datatype?.id === 'http://www.w3.org/2001/XMLSchema#boolean').object;
+  for (const [raw, text] of [['1', 'true'], ['0', 'false']]) {
+    term.value = raw;
+    assert.equal(readRetained(graph, title)[0].value.text, text);
+  }
+  term.value = 'yes';
+  assert.throws(() => readRetained(graph, title), /Invalid named value/);
+  term.value = 'false';
+  term.datatype = named('http://www.w3.org/2001/XMLSchema#string');
+  assert.throws(() => readRetained(graph, title), /Expected one boolean/);
 });

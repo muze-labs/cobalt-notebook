@@ -2,9 +2,9 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 289 accepted](../.spiral/evidence/ACC-20261217-8K23W-294.md) · [Writing around inline values](#cut-a-selection-across-a-computed-value) and the floating formatting toolbar*
+*17 December 2026 · [Cycle 295 accepted](../.spiral/evidence/ACC-20261217-8K23W-304.md) · [Typed values](#which-types-can-a-named-value-have), inspector edits in History and [linked code review](#can-i-review-just-the-code-that-changed-in-a-linked-notebook)*
 
-**Next on the roadmap** · Inspector edits in History and [comparing changed code](#can-i-review-just-the-code-that-changed-in-a-linked-notebook)
+**Next on the roadmap** · [From a blank page to a working notebook](#from-a-blank-page-to-a-working-notebook)
 
 **[Following the design review](../.spiral/sources/SRC-20261217-8K23W-268.md)**
 
@@ -36,6 +36,7 @@ make without asking us to change Notebook?
 [Borrowing and provenance](#explore-and-prune-the-provenance-chain) ·
 [Provable provenance](#provable-provenance) ·
 [Question inherited assumptions](#question-inherited-assumptions) ·
+[Familiar conventions](#what-should-feel-familiar-in-cobalt) ·
 [Keyboard shortcuts for blocks and contacts](#keyboard-shortcuts-for-blocks-and-contacts) ·
 [First experiments](#first-experiments) ·
 [Lists and records](#lists-and-records-as-named-values) ·
@@ -521,6 +522,22 @@ understanding and correcting them.
 | The application author must anticipate each new behaviour. | Hold the editor fixed. Have another person add something the editor has never offered. Record every change they need from us. |
 | AI makes a tool easier to understand. | Supply a plausible answer based on a wrong assumption. Compare finding and fixing it with and without AI. |
 
+### What should feel familiar in Cobalt?
+
+[Research note](cobalt-familiar-conventions.md) ·
+[Three proposed trials](cobalt-familiar-conventions.md#three-trials-that-could-change-the-design)
+
+Give a spreadsheet user a weekend report with the wrong ticket price.
+After correcting Saturday’s price from €4 to €5, can they explain why
+the total went from €540 to €600? Ask them to put Friday’s revenue
+in a sentence, then try the same technique in an unrelated quotation
+without help.
+
+Try [a spreadsheet between paragraphs](cobalt-familiar-conventions.md#a-spreadsheet-between-paragraphs).
+Let the writer point to a cell and inspect the JavaScript that appears.
+When they point to a total, can they find both the calculation behind
+it and, if shared, the revision where the author first made it work?
+
 ### Load block types when a writer needs them
 
 [Maintainer proposal](../.spiral/sources/SRC-20261216-8K23W-147.md) ·
@@ -971,6 +988,10 @@ permissions or claiming that all possible uses have been found.
 
 #### Can I review just the code that changed in a linked notebook?
 
+[Cycle 295](../.spiral/cycles/CYC-20261217-8K23W-295.md) uses the same
+line comparison in linked updates and in History, including definitions
+that have no visible code block. [Try it in the inspector](../README.md#try-a-linked-function).
+
 [Maintainer question, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-265.md).
 Open the update from the inspector. Place the last approved code
 on the left and the proposed code on the right. Show only changed
@@ -984,6 +1005,36 @@ a new function and a deletion. Can the reader explain what changed
 before deciding whether to accept the update? Keep permission changes
 visible separately. Opening the comparison must leave running code and
 approvals unchanged.
+
+#### Which types can a named value have?
+
+[Maintainer direction](../.spiral/sources/SRC-20261217-8K23W-301.md).
+Cycle 295 starts with Number, Text and True/false. Extend support to
+[XML Schema datatypes](https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes)
+and internet-native values, including URLs and email addresses. Use
+[JSONTag's types](https://github.com/muze-nl/jsontag/blob/efa8b44649a1cc31bbb41f71bf591ec97ce35701/README.md#settype)
+for inspiration, including UUIDs, links, phone numbers and colours.
+
+Try a date without a time zone, a meeting time, a timestamp and a
+duration. Distinguish a calendar month from a fixed number of hours.
+Keep exact decimals and large integers precise. Pair a monetary amount
+with its currency and check what happens when currencies differ.
+
+For each type, try entering and correcting it on a phone, using it in a
+calculation and showing it in prose. Keep its meaning through History,
+offline reload, linked reads and native RDF exchange. Check that changing
+the display language preserves the value. Keep opening a URL or composing
+an email an explicit action.
+
+#### Can I rename a value or function and keep its uses working?
+
+[Deferred during cycle 295](../.spiral/sources/SRC-20261217-8K23W-300.md).
+Today renaming a function changes its definition and leaves existing
+calls untouched. Try renaming a named number and a function from the
+inspector. Can the writer check which uses will change and undo the
+rename in one step? Explore repeated values, hidden code, direct calls,
+literal reads and names built at runtime. Distinguish references to a
+local name from a linked notebook's names and unrelated text.
 
 #### Autocomplete in calculations
 
@@ -1100,6 +1151,13 @@ After that, let the writer turn a value into a SimplyFlow model. Try
 sorting by revenue and filtering by day. Check that the view can change
 without reordering or discarding data in the source.
 
+#### Leave empty blocks blank
+
+[Maintainer request](../.spiral/sources/SRC-20261217-8K23W-302.md).
+Remove the “Write here…” placeholder from empty blocks. Check a fresh
+notebook, a new paragraph and an emptied block after Undo and reload.
+Keep each block labelled for assistive technology and easy to focus.
+
 #### Cut a selection across a computed value
 
 [Cycle 289 accepted, 17 December 2026](../.spiral/evidence/ACC-20261217-8K23W-294.md).
@@ -1138,6 +1196,12 @@ to check that the insertion point agrees with the visible cursor.
 [Maintainer question, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-207.md).
 Can the same **Name value** and **Insert value** actions work for a
 list, a record or a list of records? Start with the ticket budget above.
+
+[Try three ways of referring to Saturday’s price](cobalt-familiar-conventions.md#let-the-writer-decide-what-stays-the-same).
+Ask which price should follow the second row, which should follow a
+named row and which should follow the day labelled Saturday. Have the
+writer predict each result before inserting a row, moving it or editing
+the day. Check again after reopening offline.
 
 1. **List.** Write “We sold 60 tickets on Friday and 60 on Saturday.”
    Name the two counts together. Sum them in a calculation. Insert
@@ -1629,6 +1693,11 @@ Can the recipient bring the work together without a shared service?
 
 #### Can we collaborate without agreeing on one version?
 
+[Try the quotation exercise](cobalt-familiar-conventions.md#three-trials-that-could-change-the-design).
+Can a colleague try both a lower rate and an extra hour in private,
+send only the rate proposal and recover the original? Ask each person
+what the other can see before checking what was shared.
+
 [Workspace discussion, 13 December 2026](../.spiral/sources/SRC-20261213-8K23W-61.md).
 Can two people stay aware of relevant developments and borrow useful
 work while each decides when their own draft changes? They might want
@@ -2019,6 +2088,9 @@ observations and human acceptance distinct.
 
 ## Research trail
 
+- [Familiar conventions](../.spiral/sources/SRC-20261217-8K23W-303.md)
+  connects [earlier projects](cobalt-familiar-conventions.md#what-earlier-projects-can-teach-us)
+  to trials of learning by editing, naming rows and sharing alternatives.
 - [Upwelling](https://www.inkandswitch.com/upwelling/) explored private
   drafts, live writing and review for a common publication. Compare its
   findings with the case where two notebooks stay different.
