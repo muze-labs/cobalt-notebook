@@ -1,5 +1,39 @@
 # Cobalt Notebook
 
+> Enhance our shared ability to think, human and AI alike.
+
+Cobalt Notebook is a research prototype for turning a document into a tool
+that other people can inspect, adapt and pass on. We want you to be able to
+send a notebook as a file or share access to a single copy through Solid.
+Either way, you decide which changes to keep.
+
+Imagine sending a project estimate to two colleagues. One changes the
+hourly rate. The other spots a mistake in the calculation. You want to
+use the correction, keep both rates for comparison and see who proposed
+each change.
+
+**What you can try today**
+
+- In Solid Workbench, [put a calculation in a sentence](#write-a-figure-into-a-sentence).
+  Change the hourly rate from €150 to €125 and the cost of two hours
+  changes from €300 to €250. Follow the result back to its inputs.
+- In a [sharing experiment](#can-i-share-just-one-correction), two
+  simulated writers work on separate copies. Offer one correction
+  without sending the rest of your draft. The other writer decides
+  whether to use it.
+- In a [borrowing experiment](#borrow-a-practice-in-the-browser), start
+  a new project from a specific revision of someone else’s work.
+  Download your copy, reopen it offline and inspect where it came from.
+
+**What we’re exploring**
+
+When a person or an AI agent reuses a method, how can the next reader
+verify which version they used, what changed and which terms applied?
+How can the people who maintain that method earn a living while readers
+keep their copies and choose their own editor?
+
+[Research roadmap](design/research-roadmap.md) · [MIT License](LICENSE)
+
 ## Try a Cobalt notebook in Solid Workbench
 
 [Cycle 221](.spiral/cycles/CYC-20261216-8K23W-221.md) adds linked values
