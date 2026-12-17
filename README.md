@@ -4,7 +4,7 @@
 
 Cobalt Notebook is a research prototype for turning a document into a tool
 that other people can inspect, adapt and pass on. We want you to be able to
-send a notebook as a file or share access to a single copy through Solid.
+send a notebook as a file or share access to a single copy through [Solid](https://solidproject.org/).
 Either way, you decide which changes to keep.
 
 Imagine sending a project estimate to two colleagues. One changes the
