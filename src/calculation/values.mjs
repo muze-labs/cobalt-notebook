@@ -29,12 +29,20 @@ export function resultTag(id, instance) {
   return '<span data-solid-cobalt-result="' + id + '" data-solid-cobalt-instance="' +
     instance + '" role="img" data-simply-field="solidCobaltInline.r' + id +
     '" data-simply-transform="attributes" ' +
-    'data-simply-attributes="data-result aria-label title data-caret-before">';
+    'data-simply-attributes="data-result aria-label title data-caret-before ' +
+    'role tabindex data-simply-command">';
 }
 
 export function resultBinding(tag) {
   const match = /^<span data-solid-cobalt-result="([a-f0-9-]{36})" data-solid-cobalt-instance="([a-f0-9-]{36})"/.exec(tag);
-  if (match && tag === resultTag(match[1], match[2])) {
+  if (!match) {
+    return;
+  }
+  const expected = resultTag(match[1], match[2]);
+  // Older clipboard fragments predate the review command. Accept only
+  // the exact earlier binding. Turtle already reconstructs the new one.
+  if (tag === expected ||
+      tag === expected.replace(' role tabindex data-simply-command', '')) {
     return { id: match[1], instance: match[2] };
   }
 }

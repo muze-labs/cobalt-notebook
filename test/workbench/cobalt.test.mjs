@@ -922,7 +922,8 @@ test('a private fork syncs under its kept ancestor after reload', async () => {
 });
 
 import { block } from '../apps/notebook/src/blocks/blocks.mjs';
-import { valueTag } from '../apps/notebook/src/calculation/values.mjs';
+import { valueTag, resultTag, resultMarker } from '../apps/notebook/src/calculation/values.mjs';
+import { validateProse } from '../apps/notebook/src/calculation/storage.mjs';
 import { retainMissing, forget } from '../apps/notebook/src/calculation/catalogue.mjs';
 import { planFor } from '../apps/notebook/src/calculation/plan.mjs';
 import { calculationSession } from '../apps/notebook/src/calculation/session.mjs';
@@ -1390,4 +1391,18 @@ test('one decision enables the report and two sources or changes none', async ()
   assert.equal(plan.approved.get(a.id).allowCaller, true);
   assert.equal(plan.approved.get(b.id).allowCaller, false);
   assert.equal(plan.approved.get(b.id).text, 'function() { return 2 }');
+});
+
+test('pasting an earlier result preserves the reference without accepting a foreign command', () => {
+  const id = crypto.randomUUID();
+  const occurrence = crypto.randomUUID();
+  const tag = '<span data-solid-cobalt-result="' + id + '" data-solid-cobalt-instance="' +
+    occurrence + '" role="img" data-simply-field="solidCobaltInline.r' + id +
+    '" data-simply-transform="attributes" ' +
+    'data-simply-attributes="data-result aria-label title data-caret-before">';
+  const paste = tag => validateProse({
+    text: resultMarker, annotations: [{ range: [0, 1], order: 0, tag }]
+  });
+  assert.equal(paste(tag).annotations[0].tag, resultTag(id, occurrence));
+  assert.throws(() => paste(tag.replace('>', ' data-simply-command="solidCobaltAllowAll">')));
 });

@@ -27,8 +27,10 @@ function identity(id) {
 export function validateProse(value) {
   // Retain the host's checks for ranges, links and formatting, including
   // on clipboard input. Never trust a supplied HTML attribute.
+  const tags = [];
   const annotations = value.annotations.map(mark => {
     const result = resultBinding(mark.tag);
+    tags.push(result ? resultTag(result.id, result.instance) : mark.tag);
     if (result) {
       check(value.text.slice(...mark.range) === resultMarker);
       return { ...mark, tag: '<u>' };
@@ -42,7 +44,7 @@ export function validateProse(value) {
   });
   const clean = validateFragment({ text: value.text, annotations });
   clean.annotations.forEach((mark, i) => {
-    mark.tag = value.annotations[i].tag;
+    mark.tag = tags[i];
   });
   return clean;
 }

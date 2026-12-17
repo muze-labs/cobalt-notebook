@@ -156,8 +156,9 @@ calculation stays in its own notebook.
    Expand **This notebook** and **$.foo**. Expand any calculation or
    function to read its code. **Allow all code** enables this report
    and approves all listed sources in one decision. Expect **200** from
-   Rates. The second call needs access to this report. Open **More →
-   Linked notebooks → $.foo → Allow caller access**. Review the extra permission
+   Rates. The second call needs access to this report. Choose **Review
+   linked notebooks** beside the blocked calculation, then **$.foo →
+   Allow caller access**. Review the extra permission
    and choose **Allow access**. Expect **300** from this report.
    **Review changes → Allow changes** saves the local name `bar` as a
    link. Other calculations can now use `return $.bar(2)`. Use **Insert
@@ -169,7 +170,9 @@ calculation stays in its own notebook.
    switches both calls to 205 and 305. **Remove caller access** blocks
    the local call. **Revoke** withdraws access through both names and
    pauses the report until all its links are approved or removed.
-   A fixed revision always uses its kept source.
+   Choose **Review linked notebooks** in a calculation or directly in
+   a sentence to inspect the links. Closing the dialog leaves access
+   unchanged. A fixed revision always uses its kept source.
 
 `$` means the notebook you call the function on. A linked function can
 use only names you have made available there. Functions can take and
@@ -193,10 +196,12 @@ The overview covers the open report and its directly linked sources.
 Approving code here does not turn on another copy's calculations or
 follow its links. A linked code update needs one new review. Until then
 the last approved functions remain available while their identities
-still match. Linked
-calculated results wait for approval and a matching local run in the
-source notebook. Private results stay in memory. Offline use needs a
-local copy of the source and the previously loaded interpreter.
+still match. Linked calculated results wait for approval and a
+matching local run in the source notebook. When a run has access to
+linked data, its results stay in memory. You see the value directly in
+your sentence. The saved sentence contains a reference to the value.
+Offline use needs a local copy of the source and the previously loaded
+interpreter.
 
 ### Find a notebook
 

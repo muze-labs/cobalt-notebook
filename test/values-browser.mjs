@@ -41,6 +41,10 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await show('return [2, 4, 6]', '2,4,6');
   await show('return { total: 3 }', '[object Object]');
   await show('return "Off"', 'Off');
+  await show('return "Review linked notebooks"', 'Review linked notebooks');
+  assert.equal(await button('Review linked notebooks').count(), 0);
+  assert.equal(await inline.getAttribute('role'), 'img');
+  assert.equal(await inline.getAttribute('data-simply-command'), null);
   await show('return ""', '');
   await code.fill('let x = 1');
   await result.getByText('No result').waitFor();

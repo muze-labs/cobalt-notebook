@@ -1,5 +1,13 @@
 import { validName } from './plan.mjs';
 
+// Only a blocked notebook operation can offer the review command.
+// Returning the same words as a result is ordinary text.
+function needsReview(reason) {
+  const error = new Error('execute: ' + reason);
+  error.reviewLinks = true;
+  return error;
+}
+
 // Each call gets the receiver's view of the notebook. In particular,
 // a function in foo never inherits the calling rule's read() grant.
 export function execute(rule, context) {
@@ -35,7 +43,7 @@ export function execute(rule, context) {
     if (entry?.kind === 'import') {
       const value = imported.get(entry.id)?.current;
       if (!value) {
-        throw new Error('execute: Review access to ' + entry.name + ' in Linked notebooks.');
+        throw needsReview('Check access to ' + entry.name + '.');
       }
       return value;
     }
@@ -120,8 +128,7 @@ export function execute(rule, context) {
       // saved the proposed alias. Check every invocation in either case.
       const source = find(path);
       if (!scope && source?.kind === 'import' && fn.allowCaller !== true) {
-        throw new Error('execute: Allow ' + source.alias +
-          ' to use this notebook in Linked notebooks.');
+        throw needsReview(source.alias + ' needs caller access to use this notebook.');
       }
       context.reads.add(path + '()');
       stack.add(path);
