@@ -2,9 +2,9 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 284 accepted](../.spiral/evidence/ACC-20261217-8K23W-288.md) · [Where is this definition used?](#where-is-this-definition-used)*
+*17 December 2026 · [Cycle 289 accepted](../.spiral/evidence/ACC-20261217-8K23W-294.md) · [Writing around inline values](#cut-a-selection-across-a-computed-value) and the floating formatting toolbar*
 
-**Next on the roadmap** · [Writing around inline values](#cut-a-selection-across-a-computed-value) and the floating formatting toolbar
+**Next on the roadmap** · Inspector edits in History and [comparing changed code](#can-i-review-just-the-code-that-changed-in-a-linked-notebook)
 
 **[Following the design review](../.spiral/sources/SRC-20261217-8K23W-268.md)**
 
@@ -1102,12 +1102,26 @@ without reordering or discarding data in the source.
 
 #### Cut a selection across a computed value
 
+[Cycle 289 accepted, 17 December 2026](../.spiral/evidence/ACC-20261217-8K23W-294.md).
+[Try moving a formatted sentence](../README.md#move-and-format-a-sentence-with-a-result)
+and changing the calculation. Can you predict which appearances will
+still update after a paste?
+
 [Reported 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-259.md).
 Select text spanning an inline computed result and press **Ctrl+X**.
 Notebook reports “unsupported formatting retained”. Check a result on
 its own and a selection that includes words on both sides. Cutting
 should remove the selected occurrence and leave the calculation and
 other occurrences intact. Check paste and undo with surrounding styles.
+
+#### Restore icons in a new offline tab
+
+[Reported during cycle 289](../.spiral/evidence/EVD-20261217-8K23W-293.md#separate-offline-icon-follow-up).
+After a connected visit, open a local notebook in a new tab offline.
+Check the visible icons in the editor and both toolbar rows. A reload
+in the original tab can hide the problem. Match SVG symbol references
+to the installed sprite while preserving integrity checks and excluding
+unlisted files and query strings. Check again after reconnecting.
 
 #### Move the cursor across an inline value
 
