@@ -1,0 +1,36 @@
+<template>
+  <article class="solid-cobalt-change" data-simply-field="target"
+    data-simply-transform="attributes" data-simply-attributes="data-change-id">
+    <h3 data-simply-field="summary" data-simply-transform="escape_html"></h3>
+    <div data-simply-list="pairs">
+      <template>
+        <div class="solid-cobalt-pair">
+          <div class="solid-cobalt-removed" data-simply-field="removed"
+            data-simply-transform="attributes" data-simply-attributes="hidden">
+            <span data-simply-field="left" data-simply-transform="escape_html"></span>
+            <code data-simply-field="before" data-simply-transform="escape_html"></code>
+          </div>
+          <div class="solid-cobalt-added" data-simply-field="added"
+            data-simply-transform="attributes" data-simply-attributes="hidden">
+            <span data-simply-field="right" data-simply-transform="escape_html"></span>
+            <code data-simply-field="after" data-simply-transform="escape_html"></code>
+          </div>
+        </div>
+      </template>
+    </div>
+    <details hidden data-simply-field="context" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <summary>Show full context</summary>
+      <div class="solid-cobalt-pair">
+        <div>
+          <span data-simply-field="left" data-simply-transform="escape_html"></span>
+          <code data-simply-field="before" data-simply-transform="escape_html"></code>
+        </div>
+        <div>
+          <span data-simply-field="right" data-simply-transform="escape_html"></span>
+          <code data-simply-field="after" data-simply-transform="escape_html"></code>
+        </div>
+      </div>
+    </details>
+  </article>
+</template>

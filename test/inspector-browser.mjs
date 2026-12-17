@@ -374,7 +374,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   const trail = panel.getByRole('navigation');
   await current.getByText('cost', { exact: true }).waitFor();
   await checkPanes(true);
-  const starts = await panel.locator('.solid-cobalt-example, .solid-cobalt-detail textarea')
+  const starts = await panel.locator('.solid-cobalt-example, .solid-cobalt-detail textarea.solid-cobalt-source')
     .evaluateAll(fields => fields.map(field =>
       field.getBoundingClientRect().left + parseFloat(getComputedStyle(field).paddingLeft)));
   assert.equal(starts.length, 2);

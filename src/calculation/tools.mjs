@@ -2,7 +2,7 @@ import { muzeSolidNotebookRichTextTools as rich } from '../rich-text-tools.mjs';
 import { solidDropdown } from '@muze-labs/solid-design';
 import { insertValue } from './catalogue.mjs';
 import { binding, numeric, valueTag } from './values.mjs';
-import { planFor, validName, insertable } from './plan.mjs';
+import { planFor, validName, insertable, inputKinds } from './plan.mjs';
 import { sourceCopy } from './records.mjs';
 import { codeEdit } from './permissions.mjs';
 import { calculationSession } from './session.mjs';
@@ -104,12 +104,15 @@ export const solidCobaltCalculations = {
       state.insertion = { field, items: state.items, original: field.item.value };
       this.data.solidCobaltInsertChoices = entries.map(({ id, kind, value }) => ({
         id, name: value.name, description: kind === 'number'
-          ? 'Number · ' + (value.text || 'Empty') :
-          kind === 'import' ? 'Linked value' : 'Calculation result'
+          ? 'Number · ' + (value.text || 'Empty')
+          : kind === 'text' ? 'Text · ' + (value.text || '""')
+          : kind === 'boolean' ? 'True/false · ' + value.text
+          : kind === 'import' ? 'Linked value' : 'Calculation result'
       }));
       this.data.solidCobaltInsertHelp = entries.length
-        ? 'Type a name or choose below. Numbers are editable. Results are read-only.'
-        : 'First select a number and choose Name value, or add a Calculation block.';
+        ? 'Type a name or choose below. Edit numbers here and other values in the inspector.'
+        : 'Choose Inspect → Values → Add value, name a number in a paragraph, ' +
+          'or add a calculation.';
       this.data.solidCobaltInsertError = '';
       const dialog = this.container.querySelector('.solid-cobalt-insert-value');
       dialog.querySelector('form').reset();
@@ -167,11 +170,32 @@ export const solidCobaltCalculations = {
             item.alias === name)) {
         this.data.solidCobaltNameError =
           'Choose an unused name. Start with a letter or underscore.';
+        form.elements.variable.focus();
         return;
+      }
+      let initial;
+      if (field?.createValue) {
+        const kind = form.elements.valueType.value;
+        if (!inputKinds.includes(kind)) {
+          return;
+        }
+        let text = form.elements[kind].value;
+        if (kind === 'number') {
+          text = text.trim();
+          if (!Number.isFinite(this.api.numeric(text))) {
+            this.data.solidCobaltNameError = 'Enter a number, for example 12.5 or 12,5.';
+            form.elements.number.focus();
+            return;
+          }
+        }
+        initial = { kind, value: { name, text } };
       }
       await this.actions.solidCloseDialog(form.closest('dialog'));
       if (items !== state.items || state.busy) {
         return;
+      }
+      if (initial) {
+        return this.actions.solidCobaltCreateValue(initial);
       }
       if (field?.inline) {
         const point = field.inline;
@@ -406,9 +430,14 @@ export const solidCobaltCalculations = {
       this.runtime.naming = { field, items: this.runtime.items };
       this.data.solidCobaltNameError = '';
       this.data.solidCobaltNameTitle = title;
+      this.data.solidCobaltInitialValue = { hidden: field?.createValue ? null : '' };
+      if (field?.createValue) {
+        this.actions.solidCobaltInitialType(form.elements.valueType.value);
+      }
+      this.data.solidCobaltNameSubmit = field?.createValue ? 'Add value' : 'Use name';
       this.data.solidCobaltNameHint = field?.createFunction || field?.value?.isFunction
         ? 'For example, name it cost and call it with $.cost(2).'
-        : 'Read a value with $.hours.';
+        : 'For example, read hours with $.hours.';
       this.data.solidCobaltNumber = field?.text
         ? 'Selected number · ' + this.api.numeric(field.text) : '';
       return this.actions.solidOpenDialog(dialog);
@@ -449,7 +478,8 @@ export const solidCobaltCalculations = {
     solidCobaltRefreshResults(options) {
       const state = this.runtime;
       const plan = this.api.planFor(state.items);
-      if (!state.calculations && (plan.rules.length || plan.members.length)) {
+      const hasMarkers = plan.inputs.some(input => input.type);
+      if (!state.calculations && (plan.rules.length || plan.members.length || hasMarkers)) {
         state.calculations = this.api.calculationSession(this);
       }
       state.calculations?.refresh(options);

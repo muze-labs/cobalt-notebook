@@ -1,4 +1,4 @@
-import { validName } from './plan.mjs';
+import { validName, inputValue } from './plan.mjs';
 
 // Only a blocked notebook operation can offer the review command.
 // Returning the same words as a result is ordinary text.
@@ -78,12 +78,12 @@ export function execute(rule, context) {
       return change.number;
     }
     if (path.includes('.')) {
-      if (entry?.number === undefined && entry?.text === undefined) {
+      if (inputValue(entry) === undefined) {
         throw new Error('execute: Check the linked value ' + path + '.');
       }
       record(path);
       context.reads.add(path);
-      return entry.number ?? entry.text;
+      return inputValue(entry);
     }
     const value = read(path);
     record(path);
@@ -107,7 +107,7 @@ export function execute(rule, context) {
       pending.set(path, source);
       return;
     }
-    if ((entry?.id && entry.role !== 'number') || pending.has(path) ||
+    if (entry?.type || (entry?.id && entry.role !== 'number') || pending.has(path) ||
         entry?.at || changes.get(path)?.origin) {
       throw new Error('execute: ' + path + ' is read-only.');
     }

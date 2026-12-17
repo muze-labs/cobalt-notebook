@@ -131,6 +131,12 @@ async function readValue(docs, items, name, copy, description) {
     throw new Error('Missing or ambiguous source value. Check the name.');
   }
   const item = matches[0];
+  if (item.type === 'boolean') {
+    return { boolean: item.boolean, description };
+  }
+  if (item.type === 'text') {
+    return { text: item.text, description };
+  }
   const value = item.id
     ? (await recorded(docs.store, copy, plan)).get(item.id) : item.number;
   if (typeof value === 'string') {

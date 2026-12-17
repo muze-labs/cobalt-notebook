@@ -15,9 +15,38 @@
       <p id="solid-cobalt-name-help">Use letters A–Z, digits and underscores.
         <span data-simply-field="solidCobaltNameHint" data-simply-transform="escape_html"></span>
       </p>
+      <div class="solid-cobalt-initial" hidden data-simply-field="solidCobaltInitialValue"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <label class="solid-label">Type
+          <select class="solid-control" name="valueType">
+            <option value="number">Number</option>
+            <option value="text">Text</option>
+            <option value="boolean">True/false</option>
+          </select>
+        </label>
+        <label class="solid-label" data-simply-field="solidCobaltInitialNumber"
+          data-simply-transform="attributes" data-simply-attributes="hidden">Number
+          <input class="solid-control" name="number" inputmode="decimal"
+            autocomplete="off" aria-required="true">
+        </label>
+        <label class="solid-label" hidden data-simply-field="solidCobaltInitialText"
+          data-simply-transform="attributes" data-simply-attributes="hidden">Text
+          <textarea class="solid-control" name="text" rows="3"></textarea>
+        </label>
+        <label class="solid-label" hidden data-simply-field="solidCobaltInitialBoolean"
+          data-simply-transform="attributes" data-simply-attributes="hidden">Value
+          <select class="solid-control" name="boolean">
+            <option>true</option>
+            <option>false</option>
+          </select>
+        </label>
+      </div>
       <p role="alert" data-simply-field="solidCobaltNameError" data-simply-transform="escape_html"></p>
     </div>
-    <footer class="solid-dialog-footer"><button class="solid-tool">Use name</button></footer>
+    <footer class="solid-dialog-footer">
+      <button class="solid-tool" data-simply-field="solidCobaltNameSubmit"
+        data-simply-transform="escape_html">Use name</button>
+    </footer>
   </form>
 </dialog>
 <dialog class="ds-dialog solid-dialog solid-cobalt-no-sources"
@@ -110,6 +139,10 @@
     {{include:./close.html}}
   </header>
   <div class="solid-dialog-content">
+    <p>Choose <strong>Values → Add value</strong> to name a number,
+      text or a true/false value without
+      placing it in the text. Use it in a calculation, for example
+      <code>$.hours</code>.</p>
     <p>Place the cursor in a sentence and choose <strong>Computed</strong>,
       then <strong>Inline calculation</strong> to insert a result.
       Choose the result to see its calculation again.</p>

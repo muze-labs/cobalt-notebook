@@ -286,3 +286,34 @@ test('only blocked operations request review, never a lookalike value', () => {
   assert.equal(ready.number, 0);
   assert.equal(ready.reviewLinks, undefined);
 });
+
+test('text and booleans keep their type for direct and linked reads', () => {
+  const local = [
+    { id: 'a', kind: 'text', value: { name: 'ticket', text: '0012' } },
+    { id: 'b', kind: 'boolean', value: { name: 'paid', text: 'false' } }
+  ];
+  const data = plan(
+    'return read("ticket") + ($.paid ? " paid" : " due")',
+    'return $.foo.paid === false && $.foo.ticket === "0012"',
+    '$.ticket = 9',
+    '$.foo.paid = 1'
+  );
+  data.inputs = planFor([{ kind: 'title', retained: local }]).inputs;
+  data.members = [member('ticket', 'text'), member('paid', 'boolean')];
+  data.approved = new Map([['ticket', { text: '0012' }], ['paid', { boolean: false }]]);
+  const run = calculations(engine);
+  const first = run(data);
+  assert.equal(first[0].text, '0012 due');
+  assert.equal(first[1].text, 'true');
+  assert.match(first[2].error, /read-only/);
+  assert.match(first[3].error, /read-only/);
+  local[0].value.text = '';
+  local[1].value.text = 'true';
+  data.inputs = planFor([{ kind: 'title', retained: local }]).inputs;
+  data.approved.set('paid', { boolean: true });
+  const changed = run(data);
+  assert.equal(changed[0].text, ' paid');
+  assert.equal(changed[1].text, 'false');
+  data.approved.delete('paid');
+  assert.match(run(data)[1].error, /access/);
+});

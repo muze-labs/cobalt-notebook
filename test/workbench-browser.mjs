@@ -2131,6 +2131,21 @@ try {
     await exerciseMousePivots();
     assert.deepEqual(errors, []);
   }
+  else if (process.env.DEFINITIONS) {
+    await open();
+    const { trial, standalone, types } = await import('./definitions-browser.mjs');
+    await types({ page, button, prose, insert, checkWidth, waitForDraft,
+      historyPanel, root });
+    await page.context().close();
+    await open();
+    await standalone({ page, button, prose, insert, checkWidth, waitForDraft,
+      historyPanel, root });
+    await page.context().close();
+    await open();
+    await trial({ page, button, prose, insert, checkWidth, waitForDraft,
+      historyPanel, root });
+    assert.deepEqual(errors, []);
+  }
   else if (process.env.WRITING) {
     await open();
     const { trial } = await import('./writing-browser.mjs');

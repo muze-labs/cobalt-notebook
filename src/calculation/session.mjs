@@ -1,6 +1,6 @@
 import { execution } from './decisions.mjs';
 import { permissions } from './permissions.mjs';
-import { planFor, linkLabel } from './plan.mjs';
+import { planFor, linkLabel, inputValue } from './plan.mjs';
 import { recorded, recordResults, resolveValue } from './records.mjs';
 
 const reviewLinks = 'Review linked notebooks';
@@ -77,13 +77,23 @@ export function calculationSession(app) {
       hidden: worker || plan.rules.length ? null : '',
       'aria-label': worker ? 'Stop calculations' : 'Run calculations', title: label
     };
+    // Numbers are editable in prose. Text and booleans can be empty or
+    // change length, so their placements refer to the inspector value.
+    for (const input of plan.inputs) {
+      if (input.type) {
+        const key = 'r' + input.identity.slice(9);
+        const shown = input.raw || '""';
+        inline[key] = inlineResult(shown, input.name + ' · ' + shown,
+          false, state.beforeResult === key);
+      }
+    }
     const rows = app.data.solidCobaltBody;
     for (const member of plan.members) {
       if (member.kind !== 'import') {
         continue;
       }
       const source = plan.approved?.get(member.id);
-      const value = source?.number ?? source?.text;
+      const value = inputValue(source);
       const outcome = value !== undefined ? String(value) : '[' + member.name + ']';
       const label = member.name + ' · ' + outcome;
       const key = 'r' + member.id.slice(9);
@@ -371,7 +381,7 @@ export function calculationSession(app) {
         if (!current(ticket)) {
           return;
         }
-        plan.external.set(id, value.number ?? value.text);
+        plan.external.set(id, inputValue(value));
         decisions.set(id, value.description);
       }
       catch (error) {

@@ -27,9 +27,15 @@ function dependencyRows(links, selected) {
 // Synchronize the native editor before a new label becomes visible.
 // In particular, clear approved source immediately when access changes.
 function syncField(panel, current) {
-  const field = panel.querySelector(current.code ? 'textarea' : 'input');
-  const other = panel.querySelector(current.code ? 'input' : 'textarea');
-  other.value = '';
+  const selector = current.code ? '.solid-cobalt-source'
+    : current.type === 'text' ? '.solid-cobalt-text-value'
+    : current.type === 'boolean' ? 'select' : 'input';
+  const field = panel.querySelector(selector);
+  for (const other of panel.querySelectorAll('input, textarea, select')) {
+    if (other !== field) {
+      other.value = '';
+    }
+  }
   if (field.value !== current.text) {
     field.value = current.text;
   }
@@ -160,6 +166,9 @@ export const solidCobaltInspector = {
         return this.actions.solidCobaltExplore(id);
       }
       return this.actions.solidCobaltCatalogue();
+    },
+    solidCobaltAddValue() {
+      return this.actions.solidCobaltAskName('Add value', { createValue: true });
     },
     solidCobaltInlineCalculation() {
       const state = this.runtime;
@@ -554,6 +563,7 @@ export const solidCobaltInspector = {
       const visible = show => ({ hidden: show ? null : '' });
       const manage = current && current.kind !== 'import';
       const data = this.data;
+      data.solidCobaltAddNumber = visible(tab === 'Values' && view.list);
       data.solidCobaltAddRule = visible(tab === 'Computed' && view.list);
       data.solidCobaltAddLink = visible(notebooks || view.linkReview);
       data.solidCobaltReviewLinks = visible(review);
@@ -571,7 +581,8 @@ export const solidCobaltInspector = {
         id,
         show: visible(!linked && (!code || placed)),
         repeat: visible(placed && !linked),
-        action: placed ? 'Go to block' : 'Put back in notebook',
+        action: placed ? 'Go to block' : ['text', 'boolean'].includes(current.kind)
+          ? 'Show in notebook' : 'Put back in notebook',
         remove: fn ? 'Remove function' : code ? 'Remove calculation' : 'Remove named value'
       };
       if (!this.api.sameValue(data.solidCobaltManagement[0], menu)) {
@@ -641,9 +652,13 @@ export const solidCobaltInspector = {
       this.actions.solidCobaltSourceLink(current);
       row.outcome = outcome;
       row.code = { hidden: code ? null : '' };
-      row.number = { hidden: code || (linked && !text) ? '' : null };
+      const available = !code && (!linked || current.available);
+      const plain = current.type === 'number' || current.type === 'calculation';
+      row.number = { hidden: available && plain ? null : '' };
+      row.textValue = { hidden: available && current.type === 'text' ? null : '' };
+      row.booleanValue = { hidden: available && current.type === 'boolean' ? null : '' };
       row.field = {
-        readonly: linked ? '' : null,
+        readonly: linked ? '' : null, disabled: linked ? '' : null,
         'aria-label': (code ? 'Code for ' : 'Value of ') + path,
         'aria-description': code && !linked
           ? 'Tab indents. Shift+Tab outdents. Press Escape then Tab to leave.' : null
@@ -691,8 +706,8 @@ export const solidCobaltInspector = {
         this.binding.whenIdle().then(() => this.actions.solidCobaltInspectRefresh(true));
         return true;
       }
-      if (field.readOnly || !field.matches('textarea') || event.metaKey ||
-          event.ctrlKey || event.altKey) {
+      if (field.readOnly || !field.matches('textarea.solid-cobalt-source') ||
+          event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
       if (event.key === 'Escape') {
@@ -715,9 +730,35 @@ export const solidCobaltInspector = {
       }
       return true;
     },
+    solidCobaltInitialType(type) {
+      const data = this.data;
+      data.solidCobaltInitialNumber = { hidden: type === 'number' ? null : '' };
+      data.solidCobaltInitialText = { hidden: type === 'text' ? null : '' };
+      data.solidCobaltInitialBoolean = { hidden: type === 'boolean' ? null : '' };
+    },
+    solidCobaltCreateValue(initial) {
+      const state = this.runtime;
+      if (!state.inspector?.list || state.mounting || state.composing ||
+          state.documents?.owner !== state.host.selectedWebId) {
+        return;
+      }
+      const id = 'urn:uuid:' + crypto.randomUUID();
+      const title = state.items[0];
+      title.retained ??= [];
+      title.retained.push({ id, ...initial });
+      this.actions.solidCobaltRecordDefinition([title]);
+      return this.actions.solidCobaltCatalogue({ tab: 'Values', id });
+    },
     solidCobaltSideInput(event) {
       const field = event.target;
-      if (!field.matches('.solid-cobalt-detail :is(input,textarea)')) {
+      if (field.closest('.solid-cobalt-name')) {
+        this.data.solidCobaltNameError = '';
+        if (field.name === 'valueType') {
+          this.actions.solidCobaltInitialType(field.value);
+        }
+        return;
+      }
+      if (!field.matches('.solid-cobalt-detail :is(input,textarea,select)')) {
         return;
       }
       const state = this.runtime;
@@ -742,6 +783,11 @@ export const solidCobaltInspector = {
       finally {
         state.structuring = false;
       }
+      this.actions.solidCobaltRecordDefinition(changed);
+    },
+    solidCobaltRecordDefinition(changed) {
+      const state = this.runtime;
+      const view = state.inspector;
       if (changed.length === 1) {
         const now = performance.now();
         state.timeline.record(changed[0].id, changed[0], now - view.typedAt < 1200);

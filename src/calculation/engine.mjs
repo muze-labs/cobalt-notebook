@@ -2,7 +2,7 @@ import { signal, effect, destroy, batch, raw } from '@muze-labs/simplyflow/state
 import { installNotebook } from './objects.mjs';
 import { execute } from './execute.mjs';
 import { fromGuest, toGuest, displayText } from './transfer.mjs';
-import { validName } from './plan.mjs';
+import { validName, inputValue } from './plan.mjs';
 
 // Only evaluate a function expression when a calculation calls it.
 // QuickJS handles the parameter list, including defaults and rest arguments.
@@ -152,7 +152,7 @@ function graph(engine, inputs, rules, external, members, approved) {
   }
   for (const input of inputs) {
     register(input);
-    inputsByName.set(input.name, signal({ current: input.number }));
+    inputsByName.set(input.name, signal({ current: inputValue(input) }));
   }
   for (const member of members) {
     register(member);
@@ -272,11 +272,11 @@ function graph(engine, inputs, rules, external, members, approved) {
     update(next, granted, resolved) {
       batch(() => {
         for (const input of next) {
-          inputsByName.get(input.name).current = input.number;
+          inputsByName.get(input.name).current = inputValue(input);
         }
         for (const [id, input] of imported) {
           const value = resolved.get(id);
-          if (value?.number !== input.current?.number || value?.text !== input.current?.text) {
+          if (inputValue(value) !== inputValue(input.current)) {
             input.current = value;
           }
         }
@@ -303,7 +303,8 @@ export function calculations(engine) {
     }
     // A grant change discards every previous result, including indirect reads.
     const structure = JSON.stringify([
-      inputs.map(input => [input.name, input.error]), rules, [...external.keys()], members,
+      inputs.map(input => [input.name, input.type, input.error]),
+      rules, [...external.keys()], members,
       [...approved].map(([id, value]) => [id, value.isFunction, value.text, value.allowCaller])
     ]);
     // A circular read was deliberately never subscribed. Retry after edits.

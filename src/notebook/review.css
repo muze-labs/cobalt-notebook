@@ -301,3 +301,64 @@
     }
   }
 }
+
+@layer component {
+  .solid-cobalt-change {
+    container: solid-cobalt-change / inline-size;
+    margin-block: .75rem;
+    overflow-wrap: anywhere;
+    color: var(--solid-text);
+  }
+  .solid-cobalt-change h3 {
+    margin: 0 0 .45rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .solid-cobalt-change > details {
+    margin-inline-start: 0;
+  }
+  .solid-cobalt-change summary {
+    cursor: pointer;
+    min-block-size: var(--solid-target);
+    padding-block: .55rem;
+    color: var(--solid-cobalt-blue);
+  }
+  .solid-cobalt-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+    margin-block-end: .55rem;
+    font-size: .875rem;
+  }
+  .solid-cobalt-pair > div {
+    padding: .5rem;
+    background: var(--solid-chrome);
+    border-inline-start: 3px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-pair .solid-cobalt-removed {
+    border-inline-start-color: var(--solid-error);
+    background: color-mix(in srgb, var(--solid-error) 8%, var(--solid-surface));
+  }
+  .solid-cobalt-pair .solid-cobalt-added {
+    border-inline-start-color: var(--solid-success);
+    background: color-mix(in srgb, var(--solid-success) 9%, var(--solid-surface));
+  }
+  .solid-cobalt-pair span {
+    display: block;
+    font-weight: 600;
+  }
+  .solid-cobalt-pair code {
+    display: block;
+    min-block-size: 1lh;
+    white-space: pre-wrap;
+    font: .9375rem/1.5 ui-monospace, monospace;
+  }
+  @container solid-cobalt-change (min-width: 32rem) {
+    .solid-cobalt-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .solid-cobalt-added {
+      grid-column: 2;
+    }
+  }
+}

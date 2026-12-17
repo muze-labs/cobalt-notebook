@@ -143,6 +143,23 @@ has been removed or the clipboard lost the Notebook format. An editable
 number included in the phrase copies as digits. Use **Values → Insert
 value** to repeat the editable number itself.
 
+### Add a value without putting it in the text
+
+Choose **Inspect → Values → Add value**. Enter a name, choose the type
+and enter a value. Choose **Add value** to return to the new entry.
+
+- **Number** accepts a decimal point or comma, such as `12.50` or `12,50`.
+- **Text** keeps leading zeros, spaces and line breaks. Try `0012`
+  for a ticket number named `ticket`.
+- **True/false** gives a calculation a boolean. Set `paid` to `false`
+  and try `return $.paid ? "Paid" : "Ticket " + $.ticket`.
+
+Choose an entry in **Values** to edit it. To put it in a sentence later,
+choose **Values → Insert value** on the floating toolbar. Numbers are
+editable in the sentence. Choose inserted text or a boolean to edit it
+in the inspector. Each placement shows the updated value. Calculations
+can read all three types. Proposed assignments still edit numbers only.
+
 ### Write a figure into a sentence
 
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
@@ -190,6 +207,11 @@ access. A blocked result opens the linked review in the inspector’s
 **Notebooks** tab. Use **Link** in its bottom bar to add a source.
 Choose **Review** from that tab or a linked definition to examine code
 and access. Use the name above the review to return to the definition.
+A first review includes every function and calculation. For an update,
+look for the changed names and compare the **Approved** and **Proposed**
+lines. Use **Show full context** to read unchanged lines in that definition.
+On a phone each removed line appears above its replacement. A wider
+panel puts them side by side. A missing linked name still blocks approval.
 Choose **Allow all code** only when you are ready to run it.
 
 When inspecting `$.Math.round()`, choose **$.Math** beside **Read only**
@@ -546,6 +568,11 @@ and confirming closes Compare. The Pod file stays unchanged.
    touchscreens. On a phone, switch between **Editing** and
    **Read-only**. A wide window shows both versions. Green marks
    changes in your draft and amber marks them in the reference.
+   Try editing a formula in **Inspect** with its code hidden. Compare
+   the previous step in **History**. Look for the name of the calculation
+   and the changed lines under **Reference** and **Draft**. Naming a
+   value, editing a function or linking names also leaves a named step.
+   Comparing or reopening a step grants no new access.
    Try **Next change**. Edit the draft, undo or reopen another step.
    The reference stays fixed until you close it or compare another
    version. **Keep** marks a revision for the Pod file. You
@@ -604,6 +631,7 @@ DESIGN=1 node test/workbench-browser.mjs "$TRIAL"
 INSPECT=1 node test/workbench-browser.mjs "$TRIAL"
 USES=1 node test/workbench-browser.mjs "$TRIAL"
 WRITING=1 node test/workbench-browser.mjs "$TRIAL"
+DEFINITIONS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 VALUES=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
