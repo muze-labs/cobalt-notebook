@@ -12,9 +12,11 @@
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltToggleRun"
       data-simply-field="runLabel" data-simply-transform="escape_html"></button>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRename"
-      data-simply-value=":value.id">Rename calculation</button>
+      data-simply-value=":value.id" data-simply-field="renameLabel"
+      data-simply-transform="escape_html"></button>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltLinkValue"
-      data-simply-value=":value.id">Read from another notebook…</button>
+      data-simply-field="legacy" data-simply-transform="attributes"
+      data-simply-attributes="hidden" data-simply-value=":value.id">Read from another notebook…</button>
     <div data-simply-field="permission" data-simply-transform="attributes"
       data-simply-attributes="hidden" hidden>
       <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltAllow"
@@ -27,7 +29,8 @@
         data-simply-value=":value.id">Remove link</button>
     </div>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltRemove"
-      data-simply-value=":value.id" title="Keep in Named values and calculations">Hide calculation</button>
+      data-simply-value=":value.id" title="Keep in Named values and calculations"
+      data-simply-field="hideLabel" data-simply-transform="escape_html"></button>
     <div class="solid-cobalt-dependencies" data-simply-field="reads"
       data-simply-transform="escape_html"></div>
   </div>

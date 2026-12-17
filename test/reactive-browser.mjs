@@ -254,6 +254,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await page.waitForFunction(() => !document.getAnimations().some(a =>
     a.playState === 'running' && a.effect.getTiming().iterations !== Infinity));
   await page.screenshot({path: root + '/../collapsed.png'});
+  await option('Stop calculations');
+  await recordedResult('14400');
   await waitForDraft();
   setOnline(false);
   await page.context().setOffline(true);
@@ -339,6 +341,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await prose().nth(1).waitFor();
   await result('14400');
   await keep();
+  await option('Stop calculations');
+  await recordedResult('14400');
   await page.reload();
   await marker.waitFor();
   assert.equal(await marker.innerText(), '12');
@@ -375,6 +379,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await result('14400');
   await option('Hide calculation');
   await result('14400');
+  await option('Stop calculations');
+  await recordedResult('14400');
   await waitForDraft();
   await page.context().setOffline(true);
   await page.reload();
@@ -442,6 +448,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await option('Hide calculation', 1);
   await page.locator('[data-kind=calculation]').nth(2).waitFor({ state: 'detached' });
   await result('4080');
+  await option('Stop calculations');
+  await recordedResult('4080');
   await waitForDraft();
   await page.reload();
   await recordedResult('4080');
@@ -462,7 +470,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   assert.equal(await previous.getByLabel('Notebook title').innerText(), 'Previous year');
   const source = previous.getByRole('textbox', { name: 'Rich text block' });
   await source.tap();
-  await previous.keyboard.insertText('82345');
+  // Longer than any run of digits in a UUID in the recovery graph.
+  await previous.keyboard.insertText('8234512345678');
   await previous.keyboard.press('Control+a');
   await previous.getByRole('button', { name: 'Name value' }).tap();
   await previous.getByRole('dialog').getByLabel('Name', {exact:true}).fill('annual');
@@ -489,26 +498,27 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await option('Allow read');
   await confirm.getByText(/Previous year/).waitFor();
   await confirm.getByText('Allow read').tap();
-  await result('Private · 82345');
+  await result('Private · 8234512345678');
   await previous.bringToFront();
   await source.press('Control+a');
-  await previous.keyboard.insertText('82654');
+  await previous.keyboard.insertText('8265412345678');
   await previous.evaluate(() => solidCobaltApp.runtime.documents.pending);
   await page.bringToFront();
-  await result('Private · 82654');
-  await page.locator('[data-result="Private · 82654"]').waitFor();
+  await result('Private · 8265412345678');
+  await page.locator('[data-result="Private · 8265412345678"]').waitFor();
   await option('Revoke access');
   await result('340');
-  assert.doesNotMatch(await inline.getAttribute('data-result'), /82654/);
+  assert.doesNotMatch(await inline.getAttribute('data-result'), /8265412345678/);
   await page.locator('output').filter({ hasText: /External value unavailable/ }).waitFor();
   await waitForDraft();
-  assert.doesNotMatch(await page.evaluate(() =>
-    solidCobaltApp.runtime.documents.savedRecovery), /82345|82654/);
+  const recovery = await page.evaluate(() =>
+    solidCobaltApp.runtime.documents.savedRecovery);
+  assert.deepEqual(recovery.match(/.{0,60}(?:8234512345678|8265412345678).{0,60}/g), null);
   await previous.close();
   await page.reload();
   await showAll();
   await more.first().tap();
   await button('Allow read').waitFor();
-  assert.doesNotMatch(await page.locator('body').innerText(), /82345|82654/);
+  assert.doesNotMatch(await page.locator('body').innerText(), /8234512345678|8265412345678/);
   console.log('Named values, repeats, removal, history, offline, live reads and revocation passed');
 }

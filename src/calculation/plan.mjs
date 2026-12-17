@@ -6,9 +6,20 @@ export const validName = name => /^[a-zA-Z_][a-zA-Z_0-9]{0,63}$/.test(name);
 export function planFor(items) {
   const inputs = [];
   const rules = [];
+  const members = [];
   for (const { id, kind, value } of definitions(items)) {
+    if (kind === 'import' || kind === 'reference') {
+      members.push({ id, kind, ...value });
+      continue;
+    }
     if (kind === 'calculation') {
-      rules.push({ id, ...value });
+      // Keep the receipt key stable across the editor and an RDF reload.
+      const { text, name, link, isFunction } = value;
+      const rule = { id, text, name, link };
+      if (isFunction) {
+        rule.isFunction = true;
+      }
+      rules.push(rule);
       continue;
     }
     const { name, text } = value;
@@ -17,7 +28,7 @@ export function planFor(items) {
       : !Number.isFinite(number) ? 'Check the number for ' + name + '.' : '';
     inputs.push({ name, number, error, raw: text, identity: id });
   }
-  return { inputs, rules };
+  return { inputs, rules, members };
 }
 
 export function linkLabel(link) {
@@ -28,4 +39,10 @@ export function linkLabel(link) {
   const revision = link.at ? 'Revision ' + link.at : 'Live on this device';
   return 'read("' + link.name + '", "' + source + '") · ' + revision +
     ' · ' + link.target + (link.location ? ' · ' + link.location : '');
+}
+
+export function insertable(items) {
+  return definitions(items).filter(({ kind, value }) =>
+    kind === 'number' || (kind === 'calculation' && !value.isFunction) ||
+    (kind === 'import' && value.role !== 'function'));
 }

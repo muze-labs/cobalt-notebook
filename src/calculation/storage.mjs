@@ -145,12 +145,20 @@ export function readProse(graph, item) {
   return validateProse({ text: text + fragment.text.slice(cursor), annotations });
 }
 
-export const calculationFields = ['resultName', 'target', 'input', 'alias', 'at', 'location'];
+export const calculationFields = [
+  'resultName', 'target', 'input', 'alias', 'at', 'location', 'parameters', 'role'
+];
+export const importFields = ['alias', 'input', 'target', 'at', 'location',
+  'member', 'role'];
 
 export const calculation = {
   load: () => import('./editor.mjs'),
   create: () => ({ text: '', name: '', link: null }),
-  write(graph, item, { text, name, link }) {
+  write(graph, item, { text, name, link, isFunction }) {
+    if (isFunction) {
+      check(!link);
+      graph.set(item, cn + 'role', literal('function'));
+    }
     graph.set(item, rdf + 'value', literal(text));
     graph.set(item, cn + 'resultName', literal(name));
     if (link) {
@@ -179,6 +187,19 @@ export const calculation = {
       check(!location || (/^https?:\/\//.test(location) && URL.canParse(location)));
       link = { name: input, alias, target: identity(target), at, location };
     }
+    const params = graph.one(item, cn + 'parameters', 'string')?.value;
+    const role = graph.one(item, cn + 'role', 'string')?.value;
+    if (role !== undefined) {
+      check(role === 'function' && params === undefined && !link);
+      return { text, name, link, isFunction: true };
+    }
+    // The first trial stored the parameter names separately from the body.
+    if (params !== undefined) {
+      const names = params ? params.split(',').map(part => part.trim()) : [];
+      check(!link && names.every(validName));
+      const source = 'function(' + params + ') {\n' + text + '\n}';
+      return { text: source, name, link, isFunction: true };
+    }
     return { text, name, link };
   }
 };
@@ -194,6 +215,24 @@ export function writeRetained(graph, item, retained) {
     graph.set(node, cn + 'kind', named(cn + entry.kind));
     if (entry.kind === 'calculation') {
       calculation.write(graph, node, entry.value);
+    }
+    else if (entry.kind === 'reference') {
+      graph.set(node, cn + 'name', literal(entry.value.name));
+      graph.set(node, cn + 'origin', named(identity(entry.value.origin)));
+    }
+    else if (entry.kind === 'import') {
+      const { alias, input, target, at, location, member, role } = entry.value;
+      graph.set(node, cn + 'alias', literal(alias));
+      graph.set(node, cn + 'input', literal(input));
+      graph.set(node, cn + 'role', literal(role));
+      graph.set(node, cn + 'target', named(identity(target)));
+      graph.set(node, cn + 'member', named(identity(member)));
+      if (at) {
+        graph.set(node, cn + 'at', named(identity(at)));
+      }
+      if (location) {
+        graph.set(node, cn + 'location', named(location));
+      }
     }
     else {
       graph.set(node, cn + 'name', literal(entry.value.name));
@@ -213,6 +252,29 @@ export function readRetained(graph, item) {
     const type = graph.one(node, cn + 'kind', 'iri', true).id;
     if (type === cn + 'calculation') {
       retained[position] = { id, kind: 'calculation', value: calculation.read(graph, node) };
+    }
+    else if (type === cn + 'reference') {
+      const name = graph.one(node, cn + 'name', 'string', true).value;
+      const origin = identity(graph.one(node, cn + 'origin', 'iri', true).id);
+      check(validName(name));
+      retained[position] = { id, kind: 'reference', value: { name, origin } };
+    }
+    else if (type === cn + 'import') {
+      const string = key => graph.one(node, cn + key, 'string', true).value;
+      const iri = key => graph.one(node, cn + key, 'iri')?.id || '';
+      const alias = string('alias');
+      const input = string('input');
+      const role = string('role');
+      const member = identity(iri('member'));
+      const target = identity(iri('target'));
+      const at = iri('at');
+      const location = iri('location');
+      check(validName(alias) && validName(input) && (!at || identity(at)));
+      check(['number', 'calculation', 'function'].includes(role));
+      check(!location || (/^https?:\/\//.test(location) && URL.canParse(location)));
+      const name = alias + '.' + input;
+      retained[position] = { id, kind: 'import',
+        value: { name, alias, input, target, at, location, member, role } };
     }
     else {
       check(type === cn + 'number');

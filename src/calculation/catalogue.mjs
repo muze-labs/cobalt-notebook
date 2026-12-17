@@ -1,3 +1,4 @@
+import { sameValue } from '../history/edits.mjs';
 import { binding, valueTag, resultBinding, resultTag, resultMarker } from './values.mjs';
 
 // Each document snapshot has exactly one title block. It carries the
@@ -27,7 +28,7 @@ export function definitions(items) {
   for (const entry of occurrences(items)) {
     const earlier = values.get(entry.id);
     if (earlier && (earlier.kind !== entry.kind ||
-        JSON.stringify(earlier.value) !== JSON.stringify(entry.value))) {
+        !sameValue(earlier.value, entry.value))) {
       throw new Error('catalogue: Conflicting occurrences of one definition.');
     }
     values.set(entry.id, entry);
@@ -43,7 +44,7 @@ export function definitions(items) {
 
 // Other paragraphs may show the same number. Move their formatting
 // endpoints with the replacement, preserving surrounding emphasis.
-function replaceNumber(fragment, mark, text) {
+export function replaceNumber(fragment, mark, text) {
   const [start, end] = mark.range;
   const delta = text.length - (end - start);
   const updated = structuredClone(fragment);
@@ -218,11 +219,20 @@ export function restore(items, definition, block) {
 export function readers(items, name, observed = new Map()) {
   // A literal in an unvisited branch is still useful to warn about.
   // Never run code to discover uses or claim the list is exhaustive.
-  if (!/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(name)) {
+  const parts = name.split('.');
+  if (parts.length > 2 || parts.some(part => !/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(part))) {
     return [];
   }
-  const call = new RegExp('\\bread\\s*\\(\\s*(["\'\x60])' + name + '\\1\\s*\\)');
-  return definitions(items).filter(item => item.kind === 'calculation' &&
-    (call.test(item.value.text) || observed.get(item.id)?.has(name)))
-    .map(item => item.value.name);
+  const path = parts.join('\\s*\\.\\s*');
+  const field = new RegExp('\\$\\s*\\.\\s*' + path + '\\b');
+  const call = new RegExp('\\bread\\s*\\(\\s*(["\'\x60])' + path + '\\1\\s*\\)');
+  const entries = definitions(items);
+  const target = entries.find(item => item.value.name === name);
+  return entries.filter(item => {
+    if (item.kind === 'reference') {
+      return item.value.origin === target?.id;
+    }
+    return item.kind === 'calculation' && (field.test(item.value.text) ||
+      call.test(item.value.text) || observed.get(item.id)?.has(name));
+  }).map(item => item.value.name);
 }

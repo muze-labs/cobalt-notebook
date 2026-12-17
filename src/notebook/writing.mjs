@@ -547,7 +547,7 @@ export const solidCobaltWriting = {
       event.stopPropagation();
       document.activeElement.scrollIntoView({ block: 'nearest' });
     },
-    async solidCobaltInsert(kind, name) {
+    async solidCobaltInsert(kind, name, isFunction = false) {
       const state = this.runtime;
       if (state.busy || state.mounting || state.inserting || state.composing) {
         return;
@@ -589,10 +589,15 @@ export const solidCobaltWriting = {
       const inserted = this.api.block(kind);
       if (kind === 'calculation') {
         inserted.value.name = name;
+        if (isFunction) {
+          inserted.value.isFunction = true;
+          inserted.value.text = 'function() {\n  \n}';
+        }
         state.modes.set(inserted.id, 'edit');
       }
       items.splice(index + 1, 0, inserted);
-      this.actions.solidCobaltStructure(items, inserted.id);
+      const offset = inserted.value.isFunction ? 'function('.length : 0;
+      this.actions.solidCobaltStructure(items, inserted.id, offset);
     },
     muzeSolidNotebookEdit(work) {
       const state = this.runtime;

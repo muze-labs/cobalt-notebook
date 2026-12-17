@@ -4,18 +4,20 @@
     <header class="solid-dialog-header">
       <h2 class="swb-dialog-title" id="solid-cobalt-name-title"
         data-simply-field="solidCobaltNameTitle" data-simply-transform="escape_html"></h2>
-      <button type="button" class="solid-command" data-simply-command="solidCloseDialog">Cancel</button>
+      {{include:./close.html}}
     </header>
     <div class="solid-dialog-content">
       <span data-simply-field="solidCobaltNumber" data-simply-transform="escape_html"></span>
       <label class="solid-label">Name
         <input class="solid-control" name="variable" required maxlength="64"
-          autocapitalize="off" autocomplete="off" autofocus placeholder="hours">
+          autocapitalize="off" autocomplete="off" autofocus aria-describedby="solid-cobalt-name-help">
       </label>
-      <p>Use letters A–Z, digits and underscores. Read it with <code>read("hours")</code>.</p>
+      <p id="solid-cobalt-name-help">Use letters A–Z, digits and underscores.
+        <span data-simply-field="solidCobaltNameHint" data-simply-transform="escape_html"></span>
+      </p>
       <p role="alert" data-simply-field="solidCobaltNameError" data-simply-transform="escape_html"></p>
     </div>
-    <footer class="solid-dialog-footer"><button class="solid-command">Use name</button></footer>
+    <footer class="solid-dialog-footer"><button class="solid-tool">Use name</button></footer>
   </form>
 </dialog>
 <dialog class="ds-dialog solid-dialog solid-cobalt-no-sources"
@@ -23,6 +25,7 @@
   aria-describedby="solid-cobalt-no-sources-help">
   <header class="solid-dialog-header">
     <h2 class="swb-dialog-title" id="solid-cobalt-no-sources-title">Read from another notebook</h2>
+    {{include:./close.html}}
   </header>
   <div class="solid-dialog-content" id="solid-cobalt-no-sources-help">
     <p>This calculation can use a named value from another notebook,
@@ -37,16 +40,13 @@
     <p>For a value in this notebook, use its name directly in the
       calculation, for example <code>read("hours")</code>.</p>
   </div>
-  <footer class="solid-dialog-footer">
-    <button class="solid-command" data-simply-command="solidCloseDialog" autofocus>Close</button>
-  </footer>
 </dialog>
 <dialog class="ds-dialog solid-dialog solid-cobalt-link-value"
   data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-link-title">
   <form class="swb-dialog-form" data-simply-command="solidCobaltConfirmLink">
     <header class="solid-dialog-header">
       <h2 class="swb-dialog-title" id="solid-cobalt-link-title">Read from another notebook</h2>
-      <button type="button" class="solid-command" data-simply-command="solidCloseDialog">Cancel</button>
+      {{include:./close.html}}
     </header>
     <div class="solid-dialog-content">
       <p>Choose the notebook that holds the named value this calculation needs.</p>
@@ -72,7 +72,7 @@
         <strong>⋯ → Allow read</strong> separately to grant access on this device.</p>
       <p role="alert" data-simply-field="solidCobaltLinkError" data-simply-transform="escape_html"></p>
     </div>
-    <footer class="solid-dialog-footer"><button class="solid-command">Add request</button></footer>
+    <footer class="solid-dialog-footer"><button class="solid-tool">Add request</button></footer>
   </form>
 </dialog>
 <dialog class="ds-dialog solid-dialog solid-cobalt-insert-value"
@@ -80,12 +80,12 @@
   <form class="swb-dialog-form" data-simply-command="solidCobaltChooseValue">
     <header class="solid-dialog-header">
       <h2 class="swb-dialog-title">Insert value</h2>
-      <button type="button" class="solid-command" data-simply-command="solidCloseDialog">Cancel</button>
+      {{include:./close.html}}
     </header>
     <div class="solid-dialog-content">
       <label class="solid-label">Value name
         <input class="solid-control" name="variable" autocapitalize="off"
-          autocomplete="off" maxlength="64" required autofocus>
+          autocomplete="off" maxlength="129" required autofocus>
       </label>
       <p role="alert" data-simply-field="solidCobaltInsertError"
         data-simply-transform="escape_html"></p>
@@ -100,6 +100,6 @@
         </template>
       </ul>
     </div>
-    <footer class="solid-dialog-footer"><button class="solid-command">Insert</button></footer>
+    <footer class="solid-dialog-footer"><button class="solid-tool">Insert</button></footer>
   </form>
 </dialog>

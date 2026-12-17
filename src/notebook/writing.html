@@ -36,8 +36,12 @@
                   <strong class="solid-cobalt-rule-name" data-simply-field="resultName"
                     data-simply-transform="escape_html"></strong>
                 </button>
+                <button class="solid-command" data-simply-command="solidCobaltReviewChanges"
+                  data-simply-value=":value.definition" data-simply-field="proposed"
+                  data-simply-transform="attributes" data-simply-attributes="hidden"
+                  hidden>Review changes</button>
                 <output aria-live="polite" data-simply-field="figure"
-                  data-simply-transform="attributes" data-simply-attributes="data-number aria-label title"><span
+                  data-simply-transform="attributes" data-simply-attributes="data-figure aria-label title"><span
                   data-simply-field="outcome" data-simply-transform="escape_html"></span></output>
               </div>
               {{include:../calculation/result.html}}
@@ -103,6 +107,10 @@
           <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
             <use href="../assets/feather-icons.svg#hash"></use>
           </svg>Calculation</button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltFunction">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#code"></use>
+          </svg>Function</button></li>
         <li data-simply-field="solidCobaltInsertMenu" data-simply-transform="attributes"
           data-simply-attributes="hidden">
           <button class="solid-menu-item" data-simply-command="solidCobaltInsertValue">
@@ -114,6 +122,7 @@
   </div>
   {{include:../calculation/dialogs.html}}
   {{include:../calculation/list.html}}
+  {{include:../calculation/imports.html}}
   <dialog class="ds-dialog solid-dialog muze-solid-notebook-link-dialog"
     data-simply-behavior="solidDialog" aria-label="Add link">
     <form class="swb-dialog-form" data-simply-command="muzeSolidNotebookLink">

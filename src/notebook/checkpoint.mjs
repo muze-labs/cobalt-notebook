@@ -1,4 +1,4 @@
-import { calculationFields } from '../calculation/storage.mjs';
+import { calculationFields, importFields } from '../calculation/storage.mjs';
 import { StateGraph, named, literal, rdf }
   from '@muze-labs/solid-app-data/state-rdf.mjs';
 import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
@@ -32,9 +32,12 @@ export function withoutWorking(source, book) {
       fields.push(cn + 'retained');
       for (const node of graph.values(item, cn + 'retained')) {
         const type = graph.one(node, cn + 'kind', 'iri', true).id;
-        const keys = type === cn + 'number' ? ['name'] : calculationFields;
+        const keys = type === cn + 'number' ? ['name']
+          : type === cn + 'reference' ? ['name', 'origin']
+          : type === cn + 'import' ? importFields : calculationFields;
+        const hasText = type === cn + 'number' || type === cn + 'calculation';
         own(node, [cn + 'position', cn + 'identity', cn + 'kind',
-          rdf + 'value', ...keys.map(key => cn + key)]);
+          ...(hasText ? [rdf + 'value'] : []), ...keys.map(key => cn + key)]);
       }
     }
     if (kind === cn + 'calculation') {

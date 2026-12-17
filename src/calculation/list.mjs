@@ -3,18 +3,24 @@ import { linkLabel } from './plan.mjs';
 import { binding } from './values.mjs';
 
 function definitionRows(items, outcomes) {
-  return definitions(items).map(({ id, kind, value }) => {
+  return definitions(items).filter(entry => entry.kind !== 'import').map(({ id, kind, value }) => {
     const hidden = items[0].retained?.some(entry => entry.id === id);
     const rule = kind === 'calculation';
-    const type = rule ? 'JavaScript' : 'Number';
+    const reference = kind === 'reference';
+    const origin = items[0].retained?.find(item => item.id === value.origin);
+    const type = reference ? 'Linked function'
+      : value.isFunction ? 'Function' : rule ? 'JavaScript' : 'Number';
     return {
-      id, name: value.name, code: value.text || '(empty)',
+      id, name: value.name,
+      code: reference ? origin?.value.name || 'Missing source' : value.text || '(empty)',
+      show: { hidden: reference ? '' : null },
       description: type + (hidden ? ' · Not in text' : ' · In text'),
       request: linkLabel(value.link),
       outcome: outcomes?.get(id) || '',
       repeat: { hidden: hidden ? '' : null },
       action: hidden ? 'Put back in notebook' : 'Go to block',
-      remove: rule ? 'Remove calculation' : 'Remove named value'
+      remove: value.isFunction ? 'Remove function'
+        : rule ? 'Remove calculation' : 'Remove named value'
     };
   });
 }
@@ -103,7 +109,9 @@ export const solidCobaltValueList = {
       }
       const name = entry.value.name;
       const uses = this.api.readers(items, name, calculations?.observed);
-      const label = entry.kind === 'calculation' ? 'Remove calculation' : 'Remove named value';
+      const label = entry.value.isFunction ? 'Remove function'
+        : entry.kind === 'import' ? 'Remove link'
+        : entry.kind === 'calculation' ? 'Remove calculation' : 'Remove named value';
       const count = this.api.referenceCount(items, id);
       const inline = count ? 'Inline results (' + count + ') will become [' + name + ']. ' : '';
       const warning = uses.length

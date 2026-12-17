@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*16 December 2026 · [Cycle 190](../.spiral/cycles/CYC-20261216-8K23W-190.md) accepted · [Reactive calculations](#reactive-calculations)*
+*17 December 2026 · [Cycle 221 accepted](../.spiral/evidence/ACC-20261217-8K23W-238.md) · [Linked notebooks](#the-current-notebook-in-javascript)*
 
 > How far can someone go from writing a thought to making a working tool,
 > without having to decide when they started developing software?
@@ -725,7 +725,9 @@ adapt the rule from the code alone. Record where either needs help.
 
 #### The current notebook in JavaScript
 
-For the next experiment, try the [working design for `$`](../.spiral/designs/DES-20261216-8K23W-217.md).
+[Cycle 221](../.spiral/cycles/CYC-20261216-8K23W-221.md) brings named values
+and functions from other notebooks into the same report. Try the
+[working design for `$`](../.spiral/designs/DES-20261216-8K23W-217.md).
 Link last year's notebook once as `lastYear`. Use **Insert value** to put
 `lastYear.total` in a sentence. Read the same value as `$.lastYear.total`
 in a calculation. Try calling a function from a linked Math notebook
@@ -736,6 +738,18 @@ if the name is new, or updates the existing editable number. Check that
 every occurrence and dependent calculation updates. Results stay
 read-only. A variable declared with `let` stays local. Try a misspelled
 assignment and see whether the writer spots the extra name in the list.
+
+[Borrow a function](../.spiral/cycles/CYC-20261216-8K23W-221.md#calling-a-linked-function)
+with `$.bar = $.foo.bar`. The code stays linked to its source. Calling
+`$.foo.bar()` uses the values in `foo`, while `$.bar()` uses this notebook’s
+values after a separate [caller access decision](../.spiral/sources/SRC-20261216-8K23W-233.md).
+
+[Accepted on 17 December](../.spiral/evidence/ACC-20261217-8K23W-238.md).
+[Try the two rates](../README.md#try-a-linked-function). Expand a notebook,
+then a function or calculation. **Allow all code** covers the report and
+its directly linked sources. Saving changes needs separate approval.
+Return to the interface later. Can another writer tell which rate each
+call uses and what stays available while an update awaits review?
 
 #### Autocomplete in calculations
 
@@ -774,6 +788,21 @@ Can the writer tell that case apart from a lost link to the passage?
 language marker and syntax highlighting when the formula is open.
 Keep the collapsed view compact. Check that long lines wrap, the caret
 stays aligned and the code remains legible without color.
+
+#### How should a value appear?
+
+[Maintainer direction](../.spiral/sources/SRC-20261216-8K23W-231.md).
+Start with JavaScript’s ordinary `String(value)` for a calculation result.
+Leave `undefined` without a figure. The same value can appear in the
+calculation block and several sentences.
+
+Later, let the writer assign or create a SimplyFlow view template for
+a value. Try showing a list of daily revenues as a table. Can the writer
+change the presentation without changing the calculation?
+
+After that, let the writer turn a value into a SimplyFlow model. Try
+sorting by revenue and filtering by day. Check that the view can change
+without reordering or discarding data in the source.
 
 #### Lists and records as named values
 
