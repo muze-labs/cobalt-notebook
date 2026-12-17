@@ -1,13 +1,41 @@
-import { signal, effect, destroy, batch } from '@muze-labs/simplyflow/state';
+import { signal, effect, destroy, batch, raw } from '@muze-labs/simplyflow/state';
+import { installNotebook } from './objects.mjs';
+import { execute } from './execute.mjs';
+import { fromGuest, toGuest, displayText } from './transfer.mjs';
 import { validName } from './plan.mjs';
 
-// Each call gets a fresh runtime. Never convert arbitrary guest objects,
-// promises or errors into host objects. Only finite numbers can come back.
-export function evaluate(engine, body, read) {
+// Only evaluate a function expression when a calculation calls it.
+// QuickJS handles the parameter list, including defaults and rest arguments.
+function callFunction(vm, source, values) {
+  const expression = source.trimEnd().replace(/;$/, '');
+  const compiled = vm.evalCode('"use strict";\n(' + expression + '\n)');
+  if (compiled.error) {
+    compiled.error.dispose();
+    throw new Error('engine: Check the JavaScript function definition.');
+  }
+  const fn = compiled.value;
+  const args = values.map(value => toGuest(vm, value));
+  try {
+    if (vm.typeof(fn) !== 'function') {
+      throw new Error('engine: Enter a function such as function(n) { return n * 2 }');
+    }
+    return vm.callFunction(fn, vm.undefined, ...args);
+  }
+  finally {
+    for (const arg of args) {
+      arg.dispose();
+    }
+    fn.dispose();
+  }
+}
+
+// Keep conversion and all guest code inside the bounded runtime.
+export function evaluate(engine, body, read, access, values) {
   if (body.length > 16000) {
     throw new Error('Shorten the calculation to 16,000 characters.');
   }
   const vm = engine.newContext();
+  const stringify = vm.getProp(vm.global, 'String');
   try {
     vm.runtime.setMemoryLimit(4 * 1024 * 1024);
     vm.runtime.setMaxStackSize(256 * 1024);
@@ -25,7 +53,7 @@ export function evaluate(engine, body, read) {
         if (!validName(name)) {
           throw new Error('Check the value name in read().');
         }
-        return vm.newNumber(read(name, source));
+        return toGuest(vm, read(name, source));
       }
       catch (error) {
         failure = error;
@@ -34,7 +62,40 @@ export function evaluate(engine, body, read) {
     });
     vm.setProp(vm.global, 'read', bridge);
     bridge.dispose();
-    const result = vm.evalCode('(function () { "use strict";\n' + body + '\n})()');
+    if (access) {
+      const field = vm.newFunction('field', (operation, key, ...args) => {
+        try {
+          const op = vm.getString(operation);
+          const argumentsList = args.map(arg => {
+            if (op === 'call') {
+              return fromGuest(vm, arg, stringify);
+            }
+            if (op === 'link' && vm.typeof(arg) === 'string') {
+              return vm.getString(arg);
+            }
+            if (vm.typeof(arg) !== 'number' || !Number.isFinite(vm.getNumber(arg))) {
+              throw new Error('engine: Assign a finite number to an editable value.');
+            }
+            return vm.getNumber(arg);
+          });
+          const value = access(op, vm.getString(key), ...argumentsList);
+          return toGuest(vm, value);
+        }
+        catch (error) {
+          failure = error;
+          return vm.throw('Notebook operation failed.');
+        }
+      });
+      try {
+        installNotebook(vm, field);
+      }
+      finally {
+        field.dispose();
+      }
+    }
+    const result = values === undefined
+      ? vm.evalCode('(function () { "use strict";\n' + body + '\n})()')
+      : callFunction(vm, body, values);
     const handle = result.error ?? result.value;
     try {
       if (failure) {
@@ -45,21 +106,25 @@ export function evaluate(engine, body, read) {
           ? 'Time limit reached. Check for a loop.'
           : 'Cannot run this JavaScript. Check the code and available memory.');
       }
-      if (vm.typeof(handle) !== 'number' || !Number.isFinite(vm.getNumber(handle))) {
-        throw new Error('Return a finite number. Check for division by zero.');
+      const value = fromGuest(vm, handle, stringify);
+      if (failure) {
+        throw failure;
       }
-      return vm.getNumber(handle);
+      return value;
     }
     finally {
       handle.dispose();
     }
   }
   finally {
+    stringify.dispose();
     vm.dispose();
   }
 }
 
-function graph(engine, inputs, rules, external) {
+function graph(engine, inputs, rules, external, members, approved) {
+  const failed = Symbol('failed');
+  const imported = new Map();
   const names = new Map();
   const inputsByName = new Map();
   const results = new Map();
@@ -89,6 +154,10 @@ function graph(engine, inputs, rules, external) {
     register(input);
     inputsByName.set(input.name, signal({ current: input.number }));
   }
+  for (const member of members) {
+    register(member);
+    imported.set(member.id, signal({ current: approved.get(member.id) }));
+  }
   for (const rule of rules) {
     register(rule);
     imports.set(rule.id, signal({ current: external.get(rule.id) }));
@@ -103,7 +172,8 @@ function graph(engine, inputs, rules, external) {
     if (!results.has(rule.id)) {
       results.set(rule.id, effect(() => run(rule)));
     }
-    return results.get(rule.id).current;
+    // Subscribe to the result, then give QuickJS the actual buffer.
+    return raw(results.get(rule.id).current);
   }
 
   function run(rule) {
@@ -120,7 +190,7 @@ function graph(engine, inputs, rules, external) {
       if (!names.get(rule.name)) {
         throw new Error('More than one value named ' + rule.name + '.');
       }
-      output.number = evaluate(engine, rule.text, (name, source) => {
+      function read(name, source) {
         if (source !== undefined) {
           const link = rule.link;
           if (!link || link.name !== name || !source ||
@@ -128,7 +198,7 @@ function graph(engine, inputs, rules, external) {
             throw new Error('Choose ⋯ → Read from another notebook to request this value.');
           }
           const allowed = imports.get(rule.id).current;
-          if (!Number.isFinite(allowed)) {
+          if (allowed === undefined) {
             throw new Error('External value unavailable. Check access and source.');
           }
           reads.add(source + ' / ' + name);
@@ -140,6 +210,9 @@ function graph(engine, inputs, rules, external) {
           throw new Error((item === null ? 'Ambiguous name ' : 'Missing value ') +
             name + '. Check the declarations in this notebook.');
         }
+        if (item.isFunction || item.kind) {
+          throw new Error('engine: Use $ to access this name.');
+        }
         if (item.error) {
           throw new Error(item.error);
         }
@@ -150,17 +223,28 @@ function graph(engine, inputs, rules, external) {
           dependencies.get(rule.id).add(item.id);
         }
         const value = item.id ? resultFor(item) : inputsByName.get(name).current;
-        if (!Number.isFinite(value)) {
+        if (value === failed) {
           throw new Error('Check ' + name + '. ' + outputs.get(item.id)?.error);
         }
-        reads.add(name + ' = ' + value);
+        reads.add(name + ' = ' + displayText(value));
         return value;
+      }
+      const { value, ...details } = execute(rule, {
+        engine, evaluate, read, reads, names, members, imported
       });
-      return output.number;
+      Object.assign(output, details);
+      // Only the effect keeps live structured data. The page needs a figure.
+      if (Number.isFinite(value)) {
+        output.number = value;
+      }
+      else if (value !== undefined) {
+        output.text = displayText(value);
+      }
+      return value;
     }
     catch (error) {
       output.error = error.message.slice(0, 300);
-      return null;
+      return failed;
     }
     finally {
       output.local = [...local];
@@ -170,14 +254,25 @@ function graph(engine, inputs, rules, external) {
     }
   }
   for (const rule of rules) {
-    resultFor(rule);
+    if (!rule.isFunction) {
+      resultFor(rule);
+    }
+    else {
+      outputs.set(rule.id, { id: rule.id, definition: true });
+    }
   }
   return {
     outputs,
-    update(next, granted) {
+    update(next, granted, resolved) {
       batch(() => {
         for (const input of next) {
           inputsByName.get(input.name).current = input.number;
+        }
+        for (const [id, input] of imported) {
+          const value = resolved.get(id);
+          if (value?.number !== input.current?.number || value?.text !== input.current?.text) {
+            input.current = value;
+          }
         }
         for (const [id, input] of imports) {
           input.current = granted.get(id);
@@ -195,23 +290,25 @@ function graph(engine, inputs, rules, external) {
 export function calculations(engine) {
   let active;
   let previous;
-  return ({ inputs, rules, external = new Map() }) => {
+  return ({ inputs, rules, external = new Map(), members = [],
+    approved = new Map() }) => {
     if (inputs.length > 1000 || rules.length > 64) {
       throw new Error('Too many values or calculations.');
     }
     // A grant change discards every previous result, including indirect reads.
     const structure = JSON.stringify([
-      inputs.map(input => [input.name, input.error]), rules, [...external.keys()]
+      inputs.map(input => [input.name, input.error]), rules, [...external.keys()], members,
+      [...approved].map(([id, value]) => [id, value.isFunction, value.text, value.allowCaller])
     ]);
     // A circular read was deliberately never subscribed. Retry after edits.
     const circular = active && [...active.outputs.values()].some(output =>
       output.error?.includes('Circular reference'));
     if (active && previous === structure && !circular) {
-      active.update(inputs, external);
+      active.update(inputs, external, approved);
     }
     else {
       active?.close();
-      active = graph(engine, inputs, rules, external);
+      active = graph(engine, inputs, rules, external, members, approved);
       previous = structure;
     }
     return rules.map(rule => active.outputs.get(rule.id));

@@ -1,0 +1,113 @@
+<dialog class="ds-dialog solid-dialog solid-cobalt-imports"
+  data-simply-behavior="solidDialog" aria-label="Linked notebooks">
+  <header class="solid-dialog-header">
+    <h2 class="swb-dialog-title">Linked notebooks</h2>
+    {{include:./close.html}}
+  </header>
+  <div class="solid-dialog-content">
+    <button class="solid-command" data-simply-command="solidCobaltStartImport">Link notebook</button>
+    <p>Allow all code to run calculations here and use the linked names.
+      Functions run in their own notebook unless you grant caller access.
+      Saving changes needs separate approval. Decisions stay on this device.</p>
+    <ul class="solid-cobalt-list" data-simply-list="solidCobaltImports">
+      <template>
+        <li class="solid-cobalt-definition">
+          <details class="solid-cobalt-code-review">
+            <summary>
+              <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+              <span class="solid-cobalt-meta" data-simply-field="source"
+                data-simply-transform="escape_html"></span>
+              <span data-simply-field="status" data-simply-transform="escape_html"></span>
+            </summary>
+            <ul class="solid-cobalt-list" data-simply-list="programs"><template>
+              <li><details>
+                <summary data-simply-field="summary" data-simply-transform="escape_html"></summary>
+                <code class="solid-cobalt-text" data-simply-field="text"
+                  data-simply-transform="escape_html"></code>
+                <code class="solid-cobalt-text" data-simply-field="before"
+                  data-simply-transform="escape_html"></code>
+              </details></li>
+            </template></ul>
+            <div data-simply-field="controls" data-simply-transform="attributes"
+              data-simply-attributes="hidden">
+              <span data-simply-field="functions" data-simply-transform="attributes"
+                data-simply-attributes="hidden">
+                <button class="solid-command" data-simply-command="solidCobaltReviewProvider"
+                  data-action="caller" data-simply-value=":value.id" data-simply-field="caller"
+                  data-simply-transform="escape_html"></button>
+              </span>
+              <button class="solid-command" data-simply-command="solidCobaltReviewProvider"
+                data-action="revoke" data-simply-value=":value.id">Revoke</button>
+            </div>
+            <ul class="solid-cobalt-list" data-simply-list="links"><template>
+              <li class="solid-cobalt-choices">
+                <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+                <span data-simply-field="role" data-simply-transform="escape_html"></span>
+                <button class="solid-command" data-simply-command="solidCobaltForget"
+                  data-simply-value=":value.id">Remove link</button>
+              </li>
+            </template></ul>
+          </details>
+        </li>
+      </template>
+    </ul>
+    <p role="alert" data-simply-field="solidCobaltReviewError"
+      data-simply-transform="escape_html"></p>
+  </div>
+  <footer class="solid-dialog-footer">
+    <button class="solid-tool" data-simply-command="solidCobaltAllowAll"
+      data-simply-field="solidCobaltAllow" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled">Allow all code</button>
+  </footer>
+</dialog>
+<dialog class="ds-dialog solid-dialog solid-cobalt-provider"
+  data-simply-behavior="solidDialog" aria-label="Link notebook">
+  <form class="swb-dialog-form" data-simply-command="solidCobaltPickProvider">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Link notebook</h2>
+      {{include:./close.html}}
+    </header>
+    <div class="solid-dialog-content">
+      <fieldset><legend>On this device</legend>
+        <div data-simply-list="solidCobaltSources"><template>
+          <label class="solid-label"><input type="radio" name="copy" required
+            data-simply-field="choice" data-simply-transform="attributes"
+            data-simply-attributes="value">
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+          </label>
+        </template></div>
+      </fieldset>
+      <label class="solid-label">Local name
+        <input class="solid-control" name="alias" required maxlength="64"
+          autocapitalize="off" autocomplete="off" placeholder="lastYear">
+      </label>
+      <label><input type="checkbox" name="pin"> Use a fixed revision</label>
+      <p>Otherwise values follow edits. You review code updates before using them.</p>
+      <p role="alert" data-simply-field="solidCobaltImportError" data-simply-transform="escape_html"></p>
+    </div>
+    <footer class="solid-dialog-footer"><button class="solid-tool">Choose names</button></footer>
+  </form>
+</dialog>
+<dialog class="ds-dialog solid-dialog solid-cobalt-members"
+  data-simply-behavior="solidDialog" aria-label="Choose names">
+  <form class="swb-dialog-form" data-simply-command="solidCobaltImportMembers">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Choose names</h2>
+      {{include:./close.html}}
+    </header>
+    <div class="solid-dialog-content">
+      <p data-simply-field="solidCobaltImportHint" data-simply-transform="escape_html"></p>
+      <div data-simply-list="solidCobaltMembers"><template>
+        <label class="solid-label solid-cobalt-definition">
+          <input type="checkbox" name="member" data-simply-field="choice"
+            data-simply-transform="attributes" data-simply-attributes="value">
+          <span data-simply-field="label" data-simply-transform="escape_html"></span>
+        </label>
+      </template></div>
+      <p>Choose which names to use in your report. These names and the source
+        address travel with it. You approve code for all notebooks together.</p>
+      <p role="alert" data-simply-field="solidCobaltMemberError" data-simply-transform="escape_html"></p>
+    </div>
+    <footer class="solid-dialog-footer"><button class="solid-tool">Link selected</button></footer>
+  </form>
+</dialog>

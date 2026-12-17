@@ -1,0 +1,37 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261216-8K23W-226 a sd:Implementation ;
+    dcterms:identifier "IMP-20261216-8K23W-226" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261216-8K23W-226.md" ;
+    dcterms:isPartOf project:CYC-20261216-8K23W-221 ;
+    dcterms:references project:SRC-20261217-8K23W-237, project:SRC-20261217-8K23W-236,
+        project:SRC-20261216-8K23W-233,
+        project:SRC-20261216-8K23W-232, project:SRC-20261216-8K23W-231,
+        project:SRC-20261216-8K23W-229, project:SRC-20261216-8K23W-228,
+        project:DES-20261216-8K23W-225,
+        project:SRC-20261216-8K23W-222,
+        project:SRC-20261216-8K23W-223,
+        project:SRC-20261216-8K23W-224 ;
+    sd:implementationLocation "src/", "test/workbench/", "test/imports.test.mjs",
+        "test/imports-browser.mjs", "test/workbench-browser.mjs",
+        "test/reactive-browser.mjs", "test/reactive.test.mjs",
+        "test/values-browser.mjs" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261216-8K23W-196 ;
+        sd:gitCommit "786e0e9c597f37f13d1b6af53c94822fdfda1d61"
+    ] ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261216-8K23W-225 ;
+        sd:gitCommit "68941c6b1795c8657667d48d50b80d69d7809af9"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261216-8K23W-225 ;
+        sd:gitCommit "68941c6b1795c8657667d48d50b80d69d7809af9"
+    ] ;
+    sd:status sd:Active .

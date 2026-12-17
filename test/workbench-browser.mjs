@@ -1788,7 +1788,19 @@ async function exerciseMap() {
 }
 
 try {
-  if (process.env.CALCULATE) {
+  if (process.env.VALUES) {
+    await open();
+    const { trial } = await import('./values-browser.mjs');
+    await trial({ page, button, prose, insert, more, checkWidth, waitForDraft, root });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.IMPORTS) {
+    await open();
+    const { trial } = await import("./imports-browser.mjs");
+    await trial({ page, button, prose, insert, more, checkWidth, waitForDraft, root });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.CALCULATE) {
     await open(Boolean(process.env.MEASURE));
     const { trial } = await import('./reactive-browser.mjs');
     await trial({ page, button, prose, insert, keep, checkWidth, waitForDraft,

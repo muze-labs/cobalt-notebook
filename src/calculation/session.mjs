@@ -1,8 +1,9 @@
+import { execution } from './decisions.mjs';
+import { permissions } from './permissions.mjs';
 import { planFor, linkLabel } from './plan.mjs';
 import { recorded, recordResults, resolveValue } from './records.mjs';
 
-// One session belongs to one open copy. No grants survive reopening,
-// replacing code, or switching accounts. Ignore replies from older runs.
+// One session belongs to one open copy. Ignore replies from older runs.
 export function calculationSession(app) {
   const state = app.runtime;
   const docs = state.documents;
@@ -10,6 +11,11 @@ export function calculationSession(app) {
   const outcomes = new Map();
   const observed = new Map();
   const grants = new Map();
+  const access = permissions(docs);
+  const preference = execution(docs);
+  let restore = true;
+  const proposals = new Map();
+  const privateRun = () => grants.size || access.grants.size;
   const decisions = new Map();
   let worker;
   let ready = false;
@@ -31,12 +37,15 @@ export function calculationSession(app) {
   function paint(plan, message, outputs = []) {
     clearTimeout(pendingStatus);
     pendingStatus = undefined;
-    display = grants.size ? undefined : { message, outputs };
+    // Never redisplay a proposal based on an earlier draft during an edit.
+    display = privateRun() || outputs.some(row => row?.changes?.length)
+      ? undefined : { message, outputs };
     present(plan, message, outputs);
   }
 
   function present(plan, message, outputs) {
     const inline = {};
+    proposals.clear();
     outcomes.clear();
     observed.clear();
     const label = worker ? 'Stop calculations' : 'Enable calculations';
@@ -44,22 +53,54 @@ export function calculationSession(app) {
     // Keep Stop available even before the first rule in History.
     app.data.solidCobaltHasRules = { hidden: worker || plan.rules.length ? null : '' };
     const rows = app.data.solidCobaltBody;
+    for (const member of plan.members) {
+      if (member.kind !== 'import') {
+        continue;
+      }
+      const source = plan.approved?.get(member.id);
+      const value = source?.number ?? source?.text;
+      const outcome = value !== undefined ? 'Private · ' + value : '[' + member.name + ']';
+      const label = member.name + ' · ' + outcome;
+      inline['r' + member.id.slice(9)] = {
+        'data-result': outcome, 'aria-label': label, title: label,
+        'data-caret-before': state.beforeResult === 'r' + member.id.slice(9) ? '' : null
+      };
+      outcomes.set(member.id, outcome);
+    }
     for (const [index, rule] of plan.rules.entries()) {
       const result = outputs[index];
-      let outcome = result?.error ?? message;
-      if (result?.recorded !== undefined) {
-        outcome = 'Recorded · ' + result.recorded;
+      let outcome = result?.error?.replace(/^(engine|execute|plan): /, '') ?? message;
+      const value = result?.recorded ?? result?.number ?? result?.text;
+      const hasValue = value !== undefined;
+      if (hasValue) {
+        const prefix = result.recorded !== undefined ? 'Recorded · ' : message;
+        outcome = prefix + value;
       }
-      else if (Number.isFinite(result?.number)) {
-        outcome = message + result.number;
+      else if (result?.noResult) {
+        outcome = 'No result';
+      }
+      const definition = rule.isFunction;
+      if (definition) {
+        outcome = 'Function';
+      }
+      if (result?.changes?.length) {
+        proposals.set(rule.id, result.changes);
+        if (!hasValue) {
+          outcome = 'Changes ready';
+        }
+      }
+      if (result?.unchanged) {
+        outcome = 'No changes';
       }
       outcomes.set(rule.id, outcome);
-      const labelText = rule.name + ' · ' + outcome + ' · Read-only result';
-      const number = result?.recorded ?? result?.number;
-      const numeric = Number.isFinite(number);
-      const figure = numeric && message !== 'Private · ' ? String(number) : outcome;
+      const labelText = definition ? 'Function ' + rule.name
+        : rule.name + ' · ' + outcome + ' · Read-only result';
+      const figure = hasValue && message !== 'Private · ' ? String(value) : outcome;
       let inlineValue = figure;
-      if (outcome === 'Off') {
+      if (result?.noResult) {
+        inlineValue = '';
+      }
+      else if (outcome === 'Off') {
         inlineValue = '[' + rule.name + ']';
       }
       else if (outcome === 'Calculating…' || outcome === 'Checking…') {
@@ -82,6 +123,10 @@ export function calculationSession(app) {
         }
         const access = decisions.get(rule.id);
         row.resultName = rule.name;
+        row.proposed = { hidden: proposals.has(rule.id) ? null : '' };
+        row.renameLabel = definition ? 'Rename function' : 'Rename calculation';
+        row.hideLabel = definition ? 'Hide function' : 'Hide calculation';
+        row.legacy = { hidden: definition ? '' : null };
         row.runLabel = label;
         row.request = linkLabel(rule.link);
         row.permission = { hidden: rule.link ? null : '' };
@@ -89,7 +134,7 @@ export function calculationSession(app) {
         row.allowLabel = grants.has(rule.id) ? 'Revoke access' : 'Allow read';
         row.refuse = { hidden: grants.has(rule.id) ? '' : null };
         row.figure = {
-          'data-number': numeric ? '' : null,
+          'data-figure': hasValue ? '' : null,
           'aria-label': labelText, title: labelText
         };
         row.outcome = figure;
@@ -117,6 +162,7 @@ export function calculationSession(app) {
     worker?.terminate();
     worker = null;
     ready = false;
+    access.clear();
     grants.clear();
     decisions.clear();
     version++;
@@ -172,8 +218,8 @@ export function calculationSession(app) {
         return;
       }
       const { plan } = latest;
-      paint(plan, plan.external.size ? 'Private · ' : 'Result · ', data.outputs);
-      if (plan.rules.length && !grants.size) {
+      paint(plan, privateRun() ? 'Private · ' : 'Result · ', data.outputs);
+      if (plan.rules.length && !privateRun()) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
           docs.onShelfChange?.(copy);
         }).catch(() => {
@@ -189,30 +235,62 @@ export function calculationSession(app) {
     const plan = planFor(state.items);
     const hidden = (state.items[0].retained ?? []).filter(item => item.kind === 'calculation')
       .map(item => item.id);
-    const code = JSON.stringify([plan.rules, hidden]);
+    const links = plan.members.filter(member => member.kind === 'import');
+    const code = JSON.stringify([plan.rules, hidden, links]);
     // Typing beside a result leaves the plan intact. Keep the displayed
     // value and any in-flight work, including a pending offline lookup.
-    const nextInputs = JSON.stringify(plan.inputs);
+    const nextInputs = JSON.stringify([plan.inputs, plan.members]);
     if (ifChanged && code === program && nextInputs === inputs) {
       return;
     }
     const localEdit = !reopen && code === program && nextInputs !== inputs &&
-      !grants.size;
+      !privateRun();
     inputs = nextInputs;
-    // Reopening a draft leaves execution alone. A permission to read
-    // a different notebook still belongs to the draft we just left.
+    // Older read(name, source) permissions belong to the exact rule.
+    // Notebook decisions are restored separately from local storage.
     if (reopen || code !== program) {
+      access.clear();
       grants.clear();
       decisions.clear();
       program = code;
     }
     const ticket = ++version;
+    proposals.clear();
     latest = null;
+    if (restore) {
+      paint(plan, 'Checking…');
+      const enabled = await preference.enabled().catch(() => false);
+      if (!current(ticket)) {
+        return;
+      }
+      restore = false;
+      if (enabled && !worker) {
+        start();
+        if (!worker) {
+          return;
+        }
+      }
+      else if (!enabled && worker) {
+        terminate();
+        return refresh();
+      }
+    }
+    if (links.length) {
+      paint(plan, 'Checking…');
+      await access.load(plan, () => current(ticket));
+      if (!current(ticket)) {
+        return;
+      }
+      if (worker && [...access.status.values()].some(info => !info.ready)) {
+        paint(plan, 'Review access in Linked notebooks');
+        return;
+      }
+    }
     if (!plan.rules.length) {
       paint(plan, 'Off');
       if (worker) {
         // Drop the previous dependency graph without stopping the session.
-        latest = { version: ticket, plan: { inputs: [], rules: [], external: new Map() } };
+        latest = { version: ticket, plan: { ...plan, external: new Map() } };
         send();
       }
       return;
@@ -259,7 +337,7 @@ export function calculationSession(app) {
         if (!current(ticket)) {
           return;
         }
-        plan.external.set(id, value.number);
+        plan.external.set(id, value.number ?? value.text);
         decisions.set(id, value.description);
       }
       catch (error) {
@@ -276,9 +354,21 @@ export function calculationSession(app) {
   }
 
   return {
-    refresh, observed, outcomes,
+    refresh, observed, outcomes, access, proposals,
+    current: () => current(version),
+    review() {
+      const ticket = version;
+      return () => current(ticket);
+    },
     running: () => Boolean(worker),
-    toggle() {
+    resume() {
+      restore = true;
+      state.channel?.postMessage({ type: 'execution', copy });
+      return refresh();
+    },
+    async toggle() {
+      restore = false;
+      const enable = !worker;
       if (worker) {
         terminate();
       }
@@ -288,7 +378,17 @@ export function calculationSession(app) {
           return;
         }
       }
-      return refresh();
+      const refreshed = refresh();
+      try {
+        await preference.save(enable);
+        state.channel?.postMessage({ type: 'execution', copy });
+      }
+      catch {
+        if (current(version)) {
+          state.host.notify('Could not remember this setting on this device.');
+        }
+      }
+      return refreshed;
     },
     granted: id => grants.has(id),
     decide(id, source) {
@@ -303,7 +403,15 @@ export function calculationSession(app) {
       return refresh();
     },
     changed(id) {
-      if (worker && grants.size && id !== copy) {
+      if (id?.type === 'execution' && id.copy === copy) {
+        restore = true;
+        refresh();
+      }
+      else if (id?.type === 'linked' && id.copy === copy) {
+        refresh();
+      }
+      else if (typeof id === 'string' && id !== copy &&
+          (grants.size || [...access.status.values()].some(entry => entry.copy === id))) {
         refresh();
       }
     },

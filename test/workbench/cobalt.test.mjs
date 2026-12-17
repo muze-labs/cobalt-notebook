@@ -1090,3 +1090,304 @@ test('inline results and repeated numbers survive draft replacement without outp
   assert.deepEqual(planFor(fresh.draft), planFor(initial));
   assert.doesNotMatch(files.get(url).body, /data-simply|data-solid-cobalt/);
 });
+
+import { decision, execution } from '../apps/notebook/src/calculation/decisions.mjs';
+import { permissions } from '../apps/notebook/src/calculation/permissions.mjs';
+import { comparisonFigures, resolveMember as memberValue, sourceVersion }
+  from '../apps/notebook/src/calculation/records.mjs';
+
+async function resolveMember(docs, link, copy) {
+  const version = await sourceVersion(docs, link, copy);
+  return memberValue(docs, link, version);
+}
+
+test('function review follows identity, keeps approved code and never exports a grant', async () => {
+  const store = device();
+  const provider = await new Books(owner, store).open();
+  const items = forecast();
+  const fn = items[2];
+  fn.value = { name: 'bar', isFunction: true, link: null,
+    text: 'function(n) { return n * $.rate }' };
+  await provider.edit(items);
+  await provider.keep();
+  const { session, files } = pod();
+  const consumer = await new Books(owner, store).open();
+  await consumer.start();
+  const id = 'urn:uuid:' + crypto.randomUUID();
+  const link = { name: 'foo.bar', alias: 'foo', input: 'bar', role: 'function',
+    target: provider.book.id, member: fn.id, at: '', location: '' };
+  const draft = forecast();
+  draft[0].retained = [
+    { id, kind: 'import', value: link },
+    { id: 'urn:uuid:' + crypto.randomUUID(), kind: 'reference',
+      value: { name: 'bar', origin: id } }
+  ];
+  const plan = planFor(draft);
+  const comparison = await comparisonFigures(consumer, draft);
+  assert.match(comparison, /foo\.bar · function/);
+  assert.match(comparison, /bar → foo\.bar/);
+  assert.doesNotMatch(comparison, /return n/);
+  assert.match(await comparisonFigures(provider, items), /bar · Function/);
+  const review = permissions(consumer);
+  const approved = await resolveMember(consumer, link, provider.id);
+  assert.equal(approved.text, fn.value.text);
+  const storeDecision = decision(consumer, link);
+  const initial = await review.inspect(link, await storeDecision.read(), provider.id);
+  await storeDecision.save({ ...initial, scope: 'own' });
+  assert.equal(await execution(consumer).enabled(), false);
+  await execution(consumer).save(true);
+  assert.equal(await execution(consumer).enabled(), true);
+  assert.equal(await execution(provider).enabled(), false);
+  await execution(consumer).save(false);
+  assert.equal(await execution(consumer).enabled(), false);
+  const pin = { ...link, at: provider.parent };
+  const changed = structuredClone(items);
+  changed[2].value.text = 'function(n = 2) { return n * $.rate }';
+  await provider.edit(changed);
+  await review.load(plan, () => true);
+  assert.equal(review.status.get(id).update, true);
+  assert.equal(plan.approved.get(id).allowCaller, false);
+  assert.equal(plan.approved.get(id).text, approved.text);
+  assert.equal((await resolveMember(consumer, pin, provider.id)).text, approved.text);
+  const next = await resolveMember(consumer, link, provider.id);
+  assert.equal(next.text, changed[2].value.text);
+  const update = await review.inspect(link, await storeDecision.read());
+  await storeDecision.save({ ...update, scope: 'caller' });
+  await review.load(plan, () => true);
+  assert.equal(plan.approved.get(id).text, next.text);
+  await recordResults(store, consumer.id, plan, [{ id: draft[2].id, number: 98145 }]);
+  assert.equal((await recorded(store, consumer.id, plan)).size, 0);
+  await consumer.edit(draft);
+  await consumer.keep();
+  await consumer.save(session, url, true);
+  const revised = structuredClone(draft);
+  revised[1].value.text = 'Expect 15 hours at 100.';
+  await consumer.edit(revised);
+  await consumer.syncDraft(session);
+  await consumer.edit(draft);
+  await consumer.syncDraft(session);
+  const opened = await new Books(owner, device()).open();
+  await opened.load(session, url);
+  assert.deepEqual(opened.draft, draft);
+  assert.doesNotMatch(files.get(url).body + consumer.savedRecovery,
+    /return n|98145|Calls allowed|Update available/);
+  await permissions(opened).load(plan, () => true);
+  assert.equal(plan.approved.size, 0);
+  await permissions(consumer).load(plan, () => true);
+  assert.equal(plan.approved.get(id).allowCaller, true);
+  assert.equal(plan.approved.get(id).text, next.text);
+  await storeDecision.save({ scope: 'off' });
+  await permissions(consumer).load(plan, () => true);
+  assert.equal(plan.approved.size, 0);
+  changed[2].id = 'urn:uuid:' + crypto.randomUUID();
+  await provider.edit(changed);
+  await assert.rejects(resolveMember(consumer, link, provider.id), /changed/);
+});
+
+import { calculation } from '../apps/notebook/src/calculation/storage.mjs';
+
+test('split function drafts reopen as full expressions, even with no parameters', () => {
+  for (const params of ['a, b', '']) {
+    const node = named('urn:example:rule');
+    const graph = new StateGraph(`
+      @prefix cn: <urn:muze:cobalt:trial:> .
+      <urn:example:rule> cn:parameters "${params}" ; cn:resultName "bar" ;
+        <http://www.w3.org/1999/02/22-rdf-syntax-ns#value> "return $.rate" .
+    `);
+    const value = calculation.read(graph, node);
+    assert.deepEqual(value, { name: 'bar', isFunction: true, link: null,
+      text: 'function(' + params + ') {\nreturn $.rate\n}' });
+    const output = new StateGraph();
+    calculation.write(output, node, value);
+    assert.doesNotMatch(output.write(), /parameters/);
+    assert.deepEqual(calculation.read(new StateGraph(output.write()), node), value);
+  }
+});
+
+test('unfinished function edits survive draft replacement and fresh load', async () => {
+  const { session } = pod();
+  const writer = await new Books(owner, device()).open();
+  const draft = forecast();
+  const fn = draft[2].value;
+  fn.isFunction = true;
+  fn.text = 'function(x, ...extra) { return x }';
+  await writer.edit(draft);
+  await writer.keep();
+  await writer.save(session, url, true);
+  for (const text of ['function(x,', 'function(x, y = 2) {\n  return x + y\n}']) {
+    fn.text = text;
+    await writer.edit(structuredClone(draft));
+    await writer.syncDraft(session);
+    const reader = await new Books(owner, device()).open();
+    await reader.load(session, url);
+    assert.deepEqual(reader.draft[2].value, fn);
+  }
+});
+
+test('recorded text survives reload, stays local, and can supply a linked figure', async () => {
+  const store = device();
+  const provider = await new Books(owner, store).open();
+  const items = forecast();
+  const { id } = items[2];
+  items[2].value.text = 'return [$.hours, $.rate]';
+  await provider.edit(items);
+  await provider.keep();
+  const consumer = await new Books(owner, store).open();
+  await consumer.start();
+  const link = { name: 'foo.monthly', alias: 'foo', input: 'monthly', role: 'calculation',
+    target: provider.book.id, member: id, at: '', location: '' };
+  const plan = planFor(items);
+  const data = { solidCobaltBody: [], solidCobaltValues: [] };
+  const runtime = { documents: provider, items, host: { selectedWebId: owner } };
+  const session = calculationSession({ runtime, data });
+  for (const text of ['10,100', '<b>literal</b> & "quotes"', '', 'Off', 'false']) {
+    await recordResults(store, provider.id, plan, [{ id, text }]);
+    assert.equal((await recorded(store, provider.id, plan)).get(id), text);
+    await session.refresh();
+    assert.equal(data.solidCobaltInline['r' + id.slice(9)]['data-result'], text);
+    assert.equal((await resolveMember(consumer, link, provider.id)).text, text);
+  }
+  assert.match(await comparisonFigures(provider, items), /Recorded false/);
+  plan.approved = new Map([['secret', { text: 'private' }]]);
+  await recordResults(store, provider.id, plan, [{ id, text: 'private' }]);
+  assert.equal((await recorded(store, provider.id, plan)).get(id), 'false');
+  assert.doesNotMatch(provider.savedRecovery, /<b>literal|private/);
+  session.close();
+});
+
+test('one review covers all functions, aliases and calculated values for a provider', async () => {
+  const store = device();
+  const provider = await new Books(owner, store).open();
+  const items = forecast();
+  const calc = items[2];
+  const fn = block('calculation');
+  fn.value = { name: 'bar', text: 'function() { return $.rate }',
+    isFunction: true, link: null };
+  items.push(fn);
+  await provider.edit(items);
+  await provider.keep();
+  const consumer = await new Books(owner, store).open();
+  await consumer.start();
+  function link(alias, entry, role) {
+    return { kind: 'import', id: 'urn:uuid:' + crypto.randomUUID(),
+      target: provider.book.id, location: '', at: '', member: entry.id,
+      alias, input: entry.value.name, name: alias + '.' + entry.value.name, role };
+  }
+  const first = link('a', fn, 'function');
+  const second = link('b', fn, 'function');
+  const amount = link('a', calc, 'calculation');
+  const plan = { members: [first, second, amount] };
+  const access = permissions(consumer);
+  const preference = decision(consumer, first);
+  const inspect = async () => access.inspect(first, await preference.read(), provider.id);
+  const load = () => access.load(plan, () => true);
+  await preference.save({ scope: 'off' });
+  await load();
+  assert.equal(plan.approved.size, 0);
+  const initial = await inspect();
+  assert.equal(initial.code.size, 2);
+  assert.equal(initial.code.get(fn.id).role, 'function');
+  assert.equal(initial.code.get(calc.id).role, 'calculation');
+  await preference.save({ ...initial, scope: 'own' });
+  const changed = structuredClone(items);
+  changed[1].value.text = 'Expect 15 hours at 100.';
+  await provider.edit(changed);
+  await recordResults(store, provider.id, planFor(changed), [{ id: calc.id, number: 1500 }]);
+  await load();
+  assert.equal(access.status.get(first.id).update, false);
+  assert.equal(plan.approved.get(amount.id).number, 1500);
+  changed[2].value.text = 'return 3000';
+  changed[3].value.text = 'function() { return 12 }';
+  await provider.edit(changed);
+  await recordResults(store, provider.id, planFor(changed), [{ id: calc.id, number: 3000 }]);
+  await load();
+  assert.equal(access.status.get(first.id).update, true);
+  assert.equal(plan.approved.get(second.id).text, fn.value.text);
+  assert.equal(plan.approved.has(amount.id), false);
+  await preference.save({ ...await inspect(), scope: 'own' });
+  await load();
+  assert.equal(access.status.get(first.id).update, false);
+  assert.equal(plan.approved.get(first.id).text, changed[3].value.text);
+  assert.equal(plan.approved.get(second.id).text, changed[3].value.text);
+  assert.equal(plan.approved.get(amount.id).number, 3000);
+  const other = { ...first, id: 'other', target: 'urn:uuid:' + crypto.randomUUID() };
+  plan.members.push(other);
+  await load();
+  assert.equal(plan.approved.size, 0);
+  assert.match(access.status.get(first.id).error, /different name/);
+});
+
+test('one decision enables the report and two sources or changes none', async () => {
+  const store = device();
+  const report = await new Books(owner, store).open();
+  await report.start();
+  const items = forecast();
+  items[0].retained = [];
+  const sources = [];
+  for (const alias of ['first', 'second']) {
+    const book = await new Books(owner, store).open();
+    await book.start();
+    const draft = forecast();
+    const fn = block('calculation');
+    fn.value = { name: 'bar', text: 'function() { return 1 }',
+      isFunction: true, link: null };
+    draft.push(fn);
+    await book.edit(draft);
+    await book.keep();
+    const link = { name: alias + '.bar', alias, target: book.book.id,
+      member: fn.id, input: 'bar', role: 'function', location: '', at: '' };
+    items[0].retained.push({
+      id: 'urn:uuid:' + crypto.randomUUID(), kind: 'import', value: link
+    });
+    sources.push({ book, draft, fn, link });
+  }
+  const access = permissions(report);
+  const review = () => access.reviewAll(items);
+  const allow = snapshot => access.approveAll(snapshot, items, () => true);
+  const first = decision(report, sources[0].link);
+  const second = decision(report, sources[1].link);
+  const shown = await review();
+  assert.equal(shown.local.size, 1);
+  assert.deepEqual(shown.sources.map(entry => entry.code.size), [2, 2]);
+  sources[1].fn.value.text = 'function() { return 2 }';
+  await sources[1].book.edit(sources[1].draft);
+  await assert.rejects(allow(shown), /changed/);
+  const updated = await review();
+  items[2].value.text = 'return 99';
+  await assert.rejects(allow(updated), /changed/);
+  const current = await review();
+  const initial = items[0].retained[1].value.target;
+  items[0].retained[1].value.target = 'urn:uuid:' + crypto.randomUUID();
+  await assert.rejects(allow(await review()), /changed/);
+  items[0].retained[1].value.target = initial;
+  report.store = key => ({
+    load: () => store(key).load(),
+    async save() {
+      throw new Error('test: quota');
+    }
+  });
+  try {
+    await assert.rejects(allow(current), /quota/);
+  }
+  finally {
+    report.store = store;
+  }
+  assert.equal(await execution(report).enabled(), false);
+  assert.equal((await first.read()).scope, undefined);
+  assert.equal((await second.read()).scope, undefined);
+  await allow(current);
+  assert.equal(await execution(report).enabled(), true);
+  assert.equal((await first.read()).scope, 'own');
+  assert.equal((await second.read()).scope, 'own');
+  for (const { book } of sources) {
+    assert.equal(await execution(book).enabled(), false);
+  }
+  await first.save({ ...await first.read(), scope: 'caller' });
+  await allow(await review());
+  const plan = planFor(items);
+  await access.load(plan, () => true);
+  const [a, b] = plan.members;
+  assert.equal(plan.approved.get(a.id).allowCaller, true);
+  assert.equal(plan.approved.get(b.id).allowCaller, false);
+  assert.equal(plan.approved.get(b.id).text, 'function() { return 2 }');
+});

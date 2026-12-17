@@ -1,5 +1,16 @@
 export function sameValue(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
+  // A Turtle round trip can reorder fields in a block or a link.
+  // Arrays (including annotations and retained entries) stay ordered.
+  if (left === right) {
+    return true;
+  }
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object' ||
+      Array.isArray(left) !== Array.isArray(right)) {
+    return false;
+  }
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key =>
+    Object.hasOwn(right, key) && sameValue(left[key], right[key]));
 }
 
 // Editing steps belong to a working copy. Kept revisions live in the document.

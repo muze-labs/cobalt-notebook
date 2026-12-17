@@ -91,12 +91,12 @@ test('a cycle activated after the first run fails and recovers', () => {
     /Circular/);
 });
 
-test('only numeric results cross the runtime boundary, interrupted code is isolated', () => {
+test('ordinary JavaScript results display as text, interrupted code is isolated', () => {
   const run = body => evaluate(engine, body, () => 1);
   assert.equal(run('return typeof fetch === "undefined" && typeof document === "undefined" ' +
     '&& typeof postMessage === "undefined" ? 1 : 0'), 1);
-  assert.throws(() => run('return Promise.resolve(1)'), /finite/);
-  assert.throws(() => run('return 0 / 0'), /finite/);
+  assert.equal(run('return Promise.resolve(1)'), '[object Promise]');
+  assert.ok(Number.isNaN(run('return 0 / 0')));
   assert.throws(() => run('return read({})'), /Use read/);
   assert.throws(() => run('for (;;) {}'), /Time limit/);
   assert.equal(run('return 42'), 42);

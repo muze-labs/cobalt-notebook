@@ -2,8 +2,8 @@
 
 ## Try a Cobalt notebook in Solid Workbench
 
-[Cycle 190](.spiral/cycles/CYC-20261216-8K23W-190.md) adds calculations to
-the [cycle 160](.spiral/cycles/CYC-20261216-8K23W-160.md) research build.
+[Cycle 221](.spiral/cycles/CYC-20261216-8K23W-221.md) adds linked values
+and functions to the [calculation trial](.spiral/cycles/CYC-20261216-8K23W-190.md).
 Use a test account and synthetic text. Keep each local copy open in
 one tab. Borrow opens a separate copy in another tab. The trial uses the same
 default collection preference as Workbench Notebook. With a connected
@@ -24,8 +24,14 @@ installs published dependencies, and builds the suite with the trial
 editor in Notebook. Follow the printed serve command there. Open
 [Notebook](http://127.0.0.1:4174/notebook/) and choose a WebID in the
 account menu. Keep the same origin when returning to local drafts.
-If you see an older version after changing builds, use Shift-reload
-while online. Clearing site data would also remove your local history.
+
+After a build change, reload once while online to let Notebook check
+for updates. Wait for any edits to save locally. Close **all Notebook
+tabs and windows** on that site, including linked notebooks. Reopen
+[Notebook](http://127.0.0.1:4174/notebook/) in the same browser profile
+and check **More → Linked notebooks**. A tab left open can keep the earlier
+offline version running, even after a reload. Keep site data intact
+to preserve local drafts and history.
 
 ### Try a calculation
 
@@ -38,13 +44,14 @@ while online. Clearing site data would also remove your local history.
 3. Check the code, then choose **⋯ → Enable calculations** beside a
    result. This starts every rule in this notebook. Change 10 to 12.
    Look for 1,200 per month and 14,400 per year. Try Undo and Compare.
-   A **Recorded** number comes from an earlier local run with matching
+   A **Recorded** result comes from an earlier local run with matching
    code and inputs.
    The block shows the same equation, such as **monthlyRevenue = 1200**.
    The tooltip, accessible label and list identify recorded results.
    **⋯ → Stop calculations** stops all rules. History, Undo and Redo
-   leave this switch alone. Reloading or opening another notebook
-   starts with execution off. The first run needs a connection to
+   leave this switch alone. Notebook remembers your choice for this
+   copy and account on this device. A new copy starts with execution
+   off. The first run needs a connection to
    download the interpreter. Once cached, it also works offline.
 4. Write “Annual total is amount.” Select **amount** and choose
    **Insert value** on the floating toolbar. Type `annualRevenue` and
@@ -92,6 +99,104 @@ separately **Allow read** for that calculation and may revoke it.
 Other rules can read the result. Runs with access stay in memory.
 Changing code, reopening a History step, stopping calculations or leaving
 the notebook ends access.
+
+### Show a result in prose
+
+Create a calculation called `estimate`. Try returning a sentence.
+
+```js
+return $.hours + " hours at the current rate"
+```
+
+Choose **Insert value → estimate** in a paragraph. With calculations
+enabled, changing `hours` updates every appearance of the sentence.
+
+Results display as plain text using JavaScript’s `String(value)`. An
+array such as `[2, 4, 6]` displays as `2,4,6`, a plain object displays
+as `[object Object]`, and `false` and `null` display as written. A
+calculation can finish without a return value. In that case the block
+shows **No result** and its inline figure is empty.
+
+In the running notebook, another calculation can still read ordinary
+data. For example, name `return [10, 20]` as `prices` and use
+`return $.prices[0] + $.prices[1]` to get 30. A linked notebook reads
+a recorded number or the displayed text of other results. The source
+calculation stays in its own notebook.
+
+### Try a linked function
+
+1. In a notebook called Rates, name the number `100` in a sentence
+   `rate`. Choose **+ → Function**, name it `bar` and press Enter.
+   The cursor starts between the parentheses. Complete the function
+   in the editor.
+
+   ```js
+   function(hours) {
+     return hours * $.rate
+   }
+   ```
+
+   Choose **History → Keep → Keep revision**. Edit parameters directly
+   in the code. **⋯ → Rename function** changes only its notebook name.
+2. Open a second notebook in another tab under the same account. Name
+   the number `150` in this report `rate`. Choose **More → Linked
+   notebooks → Link notebook**, select Rates, and give it the local
+   name `foo`. **Choose names**, select both `foo.rate` and `foo.bar`,
+   then **Link selected**. Choosing names controls what the report
+   can use. Close the overview to keep the links for later.
+3. Add two **Calculation** blocks named `there` and `here`. Enter
+   `return $.foo.bar(2)` in the first. In the second, enter
+
+   ```js
+   $.bar = $.foo.bar
+   return $.bar(2)
+   ```
+
+4. Choose **Enable calculations** or **More → Linked notebooks**.
+   Expand **This notebook** and **$.foo**. Expand any calculation or
+   function to read its code. **Allow all code** enables this report
+   and approves all listed sources in one decision. Expect **200** from
+   Rates. The second call needs access to this report. Open **More →
+   Linked notebooks → $.foo → Allow caller access**. Review the extra permission
+   and choose **Allow access**. Expect **300** from this report.
+   **Review changes → Allow changes** saves the local name `bar` as a
+   link. Other calculations can now use `return $.bar(2)`. Use **Insert
+   value** in the report to put `foo.rate` in a sentence.
+5. Change the return line in Rates to `return hours * $.rate + 5`.
+   Open **Linked notebooks** again. Expand **$.foo** and the changed
+   function to compare it with the previously approved code. Closing the
+   overview leaves 200 and 300, even after reopening. **Allow all code**
+   switches both calls to 205 and 305. **Remove caller access** blocks
+   the local call. **Revoke** withdraws access through both names and
+   pauses the report until all its links are approved or removed.
+   A fixed revision always uses its kept source.
+
+`$` means the notebook you call the function on. A linked function can
+use only names you have made available there. Functions can take and
+return ordinary data. A calculation can also propose edits to numbers.
+For example, `$.hours = 10` creates a named number when you approve the
+edit. Check **More → Named values and calculations** for spelling mistakes
+and use **Put back in notebook** to edit a new number in prose.
+
+Review each set of changes before it enters the draft and can sync.
+A calculation can change one notebook at a time. To change an existing
+linked number, keep the source open in another tab and review the edit
+there too. Calculated results and fixed revisions are read-only.
+
+Links and local names travel with the report. Decisions and reviewed
+code stay on this device for this account, report and source copy. All
+aliases for the same source and revision share one review. Editing the
+report, changing a number or stopping calculations leaves that decision
+alone. You can still insert a linked number with calculations off.
+
+The overview covers the open report and its directly linked sources.
+Approving code here does not turn on another copy's calculations or
+follow its links. A linked code update needs one new review. Until then
+the last approved functions remain available while their identities
+still match. Linked
+calculated results wait for approval and a matching local run in the
+source notebook. Private results stay in memory. Offline use needs a
+local copy of the source and the previously loaded interpreter.
 
 ### Find a notebook
 
@@ -283,6 +388,8 @@ Solid server instead. That option creates a new Turtle resource per run.
 (cd "$TRIAL" && node --import ./scripts/oldm-loader.mjs --test test/cobalt.test.mjs)
 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
+IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
+VALUES=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
 AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
 SUSTAINED=1 AUTO_SYNC=1 COLLECTIONS=1 node test/workbench-browser.mjs "$TRIAL"
