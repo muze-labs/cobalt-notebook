@@ -16,6 +16,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
     await result(number);
     const output = page.locator('.solid-cobalt-equation output')
       .filter({ hasText: new RegExp('^' + number + '$') });
+    // On reopen the text can be visible before the accessible status binds.
+    await output.and(page.getByLabel('Recorded · ' + number)).waitFor();
     const label = await output.getAttribute('aria-label');
     assert(label.includes('Recorded · ' + number));
     assert.equal(await output.getAttribute('title'), label);
@@ -420,6 +422,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   assert.equal(await prose().last().innerText(), '12');
   await button('More').tap();
   await button('Undo').tap();
+  await page.keyboard.press('Escape');
   await result('14400');
   await marker.waitFor();
   await page.context().setOffline(false);
@@ -433,6 +436,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   assert.match(await prose().nth(1).innerText(), /\[annualRevenue\]/);
   await button('More').tap();
   await button('Undo').tap();
+  await page.keyboard.press('Escape');
   await page.locator('[data-result="14400"]').waitFor();
   await catalogue();
   await inspect('monthlyRevenue');
@@ -444,6 +448,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await page.locator('output').filter({ hasText: /Missing value monthlyRevenue/ }).waitFor();
   await button('More').tap();
   await button('Undo').tap();
+  await page.keyboard.press('Escape');
   await result('14400');
   await catalogue();
   await inspect('hours');

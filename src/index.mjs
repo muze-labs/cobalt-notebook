@@ -65,7 +65,9 @@ const ui = simply.app(prepareDefinition({
     solidCobaltAddress: '', solidCobaltCategories: [],
     solidCobaltOverview: { hidden: '' }, solidCobaltEditing: { hidden: '' },
     solidCobaltHistoryPanel: { hidden: '' }, solidCobaltLocalPanel: { hidden: '' },
-    solidCobaltCanvas: {}, solidCobaltHistoryToggle: { 'aria-expanded': 'false' },
+    solidCobaltInspectToggle: { 'aria-expanded': 'false' },
+    solidCobaltCanvas: {}, solidCobaltUnderInspector: {},
+    solidCobaltHistoryToggle: { 'aria-expanded': 'false' },
     solidCobaltTitle: {}, solidCobaltReadTitle: '', solidCobaltBody: [],
     solidCobaltUndoState: {}, solidCobaltRedoState: {}, solidCobaltSteps: [],
     muzeSolidNotebookStatus: '', muzeSolidNotebookBusy: { disabled: null },
@@ -106,6 +108,10 @@ ui.definition.modules = {
 };
 host.inspectApp = ui;
 host.view.data.muzeSolidUiTitle = 'Notebook';
+host.view.data.muzeSolidUiHeader = {
+  ...host.view.data.muzeSolidUiHeader,
+  'data-muze-solid-ui-header-layout': 'compact'
+};
 simply.installEvents(ui);
 globalThis.solidCobaltApp = ui;
 await ui.actions.solidCobaltStart();

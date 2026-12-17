@@ -102,11 +102,11 @@ export const solidCobaltWriting = {
     solidCobaltBoth(element, id) {
       return this.runtime.modules.get('markdown')?.changeView(this, id, 'both');
     },
-    solidCobaltUndo() {
-      this.actions.solidCobaltTravel('undo');
+    solidCobaltUndo(element) {
+      this.actions.solidCobaltTravel('undo', null, element);
     },
-    solidCobaltRedo() {
-      this.actions.solidCobaltTravel('redo');
+    solidCobaltRedo(element) {
+      this.actions.solidCobaltTravel('redo', null, element);
     },
     solidCobaltReopen(element, id) {
       if (id.startsWith('urn:')) {
@@ -336,6 +336,18 @@ export const solidCobaltWriting = {
         // Keep keyboard focus on the chosen step after updating the map.
         state.editors.get(target).element.scrollIntoView({ block: 'nearest' });
         this.actions.solidCobaltFocusStep(historyStep);
+      }
+      else if (state.repeatEdit) {
+        const command = state.repeatEdit;
+        state.repeatEdit = null;
+        this.binding.whenIdle().then(() => {
+          const menu = command.closest(':popover-open');
+          if (menu) {
+            const next = command.disabled
+              ? menu.querySelector('[data-solid-cobalt-repeat]:enabled') : command;
+            next?.focus();
+          }
+        });
       }
       else if (focus || state.focusWriting) {
         state.focusWriting = false;
@@ -738,7 +750,7 @@ export const solidCobaltWriting = {
         this.actions.solidCobaltMap();
       }
     },
-    solidCobaltTravel(method, id) {
+    solidCobaltTravel(method, id, trigger) {
       const state = this.runtime;
       if (state.mounting || state.busy || state.composing) {
         return;
@@ -747,6 +759,7 @@ export const solidCobaltWriting = {
       if (!step) {
         return;
       }
+      state.repeatEdit = trigger?.closest('[data-solid-cobalt-repeat]');
       const items = this.api.blocksAt(state.timeline);
       const side = method === 'undo' ? 'before' : 'after';
       // A single-block edit knows its block and records just the offsets.

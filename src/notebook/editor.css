@@ -53,6 +53,20 @@
     flex: 1;
     margin-inline: calc(-1 * var(--solid-cobalt-inset));
     --solid-side-size: 21rem;
+    container-name: solid-cobalt-workspace;
+  }
+  [data-solid-cobalt-drag-scroll] {
+    user-select: none;
+  }
+  @media (any-pointer: fine) {
+    .solid-cobalt-inspector .solid-pivot-headers,
+    .solid-cobalt-inspector .solid-pivot-header {
+      cursor: grab;
+    }
+    .solid-cobalt-inspector .solid-pivot-headers:active,
+    .solid-cobalt-inspector .solid-pivot-header:active {
+      cursor: grabbing;
+    }
   }
   .solid-cobalt-categories {
     padding-inline: .75rem;
@@ -196,17 +210,22 @@
   .muze-solid-notebook-block-tools .solid-command {
     padding-inline: .35rem;
   }
+  .solid-cobalt-head > div,
+  .swb-notebook .swb-header-title {
+    max-inline-size: calc(100% - var(--solid-corner-inline-size, 8rem));
+  }
   .solid-cobalt-heading {
     line-height: 1.25;
     text-transform: none;
+    white-space: nowrap;
+    max-block-size: 1lh;
+    overflow: clip;
+    text-overflow: ellipsis;
   }
-  .solid-cobalt-head > div {
-    max-inline-size: calc(100% - min(12rem, 30vw) - 9rem);
-  }
-  @container (max-width: 42rem) {
-    .solid-cobalt-head > div {
-      max-inline-size: calc(100% - 6rem);
-    }
+  .solid-cobalt-heading:focus {
+    /* Follow the caret while editing. Return to the start on blur. */
+    overflow: hidden;
+    text-overflow: clip;
   }
   .solid-cobalt-step {
     inline-size: 100%;
@@ -236,7 +255,6 @@
   .swb-notebook .swb-header-title {
     font-size: 2rem;
     padding: 0;
-    max-inline-size: calc(100% - min(12rem, 30vw) - 9rem);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -249,9 +267,6 @@
     }
   }
   @container solid-cobalt-header (max-width: 42rem) {
-    .swb-notebook .swb-header-title {
-      max-inline-size: calc(100% - 7rem);
-    }
     .swb-notebook .swb-account-name[data-simply-command="muzeSolidUiOwnProfile"] {
       display: none;
     }
@@ -270,15 +285,69 @@
     padding-inline: var(--solid-cobalt-inset);
     scroll-padding-block: .5rem;
   }
-  .solid-cobalt-bar > .solid-menu-scope {
-    margin-inline-start: 0;
-  }
   @container (max-width: 26rem) {
     .solid-cobalt-bar {
       padding-inline: 0;
     }
     .solid-cobalt-bar .solid-command {
       padding-inline: .45rem;
+    }
+  }
+  .solid-cobalt-workspace > .solid-side-start > .solid-cobalt-bar {
+    border-inline-end: 1px solid black;
+  }
+  /* Extend the shared History overlay up to the notebook split. */
+  @container solid-cobalt-workspace (40rem < width < 46rem) {
+    .solid-cobalt-workspace > .solid-side-start {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 4;
+    }
+    .solid-cobalt-reader[inert] {
+      opacity: .5;
+    }
+  }
+  /* Documents-style handles fit in the page margins. Use the same
+     accessible buttons in the wide bar and at the lower edges. */
+  @container solid-cobalt-workspace (width < 46rem) {
+    .solid-cobalt-readings {
+      --solid-cobalt-handle-width: 24px;
+    }
+    .solid-cobalt-scroll {
+      padding-inline: max(var(--solid-cobalt-handle-width), var(--solid-cobalt-inset));
+    }
+    .solid-cobalt-add {
+      inset-inline-start: 0;
+    }
+    .solid-cobalt-readings > .solid-cobalt-bar {
+      position: relative;
+    }
+    .solid-cobalt-bar > .solid-cobalt-panel-toggle {
+      position: absolute;
+      inset-block-end: calc(100% + .375rem);
+      inline-size: var(--solid-cobalt-handle-width);
+      min-inline-size: var(--solid-cobalt-handle-width);
+      min-block-size: max(44px, var(--solid-target));
+      padding: 0;
+      background: var(--solid-surface);
+      border: 1px solid var(--solid-cobalt-rule);
+      outline-offset: -2px;
+    }
+    .solid-cobalt-panel-toggle > svg {
+      inline-size: 1.125rem;
+      max-inline-size: 100%;
+    }
+    .solid-cobalt-panel-toggle > span,
+    .solid-cobalt-readings:has(> .solid-cobalt-inspector:not([hidden])) .solid-cobalt-panel-toggle,
+    .solid-cobalt-workspace:has(> .solid-side:not([hidden])) .solid-cobalt-panel-toggle {
+      display: none;
+    }
+    .solid-cobalt-history-toggle {
+      inset-inline-start: 0;
+    }
+    .solid-cobalt-inspect-toggle {
+      inset-inline-end: 0;
     }
   }
   .solid-cobalt-tools > .solid-command {

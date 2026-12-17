@@ -1,0 +1,34 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261217-8K23W-270 a sd:Implementation ;
+    dcterms:identifier "IMP-20261217-8K23W-270" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261217-8K23W-270.md" ;
+    dcterms:isPartOf project:CYC-20261217-8K23W-267 ;
+    dcterms:references project:SRC-20261217-8K23W-268, project:DES-20261217-8K23W-269,
+        project:IMP-20261217-8K23W-249 ;
+    sd:implementationLocation "src/block-tools.html", "src/calculation/", "src/index.html", "src/index.mjs",
+        "src/notebook/", "test/" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [
+        a sd:ArtifactReference ;
+        sd:artifact project:IMP-20261217-8K23W-249 ;
+        sd:gitCommit "d0e3e6dbfda33cd5b2d5f08bff166fc374797309"
+    ] ;
+    sd:implements [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261217-8K23W-269 ;
+        sd:gitCommit "c5f346293b92deaf5750e00dbf9dc5e89795e97f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:DES-20261217-8K23W-269 ;
+        sd:gitCommit "c5f346293b92deaf5750e00dbf9dc5e89795e97f"
+    ] ;
+    sd:changeCausedBy [
+        a sd:ArtifactReference ;
+        sd:artifact project:SRC-20261217-8K23W-268 ;
+        sd:gitCommit "c5f346293b92deaf5750e00dbf9dc5e89795e97f"
+    ] ;
+    sd:status sd:Active .
