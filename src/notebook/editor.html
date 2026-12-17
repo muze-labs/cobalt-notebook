@@ -31,6 +31,8 @@
           </button>
         </nav>
       </div>
+      {{include:../calculation/dialogs.html}}
+      {{include:../calculation/imports.html}}
       <dialog class="ds-dialog solid-dialog solid-cobalt-keep"
         data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-keep-title">
         <form class="swb-dialog-form" data-simply-command="solidCobaltConfirmKeep">
@@ -162,6 +164,7 @@
                   </li></template>
                 </ul>
               </div>
+              {{include:../calculation/inspector.html}}
               <section class="solid-cobalt-fixed solid-cobalt-scroll" tabindex="0"
                 aria-label="Read-only version">
                 <div class="solid-cobalt-caption">Read-only · <span
@@ -180,62 +183,62 @@
                     </div>
                   </template>
                 </div>
-                <p class="solid-cobalt-text" data-simply-field="solidCobaltDetails"
+                <p class="solid-cobalt-text solid-cobalt-details" data-simply-field="solidCobaltDetails"
                   data-simply-transform="escape_html"></p>
               </section>
-            </div>
-            <nav class="solid-command-bar solid-app-bar solid-cobalt-bar" aria-label="Notebook">
-              <button class="solid-command" data-simply-command="solidCobaltOverview">
-                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-                  <use href="../assets/feather-icons.svg#arrow-left"></use>
-                </svg>Notebooks
-              </button>
-              <button class="solid-command" data-simply-command="solidCobaltSave">
-                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-                  <use href="../assets/feather-icons.svg#save"></use>
-                </svg>Save to Pod
-              </button>
-              <button class="solid-command" data-simply-command="solidCobaltHistory"
-                data-solid-side-toggle aria-controls="solid-cobalt-history"
-                data-simply-field="solidCobaltHistoryToggle" data-simply-transform="attributes"
-                data-simply-attributes="aria-expanded">
-                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-                  <use href="../assets/feather-icons.svg#clock"></use>
-                </svg>History
-              </button>
-              <div class="solid-menu-scope">
-                <button class="solid-command solid-menu-trigger" popovertarget="solid-cobalt-more">
+              <nav class="solid-command-bar solid-app-bar solid-cobalt-bar" aria-label="Notebook">
+                <button class="solid-command" data-simply-command="solidCobaltOverview">
                   <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-                    <use href="../assets/feather-icons.svg#more-horizontal"></use>
-                  </svg>More
+                    <use href="../assets/feather-icons.svg#arrow-left"></use>
+                  </svg>Notebooks
                 </button>
-                <div class="solid-menu" popover id="solid-cobalt-more" aria-label="More">
-                  <ul>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltUndo"
-                      data-simply-field="solidCobaltUndoState" data-simply-transform="attributes"
-                      data-simply-attributes="disabled">Undo</button></li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltRedo"
-                      data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
-                      data-simply-attributes="disabled">Redo</button></li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltListValues">
-                      Named values and calculations</button></li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltLinked">
-                      Linked notebooks</button></li>
-                    <li data-simply-field="solidCobaltRuleMenu" data-simply-transform="attributes"
-                      data-simply-attributes="hidden">
-                      <button class="solid-menu-item" data-simply-command="solidCobaltToggleAll"
-                        data-simply-field="solidCobaltToggleLabel"
-                        data-simply-transform="escape_html"></button>
-                    </li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltOpen">Open…</button></li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltSaveAs">Save as…</button></li>
-                    <li><button class="solid-menu-item"
-                      data-simply-command="solidCobaltCategories">Categories…</button></li>
-                    <li><button class="solid-menu-item" data-simply-command="solidCobaltLocal">Local copies</button></li>
-                  </ul>
+                <button class="solid-command" data-simply-command="solidCobaltSave">
+                  <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+                    <use href="../assets/feather-icons.svg#save"></use>
+                  </svg>Save to Pod
+                </button>
+                <button class="solid-command" data-simply-command="solidCobaltHistory"
+                  data-solid-side-toggle aria-controls="solid-cobalt-history"
+                  data-simply-field="solidCobaltHistoryToggle" data-simply-transform="attributes"
+                  data-simply-attributes="aria-expanded">
+                  <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+                    <use href="../assets/feather-icons.svg#clock"></use>
+                  </svg>History
+                </button>
+                <button class="solid-command" data-simply-command="solidCobaltInspectSelection"
+                  aria-controls="solid-cobalt-inspector" title="Inspect selection or show all calculations">
+                  <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+                    <use href="../assets/feather-icons.svg#sidebar"></use>
+                  </svg>Inspect
+                </button>
+                <div class="solid-menu-scope">
+                  <button class="solid-command solid-menu-trigger" popovertarget="solid-cobalt-more">
+                    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+                      <use href="../assets/feather-icons.svg#more-horizontal"></use>
+                    </svg>More
+                  </button>
+                  <div class="solid-menu" popover id="solid-cobalt-more" aria-label="More">
+                    <ul>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltUndo"
+                        data-simply-field="solidCobaltUndoState" data-simply-transform="attributes"
+                        data-simply-attributes="disabled">Undo</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltRedo"
+                        data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
+                        data-simply-attributes="disabled">Redo</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltListValues">
+                        Show all calculations</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltLinked">
+                        Linked notebooks</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltOpen">Open…</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltSaveAs">Save as…</button></li>
+                      <li><button class="solid-menu-item"
+                        data-simply-command="solidCobaltCategories">Categories…</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltLocal">Local copies</button></li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            </nav>
+              </nav>
+            </div>
           </section>
           <aside class="solid-side solid-side-end" hidden tabindex="-1"
             id="solid-cobalt-history" aria-labelledby="solid-cobalt-history-title"

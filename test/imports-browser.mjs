@@ -6,9 +6,10 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   const confirm = page.getByRole('alertdialog');
   const result = text => page.locator('output').getByText(text, { exact: true }).waitFor();
   const linked = () => more('Linked notebooks');
-  const list = page.getByRole('dialog', { name: 'Linked notebooks' });
+  const panel = page.getByRole('complementary', { name: 'Inspector' });
+  const list = panel.getByRole('region', { name: 'Review code' });
   async function close() {
-    await list.getByRole('button', { name: 'Close' }).tap();
+    await panel.getByRole('button', { name: 'Close inspector' }).tap();
     await list.waitFor({ state: 'hidden' });
   }
   async function name(variable) {
@@ -96,10 +97,9 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     await docs.pending;
     await docs.keep();
   });
-  // Reopening mounts the editor while the saved function is collapsed.
+  // Included functions should be open at their full height on reload.
   await source.reload();
   const showBar = source.getByRole('button', { name: 'Show function bar' });
-  await showBar.press('Enter');
   async function checkFunctionHeight() {
     await body.waitFor();
     // Disclosure measures after SimplyFlow finishes revealing the pane.
@@ -112,15 +112,18 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   }
   await checkFunctionHeight();
   const collapse = source.getByRole('button', { name: 'Collapse function bar' });
-  assert(await collapse.evaluate(button => button === document.activeElement));
   await collapse.tap();
   await body.waitFor({ state: 'hidden' });
-  await source.getByRole('button', { name: 'More', exact: true }).tap();
-  await source.getByRole('button', { name: 'Show all calculations' }).tap();
+  await showBar.press('Enter');
   await checkFunctionHeight();
-  console.log('Saved function fits before typing on keyboard and Show all');
+  assert(await collapse.evaluate(button => button === document.activeElement));
+  console.log('Saved function fits by default and after keyboard disclosure');
   await page.bringToFront();
   await linked();
+  await list.getByRole('heading', { name: 'Review code' })
+    .and(page.locator(':focus')).waitFor();
+  await panel.getByRole('tab', { name: /notebooks/i, selected: true }).waitFor();
+  assert.equal(await dialog.count(), 0);
   await button('Link notebook').tap();
   await dialog.getByRole('radio').first().check();
   await dialog.getByLabel('Local name').fill('foo');
@@ -131,17 +134,47 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await page.screenshot({path: root + '/../members.png'});
   await button('Link selected').tap();
   const provider = list.locator('summary').filter({ hasText: '$.foo' }).first();
-  const allowAll = button('Allow all code');
-  await list.waitFor();
+  const actions = panel.getByRole('group', { name: 'Inspector actions' });
+  const allowAll = actions.getByRole('button', { name: 'Allow all code' });
+  await provider.waitFor();
   await list.locator('summary').filter({ hasText: 'This notebook' }).first().press('Enter');
   await list.getByText('calculation here', { exact: true }).waitFor();
   await provider.press('Enter');
   await list.getByText('function bar', { exact: true }).press('Enter');
+  const reviewSource = list.getByRole('link', { name: 'Open $.foo' });
+  await reviewSource.waitFor();
+  const sourceHref = await reviewSource.getAttribute('href');
+  assert.equal(await reviewSource.getAttribute('target'), '_blank');
+  assert.equal(await reviewSource.getAttribute('rel'), 'noopener');
   await list.getByText('calculation example', { exact: true }).waitFor();
   assert((await list.innerText()).includes(code));
+  await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-keywords')]
+    .some(range => range.toString() === 'return' &&
+      range.startContainer.parentElement.closest('code')));
   await checkWidth();
   await page.screenshot({path: root + '/../review.png'});
+  const phone = page.viewportSize();
+  await panel.getByRole('tab', { name: /computed/i }).tap();
+  await list.waitFor({ state: 'hidden' });
+  assert(await allowAll.isHidden());
+  await panel.getByRole('tab', { name: /notebooks/i }).tap();
+  await panel.getByRole('button', { name: 'Review linked notebooks' }).tap();
+  await list.getByText('Inactive').waitFor();
+  await page.setViewportSize({ width: 1360, height: 880 });
+  const first = page.getByLabel('JavaScript calculation', { exact: true }).first();
+  const originalCode = await first.inputValue();
+  await first.fill('return 77');
+  await allowAll.press('Enter');
+  await list.getByText(/This notebook changed/).waitFor();
+  await list.getByText('Calculations off').waitFor();
+  await list.locator('summary').filter({ hasText: 'This notebook' }).press('Enter');
+  await list.getByText('calculation there', { exact: true }).press('Enter');
+  await list.getByText('return 77', { exact: true }).waitFor();
+  await page.screenshot({path: root + '/../review-wide.png'});
+  await first.fill(originalCode);
+  await page.setViewportSize(phone);
   await close();
+  console.log('Pivot navigation and side-by-side draft changes left code off');
   await page.getByText('Off', { exact: true }).first().waitFor();
   await button('More options for there').tap();
   await button('Enable calculations').tap();
@@ -187,7 +220,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await result('300');
   await review.waitFor({ state: 'hidden' });
   assert.doesNotMatch(await inline.getAttribute('aria-label'), /Private/);
-  console.log('Approval to both results including closing dialog ms', Date.now() - firstCall);
+  console.log('Approval to both results including closing inspector ms', Date.now() - firstCall);
   assert.equal(await inline.getAttribute('data-result'), '100');
   await button('Review changes').tap();
   await button('Allow changes').tap();
@@ -197,19 +230,179 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await checkWidth();
   await page.screenshot({path: root + '/../rates.png'});
   console.log('Both receivers and reviewed assignment passed');
+  const open = panel.getByRole('link', { name: 'Open $.foo', exact: true });
+  async function openSource(link = open) {
+    const original = page.url();
+    const popup = page.waitForEvent('popup');
+    await link.press('Enter');
+    const opened = await popup;
+    opened.setDefaultTimeout(7500);
+    await opened.getByRole('button', { name: 'Collapse function bar' }).waitFor();
+    const sourceId = await source.evaluate(() => solidCobaltApp.runtime.documents.id);
+    assert.equal(await opened.evaluate(() => solidCobaltApp.runtime.documents.id), sourceId);
+    assert.equal(await opened.evaluate(() => window.opener), null);
+    await opened.close();
+    await page.bringToFront();
+    assert.equal(page.url(), original);
+  }
+  for (const [rule, fn, name, expected] of [
+    ['there', 'foo.bar', 'foo.rate', '100'], ['here', 'bar', 'rate', '150']
+  ]) {
+    await button('More options for ' + rule).tap();
+    await page.locator('.solid-cobalt-options:popover-open').getByText('Inspect').tap();
+    await panel.getByRole('button', { name: fn + ' Used in this run' }).tap();
+    const code = panel.getByRole('textbox', { name: 'Code for ' + fn });
+    await panel.getByRole('button', { name: name + ' Used in this run' }).waitFor();
+    assert.equal(await code.isEditable(), false);
+    assert.match(await code.inputValue(), /hours \* \$\.rate/);
+    await open.waitFor();
+    const besideCode = panel.getByRole('link', { name: '$.foo', exact: true });
+    await besideCode.waitFor();
+    assert.equal(await besideCode.getAttribute('href'), sourceHref);
+    assert.equal(await open.getAttribute('href'), sourceHref);
+    assert(await panel.getByRole('button', { name: /Check syntax/ }).isHidden());
+    if (fn === 'foo.bar') {
+      assert.match(await open.getAttribute('aria-description'), /new tab/);
+      await checkWidth();
+      await page.screenshot({path: root + '/../inspector-source.png'});
+      await openSource(besideCode);
+      await code.waitFor();
+      await panel.getByRole('button', { name: 'Review linked notebooks' }).press('Enter');
+      await list.getByText('Can also use this notebook').waitFor();
+      assert.equal(await dialog.count(), 0);
+      await panel.getByRole('navigation').getByText(fn).press('Enter');
+      await code.waitFor();
+      await panel.getByRole('navigation').getByText(rule).waitFor();
+      console.log('Opened the linked notebook in a new tab and kept the trail');
+    }
+    await panel.getByRole('button', { name: name + ' Used in this run' }).tap();
+    const value = panel.getByRole('textbox', { name: 'Value of ' + name });
+    await page.waitForFunction(text =>
+      document.querySelector('.solid-cobalt-detail input')?.value === text, expected);
+    assert.equal(await value.isEditable(), name === 'rate');
+    assert.equal(await open.isVisible(), name === 'foo.rate');
+    assert(await besideCode.isHidden());
+    if (name === 'rate') {
+      await value.fill('160');
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('output')].some(el => el.textContent === '320'));
+      assert(await value.evaluate(el => document.activeElement === el));
+      await value.fill('150');
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('output')].some(el => el.textContent === '300'));
+    }
+    await button('Close inspector').tap();
+    await panel.waitFor({ state: 'hidden' });
+  }
+  console.log('Followed both receivers to the correct editable and read-only rates');
+  await button('More options for there').tap();
+  await page.locator('.solid-cobalt-options:popover-open').getByText('Inspect').tap();
+  const update = panel.getByRole('button', { name: 'Review $.foo update' });
+  assert(await update.isHidden());
   await source.bringToFront();
   await body.fill('function(hours) { return hours * $.rate + 5 }');
   await source.getByLabel('JavaScript calculation', { exact: true }).fill('return $.bar(4)');
   await source.evaluate(() => solidCobaltApp.runtime.documents.pending);
   await page.bringToFront();
-  await linked();
+  await update.waitFor();
+  await panel.getByRole('button', { name: 'foo.bar Used in this run' }).tap();
+  const preview = panel.getByRole('textbox', { name: 'Code for foo.bar' });
+  assert.doesNotMatch(await preview.inputValue(), /[+] 5/);
+  await update.waitFor();
+  await checkWidth();
+  await page.screenshot({path: root + '/../inspector-update.png'});
+  await update.press('Enter');
   await list.getByText(/Update available/).waitFor();
-  await provider.tap();
+  await list.locator('.solid-cobalt-code-review[open] > summary:focus').waitFor();
   await list.getByText('calculation example · changed').tap();
   assert((await list.innerText()).includes('return $.bar(4)'));
   assert((await list.innerText()).includes('return $.bar(3)'));
-  await close();
+  await panel.getByRole('navigation').getByText('foo.bar').tap();
+  await preview.waitFor();
+  await update.waitFor();
+  await page.setViewportSize({ width: 1360, height: 880 });
   await result('200');
+  const follow = list.getByRole('button', { name: 'Follow edits this session' });
+  const following = panel.getByRole('button', { name: 'Following $.foo edits' });
+  await update.tap();
+  await follow.waitFor();
+  await checkWidth();
+  await page.screenshot({path: root + '/../follow-edits.png'});
+  await follow.press('Enter');
+  await preview.waitFor();
+  await following.waitFor();
+  await result('205');
+  await result('305');
+  await page.context().setOffline(true);
+  async function changeSource(amount) {
+    await source.bringToFront();
+    await body.fill('function(hours) { return hours * $.rate + ' + amount + ' }');
+    await source.evaluate(() => solidCobaltApp.runtime.documents.pending);
+    await page.bringToFront();
+    await result(String(200 + amount));
+    await result(String(300 + amount));
+    await following.waitFor();
+    assert((await preview.inputValue()).includes('+ ' + amount));
+  }
+  await changeSource(7);
+  await changeSource(8);
+  await source.bringToFront();
+  await body.press('Control+End');
+  await body.press('ArrowLeft');
+  await body.pressSequentially('+12');
+  await source.evaluate(() => solidCobaltApp.runtime.documents.pending);
+  await page.bringToFront();
+  await result('220');
+  await result('320');
+  await following.waitFor();
+  // Watch every bound change, including intermediate checking states.
+  const steady = await preview.evaluateHandle(editor => {
+    const panel = editor.closest('aside');
+    const before = editor.value;
+    const changes = [];
+    const observer = new MutationObserver(() => {
+      if (!editor.isConnected || editor.value !== before ||
+          !panel.innerText.includes('used in this run')) {
+        changes.push(panel.innerText);
+      }
+    });
+    observer.observe(panel, { childList: true, subtree: true, attributes: true });
+    return { changes, observer };
+  });
+  async function addParagraph(tab) {
+    await tab.bringToFront();
+    const text = tab.getByRole('textbox', { name: 'Rich text block' });
+    await text.first().tap();
+    await tab.keyboard.press('End');
+    await tab.keyboard.press('Enter');
+    await text.nth(1).and(tab.locator(':focus')).waitFor();
+    await tab.keyboard.insertText('An unrelated paragraph.');
+    await tab.evaluate(() => solidCobaltApp.runtime.documents.pending);
+  }
+  await addParagraph(source);
+  await addParagraph(page);
+  await result('220');
+  await result('320');
+  assert.deepEqual(await steady.evaluate(({ changes, observer }) => {
+    observer.disconnect();
+    return changes;
+  }), []);
+  await steady.dispose();
+  console.log('The open preview stayed steady through paragraph edits in both tabs');
+  await following.tap();
+  await list.getByRole('button', { name: 'Stop following edits' }).tap();
+  await preview.waitFor();
+  await update.waitFor();
+  await result('200');
+  await result('300');
+  await update.tap();
+  await follow.tap();
+  await changeSource(5);
+  await page.context().setOffline(false);
+  await close();
+  await result('205');
+  await page.setViewportSize(phone);
+  console.log('Live edits, both receivers, offline changes and stopping passed');
   await waitForDraft();
   await page.reload();
   await result('200');
@@ -245,7 +438,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await list.getByText('Runs in its own notebook').waitFor();
   await close();
   await denied.waitFor();
-  await prose().tap();
+  await prose().first().tap();
   await page.keyboard.press('End');
   await page.keyboard.insertText(' gives ');
   await insert('Insert value');
@@ -254,7 +447,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   const figure = page.locator('[data-result="250"]');
   await figure.waitFor();
   await waitForDraft();
-  const text = await prose().textContent();
+  const text = await prose().first().textContent();
   await linked();
   await provider.tap();
   await button('Revoke').tap();
@@ -274,7 +467,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await page.keyboard.press('Space');
   await list.getByText('Inactive').waitFor();
   await close();
-  assert.equal(await prose().textContent(), text);
+  assert.equal(await prose().first().textContent(), text);
   await review.first().tap();
   await list.getByText('Inactive').waitFor();
   await close();
@@ -287,14 +480,14 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await list.waitFor({ state: 'hidden' });
   await page.locator('[data-result="125"]').waitFor();
   await figure.waitFor();
-  assert.equal(await figure.getAttribute('role'), 'img');
-  assert.equal(await figure.getAttribute('data-simply-command'), null);
-  assert.equal(await figure.getAttribute('tabindex'), null);
-  assert.equal(await prose().textContent(), text);
+  assert.equal(await figure.getAttribute('role'), 'button');
+  assert.equal(await figure.getAttribute('data-simply-command'), 'solidCobaltInspect');
+  assert.equal(await figure.getAttribute('tabindex'), '0');
+  assert.equal(await prose().first().textContent(), text);
   console.log('Inline review, keyboard, dismiss, drafts and plain values passed');
   const reopen = Date.now();
   await page.reload();
-  await button('Show calculation there').waitFor();
+  await button('Collapse calculation there').waitFor();
   await page.locator('[data-result="125"]').waitFor();
   await denied.waitFor();
   console.log('Offline reopen with enabled calculations ms', Date.now() - reopen);
@@ -304,8 +497,35 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await page.reload();
   await page.locator('output').filter({ hasText: 'Off' }).first().waitFor();
   await page.locator('[data-result="125"]').waitFor();
-  await more('Named values and calculations');
-  await dialog.getByText('hours', { exact: true }).waitFor();
-  await dialog.getByText('bar', { exact: true }).waitFor();
+  await more('Show all calculations');
+  await panel.getByText('Code on page', { exact: true }).first().waitFor();
+  await panel.getByRole('tab', { name: /values/i }).tap();
+  await panel.getByText('hours', { exact: true }).waitFor();
+  await panel.getByRole('tab', { name: /notebooks/i }).tap();
+  const notebook = panel.locator('summary').filter({ hasText: '$.foo' });
+  await notebook.waitFor();
+  assert.doesNotMatch(await notebook.innerText(), /linked notebook/i);
+  await actions.getByRole('button', { name: 'Link notebook' }).waitFor();
+  await actions.getByRole('button', { name: 'Review linked notebooks' }).waitFor();
+  assert.equal(await panel.locator('.solid-cobalt-providers summary').count(), 1);
+  const imported = panel.getByText('foo.bar', { exact: true });
+  assert.equal(await imported.isVisible(), false);
+  assert.equal(await panel.getByText('bar', { exact: true }).isVisible(), false);
+  await notebook.scrollIntoViewIfNeeded();
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(animation => Number.isFinite(animation.effect.getComputedTiming().endTime))
+    .map(animation => animation.finished.catch(() => {}))));
+  await page.screenshot({path: root + '/../inspector-providers.png'});
+  await notebook.press('Enter');
+  await panel.getByText('bar', { exact: true }).waitFor();
+  await imported.tap();
+  await panel.getByRole('tab', { name: /notebooks/i, selected: true }).waitFor();
+  await panel.getByRole('tab', { name: /notebooks/i }).tap();
+  await panel.getByRole('button', { name: /^foo\.bar/ }).and(page.locator(':focus')).waitFor();
+  await imported.tap();
+  await openSource();
+  await button('Close inspector').tap();
+  await page.locator('output').filter({ hasText: 'Off' }).first().waitFor();
+  console.log('Opened the source offline with calculations still off');
   console.log('Pending, denied, approved, revoked and offline reload passed');
 }

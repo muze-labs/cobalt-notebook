@@ -17,6 +17,18 @@ export function execute(rule, context) {
     .map(item => item.alias));
   const pending = new Map();
   const stack = new Set();
+  // The receiver matters. Calling foo.cost and a local alias of that
+  // function can read two different rates in the same evaluation.
+  const seen = new Set();
+  function record(path, origin) {
+    const from = [...stack].at(-1) ?? rule.name;
+    const key = from + '/' + path;
+    if (seen.size < 100 && !seen.has(key)) {
+      seen.add(key);
+      context.trace?.push({ from, path, origin });
+    }
+  }
+
   let calls = 0;
   let assigned = false;
 
@@ -69,10 +81,13 @@ export function execute(rule, context) {
       if (entry?.number === undefined && entry?.text === undefined) {
         throw new Error('execute: Check the linked value ' + path + '.');
       }
+      record(path);
       context.reads.add(path);
       return entry.number ?? entry.text;
     }
-    return read(path);
+    const value = read(path);
+    record(path);
+    return value;
   }
 
   function write(path, op, value) {
@@ -130,6 +145,7 @@ export function execute(rule, context) {
       if (!scope && source?.kind === 'import' && fn.allowCaller !== true) {
         throw needsReview(source.alias + ' needs caller access to use this notebook.');
       }
+      record(path, source?.kind === 'import' ? source.id : undefined);
       context.reads.add(path + '()');
       stack.add(path);
       try {
@@ -147,7 +163,14 @@ export function execute(rule, context) {
     };
   }
 
-  const value = evaluate(engine, rule.text, read, accessFor(''));
+  function directRead(name, source) {
+    const value = read(name, source);
+    if (source === undefined) {
+      record(name);
+    }
+    return value;
+  }
+  const value = evaluate(engine, rule.text, directRead, accessFor(''));
   if (!changes.size && value === undefined) {
     return assigned ? { unchanged: true } : { noResult: true };
   }

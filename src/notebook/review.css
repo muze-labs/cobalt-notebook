@@ -141,7 +141,7 @@
   }
   .solid-cobalt-readings {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-columns: minmax(0, 1fr);
     flex: 1;
     min-block-size: 0;

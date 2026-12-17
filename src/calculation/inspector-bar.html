@@ -1,0 +1,88 @@
+<div class="solid-command-bar solid-app-bar solid-cobalt-inspector-bar"
+  role="group" aria-label="Inspector actions">
+  <button class="solid-command" data-simply-command="solidCobaltInlineCalculation"
+    data-simply-field="solidCobaltAddRule" data-simply-transform="attributes"
+    data-simply-attributes="hidden" hidden>
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#plus"></use>
+    </svg>Inline calculation</button>
+  <button class="solid-command" data-simply-command="solidCobaltLinkValue"
+    aria-label="Link notebook" title="Link notebook" hidden
+    data-simply-field="solidCobaltAddLink" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#link"></use>
+    </svg>Link</button>
+  <a class="solid-command" hidden target="_blank" rel="noopener"
+    data-simply-field="solidCobaltOpenSource" data-simply-transform="attributes"
+    data-simply-attributes="hidden href title aria-description">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#external-link"></use>
+    </svg><span data-simply-field="solidCobaltSourceLabel"
+      data-simply-transform="escape_html"></span></a>
+  <button class="solid-command" data-simply-command="solidCobaltPlacement"
+    data-simply-field="solidCobaltPlacementButton" data-simply-transform="attributes"
+    data-simply-attributes="hidden" hidden>
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#code"></use>
+    </svg><span data-simply-field="solidCobaltPlacementLabel"
+      data-simply-transform="escape_html"></span></button>
+  <button class="solid-command" data-simply-command="solidCobaltLinked"
+    aria-label="Review linked notebooks" title="Review linked notebooks" hidden
+    data-simply-field="solidCobaltReviewLinks" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#shield"></use>
+    </svg>Review</button>
+  <button class="solid-command" hidden data-simply-command="solidCobaltAllowAll"
+    data-simply-field="solidCobaltAllow" data-simply-transform="attributes"
+    data-simply-attributes="hidden disabled">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#check"></use>
+    </svg>Allow all code</button>
+  <button class="solid-command" data-simply-command="solidCobaltToggleRun"
+    data-simply-field="solidCobaltHasRules" data-simply-transform="attributes"
+    data-simply-attributes="hidden aria-label title" hidden>
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use data-simply-field="solidCobaltRunIcon" data-simply-transform="attributes"
+        data-simply-attributes="href"></use>
+    </svg><span data-simply-field="solidCobaltRunLabel"
+      data-simply-transform="escape_html"></span></button>
+  <button class="solid-command solid-cobalt-expand"
+    data-simply-command="solidCobaltExpandInspector">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#maximize-2"></use>
+    </svg><span data-simply-field="solidCobaltExpandLabel"
+      data-simply-transform="escape_html"></span></button>
+  <button class="solid-command" data-simply-command="solidCobaltInspectorHelp"
+    data-simply-field="solidCobaltHelpButton" data-simply-transform="attributes"
+    data-simply-attributes="hidden" aria-haspopup="dialog">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#help-circle"></use>
+    </svg>Help</button>
+  <div class="solid-menu-scope" data-simply-field="solidCobaltMoreButton"
+    data-simply-transform="attributes" data-simply-attributes="hidden" hidden>
+    <button class="solid-command solid-menu-trigger" popovertarget="solid-cobalt-inspector-more"
+      aria-label="More inspector actions">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#more-horizontal"></use>
+      </svg>More</button>
+    <div class="solid-menu" popover id="solid-cobalt-inspector-more"
+      aria-label="More inspector actions" data-simply-list="solidCobaltManagement">
+      <template><ul>
+        <li data-simply-field="show" data-simply-transform="attributes" data-simply-attributes="hidden">
+          <button class="solid-menu-item" data-simply-command="solidCobaltShowDefinition"
+            data-simply-value=":value.id" data-simply-field="action"
+            data-simply-transform="escape_html"></button></li>
+        <li data-simply-field="repeat" data-simply-transform="attributes" data-simply-attributes="hidden">
+          <button class="solid-menu-item" data-simply-command="solidCobaltRepeat"
+            data-simply-value=":value.id">Show again</button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltForget"
+          data-simply-value=":value.id" data-simply-field="remove"
+          data-simply-transform="escape_html"></button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltInspectorHelp"
+          aria-haspopup="dialog">Help</button></li>
+      </ul></template>
+    </div>
+  </div>
+</div>

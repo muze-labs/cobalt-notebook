@@ -7,3 +7,4 @@ export { solidCobaltSync } from './notebook/sync.mjs';
 export { solidCobaltReview } from './notebook/review.mjs';
 export { solidCobaltImports } from './calculation/imports.mjs';
 export { solidCobaltValueList } from './calculation/list.mjs';
+export { solidCobaltInspector } from './calculation/inspector.mjs';

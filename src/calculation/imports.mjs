@@ -26,12 +26,13 @@ function programs(code, previous) {
   return rows;
 }
 
-function importRows(review, running) {
+function importRows(review, running, sourceAddress) {
   const rows = [{
     id: '', name: 'This notebook', source: '',
+    open: { hidden: '', href: null }, label: '',
     status: running ? 'Calculations enabled' : 'Calculations off',
     programs: programs(review.local), links: [], controls: { hidden: '' },
-    functions: { hidden: '' }, caller: ''
+    functions: { hidden: '' }, caller: '', session: { hidden: '' }, follow: '', hint: ''
   }];
   for (const source of review.sources) {
     const { link, group, active, update, previous } = source;
@@ -39,10 +40,18 @@ function importRows(review, running) {
     const caller = active && previous.scope === 'caller';
     const scope = caller ? 'Can also use this notebook' : 'Runs in its own notebook';
     const status = active ? scope : 'Inactive';
+    const session = active && running && !link.at && source.code.size &&
+      group.some(item => item.role !== 'number');
+    const hint = source.live
+      ? 'Stopping restores the last approved code.'
+      : 'Use this draft and run edits from other tabs until you stop or reload.';
     rows.push({
       id: link.id, name: [...aliases].join(', '),
+      open: sourceAddress(link, source.copy), label: 'Open $.' + link.alias,
       source: source.description ?? (link.location || link.target),
       status: source.error || (update ? 'Update available · ' + status : status),
+      session: { hidden: session ? null : '' }, hint,
+      follow: source.live ? 'Stop following edits' : 'Follow edits this session',
       caller: caller ? 'Remove caller access' : 'Allow caller access',
       controls: { hidden: active ? null : '' },
       functions: { hidden: group.some(item => item.role === 'function') ? null : '' },
@@ -65,10 +74,56 @@ export const solidCobaltImports = {
   api: { importRows, decision,
     roleOf, sourceVersion, applyChanges, describe },
   actions: {
+    solidCobaltEndLinkReview() {
+      const view = this.runtime.inspector;
+      if (!view?.linkReview) {
+        return;
+      }
+      view.codeReview = null;
+      this.data.solidCobaltLinkReview = { hidden: '' };
+      this.data.solidCobaltAllow = { disabled: '', hidden: '' };
+      this.data.solidCobaltImports = [];
+    },
+
+    async solidCobaltReturnFromReview() {
+      const state = this.runtime;
+      const { returning, fromList } = state.inspector;
+      if (returning) {
+        this.actions.solidCobaltEndLinkReview();
+        state.inspector = returning;
+        returning.current = null;
+        this.data.solidCobaltCatalogue = { hidden: '' };
+        this.data.solidCobaltValues = [];
+        this.data.solidCobaltProviders = [];
+        this.data.solidCobaltPane = [{}];
+        return this.actions.solidCobaltInspectRefresh(true);
+      }
+      if (fromList) {
+        return this.actions.solidCobaltCatalogue({ tab: fromList });
+      }
+      return this.commands.call('solidCobaltDismissInspector');
+    },
+
+    async solidCobaltFocusReview(view, sourceId) {
+      await this.binding.whenIdle();
+      if (this.runtime.inspector !== view) {
+        return;
+      }
+      const index = this.data.solidCobaltImports.findIndex(row => row.id === sourceId);
+      const source = this.container.querySelectorAll('.solid-cobalt-code-review')[index];
+      if (source) {
+        source.open = true;
+        source.querySelector('summary').focus();
+      }
+    },
+
     async solidCobaltReviewCode() {
       const state = this.runtime;
-      const { items, calculations, host } = state;
-      state.codeReview = null;
+      const { items, calculations, host, inspector } = state;
+      if (!inspector?.linkReview) {
+        return;
+      }
+      inspector.codeReview = null;
       this.data.solidCobaltReviewError = '';
       this.data.solidCobaltAllow = { disabled: '', hidden: '' };
       this.data.solidCobaltImports = [];
@@ -78,12 +133,19 @@ export const solidCobaltImports = {
       host.notify('Checking linked notebooks…', { progress: true });
       try {
         const review = await calculations.access.reviewAll(items);
-        if (!calculations.current() || items !== state.items) {
+        if (!calculations.current() || state.inspector !== inspector) {
           return;
         }
-        state.codeReview = review;
+        if (items !== state.items) {
+          this.data.solidCobaltReviewError =
+            'This notebook changed. Open the review again.';
+          return;
+        }
+        inspector.codeReview = review;
         const running = calculations.running();
-        this.data.solidCobaltImports = this.api.importRows(review, running);
+        this.data.solidCobaltImports = this.api.importRows(review, running,
+          this.actions.solidCobaltSourceAddress);
+        this.actions.solidCobaltColour(review.local.size || review.sources.length);
         const missing = review.sources.some(source => source.error);
         const pending = review.sources.some(source => !source.active || source.update);
         const empty = !review.local.size && !review.sources.length;
@@ -101,9 +163,68 @@ export const solidCobaltImports = {
       }
     },
 
+    async solidCobaltApplyReview(sourceId) {
+      const state = this.runtime;
+      const { calculations, items, inspector, host } = state;
+      const codeReview = inspector?.codeReview;
+      if (!codeReview || !calculations?.current() || state.approving) {
+        return;
+      }
+      state.approving = true;
+      const current = calculations.review();
+      const reviewing = () => state.inspector === inspector &&
+        inspector.codeReview === codeReview;
+      host.notify('Checking code…', { progress: true });
+      try {
+        const valid = () => reviewing() && current() && items === state.items;
+        if (sourceId) {
+          const shown = codeReview.sources.find(item => item.link.id === sourceId);
+          if (!shown?.active || !calculations.running()) {
+            host.clearProgress();
+            return;
+          }
+          await calculations.access.followEdits(shown, valid);
+        }
+        else {
+          await calculations.access.approveAll(codeReview, items, valid);
+        }
+        if (calculations.current()) {
+          host.clearProgress();
+          if (sourceId) {
+            await calculations.refresh();
+          }
+          else {
+            await calculations.resume();
+          }
+          if (reviewing()) {
+            await this.actions.solidCobaltReturnFromReview();
+          }
+        }
+      }
+      catch (error) {
+        host.clearProgress();
+        if (calculations.current() && reviewing()) {
+          await this.actions.solidCobaltReviewCode();
+          if (state.inspector === inspector) {
+            this.data.solidCobaltReviewError = error.message;
+            if (sourceId) {
+              await this.actions.solidCobaltFocusReview(inspector, sourceId);
+            }
+          }
+        }
+      }
+      finally {
+        if (!calculations.current()) {
+          host.clearProgress();
+        }
+        state.approving = false;
+      }
+    },
+
     async solidCobaltDecide(link, action) {
-      const { calculations, documents, host, channel } = this.runtime;
-      const stillCurrent = calculations.review();
+      const { calculations, documents, host, channel, inspector } = this.runtime;
+      const current = calculations.review();
+      const stillCurrent = () => current() && inspector === this.runtime.inspector;
       const store = this.api.decision(documents, link);
       host.notify('Checking the linked notebook…', { progress: true });
       try {
@@ -140,7 +261,9 @@ export const solidCobaltImports = {
         channel?.postMessage({ type: 'linked', copy: documents.id });
         if (calculations.current()) {
           await calculations.refresh();
-          await this.actions.solidCobaltReviewCode();
+          if (this.runtime.inspector === inspector) {
+            await this.actions.solidCobaltReviewCode();
+          }
         }
       }
       catch (error) {
@@ -236,56 +359,50 @@ export const solidCobaltImports = {
     }
   },
   commands: {
-    async solidCobaltLinked() {
-      const { items } = this.runtime;
-      await this.actions.solidCobaltReviewCode();
-      await this.binding.whenIdle();
-      if (items === this.runtime.items) {
-        return this.actions.solidOpenDialog(
-          this.container.querySelector('.solid-cobalt-imports'));
-      }
-    },
-
-    async solidCobaltAllowAll(element) {
+    async solidCobaltLinked(element, sourceId) {
       const state = this.runtime;
-      const { calculations, items, codeReview, host } = state;
-      if (!codeReview || !calculations?.current() || state.approving) {
-        return;
+      const previous = state.inspector;
+      const inside = element?.closest('.solid-cobalt-inspector');
+      const view = this.api.inspectorPosition(state, inside ? null : element);
+      view.linkReview = true;
+      if (inside && previous?.current) {
+        view.returning = previous;
       }
-      state.approving = true;
-      const current = calculations.review();
-      host.notify('Checking code…', { progress: true });
-      try {
-        const dialog = element.closest('dialog');
-        await calculations.access.approveAll(codeReview, items,
-          () => dialog.open && current() && items === state.items &&
-            codeReview === state.codeReview);
-        if (calculations.current()) {
-          host.clearProgress();
-          await calculations.resume();
-          if (dialog.open) {
-            await this.actions.solidCloseDialog(dialog);
-          }
-        }
+      if (inside && previous?.list) {
+        view.fromList = previous.list.state.options.tab;
       }
-      catch (error) {
-        host.clearProgress();
-        if (calculations.current()) {
-          await this.actions.solidCobaltReviewCode();
-          this.data.solidCobaltReviewError = error.message;
-        }
+      state.timeline.finish();
+      state.inspector = view;
+      this.actions.solidCobaltSourceLink(null);
+      this.actions.solidCobaltOrient('Notebooks');
+      this.data.solidCobaltSide.hidden = null;
+      this.data.solidCobaltCatalogue = { hidden: '' };
+      this.data.solidCobaltLinkReview = { hidden: null };
+      this.data.solidCobaltPane = [];
+      this.data.solidCobaltPrevious = [];
+      this.data.solidCobaltTrail = view.returning ?
+        [{ id: 'return', name: view.returning.current.path }] : [];
+
+      const loading = this.actions.solidCobaltReviewCode();
+      await this.binding.whenIdle();
+      if (state.inspector === view) {
+        this.container.querySelector('#solid-cobalt-linked-title').focus();
       }
-      finally {
-        if (!calculations.current()) {
-          host.clearProgress();
-        }
-        state.approving = false;
+      await loading;
+      if (sourceId && state.inspector === view) {
+        await this.actions.solidCobaltFocusReview(view, sourceId);
       }
+      this.actions.solidCobaltHighlight();
     },
 
-    async solidCobaltStartImport(element) {
-      await this.actions.solidCloseDialog(element.closest('dialog'));
-      return this.commands.call('solidCobaltLinkValue');
+    solidCobaltAllowAll() {
+      return this.actions.solidCobaltApplyReview();
+    },
+
+    solidCobaltFollowEdits(element, id) {
+      if (id) {
+        return this.actions.solidCobaltApplyReview(id);
+      }
     },
 
     async solidCobaltPickProvider(form) {

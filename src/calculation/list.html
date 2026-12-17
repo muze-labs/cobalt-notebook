@@ -1,47 +1,32 @@
-<dialog class="ds-dialog solid-dialog solid-cobalt-values"
-  data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-values-title">
-  <header class="solid-dialog-header">
-    <h2 class="swb-dialog-title" id="solid-cobalt-values-title">Named values and calculations</h2>
-    <button class="ds-button solid-marker-button solid-dialog-close"
-      data-simply-command="solidCloseDialog" aria-label="Close" autofocus>
-      <svg class="ds-icon ds-icon-feather" aria-hidden="true">
-        <use href="../assets/feather-icons.svg#x"></use>
-      </svg>
-    </button>
-  </header>
-  <div class="solid-dialog-content">
-    <p data-simply-field="solidCobaltValuesHelp" data-simply-transform="escape_html"></p>
-    <ul class="solid-cobalt-list" data-simply-list="solidCobaltValues">
-      <template>
-        <li class="solid-cobalt-definition">
-          <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
-          <div class="solid-cobalt-meta" data-simply-field="description"
-            data-simply-transform="escape_html"></div>
+<div class="solid-cobalt-values" hidden data-simply-field="solidCobaltCatalogue"
+  data-simply-transform="attributes" data-simply-attributes="hidden">
+  <p class="solid-cobalt-meta" tabindex="-1" data-simply-field="solidCobaltValuesHelp"
+    data-simply-transform="escape_html"></p>
+  <ul class="solid-cobalt-list" data-simply-list="solidCobaltValues">
+    <template>
+      <li class="solid-cobalt-definition">
+        {{include:./entry.html}}
+        <div data-simply-field="review" data-simply-transform="attributes"
+          data-simply-attributes="hidden" hidden>
           <code class="solid-cobalt-text" data-simply-field="code"
             data-simply-transform="escape_html"></code>
           <div data-simply-field="request" data-simply-transform="escape_html"></div>
-          <div data-simply-field="outcome" data-simply-transform="escape_html"></div>
-          <div class="solid-cobalt-choices">
-            <span data-simply-field="show" data-simply-transform="attributes"
-              data-simply-attributes="hidden">
-            <button class="solid-command" data-simply-command="solidCobaltShowDefinition"
-              data-simply-value=":value.id" data-simply-field="action"
-              data-simply-transform="escape_html"></button>
-            </span>
-            <button class="solid-command" data-simply-command="solidCobaltRepeat"
-              data-simply-value=":value.id" data-simply-field="repeat"
-              data-simply-transform="attributes" data-simply-attributes="hidden">Show again</button>
-            <button class="solid-command" data-simply-command="solidCobaltForget"
-              data-simply-value=":value.id" data-simply-field="remove"
-              data-simply-transform="escape_html"></button>
-          </div>
-        </li>
-      </template>
+        </div>
+      </li>
+    </template>
+  </ul>
+  <div hidden data-simply-field="solidCobaltNotebookTab"
+    data-simply-transform="attributes" data-simply-attributes="hidden">
+    <ul class="solid-cobalt-list solid-cobalt-providers" data-simply-list="solidCobaltProviders">
+      <template><li class="solid-cobalt-definition">
+        <details>
+          <summary><strong data-simply-field="name"
+            data-simply-transform="escape_html"></strong></summary>
+          <ul class="solid-cobalt-list" data-simply-list="members">
+            <template><li>{{include:./entry.html}}</li></template>
+          </ul>
+        </details>
+      </li></template>
     </ul>
   </div>
-  <footer class="solid-dialog-footer" data-simply-field="solidCobaltHasRules"
-    data-simply-transform="attributes" data-simply-attributes="hidden">
-    <button class="solid-command" data-simply-command="solidCobaltToggleRun"
-      data-simply-field="solidCobaltRunLabel" data-simply-transform="escape_html"></button>
-  </footer>
-</dialog>
+</div>

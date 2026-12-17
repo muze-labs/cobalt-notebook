@@ -180,7 +180,7 @@ function graph(engine, inputs, rules, external, members, approved) {
     const reads = new Set();
     const local = new Set();
     const runs = (outputs.get(rule.id)?.runs ?? 0) + 1;
-    const output = { id: rule.id, runs };
+    const output = { id: rule.id, runs, trace: [] };
     visiting.add(rule.id);
     dependencies.set(rule.id, new Set());
     try {
@@ -233,7 +233,7 @@ function graph(engine, inputs, rules, external, members, approved) {
         return value;
       }
       const { value, ...details } = execute(rule, {
-        engine, evaluate, read, reads, names, members, imported
+        engine, evaluate, read, reads, names, members, imported, trace: output.trace
       });
       Object.assign(output, details);
       // Only the effect keeps live structured data. The page needs a figure.

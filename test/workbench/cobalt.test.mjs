@@ -1093,7 +1093,7 @@ test('inline results and repeated numbers survive draft replacement without outp
 });
 
 import { decision, execution } from '../apps/notebook/src/calculation/decisions.mjs';
-import { permissions } from '../apps/notebook/src/calculation/permissions.mjs';
+import { codeEdit, permissions } from '../apps/notebook/src/calculation/permissions.mjs';
 import { comparisonFigures, resolveMember as memberValue, sourceVersion }
   from '../apps/notebook/src/calculation/records.mjs';
 
@@ -1142,6 +1142,10 @@ test('function review follows identity, keeps approved code and never exports a 
   await execution(consumer).save(false);
   assert.equal(await execution(consumer).enabled(), false);
   const pin = { ...link, at: provider.parent };
+  const pinned = { ...initial, active: true, link: pin };
+  await decision(consumer, pin).save({ ...initial, scope: 'own' });
+  pinned.previous = await decision(consumer, pin).read();
+  await assert.rejects(review.followEdits(pinned, () => true), /Review/);
   const changed = structuredClone(items);
   changed[2].value.text = 'function(n = 2) { return n * $.rate }';
   await provider.edit(changed);
@@ -1305,6 +1309,34 @@ test('one review covers all functions, aliases and calculated values for a provi
   assert.equal(access.status.get(first.id).update, true);
   assert.equal(plan.approved.get(second.id).text, fn.value.text);
   assert.equal(plan.approved.has(amount.id), false);
+
+  const shown = { ...await inspect(), link: first };
+  await assert.rejects(access.followEdits(shown, () => false), /Review/);
+  await access.followEdits(shown, () => true);
+  await load();
+  assert.equal(plan.approved.get(second.id).text, changed[3].value.text);
+  assert.equal(plan.approved.get(second.id).allowCaller, false);
+  assert.equal(plan.approved.get(amount.id).number, 3000);
+  assert.equal((await preference.read()).code.get(fn.id).text, fn.value.text);
+  const local = structuredClone(changed);
+  local[3].value.text = 'function() { return 13 }';
+  await provider.edit(local);
+  const edit = await codeEdit(provider.id, changed, local);
+  assert.doesNotMatch(JSON.stringify(edit), /return/);
+  access.advance(edit);
+  await load();
+  assert.equal(plan.approved.get(second.id).text, local[3].value.text);
+  assert.equal(access.status.get(second.id).live, true);
+  const independent = permissions(consumer);
+  await independent.load(plan, () => true);
+  assert.equal(plan.approved.get(second.id).text, fn.value.text);
+  await assert.rejects(access.followEdits(shown, () => true), /Review/);
+  // A shelf write without the matching editor notification needs review.
+  await provider.edit(changed);
+  await load();
+  assert.equal(plan.approved.get(second.id).text, fn.value.text);
+  assert.equal(access.status.get(second.id).update, true);
+  assert.equal(plan.approved.has(amount.id), false);
   await preference.save({ ...await inspect(), scope: 'own' });
   await load();
   assert.equal(access.status.get(first.id).update, false);
@@ -1391,6 +1423,27 @@ test('one decision enables the report and two sources or changes none', async ()
   assert.equal(plan.approved.get(a.id).allowCaller, true);
   assert.equal(plan.approved.get(b.id).allowCaller, false);
   assert.equal(plan.approved.get(b.id).text, 'function() { return 2 }');
+
+  // Follow one source, then accept the other's update. Only the second
+  // source should get a new permanent approval.
+  const source = sources[0];
+  const before = structuredClone(source.draft);
+  await access.followEdits((await review()).sources[0], () => true);
+  source.fn.value.text = 'function() { return 3 }';
+  await source.book.edit(source.draft);
+  access.advance(await codeEdit(source.book.id, before, source.draft));
+  sources[1].fn.value.text = 'function() { return 4 }';
+  await sources[1].book.edit(sources[1].draft);
+  await access.load(plan, () => true);
+  assert.equal(plan.approved.get(a.id).text, source.fn.value.text);
+  assert.equal(plan.approved.get(b.id).text, 'function() { return 2 }');
+  await allow(await review());
+  assert.equal((await first.read()).code.get(source.fn.id).text, 'function() { return 1 }');
+  assert.equal((await second.read()).code.get(sources[1].fn.id).text, sources[1].fn.value.text);
+  await first.save({ scope: 'off' });
+  await access.load(plan, () => true);
+  assert(!plan.approved.has(a.id));
+  await assert.rejects(access.followEdits((await review()).sources[0], () => true), /Review/);
 });
 
 test('pasting an earlier result preserves the reference without accepting a foreign command', () => {
@@ -1403,6 +1456,9 @@ test('pasting an earlier result preserves the reference without accepting a fore
   const paste = tag => validateProse({
     text: resultMarker, annotations: [{ range: [0, 1], order: 0, tag }]
   });
-  assert.equal(paste(tag).annotations[0].tag, resultTag(id, occurrence));
+  const canonical = resultTag(id, occurrence);
+  assert.equal(paste(tag).annotations[0].tag, canonical);
+  const former = tag.replace('">', ' role tabindex data-simply-command">');
+  assert.equal(paste(former).annotations[0].tag, canonical);
   assert.throws(() => paste(tag.replace('>', ' data-simply-command="solidCobaltAllowAll">')));
 });

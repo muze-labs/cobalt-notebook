@@ -1,0 +1,90 @@
+<aside id="solid-cobalt-inspector" class="solid-cobalt-inspector" aria-label="Inspector"
+  hidden data-simply-field="solidCobaltSide" data-simply-transform="attributes"
+  data-simply-attributes="hidden data-expanded style">
+  <div class="solid-side-handle" role="separator" aria-controls="solid-cobalt-inspector"
+    aria-label="Inspector width" aria-orientation="vertical" tabindex="0"
+    aria-description="Drag or use Left and Right. Hold Shift for larger steps. Home and End set the limits."
+    data-simply-field="solidCobaltDivider" data-simply-transform="attributes"
+    data-simply-attributes="aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-solid-dragging"></div>
+  <div class="solid-cobalt-inspector-content solid-pivot" data-solid-pivot-ready>
+    <header class="solid-side-header">
+      <h2 class="solid-side-title">Inspector</h2>
+      <button type="button" class="solid-side-close" data-simply-command="solidCobaltDismissInspector"
+        aria-label="Close inspector" title="Close inspector">
+        <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+          <use href="../assets/feather-icons.svg#x"></use>
+        </svg>
+      </button>
+    </header>
+    <div class="solid-pivot-headers" role="tablist" aria-label="Inspect"
+      data-simply-list="solidCobaltTabs">
+      <template><button class="solid-pivot-header" role="tab"
+        aria-controls="solid-cobalt-tab-panel" data-simply-command="solidCobaltChoosePivot"
+        data-simply-value=":value.name" data-simply-field="attributes"
+        data-simply-transform="attributes" data-simply-attributes="id aria-selected tabindex"><span
+        data-simply-field="name" data-simply-transform="escape_html"></span></button></template>
+    </div>
+    <div id="solid-cobalt-tab-panel" data-simply-field="solidCobaltTabPanel"
+      data-simply-transform="attributes" data-simply-attributes="role aria-labelledby">
+      <nav aria-label="Calculation trail" data-simply-list="solidCobaltTrail">
+        <template><button class="solid-command" data-simply-command="solidCobaltBack"
+          data-simply-value=":value.id" data-simply-field="name"
+          data-simply-transform="escape_html"></button></template>
+      </nav>
+      {{include:./list.html}}
+      {{include:./linked-review.html}}
+      <div class="solid-cobalt-columns">
+        <div data-simply-list="solidCobaltPrevious"><template>
+          <section class="solid-cobalt-caller" aria-label="Calling definition">
+            <button class="solid-command" data-simply-command="solidCobaltBack"
+              data-simply-value=":value.id" data-simply-field="name"
+              data-simply-transform="escape_html"></button>
+            <pre class="solid-cobalt-example" data-simply-field="text"
+              data-simply-transform="escape_html"></pre>
+            {{include:./dependencies.html}}
+          </section>
+        </template></div>
+        <div data-simply-list="solidCobaltPane"><template>
+          <section class="solid-cobalt-detail">
+            <div class="solid-cobalt-definition-head">
+              <h2 tabindex="-1" data-simply-field="name" data-simply-transform="escape_html"></h2>
+              <label hidden data-simply-field="number" data-simply-transform="attributes"
+                data-simply-attributes="hidden">
+                <span aria-hidden="true">=</span>
+                <input inputmode="decimal" size="7" data-simply-field="field"
+                  data-simply-transform="attributes" data-simply-attributes="aria-label readonly">
+              </label>
+            </div>
+            <div class="solid-cobalt-meta solid-cobalt-origin" hidden
+              data-simply-field="origin" data-simply-transform="attributes"
+              data-simply-attributes="hidden">
+              <span data-simply-field="detail" data-simply-transform="escape_html"></span>
+              <a class="solid-cobalt-source-link" target="_blank" rel="noopener" hidden
+                data-simply-field="sourceLink" data-simply-transform="attributes"
+                data-simply-attributes="hidden href title aria-description">
+                <span data-simply-field="sourceName" data-simply-transform="escape_html"></span>
+                <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+                  <use href="../assets/feather-icons.svg#external-link"></use>
+                </svg>
+              </a>
+            </div>
+            <div class="solid-cobalt-procedure" data-simply-field="code"
+              data-simply-transform="attributes" data-simply-attributes="hidden">
+              <div class="solid-cobalt-panes">
+                {{include:./ink.html}}
+                <textarea class="solid-cobalt-source" rows="4" spellcheck="false"
+                  data-simply-field="field" data-simply-transform="attributes"
+                  data-simply-attributes="aria-label readonly aria-description"></textarea>
+                {{include:./marker.html}}
+              </div>
+            </div>
+            <div class="solid-cobalt-outcome" role="status" data-simply-field="outcome"
+              data-simply-transform="escape_html"></div>
+            {{include:./dependencies.html}}
+          </section>
+        </template></div>
+      </div>
+    </div>
+  </div>
+  {{include:./inspector-bar.html}}
+</aside>

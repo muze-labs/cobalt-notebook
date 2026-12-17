@@ -94,33 +94,14 @@
     border: none;
     margin-inline-start: -.5rem;
   }
-  [data-kind="calculation"] .solid-cobalt-source {
-    background: transparent;
-    box-shadow: none;
-    outline: none;
-    border: none;
-    margin: 0;
-    block-size: auto;
-    min-block-size: var(--solid-target);
-    field-sizing: content;
-    padding: .25rem .5rem .65rem;
-    font-size: .9375rem;
-    resize: none;
-  }
-  [data-kind="calculation"] .solid-cobalt-source:focus {
-    background: color-mix(in srgb, var(--solid-cobalt-blue) 9%, transparent);
-  }
-  @media (forced-colors: active), (prefers-contrast: more) {
-    [data-kind="calculation"] .solid-cobalt-source:focus-visible {
-      outline: 2px solid Highlight;
-    }
-  }
 }
 @layer component {
   .solid-cobalt-definition {
     padding-block: .75rem;
-    border-block-start: 1px solid var(--solid-cobalt-rule);
     overflow-wrap: anywhere;
+  }
+  .solid-cobalt-members .solid-cobalt-definition {
+    border-block-start: 1px solid var(--solid-cobalt-rule);
   }
   .solid-cobalt-choices {
     display: flex;
@@ -146,11 +127,17 @@
   }
   [data-solid-cobalt-result][role="button"] {
     cursor: pointer;
-    color: var(--solid-cobalt-blue);
   }
+  [data-solid-cobalt-result][data-simply-command="solidCobaltLinked"],
   .solid-cobalt-equation [data-simply-command="solidCobaltLinked"] {
     color: var(--solid-cobalt-blue);
     text-decoration: underline;
+  }
+  /* While the button owns focus, Chromium otherwise redirects Space
+     to its contenteditable parent. Keep the normal editable character
+     while navigating and deleting in the paragraph. */
+  [data-solid-cobalt-result][role="button"]:focus {
+    -webkit-user-modify: read-only;
   }
   [data-solid-cobalt-result][role="button"]:focus-visible {
     outline: 2px solid currentColor;

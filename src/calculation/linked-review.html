@@ -1,0 +1,68 @@
+<section class="solid-cobalt-imports" aria-labelledby="solid-cobalt-linked-title"
+  hidden data-simply-field="solidCobaltLinkReview" data-simply-transform="attributes"
+  data-simply-attributes="hidden">
+  <h2 class="solid-side-title" tabindex="-1" id="solid-cobalt-linked-title">Review code</h2>
+  <p>Allow all code to run calculations here and use the linked names.
+    Functions run in their own notebook unless you grant caller access.
+    Saving changes needs separate approval. Decisions stay on this device.</p>
+  <ul class="solid-cobalt-list" data-simply-list="solidCobaltImports">
+    <template>
+      <li class="solid-cobalt-definition">
+        <details class="solid-cobalt-code-review">
+          <summary>
+            <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+            <span class="solid-cobalt-meta" data-simply-field="source"
+              data-simply-transform="escape_html"></span>
+            <span data-simply-field="status" data-simply-transform="escape_html"></span>
+          </summary>
+          <a class="solid-cobalt-source-link" target="_blank" rel="noopener" hidden
+            data-simply-field="open" data-simply-transform="attributes"
+            data-simply-attributes="hidden href title aria-description">
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#external-link"></use>
+            </svg>
+          </a>
+          <ul class="solid-cobalt-list" data-simply-list="programs"><template>
+            <li><details>
+              <summary data-simply-field="summary" data-simply-transform="escape_html"></summary>
+              <code class="solid-cobalt-text" data-simply-field="text"
+                data-simply-transform="escape_html"></code>
+              <code class="solid-cobalt-text" data-simply-field="before"
+                data-simply-transform="escape_html"></code>
+            </details></li>
+          </template></ul>
+          <div data-simply-field="controls" data-simply-transform="attributes"
+            data-simply-attributes="hidden">
+            <div class="solid-cobalt-follow" hidden data-simply-field="session"
+              data-simply-transform="attributes" data-simply-attributes="hidden">
+              <button class="solid-command" data-simply-command="solidCobaltFollowEdits"
+                data-simply-value=":value.id" data-simply-field="follow"
+                data-simply-transform="escape_html"></button>
+              <div class="solid-cobalt-meta" data-simply-field="hint"
+                data-simply-transform="escape_html"></div>
+            </div>
+            <span data-simply-field="functions" data-simply-transform="attributes"
+              data-simply-attributes="hidden">
+              <button class="solid-command" data-simply-command="solidCobaltReviewProvider"
+                data-action="caller" data-simply-value=":value.id" data-simply-field="caller"
+                data-simply-transform="escape_html"></button>
+            </span>
+            <button class="solid-command" data-simply-command="solidCobaltReviewProvider"
+              data-action="revoke" data-simply-value=":value.id">Revoke</button>
+          </div>
+          <ul class="solid-cobalt-list" data-simply-list="links"><template>
+            <li class="solid-cobalt-choices">
+              <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+              <span data-simply-field="role" data-simply-transform="escape_html"></span>
+              <button class="solid-command" data-simply-command="solidCobaltForget"
+                data-simply-value=":value.id">Remove link</button>
+            </li>
+          </template></ul>
+        </details>
+      </li>
+    </template>
+  </ul>
+  <p role="alert" data-simply-field="solidCobaltReviewError"
+    data-simply-transform="escape_html"></p>
+</section>

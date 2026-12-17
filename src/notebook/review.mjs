@@ -178,6 +178,7 @@ export const solidCobaltReview = {
       this.api.comparisonFigures(state.documents, reference.items).then(figures => {
         if (state.reference === reference) {
           this.data.solidCobaltDetails = [links, figures].filter(Boolean).join('\n');
+          this.actions.solidCobaltHighlight();
         }
       });
       this.actions.solidCobaltReading('fixed');
@@ -191,6 +192,7 @@ export const solidCobaltReview = {
       if (!this.runtime.reference) {
         return;
       }
+      this.actions.solidCobaltClearInspector();
       this.data.solidCobaltReading = { 'data-reading': side };
       this.data.solidCobaltDraftTab = { 'aria-pressed': String(side === 'draft') };
       this.data.solidCobaltFixedTab = { 'aria-pressed': String(side === 'fixed') };
@@ -215,6 +217,8 @@ export const solidCobaltReview = {
         this.api.reading(item, byId.get(item.id), names));
       this.data.solidCobaltComparison = { hidden: null };
       this.actions.solidCobaltMarkBlocks(byId);
+      this.actions.solidCobaltColour(reference.items.some(item =>
+        item.kind === 'calculation' || item.retained?.some(row => row.kind === 'calculation')));
       await this.binding.whenIdle();
       if (reference !== this.runtime.reference || changes !== reference.changes) {
         return;
@@ -276,6 +280,7 @@ export const solidCobaltReview = {
         return;
       }
       state.reference = null;
+      this.actions.solidCobaltHighlight();
       state.comparisonTrigger = null;
       CSS.highlights?.delete('solid-cobalt-draft');
       this.actions.solidCobaltMarkBlocks(new Map());

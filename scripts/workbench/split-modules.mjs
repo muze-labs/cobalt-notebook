@@ -11,6 +11,10 @@ export async function splitModules(root) {
     throw new Error('split-modules: Review the Workbench chunk rules.');
   }
   const rules = `
+  if (id.endsWith('/apps/notebook/src/calculation/syntax.mjs') ||
+      id.includes('/node_modules/@lezer/')) {
+    return 'notebook/blocks/syntax';
+  }
   if (id.endsWith('/apps/notebook/src/blocks/markdown-editor.mjs') ||
       id.endsWith('/apps/notebook/src/blocks/preview.mjs') ||
       id.includes('/node_modules/marked/')) {

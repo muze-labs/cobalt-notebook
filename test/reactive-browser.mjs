@@ -10,11 +10,6 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
     await menu.getByRole('button', { name: label, exact: true }).tap();
     await menu.waitFor({ state: 'hidden' });
   }
-  async function showAll() {
-    await button('More').tap();
-    await button('Show all calculations').tap();
-    await code.first().waitFor();
-  }
   const result = text => page.locator('.solid-cobalt-rule-head')
     .getByText(text, { exact: true }).waitFor();
   async function recordedResult(number) {
@@ -65,14 +60,13 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   setOnline(false);
   await page.context().setOffline(true);
   await page.reload();
-  await button('Show calculation monthlyRevenue').waitFor();
-  assert.equal(await code.first().isVisible(), false);
-  await button('Show calculation annualRevenue').press('Enter');
+  await code.first().waitFor();
   await code.last().waitFor();
-  assert.equal(await code.first().isVisible(), false);
   await button('Collapse calculation annualRevenue').tap();
   await code.last().waitFor({ state: 'hidden' });
-  await showAll();
+  assert(await code.first().isVisible());
+  await button('Show calculation annualRevenue').press('Enter');
+  await code.last().waitFor();
   assert.equal(await code.first().inputValue(), 'return read("hours") * 100');
   assert.equal(downloads(), 0);
   assert.equal(await marker.getAttribute('data-solid-cobalt-value'), identity);
@@ -247,8 +241,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'hidden' });
   assert(await trigger.evaluate(node => node === document.activeElement));
-  await button('More').tap();
-  await button('Collapse all calculations').tap();
+  await button('Collapse calculation monthlyRevenue').tap();
+  await button('Collapse calculation annualRevenue').tap();
   await code.first().waitFor({ state: 'hidden' });
   await result('14400');
   await page.waitForFunction(() => !document.getAnimations().some(a =>
@@ -261,14 +255,14 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await page.context().setOffline(true);
   await page.reload();
   await recordedResult('14400');
-  assert.equal(await code.first().isVisible(), false);
+  await code.first().waitFor();
   await page.getByText('Opening notebooks…').waitFor({ state: 'hidden' });
   await page.screenshot({path: root + '/../compact-result.png'});
   const proseBox = await prose().first().boundingBox();
   const nameBox = await page.locator('.solid-cobalt-rule-name:visible').first().boundingBox();
   assert(Math.abs(nameBox.x - proseBox.x) < 1, 'Calculation starts at the prose margin');
   await page.locator('.solid-cobalt-code-mark:visible').first().waitFor({ timeout: 3000 });
-  await showAll();
+  await code.first().waitFor();
   const readFrom = 'Read from another notebook…';
   const dialog = page.getByRole('dialog', { name: 'Read from another notebook' });
   await option(readFrom);
@@ -353,26 +347,31 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await kept.getByRole('button', { name: 'Compare' }).press('Enter');
   const fixed = page.getByRole('region', { name: 'Read-only version' });
   await fixed.getByText(/annualRevenue · Recorded 14400/).waitFor();
+  await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-keywords')]
+    .some(range => range.toString() === 'return' &&
+      range.startContainer.parentElement.closest('.solid-cobalt-reading')));
   await fixed.getByText(/\[annualRevenue\]/).first().waitFor();
   await button('Close comparison').tap();
-  await showAll();
+  await code.first().waitFor();
   await more.first().waitFor();
   setOnline(true);
   await page.context().setOffline(false);
   await option('Enable calculations');
   await result('14400');
-  const list = page.getByRole('dialog', { name: 'Named values and calculations' });
+  const list = page.getByRole('complementary', { name: 'Inspector' });
   async function catalogue() {
     await button('More').tap();
-    await button('Named values and calculations').tap();
-    await list.waitFor();
+    await button('Show all calculations').tap();
+    await list.getByRole('tab', { name: /computed/i, selected: true }).waitFor();
     await checkWidth();
   }
-  const definition = name => list.getByRole('listitem').filter({
-    has: page.locator('strong', { hasText: new RegExp('^' + name + '$') })
-  });
+  async function inspect(name) {
+    const category = name === 'hours' ? /values/i : /computed/i;
+    await list.getByRole('tab', { name: category }).tap();
+    await list.getByRole('button', { name: new RegExp('^' + name) }).tap();
+    await list.getByRole('heading', { name, exact: true }).waitFor();
+  }
   const confirm = page.getByRole('alertdialog');
-  const hours = definition('hours');
   await select(10, 12);
   await page.keyboard.press('Delete');
   await marker.waitFor({ state: 'detached' });
@@ -384,30 +383,40 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await waitForDraft();
   await page.context().setOffline(true);
   await page.reload();
-  await showAll();
+  await code.first().waitFor();
   await catalogue();
-  await hours.getByText('12', { exact: true }).waitFor();
-  await definition('monthlyRevenue').getByText(/return read/).waitFor();
-  await list.evaluate(dialog => Promise.all(dialog.getAnimations().map(a => a.finished)));
+  await list.getByRole('tab', { name: /values/i }).tap();
+  await list.getByText('= 12', { exact: true }).waitFor();
   await page.screenshot({path: root + '/../catalogue.png'});
-  await definition('monthlyRevenue').getByText('Put back in notebook').tap();
+  await inspect('monthlyRevenue');
+  const formula = list.getByRole('textbox', { name: 'Code for monthlyRevenue' });
+  await formula.and(page.locator(':focus')).waitFor();
+  assert.match(await formula.inputValue(), /return read/);
+  await list.getByText('Include code block').tap();
+  await list.getByText('Hide code blocks').waitFor();
+  await button('Close inspector').tap();
   await code.nth(1).waitFor();
   await catalogue();
-  await hours.getByText('Put back in notebook').tap();
+  await inspect('hours');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Put back in notebook').tap();
   await marker.waitFor();
   assert.equal(await marker.getAttribute('data-solid-cobalt-value'), identity);
   await option('Enable calculations');
   await result('14400');
   await catalogue();
-  await hours.getByText('Remove named value').press('Enter');
+  await inspect('hours');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Remove named value').press('Enter');
   await confirm.getByText(/monthlyRevenue/).waitFor();
   await confirm.getByText('Cancel').press('Enter');
   await confirm.waitFor({state: 'hidden'});
-  await hours.getByText('Remove named value').tap();
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Remove named value').tap();
   await confirm.getByText('Remove named value', { exact: true }).tap();
   await list.waitFor({ state: 'hidden' });
   await marker.waitFor({ state: 'detached' });
-  await page.getByText(/Missing value hours/).first().waitFor();
+  await page.locator('output').filter({ hasText: /Missing value hours/ }).first().waitFor();
   assert.equal(await prose().last().innerText(), '12');
   await button('More').tap();
   await button('Undo').tap();
@@ -415,7 +424,9 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await marker.waitFor();
   await page.context().setOffline(false);
   await catalogue();
-  await definition('annualRevenue').getByText('Remove calculation').tap();
+  await inspect('annualRevenue');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Remove calculation').tap();
   await confirm.getByText(/Inline results/).waitFor();
   await confirm.getByRole('button', { name: 'Remove calculation' }).tap();
   await inline.waitFor({ state: 'detached' });
@@ -424,7 +435,9 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await button('Undo').tap();
   await page.locator('[data-result="14400"]').waitFor();
   await catalogue();
-  await definition('monthlyRevenue').getByText('Remove calculation').tap();
+  await inspect('monthlyRevenue');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Remove calculation').tap();
   await confirm.getByText(/annualRevenue/).waitFor();
   await confirm.getByRole('button', { name: 'Remove calculation' }).tap();
   await list.waitFor({ state: 'hidden' });
@@ -433,14 +446,18 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await button('Undo').tap();
   await result('14400');
   await catalogue();
-  await hours.getByText('Show again').tap();
+  await inspect('hours');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Show again').tap();
   await marker.nth(1).waitFor();
   await prose().last().press('Control+a');
   await page.keyboard.insertText('17');
   await result('20400');
   assert.deepEqual(await marker.allInnerTexts(), ['17', '17']);
   await catalogue();
-  await definition('monthlyRevenue').getByText('Show again').tap();
+  await inspect('monthlyRevenue');
+  await list.getByRole('button', { name: 'More inspector actions' }).tap();
+  await list.getByText('Show again').tap();
   await code.nth(2).waitFor();
   await code.last().fill('return read("hours") * 20');
   await result('4080');
@@ -453,7 +470,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await waitForDraft();
   await page.reload();
   await recordedResult('4080');
-  await showAll();
+  await code.first().waitFor();
   assert.deepEqual(await marker.allInnerTexts(), ['17', '17']);
   await option('Enable calculations');
   await result('4080');
@@ -516,7 +533,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   assert.deepEqual(recovery.match(/.{0,60}(?:8234512345678|8265412345678).{0,60}/g), null);
   await previous.close();
   await page.reload();
-  await showAll();
+  await code.first().waitFor();
   await more.first().tap();
   await button('Allow read').waitFor();
   assert.doesNotMatch(await page.locator('body').innerText(), /8234512345678|8265412345678/);

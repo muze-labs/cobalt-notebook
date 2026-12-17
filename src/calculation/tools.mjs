@@ -4,6 +4,7 @@ import { insertValue } from './catalogue.mjs';
 import { binding, numeric, valueTag } from './values.mjs';
 import { planFor, validName, insertable } from './plan.mjs';
 import { sourceCopy } from './records.mjs';
+import { codeEdit } from './permissions.mjs';
 import { calculationSession } from './session.mjs';
 import styles from './tools.css' with { type: 'text' };
 
@@ -52,7 +53,7 @@ export const solidCobaltCalculations = {
   components: { solidDropdown },
   styles: { 'solid-cobalt-calculations': styles },
   api: {
-    insertable, calculationSession, insertionPoint, insertValue,
+    insertable, calculationSession, codeEdit, insertionPoint, insertValue,
     selectedNumber, numeric, valueTag, planFor, validName,
     sourceCopy, richToolState: rich.actions.muzeSolidNotebookRichTextToolState,
     muzeSolidNotebookToolbars: {
@@ -60,6 +61,9 @@ export const solidCobaltCalculations = {
         ...toolbar, tools: [...toolbar.tools, {
           id: 'NameValue', label: 'Name value', icon: 'hash',
           command: 'solidCobaltNameValue'
+        }, {
+          id: 'InspectNumber', label: 'Inspect number', icon: 'search',
+          command: 'solidCobaltInspectNumber'
         }, {
           id: 'InsertValue', label: 'Insert value', icon: 'plus-square',
           command: 'solidCobaltInsertValue'
@@ -135,7 +139,7 @@ export const solidCobaltCalculations = {
       }
       const result = this.api.insertValue(items, field, entry, this.api.fragmentEdit);
       if (result.retained) {
-        state.host.notify('Kept in More → Named values and calculations.');
+        state.host.notify('Kept in More → Show all calculations.');
       }
       this.actions.solidCobaltStructure(result.next, field.item.id, result.offset);
     },
@@ -169,6 +173,23 @@ export const solidCobaltCalculations = {
       if (items !== state.items || state.busy) {
         return;
       }
+      if (field?.inline) {
+        const point = field.inline;
+        if (point.item.value !== field.original || state.mounting || state.composing ||
+            state.documents?.owner !== state.host.selectedWebId) {
+          return;
+        }
+        const entry = this.api.block('calculation');
+        entry.value.name = name;
+        const { next, offset } = this.api.insertValue(items, point, entry, this.api.fragmentEdit);
+        next[0] = { ...next[0], retained: [...(next[0].retained ?? []), entry] };
+        this.actions.solidCobaltStructure(next, point.item.id, offset, point.start);
+        await this.binding.whenIdle();
+        if (state.items === next) {
+          return this.actions.solidCobaltExplore(entry.id, null, { id: point.item.id, offset });
+        }
+        return;
+      }
       if (!field || field.createFunction) {
         return this.actions.solidCobaltInsert('calculation', name, field?.createFunction);
       }
@@ -191,32 +212,29 @@ export const solidCobaltCalculations = {
       modes.set(id, modes.get(id) === 'edit' ? 'collapsed' : 'edit');
       this.actions.solidCobaltDisclosure();
     },
-    solidCobaltToggleAll() {
-      const { items, modes } = this.runtime;
-      const rules = items.filter(item => item.kind === 'calculation');
-      const expand = rules.some(item => modes.get(item.id) !== 'edit');
-      for (const rule of rules) {
-        modes.set(rule.id, expand ? 'edit' : 'collapsed');
-      }
-      this.actions.solidCobaltDisclosure();
-    },
     async solidCobaltToggleRun(element) {
-      const { calculations, items } = this.runtime;
-      if (!calculations?.running() &&
-          this.api.planFor(items).members.some(item => item.kind === 'import')) {
-        const dialog = element.closest('.solid-cobalt-values');
-        if (dialog) {
-          await this.actions.solidCloseDialog(dialog);
-        }
-        return this.commands.call('solidCobaltLinked');
+      const { calculations, items, modes, inspector } = this.runtime;
+      if (calculations?.running()) {
+        return calculations.toggle();
       }
-      if (!calculations?.running() && !element.closest('.solid-cobalt-values') &&
-          (items[0].retained?.some(item => item.kind === 'calculation') ||
-           items.some(item => item.kind === 'calculation' &&
-             this.runtime.modes.get(item.id) !== 'edit'))) {
-        return this.commands.call('solidCobaltListValues');
+      if (this.api.planFor(items).members.some(item => item.kind === 'import')) {
+        return this.commands.call('solidCobaltLinked', element);
       }
-      return calculations?.toggle();
+      const hidden = items[0].retained?.some(item => item.kind === 'calculation') ||
+        items.some(item => item.kind === 'calculation' && modes.get(item.id) !== 'edit');
+      const reviewed = inspector?.review && element.closest('.solid-cobalt-inspector-bar');
+      if (hidden && !reviewed) {
+        return this.actions.solidCobaltCatalogue({ review: true });
+      }
+      const returning = inspector?.review && inspector.returning;
+      const enabled = calculations?.toggle();
+      if (returning) {
+        this.actions.solidCobaltReturnFromReview();
+      }
+      else if (inspector?.review) {
+        this.actions.solidCobaltCatalogue();
+      }
+      return enabled;
     },
     async solidCobaltLinkValue(element, id) {
       const state = this.runtime;
@@ -332,6 +350,9 @@ export const solidCobaltCalculations = {
   },
   actions: {
     muzeSolidNotebookRichTextToolState(tool, editor, range) {
+      if (tool.id === 'InspectNumber') {
+        return { disabled: this.api.numberAt(this.runtime, range) ? null : '' };
+      }
       if (tool.id === 'InsertValue') {
         return { disabled: this.api.insertionPoint(this.runtime, range) ? null : '' };
       }
@@ -343,13 +364,13 @@ export const solidCobaltCalculations = {
     async solidCobaltDisclosure() {
       const { items, modes, editors } = this.runtime;
       const opening = [];
-      let visible = false;
-      let allOpen = true;
       for (const [index, item] of items.entries()) {
         if (item.kind !== 'calculation') {
           continue;
         }
-        visible = true;
+        if (!modes.has(item.id)) {
+          modes.set(item.id, 'edit');
+        }
         const open = modes.get(item.id) === 'edit';
         const editor = editors.get(item.id);
         if (open && editor?.disclosure?.getAttribute('aria-expanded') === 'false') {
@@ -365,11 +386,8 @@ export const solidCobaltCalculations = {
         row.disclosure = {
           'aria-expanded': String(open), 'aria-label': label, title: label
         };
-        allOpen = allOpen && open;
       }
-      this.data.solidCobaltRuleMenu = { hidden: visible ? null : '' };
-      this.data.solidCobaltToggleLabel = allOpen
-        ? 'Collapse all calculations' : 'Show all calculations';
+      this.actions.solidCobaltColour();
       if (opening.length) {
         // The panes are hidden until SimplyFlow applies aria-expanded.
         await this.binding.whenIdle();
@@ -411,20 +429,20 @@ export const solidCobaltCalculations = {
       this.runtime.calculations?.changed(event.data);
     },
     solidCobaltStopCalculations() {
+      this.actions.solidCobaltClearInspector();
       this.runtime.calculations?.close();
       this.runtime.calculations = null;
       this.runtime.naming = null;
       this.runtime.linking = null;
       this.runtime.importing = null;
-      this.runtime.codeReview = null;
       this.runtime.insertion = null;
       this.runtime.beforeResult = null;
       this.data.solidCobaltInsertChoices = [];
       this.data.solidCobaltHasRules = { hidden: '' };
       this.data.solidCobaltInline = {};
       this.data.solidCobaltValues = [];
+      this.data.solidCobaltProviders = [];
       this.data.solidCobaltSources = [];
-      this.data.solidCobaltImports = [];
       this.data.solidCobaltMembers = [];
       this.runtime.importing = null;
     },
@@ -435,6 +453,8 @@ export const solidCobaltCalculations = {
         state.calculations = this.api.calculationSession(this);
       }
       state.calculations?.refresh(options);
+      this.actions.solidCobaltColour();
+      this.actions.solidCobaltInspectRefresh();
     }
   }
 };

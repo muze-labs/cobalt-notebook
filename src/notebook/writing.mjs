@@ -88,7 +88,7 @@ export const solidCobaltWriting = {
           !this.runtime.editors.get(id)?.readOnly) {
         items.splice(index, 1);
         if (this.api.retainMissing(this.runtime.items, items)) {
-          this.runtime.host.notify('Kept in More → Named values and calculations.');
+          this.runtime.host.notify('Kept in More → Show all calculations.');
         }
         this.actions.solidCobaltStructure(items, items[index - 1].id);
       }
@@ -299,7 +299,7 @@ export const solidCobaltWriting = {
         };
       });
       this.actions.solidCobaltDisclosure();
-      this.actions.solidCobaltRefreshResults({ reopen: Boolean(historyStep) });
+      this.actions.solidCobaltRefreshResults({ rebuild: true, reopen: Boolean(historyStep) });
       this.actions.solidCobaltHeading();
       state.nextFocus = { id: focus, offset, historyStep };
       this.binding.whenIdle().then(() => this.actions.solidCobaltMount());
@@ -418,6 +418,11 @@ export const solidCobaltWriting = {
         return;
       }
       const element = event.target;
+      if (this.container.contains(element) &&
+          element.matches?.('[data-kind="calculation"] textarea, .solid-cobalt-detail :is(input,textarea)') &&
+          this.actions.solidCobaltCodeKey(event)) {
+        return;
+      }
       const row = element.closest?.('[data-block-id]');
       if (!row || !this.container.contains(row)) {
         if (state.notebookPointer && ['mousemove', 'mouseup'].includes(event.type)) {
@@ -444,15 +449,16 @@ export const solidCobaltWriting = {
       if (event.type === 'mousedown' || event.type === 'beforeinput') {
         state.desiredX = undefined;
       }
-      // A result in editable prose occupies one character. Activate its
-      // review command without inserting a space or splitting the paragraph.
+      // Activate the button without editing the surrounding sentence.
       if (event.type === 'keydown' && !event.isComposing &&
           (event.key === 'Enter' || event.key === ' ') &&
           element.matches('[data-solid-cobalt-result][role="button"]')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         if (!event.repeat) {
-          this.commands.call('solidCobaltLinked', element);
+          const command = element.dataset.simplyCommand === 'solidCobaltInspect'
+            ? 'solidCobaltInspect' : 'solidCobaltLinked';
+          this.commands.call(command, element);
         }
         return;
       }
@@ -693,7 +699,7 @@ export const solidCobaltWriting = {
           this.api.synchronize(items, updated[index], rows[index], result.focus);
         }
         if (this.api.retainMissing(state.items, items)) {
-          state.host.notify('Kept in More → Named values and calculations.');
+          state.host.notify('Kept in More → Show all calculations.');
         }
         const focus = updated[result.focus.noteIndex];
         this.actions.solidCobaltStructure(items, focus.id, result.focus.offset,
@@ -815,7 +821,7 @@ export const solidCobaltWriting = {
         const caret = { offset: after };
         const peers = this.api.synchronize(next, { ...item, value }, item, caret);
         if (this.api.retainMissing(state.items, next)) {
-          state.host.notify('Kept in More → Named values and calculations.');
+          state.host.notify('Kept in More → Show all calculations.');
           this.actions.solidCobaltStructure(next, id, caret.offset, range?.start);
           return;
         }
@@ -870,8 +876,16 @@ export const solidCobaltWriting = {
       }
       try {
         const previous = documents.parent;
-        const saved = documents.edit(structuredClone(items),
-          this.runtime.timeline, { historyMove });
+        // Only editor writes can advance a live coding session. A sync,
+        // shelf refresh or history reopen still sends the ordinary copy ID.
+        const draft = structuredClone(items);
+        let notice;
+        if (this.runtime.channel && this.runtime.calculations &&
+            documents.book && historyMove !== 'reopen') {
+          notice = this.api.codeEdit(documents.id, documents.draft, draft)
+            .catch(() => undefined);
+        }
+        const saved = documents.edit(draft, this.runtime.timeline, { historyMove, notice });
         if (previous !== documents.parent) {
           this.actions.solidCobaltProjectLinks(documents.entries());
         }

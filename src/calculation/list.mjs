@@ -1,28 +1,69 @@
 import { definitions, readers, forget, restore, synchronize, retainMissing, referenceCount } from './catalogue.mjs';
 import { linkLabel } from './plan.mjs';
 import { binding } from './values.mjs';
+import { providers } from './permissions.mjs';
 
-function definitionRows(items, outcomes) {
-  return definitions(items).filter(entry => entry.kind !== 'import').map(({ id, kind, value }) => {
-    const hidden = items[0].retained?.some(entry => entry.id === id);
-    const rule = kind === 'calculation';
-    const reference = kind === 'reference';
-    const origin = items[0].retained?.find(item => item.id === value.origin);
-    const type = reference ? 'Linked function'
-      : value.isFunction ? 'Function' : rule ? 'JavaScript' : 'Number';
-    return {
-      id, name: value.name,
-      code: reference ? origin?.value.name || 'Missing source' : value.text || '(empty)',
-      show: { hidden: reference ? '' : null },
-      description: type + (hidden ? ' · Not in text' : ' · In text'),
-      request: linkLabel(value.link),
-      outcome: outcomes?.get(id) || '',
-      repeat: { hidden: hidden ? '' : null },
-      action: hidden ? 'Put back in notebook' : 'Go to block',
-      remove: value.isFunction ? 'Remove function'
-        : rule ? 'Remove calculation' : 'Remove named value'
-    };
+const tabs = ['Values', 'Computed', 'Functions', 'Notebooks'];
+
+function catalogueModel() {
+  const list = simply.model({ data: [], options: { tab: 'Computed' } });
+  list.addEffect(function (input) {
+    return simply.effect(() => {
+      const tab = this.state.options.tab;
+      // Approval review must include all types, even hidden definitions.
+      return tab === 'Review' ? input.current : input.current.filter(row => row.tab === tab);
+    });
   });
+  return list;
+}
+
+function definitionRows(items, calculations, review) {
+  const hidden = new Set(items[0].retained?.map(entry => entry.id));
+  const entries = definitions(items);
+  const imports = entries.filter(row => row.kind === 'import')
+    .map(({ id, kind, value }) => ({ id, kind, ...value }));
+  const notebooks = [];
+  const byOrigin = new Map();
+  for (const group of providers(imports)) {
+    const aliases = new Set(group.map(link => '$.' + link.alias));
+    const notebook = { name: [...aliases].join(', '), members: [] };
+    notebooks.push(notebook);
+    for (const link of group) {
+      byOrigin.set(link.id, notebook);
+    }
+  }
+  const local = [];
+  for (const { id, kind, value } of entries) {
+    const linked = kind === 'import' || kind === 'reference';
+    const fn = value.isFunction || kind === 'reference' || value.role === 'function';
+    const number = kind === 'number' || value.role === 'number';
+    const type = fn ? 'Function' : number ? 'Number' : 'Calculation';
+    const figure = calculations?.figures.get(id);
+    const result = kind === 'number' ? value.text : figure?.value;
+    const outcome = fn ? '' : calculations?.outcomes.get(id) ?? '';
+    const notes = [];
+    if (linked || review) {
+      notes.push(type);
+    }
+    if (!linked && !number && !hidden.has(id)) {
+      notes.push('Code on page');
+    }
+    if (figure?.recorded) {
+      notes.push('Recorded');
+    }
+    const preview = review && kind === 'calculation';
+    const notebook = byOrigin.get(kind === 'reference' ? value.origin : id);
+    const rows = notebook ? notebook.members : local;
+    rows.push({
+      id, name: value.name, tab: number ? 'Values' : fn ? 'Functions' : 'Computed',
+      description: notes.join(' · '),
+      outcome: result === undefined ? outcome : '= ' + (result === '' ? '""' : result),
+      review: { hidden: preview ? null : '' },
+      code: preview ? value.text || '(empty)' : '',
+      request: preview ? linkLabel(value.link) : ''
+    });
+  }
+  return { local, notebooks };
 }
 
 function occurrence(items, id) {
@@ -42,18 +83,22 @@ function occurrence(items, id) {
 export const solidCobaltValueList = {
   api: {
     definitions, readers, forget, restore, synchronize, retainMissing, referenceCount,
-    definitionRows, occurrence
+    definitionRows, occurrence, catalogueModel
+  },
+  events: {
+    solidCobaltPivotKeys: {
+      target() {
+        return this.container;
+      },
+      type: 'keydown', action: 'solidCobaltPivotKey'
+    }
   },
   commands: {
-    async solidCobaltListValues() {
-      const { items, calculations } = this.runtime;
-      const rows = this.api.definitionRows(items, calculations?.outcomes);
-      this.data.solidCobaltValues = rows;
-      this.data.solidCobaltValuesHelp = rows.length
-        ? 'Hidden items stay in the notebook and travel with it. Enabling runs all rules.'
-        : 'Select a number in prose and choose Name value, or insert a Calculation block.';
-      await this.binding.whenIdle();
-      return this.actions.solidOpenDialog(this.container.querySelector('.solid-cobalt-values'));
+    solidCobaltChoosePivot(element, tab) {
+      this.actions.solidCobaltPivot(tab);
+    },
+    solidCobaltListValues() {
+      return this.actions.solidCobaltCatalogue();
     },
     solidCobaltRepeat(element, id) {
       return this.actions.solidCobaltShowEntry(element, id, true);
@@ -66,11 +111,150 @@ export const solidCobaltValueList = {
     }
   },
   actions: {
+    solidCobaltPivotKey(event) {
+      const button = event.target;
+      if (!button.matches?.('.solid-cobalt-inspector [role=tab]') ||
+          event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      const buttons = [...button.parentElement.querySelectorAll('[role=tab]')];
+      const index = buttons.indexOf(button);
+      const next = {
+        Home: 0, End: tabs.length - 1,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length
+      }[event.key];
+      if (next !== undefined) {
+        event.preventDefault();
+        this.actions.solidCobaltPivot(tabs[next]);
+        buttons[next].focus();
+      }
+    },
+    solidCobaltPivot(tab) {
+      const view = this.runtime.inspector;
+      if (!view || view.review || !tabs.includes(tab)) {
+        return;
+      }
+      if (!view.list) {
+        const id = view.current?.id ?? view.returning?.current?.id;
+        return this.actions.solidCobaltCatalogue({ tab, id });
+      }
+      view.list.state.options.tab = tab;
+      this.actions.solidCobaltListRefresh();
+    },
+    solidCobaltOrient(tab) {
+      if (!this.runtime.inspector.current) {
+        this.actions.solidCobaltToolbar(tab);
+      }
+      if (tab === 'Review') {
+        this.data.solidCobaltTabs = [];
+        this.data.solidCobaltTabPanel = { role: null, 'aria-labelledby': null };
+        return;
+      }
+      if (!this.data.solidCobaltTabs.length) {
+        this.data.solidCobaltTabs = tabs.map(name => ({
+          name, attributes: { id: 'solid-cobalt-tab-' + name }
+        }));
+      }
+      for (const header of this.data.solidCobaltTabs) {
+        const active = header.name === tab;
+        header.attributes['aria-selected'] = String(active);
+        header.attributes.tabindex = active ? '0' : '-1';
+      }
+      this.data.solidCobaltTabPanel = {
+        role: 'tabpanel', 'aria-labelledby': 'solid-cobalt-tab-' + tab
+      };
+    },
+    async solidCobaltCatalogue({ review = false, tab = 'Computed', id } = {}) {
+      const state = this.runtime;
+      const previous = state.inspector;
+      this.actions.solidCobaltEndLinkReview();
+      const view = this.api.inspectorPosition(state);
+      view.review = review;
+      view.list = this.api.catalogueModel();
+      view.list.state.options.tab = tab;
+      if (review && previous?.current) {
+        view.returning = previous;
+      }
+      state.timeline.finish();
+      state.inspector = view;
+      this.actions.solidCobaltSourceLink(null);
+      this.data.solidCobaltCatalogue = { hidden: null };
+      this.data.solidCobaltSide.hidden = null;
+      this.data.solidCobaltPane = [];
+      this.data.solidCobaltTrail = [];
+      this.data.solidCobaltPrevious = [];
+      this.actions.solidCobaltListRefresh();
+      this.actions.solidCobaltColour(review);
+      await this.binding.whenIdle();
+      if (state.inspector !== view) {
+        return;
+      }
+      const list = this.container.querySelector('.solid-cobalt-values');
+
+      const index = this.data.solidCobaltValues.findIndex(row => row.id === id);
+      let entry = list.querySelectorAll('.solid-cobalt-entry')[index];
+      // Reselecting Notebooks returns to the name inside its disclosure.
+      if (tab === 'Notebooks' && id) {
+        const groups = list.querySelectorAll('details');
+        for (const [i, notebook] of this.data.solidCobaltProviders.entries()) {
+          const member = notebook.members.findIndex(row => row.id === id);
+          if (member >= 0) {
+            groups[i].open = true;
+            entry = groups[i].querySelectorAll('button')[member];
+            break;
+          }
+        }
+      }
+      const active = this.container.querySelector('.solid-cobalt-inspector [aria-selected=true]');
+      const target = entry ?? active ?? list.querySelector('p');
+      target.focus();
+    },
+    solidCobaltListRefresh() {
+      const { items, calculations, inspector } = this.runtime;
+      const { local, notebooks } = this.api.definitionRows(items,
+        calculations, inspector.review);
+      const model = inspector.list;
+      if (inspector.review) {
+        model.state.options.tab = 'Review';
+      }
+      model.state.data = local;
+      const tab = model.state.options.tab;
+      this.actions.solidCobaltOrient(tab);
+      this.data.solidCobaltNotebookTab = { hidden: tab === 'Notebooks' ? null : '' };
+      const rows = model.view.current;
+      const groups = this.data.solidCobaltProviders;
+      if (!this.api.sameValue(groups, notebooks)) {
+        this.data.solidCobaltProviders = notebooks;
+      }
+      const entries = this.data.solidCobaltValues;
+      if (entries.length !== rows.length || rows.some((row, i) => row.id !== entries[i].id)) {
+        this.data.solidCobaltValues = rows;
+      }
+      else {
+        for (const [i, row] of rows.entries()) {
+          if (!this.api.sameValue(entries[i], row)) {
+            Object.assign(entries[i], row);
+          }
+        }
+      }
+      const empty = {
+        Values: 'Select a number in a paragraph and choose Name value.',
+        Computed: 'Place the cursor in a paragraph and choose Inline calculation.',
+        Functions: 'Use the + beside a paragraph and choose Function.',
+        Notebooks: 'Link a notebook to use its values and functions here.'
+      };
+      const count = tab === 'Notebooks' ? notebooks.length : rows.length;
+      this.data.solidCobaltValuesHelp = inspector.review
+        ? 'Review the code before enabling all calculations, including hidden ones.'
+        : count ? '' : empty[tab];
+    },
     async solidCobaltShowEntry(element, id, repeat) {
       const { items } = this.runtime;
       const entry = this.api.definitions(items).find(item => item.id === id);
       const target = this.api.occurrence(items, id);
-      await this.actions.solidCloseDialog(element.closest('dialog'));
+      this.actions.solidCobaltClearInspector();
+      await this.binding.whenIdle();
       if (items !== this.runtime.items || !entry) {
         return;
       }
@@ -129,7 +313,13 @@ export const solidCobaltValueList = {
           items !== this.runtime.items) {
         return;
       }
-      await this.actions.solidCloseDialog(element.closest('dialog'));
+      const dialog = element.closest('dialog');
+      if (dialog) {
+        await this.actions.solidCloseDialog(dialog);
+      }
+      else {
+        this.actions.solidCobaltClearInspector();
+      }
       if (items === this.runtime.items) {
         const next = this.api.forget(items, id);
         const focus = next.find(item => item.id === this.runtime.active) ?? next.at(-1);
