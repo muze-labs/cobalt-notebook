@@ -1,4 +1,5 @@
 import { binding } from './values.mjs';
+import { callersByName } from './uses.mjs';
 import { definitions, replaceNumber } from './catalogue.mjs';
 
 // Resolve each step against the current draft. An approved function may
@@ -6,7 +7,9 @@ import { definitions, replaceNumber } from './catalogue.mjs';
 export function follow(items, steps, session, analyse) {
   const entries = definitions(items);
   const inspection = session?.inspection;
-  let trace = [];
+  const callers = callersByName(entries, inspection, analyse);
+  let observed;
+  let trace;
   let previous;
   const panes = [];
   for (const step of steps) {
@@ -25,16 +28,25 @@ export function follow(items, steps, session, analyse) {
     // A calculation goes through Checking while a local input changes.
     // Keep an open local editor stable across that gap. Never retain
     // an inaccessible linked value or its former source text.
-    if (linked && step.path && !previous?.links.some(link =>
+    const incoming = step.reverse ? previous?.callers : previous?.links;
+    if (linked && step.path && !incoming?.some(link =>
       link.path === path && link.id === id)) {
       break;
+    }
+    if (step.reverse) {
+      trace = undefined;
     }
     if (kind === 'calculation' && !fn) {
       trace = inspection?.traces.get(id) ?? [];
     }
     const text = linked ? String(approved?.number ?? approved?.text ?? '') : value.text;
     const scope = path.slice(0, path.lastIndexOf('.') + 1);
-    const used = trace.filter(edge => edge.from === path);
+    // With no particular calculation selected, combine calls across runs
+    // of this function in the current evaluation.
+    if (!trace && !observed) {
+      observed = [...(inspection?.traces.values() ?? [])].flat();
+    }
+    const used = (trace ?? observed).filter(edge => edge.from === path);
     const syntax = code && analyse && (!linked || approved) ? analyse(text, fn) : null;
     const links = [];
     const updates = new Map();
@@ -71,6 +83,8 @@ export function follow(items, steps, session, analyse) {
     const outcome = linked && !approved ? 'Review linked notebooks'
       : !linked && code && !fn ? session?.outcomes.get(id) ?? '' : '';
     previous = { id, kind, path, scope, text, syntax, links, updates,
+      callers: [...(callers.get(path)?.values() ?? [])],
+      reading: step.reverse ? previous?.path : undefined,
       detail, outcome, code, linked, fn,
       provider: linked && source?.kind === 'import' ? source : null,
       visible: kind === 'calculation' && items.some(item =>

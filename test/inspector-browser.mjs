@@ -115,6 +115,9 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await panel.getByRole('button', { name: /rate.*In code/ })
     .and(page.locator(':focus')).waitFor();
   await page.keyboard.press('Tab');
+  await panel.getByRole('group', {name: 'Used by'}).getByRole('button', {name: /Total/})
+    .and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('Tab');
   await actions.getByRole('button', { name: 'Include code block' })
     .and(page.locator(':focus')).waitFor();
   const more = actions.getByRole('button', { name: 'More inspector actions' });
@@ -414,6 +417,8 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await panel.getByRole('button', { name: /rate.*Used in this run/ }).tap();
   await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-uses')]
     .filter(range => range.toString() === '$.rate').length === 2);
+  await panel.locator('.solid-cobalt-detail').getByRole('group', {name: 'Used by'})
+    .getByRole('button', {name: 'cost Function · Used in this run'}).waitFor();
   await number.fill('100');
   await figure('301');
   await panel.getByRole('navigation').getByText('total').tap();

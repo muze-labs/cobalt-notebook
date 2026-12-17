@@ -299,6 +299,15 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
       await page.waitForFunction(() =>
         [...document.querySelectorAll('output')].some(el => el.textContent === '300'));
     }
+    const readers = panel.locator('.solid-cobalt-detail')
+      .getByRole('group', {name: 'Used by'});
+    const other = fn === 'bar' ? 'foo.bar' : 'bar';
+    const caller = path => readers.getByRole('button',
+      {name: path + ' Function · Used in this run', exact: true});
+    await caller(fn).waitFor();
+    assert.equal(await caller(other).count(), 0);
+    await caller(fn).press('Enter');
+    await code.waitFor();
     await button('Close inspector').tap();
     await panel.waitFor({ state: 'hidden' });
   }
