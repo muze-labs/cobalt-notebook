@@ -1,3 +1,4 @@
+import { resultClipboard } from '../calculation/clipboard.mjs';
 import { validateProse } from '../calculation/storage.mjs';
 import { retainValues, binding, trimResults, resultMarker }
   from '../calculation/values.mjs';
@@ -43,6 +44,8 @@ export const solidCobaltWriting = {
     block, asBlocks, plainText,
     richFormat: muzeSolidNotebook.actions.muzeSolidNotebookFormat,
     richSelection: muzeSolidNotebook.actions.muzeSolidNotebookSelection,
+    resultClipboard,
+    richClipboard: muzeSolidNotebookInteractions.actions.muzeSolidNotebookClipboard,
     richEvent: muzeSolidNotebookInteractions.actions.muzeSolidNotebookInteraction
   },
   events: {
@@ -128,8 +131,18 @@ export const solidCobaltWriting = {
       muzeSolidNotebookInteractions.actions.muzeSolidNotebookEditStructure,
     muzeSolidNotebookClipboardFragments:
       muzeSolidNotebookInteractions.actions.muzeSolidNotebookClipboardFragments,
-    muzeSolidNotebookClipboard:
-      muzeSolidNotebookInteractions.actions.muzeSolidNotebookClipboard,
+    muzeSolidNotebookClipboard(event, point) {
+      try {
+        if (!this.api.resultClipboard.call(this, event, point)) {
+          return this.api.richClipboard.call(this, event, point);
+        }
+      }
+      catch (error) {
+        this.actions.muzeSolidNotebookReport(error.message);
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
     muzeSolidNotebookPointer:
       muzeSolidNotebookInteractions.actions.muzeSolidNotebookPointer,
     muzeSolidNotebookFormat(command, value) {
@@ -418,6 +431,43 @@ export const solidCobaltWriting = {
     muzeSolidNotebookRows() {
       return this.runtime.rows;
     },
+    solidCobaltExtendLine(editor, key) {
+      const { controller } = this.runtime;
+      const selection = editor.element.ownerDocument.getSelection();
+      const point = this.actions.muzeSolidNotebookPoint();
+      const range = editor.getSelection();
+      if (!point || !range || !selection?.modify ||
+          (!controller.hasSelection() && !editor.fragment?.text.includes(resultMarker))) {
+        return false;
+      }
+      const anchor = controller.getSelection()?.anchor ?? {
+        ...point, offset: selection.direction === 'backward' ? range.end : range.start
+      };
+      const end = key === 'End';
+      const result = selection.focusNode.parentElement?.closest('[data-solid-cobalt-result]');
+      let offset;
+      if (result) {
+        // Inside an inline block the browser sees only the figure's own
+        // line. Ask Cobalt for the edge of the surrounding line instead.
+        const line = result.getBoundingClientRect();
+        const box = editor.element.getBoundingClientRect();
+        offset = editor.getOffsetAtPoint(end ? box.right : box.left,
+          line.top + line.height / 2);
+      }
+      else {
+        selection.modify('extend', end ? 'forward' : 'backward', 'lineboundary');
+        const extended = editor.getSelection();
+        if (!extended) {
+          return false;
+        }
+        offset = selection.direction === 'backward' ? extended.start : extended.end;
+      }
+      // Native highlighting misses generated figures. Use the same
+      // visible range and anchor as Shift+Arrow, including for cut.
+      controller.selectRange(anchor, { ...point, offset });
+      this.actions.muzeSolidNotebookSelectionFeedback();
+      return true;
+    },
     solidCobaltGesture(event) {
       const state = this.runtime;
       if (event.type === 'keyup') {
@@ -486,6 +536,19 @@ export const solidCobaltWriting = {
         // during that keypress must not also split the notebook block.
         if (editing && element.isContentEditable) {
           if (event.type === 'keydown') {
+            if (event.key === 'Home' || event.key === 'End') {
+              state.desiredX = undefined;
+              state.timeline.finish();
+              if (!event.shiftKey) {
+                state.controller.clearSelection();
+              }
+              else if (!event.ctrlKey && !event.altKey && !event.metaKey &&
+                  this.actions.solidCobaltExtendLine(editor, event.key)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+              }
+            }
             const soft = event.key === 'Enter' && event.shiftKey &&
               !event.ctrlKey && !event.altKey && !event.metaKey;
             state.softBreak = soft ? { id, inserted: false } : null;

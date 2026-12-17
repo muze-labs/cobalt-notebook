@@ -72,7 +72,11 @@ const ui = simply.app(prepareDefinition({
     solidCobaltUndoState: {}, solidCobaltRedoState: {}, solidCobaltSteps: [],
     muzeSolidNotebookStatus: '', muzeSolidNotebookBusy: { disabled: null },
     muzeSolidNotebookLinkDraft: { value: '' },
-    muzeSolidNotebookBlockTools: [],
+    muzeSolidNotebookBlockTools: [], solidCobaltWindowTools: [],
+    solidCobaltTextTools: [], solidCobaltValuesTools: [],
+    solidCobaltTextToggle: { 'aria-expanded': 'false' },
+    solidCobaltValuesToggle: { 'aria-expanded': 'false' },
+    solidCobaltTextGroup: { hidden: '' }, solidCobaltValuesGroup: { hidden: '' },
     muzeSolidNotebookBlockToolbar: {
       style: 'visibility:hidden;', inert: '', 'aria-hidden': 'true'
     },

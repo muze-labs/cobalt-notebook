@@ -26,6 +26,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await prose().tap();
   await page.keyboard.insertText('150');
   await page.keyboard.press('Control+a');
+  await button('Values').tap();
   await button('Name value').tap();
   await name('rate');
   await insert('Function');

@@ -21,6 +21,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     await tab.getByRole('textbox', { name: 'Rich text block' }).tap();
     await tab.keyboard.insertText(text);
     await tab.keyboard.press('Control+a');
+    await tab.getByRole('button', { name: 'Values', exact: true }).tap();
     await tab.getByRole('button', { name: 'Name value' }).tap();
     await tab.getByRole('dialog').getByLabel('Name', { exact: true }).fill('rate');
     await tab.getByText('Use name', { exact: true }).tap();

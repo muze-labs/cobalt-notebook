@@ -1,34 +1,49 @@
 <div
-  class="solid-command-bar solid-floating-bar muze-solid-notebook-block-tools"
+  class="solid-floating-bar muze-solid-notebook-block-tools"
   role="group"
-  data-solid-cobalt-drag-scroll
   data-simply-field="muzeSolidNotebookBlockToolbar"
   data-simply-transform="attributes"
   data-simply-attributes="style aria-label aria-hidden inert data-muze-solid-notebook-tool-block"
 >
-  <div style="display: contents" data-simply-list="muzeSolidNotebookBlockTools">
-    <template>
-      <button
-        type="button"
-        class="solid-command"
-        data-simply-command="muzeSolidNotebookBlockCommand"
-        data-simply-value=":value.id"
-        data-simply-field="attributes"
-        data-simply-transform="attributes"
-        data-simply-attributes="disabled title aria-label aria-pressed data-muze-solid-action"
-      >
-        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-          <use
-            data-simply-field="icon"
-            data-simply-transform="attributes"
-            data-simply-attributes="href"
-          ></use>
-        </svg>
-        <span
-          data-simply-field="label"
-          data-simply-transform="escape_html"
-        ></span>
-      </button>
-    </template>
+  <div class="solid-command-bar solid-cobalt-tool-row" data-solid-cobalt-drag-scroll>
+    <button type="button" class="solid-command" aria-controls="solid-cobalt-text-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockText"
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Text"
+      data-simply-field="solidCobaltTextToggle" data-simply-transform="attributes"
+      data-simply-attributes="aria-expanded">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#type"></use>
+      </svg>
+      Text
+    </button>
+    <button type="button" class="solid-command" aria-controls="solid-cobalt-values-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockValues"
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Values"
+      data-simply-field="solidCobaltValuesToggle" data-simply-transform="attributes"
+      data-simply-attributes="aria-expanded">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#hash"></use>
+      </svg>
+      Values
+    </button>
+    <div style="display: contents" data-simply-list="solidCobaltWindowTools">
+      {{include:./notebook/tool-button.html}}
+    </div>
+  </div>
+  <div id="solid-cobalt-text-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Text formatting" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltTextGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div style="display: contents" data-simply-list="solidCobaltTextTools">
+      {{include:./notebook/tool-button.html}}
+    </div>
+  </div>
+  <div id="solid-cobalt-values-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Inline values" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltValuesGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div style="display: contents" data-simply-list="solidCobaltValuesTools">
+      {{include:./notebook/tool-button.html}}
+    </div>
   </div>
 </div>

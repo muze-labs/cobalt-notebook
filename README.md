@@ -115,10 +115,38 @@ definitions. It runs no code and grants no permissions. The list can
 miss names built at runtime, unavailable linked code and references
 when syntax support is unavailable.
 
+### Move and format a sentence with a result
+
+Select text or press **Ctrl+Space**. **Text** opens Bold, Italic,
+Underline and Link. **Values** opens Name value, Inspect number and
+Insert value. Choose the same group again to close it. Scroll a long
+row by swiping, dragging or tabbing through its commands.
+
+From the keyboard, press **Ctrl+Space** to focus the toolbar. Use
+**Left** and **Right** to move along a row. **Down** on Text or Values
+opens the group and focuses its first available command. **Up** closes
+the group and returns to its button. **Escape** returns to writing.
+
+Use **Shift+End** to select through the end of the current line,
+including a result at the end. **Shift+Left** can leave that result
+out of the selection again.
+
+Try cutting “Estimate 300 each” with **Ctrl+X**, where 300 comes
+from a calculation. The calculation and its other appearances stay
+in the notebook. Use **Ctrl+V** in the same local copy to insert a
+fresh occurrence with its surrounding formatting. Change the formula
+and both figures should update. Undo reverses each edit separately.
+
+Copying a result also puts the displayed text on the system clipboard.
+Another notebook gets that text. The same applies if the definition
+has been removed or the clipboard lost the Notebook format. An editable
+number included in the phrase copies as digits. Use **Values → Insert
+value** to repeat the editable number itself.
+
 ### Write a figure into a sentence
 
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
-   choose **Name value** and call it `rate`.
+   choose **Values → Name value** and call it `rate`.
 2. At the end of the sentence choose **Inspect → Inline calculation** and
    call it `total`. Enter `return 2 * $.rate` in the inspector. Use
    **Run** in the bottom toolbar and review the notebook's code if
@@ -192,7 +220,7 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
 ### Try a calculation
 
 1. Write “We expect 10 hours per month.” Select just **10** and choose
-   **Name value** in the formatting tools. Call it `hours`. The number
+   **Values → Name value** in the formatting tools. Call it `hours`. The number
    stays editable and has a dotted underline.
 2. Choose **+ → Calculation**, name it `monthlyRevenue` and enter
    `return read("hours") * 100`. Add another calculation called
@@ -210,7 +238,7 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
    off. The first run needs a connection to
    download the interpreter. Once cached, it also works offline.
 4. Write “Annual total is amount.” Select **amount** and choose
-   **Insert value** on the floating toolbar. Type `annualRevenue` and
+   **Values → Insert value** on the floating toolbar. Type `annualRevenue` and
    press Enter, or choose it from the list. At a cursor in a paragraph,
    use **+ → Insert value** or open the toolbar with **Ctrl+Space**.
    Insert `hours` again and edit it. Dotted numbers are editable and
@@ -575,6 +603,7 @@ node test/workbench-browser.mjs "$TRIAL"
 DESIGN=1 node test/workbench-browser.mjs "$TRIAL"
 INSPECT=1 node test/workbench-browser.mjs "$TRIAL"
 USES=1 node test/workbench-browser.mjs "$TRIAL"
+WRITING=1 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 VALUES=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"

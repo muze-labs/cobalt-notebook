@@ -45,8 +45,10 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await prose().tap();
   await page.keyboard.insertText('We expect 10 hours per month.');
   await select(0, 9);
+  await button('Text').tap();
   await button('Bold').tap();
   await select(10, 12);
+  await button('Values').tap();
   await button('Name value').tap();
   await name('hours');
   await marker.waitFor();
@@ -176,8 +178,10 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await select(29, 29);
   await page.keyboard.insertText(' Total: amount');
   await select(37, 43);
+  await button('Text').tap();
   await button('Bold').tap();
   await select(37, 43);
+  await button('Values').tap();
   await button('Insert value').tap();
   const variable = chooser.getByLabel('Value name');
   await chooser.evaluate(dialog => Promise.all(dialog.getAnimations().map(a => a.finished)));
@@ -229,8 +233,10 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await page.locator('[data-result="14400"]').waitFor();
   assert.equal(await marker.first().getAttribute('data-solid-cobalt-value'), identity);
   await select(37, 38);
+  await button('Text').tap();
   await button('Italic').tap();
   await select(37, 38);
+  await button('Text').tap();
   await button('Underline').tap();
   await select(38, 38);
   await page.screenshot({path: root + '/../calculations.png'});
@@ -495,6 +501,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   // Longer than any run of digits in a UUID in the recovery graph.
   await previous.keyboard.insertText('8234512345678');
   await previous.keyboard.press('Control+a');
+  await previous.getByRole('button', { name: 'Values', exact: true }).tap();
   await previous.getByRole('button', { name: 'Name value' }).tap();
   await previous.getByRole('dialog').getByLabel('Name', {exact:true}).fill('annual');
   await previous.getByText('Use name').tap();
