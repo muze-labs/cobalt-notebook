@@ -245,3 +245,34 @@ test('one map joins a fresh opening to earlier and sibling revisions', () => {
   assert.equal(revisionRows(draft).length, 4);
   assert.equal(draft.find(row => row.id === '1').status, 'Current');
 });
+
+test('History distinguishes new headings, conversions and level changes on forks', () => {
+  const title = { id: 'title', kind: 'title', value: { text: 'Quote' } };
+  const heading = (id, level) => ({ id, kind: 'heading', level, value: { text: id } });
+  const first = heading('Scope', 1);
+  const terms = level => heading('Terms', level);
+  const details = level => heading('Details', level);
+  const paragraph = { id: 'Terms', kind: 'prose', value: { text: 'Terms' } };
+  function document(...blocks) {
+    const all = [title, first, ...blocks];
+    return { order: all.map(block => block.id),
+      ...Object.fromEntries(all.map(block => [block.id, block])) };
+  }
+  const timeline = editSession(document());
+  function change(label, ...blocks) {
+    timeline.append({ document: document(...blocks) });
+    const row = describeSteps(timeline).find(item => item.selection['aria-current']);
+    assert.equal(row.label, label);
+    assert.equal(row.excerpt, 'Terms');
+  }
+  change('Added heading 2', terms(2));
+  change('Heading 2 → Paragraph', paragraph);
+  change('Paragraph → Heading 1', terms(1));
+  change('Heading down from 1 to 2', terms(2));
+  timeline.append({ document: document(terms(2), details(3)) });
+  change('Heading up from 2 to 1', terms(1), details(2));
+  timeline.undo();
+  change('Removed heading 2', details(2));
+  const alternative = describeSteps(timeline).find(row => row.status === 'Alternative');
+  assert.equal(alternative.label, 'Heading up from 2 to 1');
+});

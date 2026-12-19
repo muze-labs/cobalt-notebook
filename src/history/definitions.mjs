@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { definitions } from '../calculation/catalogue.mjs';
 import { binding, resultBinding } from '../calculation/values.mjs';
 import { linkLabel } from '../calculation/plan.mjs';
@@ -79,7 +80,7 @@ function placementChanges(before, after) {
   const counts = new Map();
   function count(items, amount) {
     for (const item of items) {
-      if (item.kind !== 'prose') {
+      if (!isPassage(item.kind)) {
         continue;
       }
       for (const { tag } of item.value.annotations) {

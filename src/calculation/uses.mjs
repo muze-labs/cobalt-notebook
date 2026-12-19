@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { binding, resultBinding, resultMarker } from './values.mjs';
 
 // Keep only the names for unchanged code, indexed by the draft value
@@ -83,7 +84,7 @@ export function callersByName(entries, inspection, analyse) {
 export function passages(items, current) {
   const rows = [];
   for (const { id, kind, value } of items) {
-    if (kind !== 'prose') {
+    if (!isPassage(kind)) {
       continue;
     }
     for (const { tag, range } of value.annotations) {

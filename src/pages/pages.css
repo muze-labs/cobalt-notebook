@@ -1,0 +1,265 @@
+@layer page {
+  .solid-cobalt-setup {
+    min-block-size: 0;
+    min-inline-size: 0;
+    background: var(--solid-surface);
+    border-inline-start: 1px solid var(--solid-cobalt-rule);
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .solid-cobalt-setup form {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    block-size: 100%;
+  }
+  .solid-cobalt-setup .solid-pivot-headers {
+    padding: 0 .8rem;
+    gap: 1rem;
+  }
+  .solid-cobalt-setup .solid-pivot-header {
+    font-size: 1.1rem;
+    background: transparent;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+  .solid-cobalt-setup .solid-pivot-header[aria-selected="true"] {
+    border-block-end-color: var(--solid-cobalt-blue);
+    color: var(--solid-cobalt-blue);
+  }
+  .solid-cobalt-setup .solid-pivot-panel {
+    overflow: auto;
+    padding: .8rem;
+  }
+  .solid-cobalt-setup :is(header, footer) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .4rem .8rem;
+    gap: .5rem;
+  }
+  .solid-cobalt-setup header {
+    border-block-end: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-setup footer {
+    border-block-start: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-setup h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  @media screen {
+    .solid-cobalt-readings:has(.solid-cobalt-setup:not([hidden])) {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+    .solid-cobalt-readings:has(.solid-cobalt-setup:not([hidden])) > .solid-cobalt-bar {
+      grid-column: 1;
+    }
+    @container solid-cobalt-reader (width < 46rem) {
+      .solid-cobalt-readings:has(.solid-cobalt-setup:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) 55%;
+      }
+      .solid-cobalt-readings:has(.solid-cobalt-setup:not([hidden])) > .solid-cobalt-bar {
+        display: none;
+      }
+      .solid-cobalt-setup {
+        border-block-start: 1px solid var(--solid-cobalt-rule);
+        grid-column: 1;
+        grid-row: 3;
+      }
+    }
+  }
+  .solid-cobalt-setup .solid-command {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .solid-cobalt-setup input[type="color"] {
+    padding: .25rem;
+    block-size: 2.75rem;
+  }
+  .solid-cobalt-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .5rem;
+    margin-block: .5rem;
+  }
+  .solid-cobalt-setup .solid-label {
+    display: grid;
+    min-inline-size: 0;
+    gap: .2rem;
+  }
+  .solid-cobalt-setup .solid-control {
+    min-inline-size: 0;
+    inline-size: 100%;
+    box-sizing: border-box;
+  }
+  .solid-cobalt-setup .solid-choice,
+  .solid-cobalt-setup summary {
+    min-block-size: 2.75rem;
+    align-content: center;
+    cursor: pointer;
+  }
+  .solid-cobalt-sample {
+    background: white;
+    color: #202733;
+    border: 1px solid var(--solid-cobalt-rule);
+    overflow: auto;
+    max-block-size: 8rem;
+    padding: .5rem;
+  }
+  .solid-cobalt-setup details {
+    border-block-start: 1px solid var(--solid-cobalt-rule);
+    padding-block: .2rem;
+  }
+  .solid-cobalt-setup textarea {
+    font: 1rem/1.45 monospace;
+  }
+  .solid-cobalt-setup [role="alert"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+    max-block-size: 5rem;
+    overflow: auto;
+  }
+  .solid-cobalt-paper {
+    position: absolute;
+    inset-inline: 0;
+    box-sizing: border-box;
+    background: white;
+    color: #333;
+    box-shadow: 0 1px 5px #0003;
+    padding-inline: var(--solid-paper-margin);
+    display: grid;
+    grid-template-rows: var(--solid-paper-margin) var(--solid-paper-margin);
+    align-content: space-between;
+    align-items: center;
+    font: 9pt sans-serif;
+    pointer-events: none;
+  }
+  .solid-cobalt-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+@layer page {
+  .solid-cobalt-sheet:is([data-typeset], [data-pages]) .solid-cobalt-prose {
+    padding: 0;
+  }
+  .solid-cobalt-sheet:is([data-typeset], [data-pages]) li[data-block-id] {
+    min-block-size: 0;
+    display: flow-root;
+  }
+  .solid-cobalt-sheet:is([data-typeset], [data-pages]) .solid-cobalt-blocks {
+    margin: 0;
+    display: flow-root;
+  }
+  @media screen {
+    .solid-cobalt-sheet[data-pages] {
+      zoom: var(--solid-paper-zoom, 1);
+    }
+  }
+  .solid-cobalt-sheet[data-pages] {
+    color-scheme: light;
+    color: #202733;
+    position: relative;
+    margin: 1rem auto;
+    box-sizing: border-box;
+    inline-size: var(--solid-paper-width);
+    padding: var(--solid-paper-margin);
+    background: transparent;
+  }
+  .solid-cobalt-sheet[data-pages] li[data-block-id] {
+    padding-inline-start: 0;
+  }
+  .solid-cobalt-sheet[data-pages] .solid-cobalt-add {
+    /* Keep the tap target independent of the scale of the paper. */
+    zoom: calc(1 / var(--solid-paper-zoom, 1));
+    inset-inline-start: min(-2.75rem,
+      calc(-1 * var(--solid-paper-margin) * var(--solid-paper-zoom, 1)));
+  }
+  .solid-cobalt-sheet[data-pages] [data-active]::before {
+    display: none;
+  }
+  .solid-cobalt-draft:has([data-pages]) {
+    background: #e6e9ed;
+  }
+  .solid-cobalt-sheet:not([data-pages]) [data-page-break] {
+    border-block-start: 1px dashed var(--solid-cobalt-muted);
+  }
+  @media print {
+    /* Only the current writing surface travels to paper. Release the
+       shell's screen scroll containers so the browser can fragment it. */
+    html:has(.solid-cobalt-editing:not([hidden])) {
+      zoom: 1;
+    }
+    :has(.solid-cobalt-editing:not([hidden]) .solid-cobalt-writing),
+    .solid-cobalt-editing:not([hidden]):has(.solid-cobalt-writing),
+    .solid-cobalt-editing:not([hidden]) :has(.solid-cobalt-writing),
+    .solid-cobalt-writing {
+      display: block !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      position: static;
+      contain: none;
+      container-type: normal !important;
+      background: white;
+      opacity: 1;
+    }
+    body:has(.solid-cobalt-editing:not([hidden])) :has(.solid-cobalt-writing)
+      > :not(:has(.solid-cobalt-writing), .solid-cobalt-writing),
+    body:has(.solid-cobalt-editing:not([hidden])) > :not(:has(.solid-cobalt-writing)),
+    .solid-cobalt-paper, .solid-cobalt-add, .solid-cobalt-empty,
+    .solid-cobalt-code-mark, .solid-cobalt-modes, .solid-cobalt-rule-head,
+    .solid-cobalt-sheet .solid-command, .solid-cobalt-sheet .solid-cobalt-mirror {
+      display: none !important;
+    }
+    .solid-cobalt-writing .solid-cobalt-sheet {
+      display: block;
+      color-scheme: light;
+      background: white;
+      color: black;
+      inline-size: auto;
+      min-height: 0 !important;
+      padding: 0;
+      margin: 0;
+    }
+    .solid-cobalt-writing .solid-cobalt-blocks {
+      display: block;
+      margin: 0;
+    }
+    .solid-cobalt-writing li[data-block-id] {
+      padding: 0;
+      margin: 0 !important;
+      break-inside: avoid;
+      border: none !important;
+      background: transparent !important;
+    }
+    .solid-cobalt-writing [data-kind="heading"] {
+      break-after: avoid;
+    }
+    .solid-cobalt-writing [data-page-start],
+    .solid-cobalt-writing [data-page-break] {
+      break-before: page;
+    }
+    .solid-cobalt-writing :is(.solid-cobalt-blocks > li, .muze-solid-notebook-editor)::before {
+      content: none !important;
+    }
+    .solid-cobalt-writing [data-change] {
+      box-shadow: none !important;
+    }
+    .solid-cobalt-writing * {
+      outline: none !important;
+    }
+    .solid-cobalt-writing [data-solid-cobalt-value],
+    .solid-cobalt-writing [data-solid-cobalt-result]::before,
+    .solid-cobalt-writing [data-solid-cobalt-result]::after {
+      border: 0;
+    }
+  }
+}

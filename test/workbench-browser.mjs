@@ -2146,6 +2146,12 @@ try {
       historyPanel, root });
     assert.deepEqual(errors, []);
   }
+  else if (process.env.PAGES) {
+    await open();
+    const { trial } = await import('./pages-browser.mjs');
+    await trial({ page, button, insert, more, checkWidth, waitForDraft, root });
+    assert.deepEqual(errors, []);
+  }
   else if (process.env.WRITING) {
     await open();
     const { trial } = await import('./writing-browser.mjs');

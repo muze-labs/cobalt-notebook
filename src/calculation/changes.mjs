@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { binding, numeric } from './values.mjs';
 import { definitions, replaceNumber } from './catalogue.mjs';
 import { validName } from './plan.mjs';
@@ -46,7 +47,7 @@ export function applyChanges(items, changes) {
     }
     entry.value.text = text;
     for (const item of next) {
-      if (item.kind !== 'prose') {
+      if (!isPassage(item.kind)) {
         continue;
       }
       for (const i of item.value.annotations.keys()) {

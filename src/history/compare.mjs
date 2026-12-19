@@ -22,6 +22,9 @@ export function differences(items, fixed) {
     const ranges = inlineChanges(item.value, before?.value ?? '');
     const label = !before ? 'Added'
       : item.kind === 'calculation' ? 'Calculation changed'
+      : before.level !== item.level ? (item.level ? 'Heading ' + item.level : 'Paragraph')
+      : before.pageBreak !== item.pageBreak ? 'Page break changed'
+      : before.paragraph !== item.paragraph ? 'Paragraph style · ' + (item.paragraph ?? 'body')
       : before.value.text === item.value.text ? 'Formatting changed' : 'Edited';
     changes.push({ id: item.id, label, before, item, ...ranges });
   }

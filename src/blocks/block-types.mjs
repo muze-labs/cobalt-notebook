@@ -32,7 +32,7 @@ const markdown = {
 };
 
 export const types = new Map([
-  ['title', rich], ['prose', rich], ['markdown', markdown],
+  ['title', rich], ['prose', rich], ['heading', rich], ['markdown', markdown],
   ['calculation', calculation]
 ]);
 

@@ -1,3 +1,4 @@
+import { validLayout } from '../pages/styles.mjs';
 import { StateGraph, named, sameGraph }
   from '@muze-labs/solid-app-data/state-rdf.mjs';
 import { blockFormat } from '../blocks/blocks.mjs';
@@ -30,6 +31,12 @@ function mergeBlock(base, mine, theirs) {
   if (!base || !mine || !theirs || mine.kind === 'calculation' ||
       base.retained || mine.retained || theirs.retained ||
       base.kind !== mine.kind || base.kind !== theirs.kind) {
+    return;
+  }
+  // Never combine the words and silently pick one writer's layout.
+  const layout = ({ value, ...settings }) => settings;
+  if (!sameValue(layout(base), layout(mine)) ||
+      !sameValue(layout(base), layout(theirs))) {
     return;
   }
   const value = combineWords(base.value, mine.value, theirs.value);
@@ -70,7 +77,7 @@ export function mergeDraft(baseline, local, remote) {
   }
   const blocks = order.map(id =>
     mergeBlock(original.get(id), left.get(id), right.get(id)));
-  if (blocks.every(Boolean)) {
+  if (blocks.every(Boolean) && validLayout(blocks)) {
     return { blocks, from: theirs.current.id };
   }
 }

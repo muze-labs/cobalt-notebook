@@ -204,18 +204,21 @@
   /* The host measures this bar before revealing it. Its placement and
      visibility belong to the existing selection controller. */
   .muze-solid-notebook-block-tools.solid-floating-bar {
-    /* Keep the toggles in place as their rows open and close. */
-    inline-size: 17rem;
     opacity: 1;
     overflow: auto;
     gap: 0;
     padding: 0;
   }
+  @media (max-width: 26rem) {
+    .solid-cobalt-level-label {
+      display: none;
+    }
+  }
   .solid-command-bar.solid-cobalt-tool-row {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding: 0;
-    justify-content: space-evenly;
+    justify-content: flex-start;
   }
   /* Keep the whole focus ring inside each scrolling row. */
   .solid-cobalt-tool-row .solid-command:focus-visible {
@@ -327,7 +330,8 @@
     .solid-cobalt-bar {
       padding-inline: 0;
     }
-    .solid-cobalt-bar .solid-command {
+    .solid-cobalt-bar > .solid-command,
+    .solid-cobalt-bar > .solid-menu-scope > .solid-command {
       padding-inline: .45rem;
     }
   }
@@ -409,5 +413,68 @@
   .muze-solid-collection-browser-link {
     font-size: 1rem;
     text-decoration: none;
+  }
+}
+
+@layer page {
+  .solid-cobalt-readings > .solid-cobalt-bar {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .solid-cobalt-readings > .solid-cobalt-bar > .solid-command {
+    flex: none;
+    white-space: nowrap;
+  }
+  .solid-cobalt-readings > .solid-cobalt-bar > .solid-menu-scope {
+    margin-inline-start: 0;
+  }
+  .muze-solid-notebook-block-tools[data-docked] {
+    --solid-cobalt-subtools: color-mix(in srgb,
+      var(--solid-chrome) 85%, var(--solid-accent-text));
+    /* Both rows size one column. The upper row floats above the bar
+       without adding to its height. */
+    display: grid;
+    grid-template-columns: fit-content(100%);
+    grid-template-rows: 0 auto;
+    position: relative;
+    flex: 1;
+    container-type: inline-size;
+    min-inline-size: 0;
+    inline-size: max-content;
+    overflow: visible;
+    box-shadow: none;
+    border: 0;
+    border-inline-start: 1px solid light-dark(black, white);
+    margin-inline-start: .25rem;
+  }
+  .muze-solid-notebook-block-tools[data-docked]::before {
+    display: none;
+  }
+  @container solid-cobalt-reader (width < 26rem) {
+    .solid-cobalt-readings > .solid-cobalt-bar > .solid-command,
+    .solid-cobalt-readings > .solid-cobalt-bar > .solid-menu-scope > .solid-command,
+    [data-docked] > .solid-cobalt-tool-row:first-child .solid-command {
+      padding-inline: .2rem;
+    }
+  }
+  [data-docked] > .solid-cobalt-tool-row:first-child {
+    grid-area: 2 / 1;
+    background: transparent;
+  }
+  [data-docked] .solid-command[aria-expanded="true"] {
+    color: var(--solid-text, CanvasText);
+  }
+  /* Reserve the side handles even when the row needs to slide left. */
+  [data-docked] > .solid-cobalt-tool-row[role="group"] {
+    --solid-cobalt-clearance: var(--solid-cobalt-handle-width, 0px);
+    grid-area: 1 / 1;
+    align-self: end;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: calc(100vw - 2 * var(--solid-cobalt-clearance));
+    /* The dock fills the remaining bar. Shift only the overflow back
+       towards More, leaving the edge handle accessible. */
+    translate: min(0px, 100cqi - 100% - var(--solid-cobalt-clearance));
+    z-index: 1;
   }
 }

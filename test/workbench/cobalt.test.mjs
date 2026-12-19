@@ -1573,3 +1573,62 @@ test('boolean declarations accept both RDF spellings and reject ambiguous input'
   term.datatype = named('http://www.w3.org/2001/XMLSchema#string');
   assert.throws(() => readRetained(graph, title), /Expected one boolean/);
 });
+
+test('page styles survive replacing a working leaf, borrowing and offline recovery', async () => {
+  const { session, files } = pod();
+  const writer = await new Books(owner, device()).open();
+  const draft = structuredClone(writer.draft);
+  draft[0].stylesheet = '@page { size: A5 landscape; margin: 15mm; }' +
+    '.h-Terms { color: #334455 } .p-Lead { font-size: 15pt }';
+  draft[0].header = 'Quotation "A" & B';
+  draft[0].footer = 'Valid for 14 days';
+  draft[0].numbered = true;
+  draft[1].value.text = 'Terms';
+  draft[1].kind = 'heading';
+  draft[1].level = 1;
+  draft[1].paragraph = 'h-Terms';
+  draft.push({ ...block('heading', 'Scope'), level: 2 },
+    { ...block('prose', 'Delivery'), paragraph: 'p-Lead' },
+    { ...block('markdown', 'Conditions'), pageBreak: true });
+  draft[1].pageBreak = true;
+  await writer.edit(draft);
+  await writer.syncDraft(session, url);
+  const updated = structuredClone(draft);
+  updated[0].header = 'New quotation';
+  await writer.edit(updated);
+  await writer.syncDraft(session);
+  assert.doesNotMatch(files.get(url).body, /Quotation /);
+  await writer.keep();
+  await writer.syncDraft(session);
+  const store = device();
+  const reader = await new Books(owner, store).open();
+  await reader.load(session, url);
+  assert.deepEqual(reader.draft, updated);
+  await reader.borrow(reader.parent);
+  assert.deepEqual(reader.draft, updated);
+  assert.deepEqual((await new Books(owner, store).open()).draft, updated);
+});
+
+test('different page edits on two devices preserve both drafts', async () => {
+  const { session, files } = pod();
+  const store = device();
+  const local = await new Books(owner, store).open();
+  const remote = await new Books(owner, device()).open();
+  const draft = structuredClone(local.draft);
+  draft[1].value.text = 'Quotation';
+  await local.edit(draft);
+  await local.syncDraft(session, url);
+  await remote.load(session, url);
+  for (const [book, margin] of [[local, 12], [remote, 25]]) {
+    const changed = structuredClone(book.draft);
+    changed[0].stylesheet = '@page { margin: ' + margin + 'mm; }';
+    await book.edit(changed);
+  }
+  await remote.syncDraft(session);
+  const before = files.get(url);
+  await assert.rejects(local.syncDraft(session), { status: 412 });
+  assert.equal(files.get(url), before);
+  const recovered = await new Books(owner, store).open();
+  assert.match(recovered.draft[0].stylesheet, /12mm/);
+  assert.match(before.body, /25mm/);
+});

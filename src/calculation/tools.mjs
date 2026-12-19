@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { muzeSolidNotebookRichTextTools as rich } from '../rich-text-tools.mjs';
 import { solidDropdown } from '@muze-labs/solid-design';
 import { insertValue } from './catalogue.mjs';
@@ -19,7 +20,7 @@ function insertionPoint(state, range) {
     }
     range = { start: start.offset, end: end.offset };
   }
-  if (!range || item?.kind !== 'prose') {
+  if (!range || !isPassage(item?.kind)) {
     return;
   }
   const { start, end } = range;

@@ -1,0 +1,36 @@
+<dialog class="ds-dialog solid-dialog solid-cobalt-block-settings"
+  data-simply-behavior="solidDialog" aria-label="Block settings">
+  <form class="swb-dialog-form" data-simply-command="solidCobaltApplyBlock">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Block settings</h2>
+      <button type="button" class="solid-command" data-simply-command="solidCloseDialog">Cancel</button>
+    </header>
+    <div class="solid-dialog-content">
+      <div data-simply-field="solidCobaltPassageOptions" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <label class="solid-label">Block type and level
+          <select autofocus name="level" class="solid-control" data-simply-list="solidCobaltLevels">
+            <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+          </select>
+        </label>
+        <div class="solid-command-bar">
+          <button type="button" class="solid-command" data-simply-command="solidCobaltShift"
+            data-simply-value="-1" name="outdent">Outdent</button>
+          <button type="button" class="solid-command" data-simply-command="solidCobaltShift"
+            data-simply-value="1" name="indent">Indent</button>
+        </div>
+        <label class="solid-label">Block style
+          <select name="paragraph" class="solid-control" data-simply-list="solidCobaltBlockStyles">
+            <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+          </select>
+        </label>
+      </div>
+      <label class="solid-choice">
+        <input type="checkbox" name="pageBreak">Start this block on a new page
+      </label>
+    </div>
+    <footer class="solid-dialog-footer">
+      <button class="solid-command" type="submit">Apply block</button>
+    </footer>
+  </form>
+</dialog>
