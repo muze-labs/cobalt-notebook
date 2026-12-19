@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { inputValue, inputKinds } from './plan.mjs';
 import { binding } from './values.mjs';
 import { callersByName } from './uses.mjs';
@@ -117,7 +118,7 @@ export function editDefinition(items, id, text) {
       item.value = { ...item.value, text };
       changed.push(item);
     }
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       const original = item.value;
       for (const index of original.annotations.keys()) {
         const mark = item.value.annotations[index];

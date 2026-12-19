@@ -211,6 +211,16 @@ export const solidCobaltReview = {
       const blocks = this.api.differences(items, reference.items);
       const byId = new Map(blocks.map(change => [change.id, change]));
       const definitions = this.api.definitionChanges(reference.items, items);
+      const layout = title => [
+        'Header · ' + (title.header ?? ''), 'Footer · ' + (title.footer ?? ''),
+        'Page numbers · ' + (title.numbered ? 'on' : 'off'), title.stylesheet
+      ].join('\n');
+      const old = layout(reference.items[0]);
+      const current = layout(items[0]);
+      if (old !== current) {
+        definitions.unshift({ id: 'layout', label: 'Typography and pages',
+          old: { text: old }, current: { text: current } });
+      }
       this.data.solidCobaltDefinitionChanges = definitions.map(change =>
         this.api.lineReview(change, 'Reference', 'Draft'));
 

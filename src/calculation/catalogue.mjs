@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { sameValue } from '../history/edits.mjs';
 import { binding, valueTag, resultBinding, resultTag, resultMarker } from './values.mjs';
 
@@ -9,7 +10,7 @@ function occurrences(items) {
     if (item.kind === 'calculation') {
       result.push({ id: item.definition ?? item.id, kind: item.kind, value: item.value });
     }
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       for (const mark of item.value.annotations) {
         const field = binding(mark.tag);
         if (field) {
@@ -84,7 +85,7 @@ export function synchronize(items, edited, before, caret) {
         value = structuredClone(replacement);
       }
     }
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       for (const position of value.annotations.keys()) {
         const mark = value.annotations[position];
         const field = binding(mark.tag);
@@ -162,7 +163,7 @@ export function insertValue(items, field, entry, edit) {
 export function referenceCount(items, id) {
   let total = 0;
   for (const item of items) {
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       total += item.value.annotations.filter(mark =>
         resultBinding(mark.tag)?.id === id.slice(9)).length;
     }
@@ -176,7 +177,7 @@ export function forget(items, id) {
     item.kind !== 'calculation' || (item.definition ?? item.id) !== id);
   setRetained(next, (next[0].retained ?? []).filter(entry => entry.id !== id));
   for (const item of next) {
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       // Never turn a private or stale computed figure into stored prose.
       for (const index of item.value.annotations.keys()) {
         const mark = item.value.annotations[index];

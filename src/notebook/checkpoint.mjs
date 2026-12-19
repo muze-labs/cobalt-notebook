@@ -1,3 +1,4 @@
+import { layoutFields } from '../pages/storage.mjs';
 import { calculationFields, importFields } from '../calculation/storage.mjs';
 import { StateGraph, named, literal, rdf }
   from '@muze-labs/solid-app-data/state-rdf.mjs';
@@ -28,6 +29,10 @@ export function withoutWorking(source, book) {
     const kind = graph.one(item, cn + 'kind', 'iri', true).id;
     const fields = [cn + 'kind', cn + 'position', cn + 'identity',
       rdf + 'type', rdf + 'value', cobalt + 'annotations'];
+    const layout = kind.startsWith(cn) && layoutFields[kind.slice(cn.length)];
+    if (layout) {
+      fields.push(...Object.keys(layout).map(key => cn + key));
+    }
     if (kind === cn + 'title') {
       fields.push(cn + 'retained');
       for (const node of graph.values(item, cn + 'retained')) {
@@ -43,7 +48,7 @@ export function withoutWorking(source, book) {
     if (kind === cn + 'calculation') {
       fields.push(cn + 'definition', ...calculationFields.map(key => cn + key));
     }
-    if (kind === cn + 'prose') {
+    if (kind === cn + 'prose' || kind === cn + 'heading') {
       fields.push(cn + 'annotation');
       for (const mark of graph.values(item, cn + 'annotation')) {
         const properties = graph.values(mark, cn + 'result').length

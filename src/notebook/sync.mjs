@@ -129,7 +129,7 @@ export const solidCobaltSync = {
             this.actions.solidCobaltWarn(documents.blocked);
           }
           else {
-            host.notify('Sync paused. Your draft is local. Reconnect or retry Save to Pod.');
+            host.notify('Sync paused. Your draft is local. Reconnect or retry Save.');
           }
         }
       })();

@@ -81,6 +81,64 @@ and check **More → Linked notebooks**. A tab left open can keep the earlier
 offline version running, even after a reload. Keep site data intact
 to preserve local drafts and history.
 
+### Typeset a quotation
+
+1. Give the notebook a private working title. In the first paragraph
+   write “Project quotation”. Open **+ → Block settings** or **Block**
+   in the formatting toolbar. Choose **Heading 1** and **Apply block**.
+   Press Enter at the end of the heading and write the opening paragraph.
+2. Open **More → Document settings**. Select the style you want to edit and
+   watch the document change. On phones the panel sits below the text.
+   Switch to **Page setup** and try A5 with 15 mm margins, a short
+   header, footer and page numbers. In **CSS** change the colour of
+   `.body` to `#154476`. Return to Typography and check the colour.
+   **Apply** records one History step across all three tabs. **Cancel**
+   discards the preview and leaves any text edits intact.
+3. Insert “Terms” with **+ → Heading**. In **Block settings** choose
+   **Heading 2** and **Start this block on a new page**. Compare your
+   changes in History. Keep the revision and reopen it offline.
+4. Open **More → Document settings → Page setup**. Switch between **Continuous**, A4, A5
+   and Letter. Try editing directly on the sheet. **Fit page width**
+   scales the paper to fit narrow screens. Clear it to work at full size
+   with horizontal scrolling. Cancel to return to the saved A5 setup.
+5. Choose **More → Print or save PDF**. Disable browser headers and
+   footers, use the matching paper, default margins and 100% scale.
+   Check the running header, footer and page number in the preview.
+   Chrome 131 included all three in the A5 trial. A Firefox 162 test
+   of the same margin rules omitted them. Only use figures you have
+   checked. Printing uses the displayed text and never runs a calculation.
+   The notebook title is separate from the page. Put any public title
+   in a heading in the body.
+
+Each heading starts a section. A deeper heading can go down one level
+at a time. Return to any higher level, including directly from 3 to 1.
+Select heading text or press **Ctrl+Space** in a heading. Choose **Up a
+level** or **Down a level** to move the section with its descendants.
+On a phone the buttons read **Up** and **Down**. You can also choose
+a level in **Block settings** or use **Alt+Shift+Right** and
+**Alt+Shift+Left** in a heading. Automatic
+styles follow the level, using the sixth style for deeper headings.
+An explicitly chosen style stays with the block.
+
+Choose **New style from this style** to copy a heading or paragraph
+style. Apply the document settings, then choose the new style in **Block
+settings**. CSS uses `.h-Name` for heading styles and `.p-Name` for
+paragraph styles. The editor accepts a restricted set of local fonts,
+lengths and colours and normalises the stylesheet on Apply. It rejects
+arbitrary selectors, imports and remote resources.
+
+New notebooks start in **Continuous**. Text follows the editor width
+and the browser chooses the paper when printing. Choosing a paper size
+shows editable pages immediately. Apply saves the size with the notebook.
+In CSS, `@page { size: auto; }` restores continuous editing. Fit page
+width is a local viewing choice and has no effect on print size.
+
+The editor measures whole paragraphs. A block taller than the text area
+gets extra space on screen and the browser can split it in print.
+Screen and print can also differ for mixed code and Markdown blocks,
+printer settings and fonts on other devices. The first trial covers prose
+with inline figures in Chrome.
+
 ### Move between the notebook and its panels
 
 **History** opens on the left and **Inspect** on the right. You can
@@ -118,14 +176,16 @@ when syntax support is unavailable.
 ### Move and format a sentence with a result
 
 Select text or press **Ctrl+Space**. **Text** opens Bold, Italic,
-Underline and Link. **Values** opens Name value, Inspect number and
-Insert value. Choose the same group again to close it. Scroll a long
+Underline and Link. **Values** opens Name, Inspect and Insert.
+Choose the same group again to close it. Scroll a long
 row by swiping, dragging or tabbing through its commands.
 
 From the keyboard, press **Ctrl+Space** to focus the toolbar. Use
-**Left** and **Right** to move along a row. **Down** on Text or Values
-opens the group and focuses its first available command. **Up** closes
-the group and returns to its button. **Escape** returns to writing.
+**Left** and **Right** to move along a row. In the floating toolbar,
+**Down** opens Text or Values and **Up** returns to its button.
+Choose **Dock** to keep the toolbar beside **More**. Groups then open
+above the bar with **Up** and close with **Down**. Choose **Float**
+to return to the selection. **Escape** returns to writing.
 
 Use **Shift+End** to select through the end of the current line,
 including a result at the end. **Shift+Left** can leave that result
@@ -155,7 +215,7 @@ and enter a value. Choose **Add value** to return to the new entry.
   and try `return $.paid ? "Paid" : "Ticket " + $.ticket`.
 
 Choose an entry in **Values** to edit it. To put it in a sentence later,
-choose **Values → Insert value** on the floating toolbar. Numbers are
+choose **Values → Insert** on the floating toolbar. Numbers are
 editable in the sentence. Choose inserted text or a boolean to edit it
 in the inspector. Each placement shows the updated value. Calculations
 can read all three types. Proposed assignments still edit numbers only.
@@ -163,7 +223,7 @@ can read all three types. Proposed assignments still edit numbers only.
 ### Write a figure into a sentence
 
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
-   choose **Values → Name value** and call it `rate`.
+   choose **Values → Name** and call it `rate`.
 2. At the end of the sentence choose **Inspect → Inline calculation** and
    call it `total`. Enter `return 2 * $.rate` in the inspector. Use
    **Run** in the bottom toolbar and review the notebook's code if
@@ -242,7 +302,7 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
 ### Try a calculation
 
 1. Write “We expect 10 hours per month.” Select just **10** and choose
-   **Values → Name value** in the formatting tools. Call it `hours`. The number
+   **Values → Name** in the formatting tools. Call it `hours`. The number
    stays editable and has a dotted underline.
 2. Choose **+ → Calculation**, name it `monthlyRevenue` and enter
    `return read("hours") * 100`. Add another calculation called
@@ -260,7 +320,7 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
    off. The first run needs a connection to
    download the interpreter. Once cached, it also works offline.
 4. Write “Annual total is amount.” Select **amount** and choose
-   **Values → Insert value** on the floating toolbar. Type `annualRevenue` and
+   **Values → Insert** on the floating toolbar. Type `annualRevenue` and
    press Enter, or choose it from the list. At a cursor in a paragraph,
    use **+ → Insert value** or open the toolbar with **Ctrl+Space**.
    Insert `hours` again and edit it. Dotted numbers are editable and
@@ -471,7 +531,7 @@ inactivity or thirty seconds of continued editing. Returning to the list
 also attempts a pending save. Public access alone does not start
 automatic writes.
 
-**Save to Pod** opens Files for an unassigned draft. With an existing
+**Save** opens Files for an unassigned draft. With an existing
 or reserved address, choose **Save here** to write there immediately.
 **Choose name and folder** opens Files with a suggested filename.
 Saving elsewhere opens a separate working copy. The original stays at
@@ -578,7 +638,7 @@ and confirming closes Compare. The Pod file stays unchanged.
    version. **Keep** marks a revision for the Pod file. You
    can compare kept revisions too, including ones from another device.
    Use **Continue** on a kept revision to start from that version.
-5. Choose **Save to Pod → Save here**. For a standalone draft choose
+5. Choose **Save → Save here**. For a standalone draft choose
    a filename and folder in Files. Open the notebook in a fresh browser
    profile with the same account. Are both kept paths there?
 6. **Borrow** opens an independent local notebook in another tab.
@@ -631,6 +691,8 @@ DESIGN=1 node test/workbench-browser.mjs "$TRIAL"
 INSPECT=1 node test/workbench-browser.mjs "$TRIAL"
 USES=1 node test/workbench-browser.mjs "$TRIAL"
 WRITING=1 node test/workbench-browser.mjs "$TRIAL"
+# The page trial also uses pdfinfo and pdftotext from Poppler.
+PAGES=1 node test/workbench-browser.mjs "$TRIAL"
 DEFINITIONS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 CALCULATE=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"
 IMPORTS=1 GZIP=1 node test/workbench-browser.mjs "$TRIAL"

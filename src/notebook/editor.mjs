@@ -302,6 +302,9 @@ export const solidCobaltEditor = {
       }
     },
     async solidCobaltPanel(name, focus = true) {
+      if (name && this.runtime.layoutEdit) {
+        this.actions.solidCobaltCloseLayout();
+      }
       const paired = name === 'history' && this.runtime.roomForBoth;
       if (name && this.runtime.inspector && !paired) {
         this.actions.solidCobaltClearInspector();
@@ -399,6 +402,13 @@ export const solidCobaltEditor = {
       this.runtime.revisionIndex = null;
       this.runtime.workingCopy = null;
       this.runtime.pendingCaret = null;
+      this.runtime.layoutEdit = null;
+      this.runtime.fitPaper = true;
+      this.runtime.blockEdit = null;
+      this.data.solidCobaltStylePanel = { hidden: '' };
+      this.container.querySelector('.solid-cobalt-setup form')?.reset();
+      this.data.solidCobaltSheets = [];
+      this.data.solidCobaltPrintRule = '';
       this.data.solidCobaltBody = [];
       this.data.solidCobaltTitle = {};
       this.data.solidCobaltReadTitle = '';

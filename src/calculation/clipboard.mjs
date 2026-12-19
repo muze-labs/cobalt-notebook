@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { binding, resultBinding, resultMarker, resultTag } from './values.mjs';
 
 // Other Cobalt editors can read ordinary rich fragments. Keep Notebook's
@@ -57,7 +58,7 @@ export function resultClipboard(event, point) {
   const editor = state.editors.get(state.active);
   const range = editor.getSelection();
   const selected = controller.hasSelection();
-  const prose = state.rows[point.noteIndex]?.kind === 'prose';
+  const prose = isPassage(state.rows[point.noteIndex]?.kind);
   if (!clipboard || !prose) {
     return false;
   }

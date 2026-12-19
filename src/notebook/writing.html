@@ -1,11 +1,25 @@
 <div class="solid-cobalt-writing">
-  <div class="solid-cobalt-sheet">
+  <style media="print" data-simply-field="solidCobaltPrintRule"></style>
+  <div class="solid-cobalt-sheet" data-simply-field="solidCobaltPaper"
+    data-simply-transform="attributes" data-simply-attributes="style data-typeset data-pages">
+    <div aria-hidden="true" data-simply-list="solidCobaltSheets">
+      <template>
+        <div class="solid-cobalt-paper" data-simply-field="box"
+          data-simply-transform="attributes" data-simply-attributes="style">
+          <div data-simply-field="header" data-simply-transform="escape_html"></div>
+          <div class="solid-cobalt-foot">
+            <span data-simply-field="footer" data-simply-transform="escape_html"></span>
+            <span data-simply-field="number" data-simply-transform="escape_html"></span>
+          </div>
+        </div>
+      </template>
+    </div>
     <button class="solid-tool solid-cobalt-empty" popovertarget="solid-cobalt-insert"
       aria-label="Insert block" title="Insert block">+ Add a block</button>
     <ol class="solid-cobalt-blocks" role="list" data-simply-list="solidCobaltBody">
       <template>
         <li data-simply-field="attributes" data-simply-transform="attributes"
-          data-simply-attributes="data-block-id data-kind data-active data-change">
+          data-simply-attributes="data-block-id data-kind data-active data-change style data-paragraph data-page-break data-page-start">
           <svg class="ds-icon ds-icon-feather solid-cobalt-code-mark" aria-hidden="true">
             <use href="../assets/feather-icons.svg#code"></use>
           </svg>
@@ -16,7 +30,8 @@
             </svg>
           </button>
           <div class="muze-solid-notebook-editor solid-cobalt-prose"
-            role="textbox" aria-label="Rich text block" aria-multiline="true"
+            data-simply-field="typography" data-simply-transform="attributes"
+            data-simply-attributes="style role aria-label aria-level aria-multiline"
             contenteditable="true" spellcheck="true" title="Block tools: Ctrl+Space"
             data-placeholder="Write here…"></div>
           <section class="solid-cobalt-unavailable" tabindex="0"
@@ -104,6 +119,8 @@
           <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
             <use href="../assets/feather-icons.svg#align-left"></use>
           </svg>Text</button></li>
+        <li><button class="solid-menu-item" data-simply-command="solidCobaltAddHeading">
+          Heading</button></li>
         <li><button class="solid-menu-item" data-simply-command="solidCobaltMarkdown">
           <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
             <use href="../assets/feather-icons.svg#code"></use>
@@ -122,9 +139,14 @@
             <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
               <use href="../assets/feather-icons.svg#plus-square"></use>
             </svg>Insert value</button></li>
+        <li data-simply-field="solidCobaltBlockMenu" data-simply-transform="attributes"
+          data-simply-attributes="hidden">
+          <button class="solid-menu-item" data-simply-command="solidCobaltBlock">
+            Block settings</button></li>
       </ul>
     </div>
   </div>
+  {{include:../pages/block.html}}
   <dialog class="ds-dialog solid-dialog muze-solid-notebook-link-dialog"
     data-simply-behavior="solidDialog" aria-label="Add link">
     <form class="swb-dialog-form" data-simply-command="muzeSolidNotebookLink">

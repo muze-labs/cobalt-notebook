@@ -100,13 +100,30 @@ export function mapRows(entries, path, redo, describe, colours = new Map()) {
   return rows;
 }
 
-const names = { prose: 'Text', title: 'Title', markdown: 'Markdown',
+const names = { prose: 'Text', heading: 'Heading', title: 'Title', markdown: 'Markdown',
   calculation: 'Calculation' };
 
 function excerpt(text, offset = 0) {
   const start = Math.max(0, offset - 20);
   return (start ? '…' : '') + text.slice(start, start + 72) +
     (text.length > start + 72 ? '…' : '');
+}
+
+function headingChange(before, after) {
+  if (!before) {
+    return 'Added heading ' + after.level;
+  }
+  if (!after) {
+    return 'Removed heading ' + before.level;
+  }
+  if (before.kind !== 'heading') {
+    return 'Paragraph → Heading ' + after.level;
+  }
+  if (after.kind !== 'heading') {
+    return 'Heading ' + before.level + ' → Paragraph';
+  }
+  const direction = after.level < before.level ? 'up' : 'down';
+  return 'Heading ' + direction + ' from ' + before.level + ' to ' + after.level;
 }
 
 function describe(timeline, step, kept) {
@@ -149,18 +166,45 @@ function describe(timeline, step, kept) {
     return { label: 'Opening state', excerpt: '' };
   }
   const before = timeline.stateAt(step.parent);
+  const added = step.document.order.find(key => !before[key]);
+  const removed = before.order.find(key => !step.document[key]);
   // Keep marks the original step. Continuing from that revision later
   // creates a separate step pointing back to the same revision.
   if (!step.revision || kept) {
     const prior = before.order.map(key => before[key]);
     const current = step.document.order.map(key => step.document[key]);
+    const title = current[0];
+    if (title && ['stylesheet', 'header', 'footer', 'numbered'].some(key =>
+        title[key] !== prior[0]?.[key])) {
+      return { label: 'Typography and pages', excerpt: title.header ?? '' };
+    }
+    // Removing a parent can also promote its children. Describe the
+    // removed heading before looking for a surviving level change.
+    const inserted = step.document[added];
+    const deleted = before[removed];
+    const section = inserted?.kind === 'heading' ? inserted
+      : deleted?.kind === 'heading' ? deleted
+      : current.find(row => before[row.id] && row.level !== before[row.id].level);
+    if (section) {
+      return {
+        label: headingChange(before[section.id], step.document[section.id]),
+        excerpt: excerpt(section.value.text)
+      };
+    }
+    const styled = current.find(row => before[row.id] &&
+      (row.paragraph !== before[row.id].paragraph ||
+       row.pageBreak !== before[row.id].pageBreak));
+    if (styled) {
+      const label = styled.pageBreak !== before[styled.id].pageBreak
+        ? (styled.pageBreak ? 'Added page break' : 'Removed page break')
+        : 'Paragraph style · ' + (styled.paragraph ?? 'body');
+      return { label, excerpt: excerpt(styled.value.text) };
+    }
     const definition = describeDefinitions(prior, current);
     if (definition) {
       return definition;
     }
   }
-  const added = step.document.order.find(key => !before[key]);
-  const removed = before.order.find(key => !step.document[key]);
   // Showing or hiding code need not create or delete the definition.
   const block = step.document[added] ?? before[removed];
   if ((!step.revision || kept) && block?.kind === 'calculation') {

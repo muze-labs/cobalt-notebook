@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { definitions, readers, forget, restore, synchronize, retainMissing, referenceCount } from './catalogue.mjs';
 import { inputKinds, linkLabel } from './plan.mjs';
 import { binding } from './values.mjs';
@@ -73,7 +74,7 @@ function occurrence(items, id) {
     if (item.kind === 'calculation' && (item.definition ?? item.id) === id) {
       return { id: item.id, offset: 0 };
     }
-    if (item.kind === 'prose') {
+    if (isPassage(item.kind)) {
       const mark = item.value.annotations.find(a => binding(a.tag)?.id === id.slice(9));
       if (mark) {
         return { id: item.id, offset: mark.range[0] };
@@ -115,20 +116,20 @@ export const solidCobaltValueList = {
   actions: {
     solidCobaltPivotKey(event) {
       const button = event.target;
-      if (!button.matches?.('.solid-cobalt-inspector [role=tab]') ||
+      if (!button.matches?.(':is(.solid-cobalt-inspector, .solid-cobalt-setup) [role=tab]') ||
           event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
       const buttons = [...button.parentElement.querySelectorAll('[role=tab]')];
       const index = buttons.indexOf(button);
       const next = {
-        Home: 0, End: tabs.length - 1,
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length
+        Home: 0, End: buttons.length - 1,
+        ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length
       }[event.key];
       if (next !== undefined) {
         event.preventDefault();
-        this.actions.solidCobaltPivot(tabs[next]);
+        buttons[next].click();
         buttons[next].focus();
       }
     },
@@ -258,7 +259,7 @@ export const solidCobaltValueList = {
       }
       const empty = {
         Values: 'Choose Add value here, or select a number in a paragraph ' +
-          'and choose Name value.',
+          'and choose Values → Name.',
         Computed: 'Place the cursor in a paragraph and choose Inline calculation.',
         Functions: 'Use the + beside a paragraph and choose Function.',
         Notebooks: 'Link a notebook to use its values and functions here.'

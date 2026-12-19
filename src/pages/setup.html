@@ -1,0 +1,123 @@
+<aside class="solid-cobalt-setup" aria-label="Document settings" hidden
+  data-simply-field="solidCobaltStylePanel" data-simply-transform="attributes"
+  data-simply-attributes="hidden">
+  <form class="solid-pivot" data-solid-pivot-ready data-simply-command="solidCobaltApplyLayout">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Document settings</h2>
+      <button type="button" class="solid-command" data-simply-command="solidCobaltCancelLayout">Cancel</button>
+    </header>
+    <div class="solid-pivot-headers" role="tablist" aria-label="Document settings"
+      data-solid-cobalt-drag-scroll data-simply-list="solidCobaltLayoutTabs">
+      <template><button type="button" class="solid-pivot-header" role="tab"
+        data-simply-command="solidCobaltLayoutTab" data-simply-value=":value.id"
+        data-simply-field="attributes" data-simply-transform="attributes"
+        data-simply-attributes="id aria-controls aria-selected tabindex">
+        <span data-simply-field="label" data-simply-transform="escape_html"></span>
+      </button></template>
+    </div>
+    <div class="solid-pivot-panel" role="tabpanel" hidden
+      id="solid-cobalt-layout-Typography" aria-labelledby="solid-cobalt-pivot-Typography"
+      data-simply-field="solidCobaltLayoutTypography" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <label class="solid-label">Edit style
+        <select name="paragraph" class="solid-control" data-simply-list="solidCobaltStyles">
+          <template><option data-simply-field="text" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <div class="solid-cobalt-sample" data-simply-field="solidCobaltStyleExample"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <div data-simply-field="solidCobaltExampleType" data-simply-transform="attributes"
+          data-simply-attributes="style"><span data-simply-field="solidCobaltExampleText"
+          data-simply-transform="escape_html"></span></div>
+        <small>Apply, then choose this style in Block settings.</small>
+      </div>
+      <details>
+        <summary>New style from this style</summary>
+        <label class="solid-label">Style name
+          <input class="solid-control" name="newStyle" maxlength="40">
+        </label>
+        <button type="button" class="solid-command" data-simply-command="solidCobaltNewStyle">Create style</button>
+        <span role="alert" data-simply-field="solidCobaltNameError" data-simply-transform="escape_html"></span>
+      </details>
+      <div class="solid-cobalt-fields">
+        <label class="solid-label">Typeface
+          <select class="solid-control" name="font-family">
+            <option>serif</option><option>sans-serif</option><option>system-ui</option>
+            <option>monospace</option><option>Georgia</option><option>Arial</option>
+            <option>Verdana</option><option>Times New Roman</option>
+          </select>
+        </label>
+        <label class="solid-label">Size (pt)
+          <input required class="solid-control" name="font-size" type="number" min="8" max="72" step=".01">
+        </label>
+        <label class="solid-label">Line height
+          <input required class="solid-control" name="line-height" type="number" min="1" max="3" step=".01">
+        </label>
+        <label class="solid-label">Space after (pt)
+          <input required class="solid-control" name="margin-bottom" type="number" min="0" max="72" step=".01">
+        </label>
+        <label class="solid-label">Alignment
+          <select class="solid-control" name="text-align">
+            <option>start</option><option>center</option><option>end</option>
+            <option>justify</option><option>left</option><option>right</option>
+          </select>
+        </label>
+        <label class="solid-label">Colour
+          <input class="solid-control" type="color" name="color">
+        </label>
+        <label class="solid-choice"><input type="checkbox" name="bold">Bold</label>
+        <label class="solid-choice"><input type="checkbox" name="italic">Italic</label>
+      </div>
+    </div>
+    <div class="solid-pivot-panel" role="tabpanel" hidden
+      id="solid-cobalt-layout-Page" aria-labelledby="solid-cobalt-pivot-Page"
+      data-simply-field="solidCobaltLayoutPage" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <label class="solid-label">Page size
+        <select class="solid-control" name="paper">
+          <option value="auto">Continuous</option>
+          <option>A4</option><option>A5</option><option value="letter">Letter</option>
+        </select>
+      </label>
+      <p class="solid-cobalt-meta" data-simply-field="solidCobaltFlowHint"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        Text fits the editor. Choose a paper size to see page breaks as you write.
+        Printing keeps your margins, headers and footers.
+      </p>
+      <div data-simply-field="solidCobaltPaperOptions" data-simply-transform="attributes"
+        data-simply-attributes="hidden" hidden>
+        <div class="solid-cobalt-fields">
+          <label class="solid-label">Orientation
+            <select class="solid-control" name="orientation">
+              <option value="portrait">Portrait</option><option value="landscape">Landscape</option>
+            </select>
+          </label>
+          <label class="solid-label">Margins (mm)
+            <input required class="solid-control" name="margin" type="number" min="10" max="40" step=".01">
+          </label>
+          <label class="solid-choice"><input type="checkbox" name="fit" checked>Fit page width</label>
+          <label class="solid-choice"><input type="checkbox" name="numbered">Page numbers</label>
+        </div>
+        <label class="solid-label">Header<input class="solid-control" name="header" maxlength="80"></label>
+        <label class="solid-label">Footer<input class="solid-control" name="footer" maxlength="80"></label>
+      </div>
+      <p class="solid-cobalt-meta">Print includes the document body. Turn off browser headers and footers to keep the web address off the page.</p>
+    </div>
+    <div class="solid-pivot-panel" role="tabpanel" hidden
+      id="solid-cobalt-layout-CSS" aria-labelledby="solid-cobalt-pivot-CSS"
+      data-simply-field="solidCobaltLayoutCSS" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+        <label class="solid-label">Document CSS
+          <textarea class="solid-control" name="css" spellcheck="false" rows="12"></textarea>
+        </label>
+        <p class="solid-cobalt-meta">Use the selectors and values shown, with six-digit hex colours.
+          You can also set letter-spacing (0–8pt), text-indent (0–40mm) and text-transform.
+          Set @page size to auto for continuous editing.
+          Use .p-Name for paragraphs and .h-Name for headings. Omitted properties use the defaults.</p>
+    </div>
+    <footer class="solid-dialog-footer">
+      <p role="alert" data-simply-field="solidCobaltStyleError" data-simply-transform="escape_html"></p>
+      <button class="solid-command" type="submit">Apply</button>
+    </footer>
+  </form>
+</aside>

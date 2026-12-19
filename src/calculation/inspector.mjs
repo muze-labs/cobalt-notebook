@@ -1,3 +1,4 @@
+import { isPassage } from '../blocks/sections.mjs';
 import { editDefinition, follow } from './trail.mjs';
 import { binding, resultBinding } from './values.mjs';
 import { indent } from './indent.mjs';
@@ -44,7 +45,7 @@ function syncField(panel, current) {
 
 function numberAt(state, range) {
   const item = state.items?.find(row => row.id === state.active);
-  if (!range || item?.kind !== 'prose') {
+  if (!range || !isPassage(item?.kind)) {
     return;
   }
   return item.value.annotations.find(mark =>
@@ -64,7 +65,7 @@ function inspectorPosition(state, element, point) {
   const offset = point?.offset ?? state.range?.end ?? 0;
   const row = state.items.find(item => item.id === block);
   const position = { block, offset, element, steps: [] };
-  if (row?.kind === 'prose') {
+  if (isPassage(row?.kind)) {
     for (const mark of row.value.annotations) {
       const result = resultBinding(mark.tag);
       if (result && (element?.dataset.solidCobaltInstance === result.instance ||
@@ -85,7 +86,7 @@ function selectedDefinition(state) {
   if (item?.kind === 'calculation') {
     return item.definition ?? item.id;
   }
-  if (item?.kind !== 'prose' || !state.range) {
+  if (!isPassage(item?.kind) || !state.range) {
     return;
   }
   const { start, end } = state.range;
@@ -411,6 +412,9 @@ export const solidCobaltInspector = {
       this.data.solidCobaltUnderInspector = { inert: overlay ? '' : null };
     },
     solidCobaltInspectorVisible(open) {
+      if (open && this.runtime.layoutEdit) {
+        this.actions.solidCobaltCloseLayout();
+      }
       const state = this.runtime;
       const paired = state.panel === 'history' && state.roomForBoth;
       if (open && state.panel && !paired) {

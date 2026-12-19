@@ -1,3 +1,4 @@
+import { isPassage, previousLevel, closeGaps, setLevel } from '../blocks/sections.mjs';
 import { resultClipboard } from '../calculation/clipboard.mjs';
 import { validateProse } from '../calculation/storage.mjs';
 import { retainValues, binding, trimResults, resultMarker }
@@ -78,6 +79,12 @@ export const solidCobaltWriting = {
   commands: {
     muzeSolidNotebookEditLink: muzeSolidNotebook.commands.muzeSolidNotebookEditLink,
     muzeSolidNotebookLink: muzeSolidNotebook.commands.muzeSolidNotebookLink,
+    solidCobaltShiftHeading(button, step) {
+      this.actions.solidCobaltChangeLevel(Number(step));
+    },
+    solidCobaltAddHeading() {
+      return this.actions.solidCobaltInsert('heading');
+    },
     solidCobaltText() {
       return this.actions.solidCobaltInsert('prose');
     },
@@ -222,6 +229,7 @@ export const solidCobaltWriting = {
     solidCobaltClear() {
       const state = this.runtime;
       state.controller.clearSelection();
+      state.pageObserver?.disconnect();
       state.controller.setAdapters([]);
       for (const editor of state.editors.values()) {
         editor.destroy();
@@ -263,6 +271,9 @@ export const solidCobaltWriting = {
     },
     solidCobaltReset() {
       const state = this.runtime;
+      state.layoutEdit = null;
+      state.blockEdit = null;
+      this.data.solidCobaltStylePanel = { hidden: '' };
       this.actions.solidCobaltStopCalculations();
       state.editColours = new Map();
       state.items = structuredClone(this.api.asBlocks(state.documents.draft));
@@ -311,6 +322,7 @@ export const solidCobaltWriting = {
           ...editor?.project?.(value, state.modes.get(id))
         };
       });
+      this.actions.solidCobaltLayout();
       this.actions.solidCobaltDisclosure();
       this.actions.solidCobaltRefreshResults({ rebuild: true, reopen: Boolean(historyStep) });
       this.actions.solidCobaltHeading();
@@ -341,6 +353,7 @@ export const solidCobaltWriting = {
         state.editors.set(item.id, editor);
       }
       state.mounting = false;
+      this.actions.solidCobaltMeasure();
       const fresh = !state.documents.book && !this.api.plainText(items).trim();
       const first = fresh ? items[0] : items[1] ?? items[0];
       const target = focus ?? first.id;
@@ -392,13 +405,26 @@ export const solidCobaltWriting = {
     // join can never replace an intervening Markdown block.
     solidCobaltActive(id) {
       const state = this.runtime;
+      const index = state.items.findIndex(item => item.id === id);
+      const block = state.items[index];
       if (state.active !== id) {
-        const end = state.items.find(item => item.id === id)?.value.text.length ?? 0;
+        const end = block?.value.text.length ?? 0;
         state.range = { start: end, end };
       }
       state.active = id;
       this.data.solidCobaltInsertMenu = {
-        hidden: state.items.some(item => item.id === id && item.kind === 'prose')
+        hidden: isPassage(block?.kind) ? null : ''
+      };
+      const editable = index > 0 && !state.editors.get(id)?.readOnly;
+      this.data.solidCobaltBlockMenu = { hidden: editable ? null : '' };
+      const heading = editable && block.kind === 'heading';
+      this.data.solidCobaltHeadingUp = {
+        hidden: heading ? null : '',
+        disabled: heading && block.level > 1 ? null : ''
+      };
+      this.data.solidCobaltHeadingDown = {
+        hidden: heading ? null : '',
+        disabled: heading && block.level <= previousLevel(state.items, index)
           ? null : ''
       };
       const current = this.data.solidCobaltBody;
@@ -408,12 +434,11 @@ export const solidCobaltWriting = {
       }
       if (!state.rows.some(row => row.id === id)) {
         state.controller.clearSelection();
-        const index = state.items.findIndex(item => item.id === id);
         let start = index;
         let end = state.items[index].kind === 'title' ? index + 1 : index;
         // The header has its own rich editor. Joining the first paragraph
         // into it could expose body text in the collection title.
-        const isRich = item => item.kind === 'prose' &&
+        const isRich = item => isPassage(item.kind) &&
           !state.editors.get(item.id)?.readOnly;
         if (isRich(state.items[index])) {
           while (start && isRich(state.items[start - 1])) {
@@ -480,6 +505,12 @@ export const solidCobaltWriting = {
         return;
       }
       const element = event.target;
+      if (event.type === 'keydown' && event.key === 'Escape' &&
+          element.closest?.('.solid-cobalt-setup') && this.container.contains(element)) {
+        event.preventDefault();
+        this.commands.call('solidCobaltCancelLayout', element);
+        return;
+      }
       if (this.container.contains(element) &&
           element.matches?.('[data-kind="calculation"] textarea, .solid-cobalt-detail :is(input,textarea)') &&
           this.actions.solidCobaltCodeKey(event)) {
@@ -525,6 +556,14 @@ export const solidCobaltWriting = {
         return;
       }
       const editing = element === editor.element;
+      if (editing && row.dataset.kind === 'heading' && event.type === 'keydown' &&
+          event.altKey && event.shiftKey && !event.isComposing &&
+          ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.actions.solidCobaltChangeLevel(event.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
       if (editing && event.type === 'beforeinput' && element.isContentEditable) {
         state.beforeInput = { id, range: editor.getSelection() };
       }
@@ -680,6 +719,9 @@ export const solidCobaltWriting = {
       const items = state.items.slice();
       const index = items.findIndex(item => item.id === after);
       const inserted = this.api.block(kind);
+      if (kind === 'heading') {
+        inserted.level = previousLevel(items, index + 1) || 1;
+      }
       if (kind === 'calculation') {
         inserted.value.name = name;
         if (isFunction) {
@@ -723,11 +765,7 @@ export const solidCobaltWriting = {
           // A title remains the title. Inserting a blank paragraph at
           // either edge leaves the old ID with the existing prose.
           if (original.kind === 'title') {
-            if (original.retained) {
-              replacements[0].retained = original.retained;
-            }
-            replacements[0].kind = 'title';
-            replacements[0].id = original.id;
+            replacements[0] = { ...original, value: replacements[0].value };
           }
           else if (count === 1) {
             if (fragments.length === 1 || !replacements.at(-1).value.text) {
@@ -735,6 +773,21 @@ export const solidCobaltWriting = {
             }
             else if (!replacements[0].value.text) {
               replacements.at(-1).id = original.id;
+            }
+          }
+          if (isPassage(original.kind)) {
+            const kept = replacements.find(row => row.id === original.id) ??
+              replacements[0];
+            if (original.kind === 'heading') {
+              kept.kind = 'heading';
+              kept.level = original.level;
+              kept.id = original.id;
+            }
+            if (original.paragraph) {
+              kept.paragraph = original.paragraph;
+            }
+            if (original.pageBreak) {
+              kept.pageBreak = true;
             }
           }
           updated.splice(start, count, ...replacements);
@@ -757,6 +810,7 @@ export const solidCobaltWriting = {
         }
         const items = state.items.slice();
         items.splice(items.indexOf(rows[0]), rows.length, ...updated);
+        closeGaps(items);
         for (const row of updated) {
           const tags = new Set();
           for (const mark of row.value.annotations) {
@@ -790,6 +844,24 @@ export const solidCobaltWriting = {
         state.structuring = false;
       }
     },
+    solidCobaltChangeLevel(step) {
+      const state = this.runtime;
+      const id = state.active;
+      const editor = state.editors.get(id);
+      const index = state.items.findIndex(item => item.id === id);
+      const item = state.items[index];
+      if (!editor || editor.readOnly || item?.kind !== 'heading') {
+        return;
+      }
+      const level = item.level + step;
+      if (level < 1 || level > previousLevel(state.items, index) + 1) {
+        state.host.notify('No further heading level available here.');
+        return;
+      }
+      const offset = editor.getSelection()?.end ?? state.range?.end ?? 0;
+      const items = setLevel(state.items, index, level);
+      this.actions.solidCobaltStructure(items, id, offset, offset);
+    },
     solidCobaltStructure(items, id, offset = 0, beforeOffset) {
       const state = this.runtime;
       if (state.mounting || state.busy || state.composing) {
@@ -821,6 +893,9 @@ export const solidCobaltWriting = {
       const step = state.timeline[method](id);
       if (!step) {
         return;
+      }
+      if (state.layoutEdit) {
+        this.actions.solidCobaltCloseLayout();
       }
       state.repeatEdit = trigger?.closest('[data-solid-cobalt-repeat]');
       const items = this.api.blocksAt(state.timeline);
@@ -870,7 +945,7 @@ export const solidCobaltWriting = {
       }
       const range = state.beforeInput?.id === id ? state.beforeInput.range : null;
       state.beforeInput = null;
-      if (item.kind === 'prose') {
+      if (isPassage(item.kind)) {
         const trimmed = this.api.trimResults(value);
         if (this.api.retainValues(item.value, value, range) || trimmed) {
           state.structuring = true;
@@ -888,10 +963,10 @@ export const solidCobaltWriting = {
       }
       const after = state.editors.get(id).getSelection()?.end;
       const removed = item.value.text.length - value.text.length;
-      const deletedResult = item.kind === 'prose' && removed > 0 &&
+      const deletedResult = isPassage(item.kind) && removed > 0 &&
         item.value.text.slice(after, after + removed).includes(resultMarker);
       const typing = !soft && !deletedResult && item.value.text !== value.text;
-      if (item.kind === 'calculation' || (item.kind === 'prose' &&
+      if (item.kind === 'calculation' || (isPassage(item.kind) &&
           item.value.annotations.some(a => this.api.binding(a.tag)))) {
         const next = state.items.map(row => row === item ? { ...row, value } : row);
         const caret = { offset: after };

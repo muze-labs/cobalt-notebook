@@ -1,11 +1,12 @@
 import { muzeSolidNotebookBlockTools as host } from '../block-tools.mjs';
 
-// Keep the host's selection lifecycle, command states and docking. Only
-// the floating presentation divides its flat list into expandable rows.
+// Keep the host's selection and docking lifecycle. Both layouts use
+// Notebook's grouped controls, including Block and the heading buttons.
 export const solidCobaltFormatting = {
   ...host,
   api: {
     ...host.api,
+    positionBlockTools: host.actions.muzeSolidNotebookPositionTools,
     refreshBlockTools: host.actions.muzeSolidNotebookRefreshTools
   },
   events: {
@@ -36,13 +37,16 @@ export const solidCobaltFormatting = {
       const key = event.key;
       if (key === 'ArrowLeft' || key === 'ArrowRight') {
         event.preventDefault();
-        const buttons = [...row.querySelectorAll('button:enabled')];
+        const buttons = [...row.querySelectorAll('button:enabled:not([hidden])')];
         const step = key === 'ArrowRight' ? 1 : -1;
         buttons[buttons.indexOf(button) + step]?.focus();
         return;
       }
       const toolbar = row.parentElement;
-      if (key === 'ArrowDown' && button.hasAttribute('aria-controls')) {
+      const docked = this.runtime.toolsDocked;
+      const enterGroup = docked ? 'ArrowUp' : 'ArrowDown';
+      const leaveGroup = docked ? 'ArrowDown' : 'ArrowUp';
+      if (key === enterGroup && button.hasAttribute('aria-controls')) {
         event.preventDefault();
         const group = button.dataset.simplyValue;
         const panel = toolbar.querySelector('#' + button.getAttribute('aria-controls'));
@@ -61,7 +65,7 @@ export const solidCobaltFormatting = {
         };
         enter();
       }
-      if (key === 'ArrowUp' && this.runtime.openTools) {
+      if (key === leaveGroup && this.runtime.openTools) {
         event.preventDefault();
         toolbar.querySelector('[aria-expanded="true"]')?.focus();
         this.actions.solidCobaltShowTools(null);
@@ -77,6 +81,29 @@ export const solidCobaltFormatting = {
         this.data['solidCobalt' + name + 'Group'] = { hidden: open ? null : '' };
       }
     },
+    muzeSolidNotebookPositionTools() {
+      const state = this.runtime;
+      if (!state.toolsDocked || !state.toolsContext) {
+        this.api.positionBlockTools.call(this);
+        this.data.solidCobaltToolbar = {
+          ...this.data.muzeSolidNotebookBlockToolbar, 'data-docked': null
+        };
+        return;
+      }
+      // The host hides its floating bar on every docked refresh.
+      // Binding that transient inert state would drop keyboard focus.
+      this.data.solidCobaltToolbar = {
+        ...this.data.muzeSolidNotebookBlockToolbar,
+        'data-docked': '', style: 'visibility:visible;',
+        inert: null, 'aria-hidden': null
+      };
+      if (state.toolsFocusRequested) {
+        state.toolsFocusRequested = false;
+        this.binding.whenIdle().then(() => {
+          this.container.querySelector('[data-docked] button:enabled')?.focus();
+        });
+      }
+    },
     muzeSolidNotebookRefreshTools() {
       const state = this.runtime;
       const previous = state.toolsRows;
@@ -84,16 +111,28 @@ export const solidCobaltFormatting = {
       const wasVisible = state.toolsVisible;
       this.api.refreshBlockTools.call(this);
       if (previous !== state.toolsRows || docked !== state.toolsWasDocked) {
+        // Notebook owns its bottom bar. Avoid a second flat set of
+        // commands in the Workbench shell when docking.
+        if (state.toolsDocked) {
+          state.host.view.data.muzeSolidUiAppTools = state.documentTools;
+        }
         const tools = this.data.muzeSolidNotebookBlockTools;
         const controls = [];
         const text = [];
         const values = [];
+        // Keep the full accessible names and tooltips supplied by the host.
+        const valueLabels = {
+          NameValue: 'Name', InspectNumber: 'Inspect', InsertValue: 'Insert'
+        };
         for (const row of tools) {
+          if (row.id === 'Close' && state.toolsDocked) {
+            continue;
+          }
           if (row.id === 'Dock' || row.id === 'Close') {
             controls.push(row);
           }
-          else if (['NameValue', 'InspectNumber', 'InsertValue'].includes(row.id)) {
-            values.push(row);
+          else if (Object.hasOwn(valueLabels, row.id)) {
+            values.push({ ...row, label: valueLabels[row.id] });
           }
           else {
             text.push(row);

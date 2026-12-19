@@ -53,9 +53,85 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
 
   await select(0, 15);
   await moveFocus('Control+Space', 'Text');
+  const more = page.locator('[popovertarget="solid-cobalt-more"]');
+  const moreBounds = await more.boundingBox();
+  const save = await button('Save to Pod').boundingBox();
+  assert.equal((await button('Save to Pod').textContent()).trim(), 'Save');
+  assert(Math.abs(moreBounds.x - save.x - save.width) < 2);
+  await button('Dock block toolbar').tap();
+  await button('Float block toolbar').waitFor();
+  await button('Text').and(page.locator(':focus')).waitFor();
+  const docked = await button('Text').boundingBox();
+  assert(docked.x > moreBounds.x + moreBounds.width);
+  assert(Math.abs(docked.y - moreBounds.y) < 3);
+  await moveFocus('ArrowUp', 'Bold');
+  const background = node => getComputedStyle(node).backgroundColor;
+  async function checkRows(group, toggle, phone = false) {
+    const row = page.getByRole('group', {name: group});
+    const bounds = await row.boundingBox();
+    const main = button('Text').locator('..');
+    const bar = await main.boundingBox();
+    const first = await row.getByRole('button').first().boundingBox();
+    assert(Math.abs(bounds.x - first.x) < 1);
+    assert(Math.abs(bounds.width - bar.width) < 1);
+    const shade = await row.evaluate(background);
+    assert.equal(await button(toggle).evaluate(background), shade);
+    assert.notEqual(await main.evaluate(background), shade);
+    if (phone) {
+      const history = await button('History').boundingBox();
+      const inspect = await button('Inspect').boundingBox();
+      assert(bounds.x >= history.x + history.width);
+      assert(bounds.x + bounds.width <= inspect.x);
+    }
+    const rightEdge = phone ? (await button('Inspect').boundingBox()).x : Infinity;
+    const left = Math.min(bar.x, rightEdge - bounds.width);
+    assert(Math.abs(bounds.x - left) < 1);
+    return bounds;
+  }
+  const textPopup = await checkRows('Text formatting', 'Text', true);
+  assert(textPopup.y + textPopup.height <= docked.y + 1);
+  await moveFocus('ArrowDown', 'Text');
+  await button('Values').tap();
+  await button('Insert value').waitFor();
+  await checkRows('Inline values', 'Values', true);
+  await page.emulateMedia({colorScheme: 'dark'});
+  await checkRows('Inline values', 'Values', true);
+  await page.screenshot({path: root + '/../dark-docked.png'});
+  await page.emulateMedia({colorScheme: 'light'});
+  const values = page.getByRole('group', {name: 'Inline values'});
+  const labels = await values.getByRole('button').allTextContents();
+  assert.deepEqual(labels.map(label => label.trim()), ['Name', 'Inspect', 'Insert']);
+  await checkWidth();
+  await page.screenshot({path: root + '/../phone-docked.png'});
+  await page.setViewportSize({width: 1152, height: 800});
+  const wideMore = await more.boundingBox();
+  const wideText = await button('Text').boundingBox();
+  assert(wideText.x > wideMore.x + wideMore.width);
+  assert(wideText.x - wideMore.x - wideMore.width < 10);
+  await checkRows('Inline values', 'Values');
+  await page.screenshot({path: root + '/../wide-docked.png'});
+  // Simulate longer translated commands without changing the source labels.
+  const large = await page.addStyleTag({ content:
+    '#solid-cobalt-values-tools button { min-inline-size: 7rem; }'
+  });
+  const wider = await checkRows('Inline values', 'Values');
+  assert(wider.width >= 3 * 112);
+  await large.evaluate(style => style.remove());
+  await page.setViewportSize({width: 360, height: 800});
+  await button('Values').tap();
+  await button('Float block toolbar').tap();
+  await button('Dock block toolbar').waitFor();
+  await button('Text').and(page.locator(':focus')).waitFor();
   await moveFocus('ArrowLeft', 'Text');
   await moveFocus('ArrowRight', 'Values');
   await moveFocus('ArrowDown', 'Insert value');
+  await checkRows('Inline values', 'Values');
+  const longLabels = await page.addStyleTag({ content:
+    '#solid-cobalt-values-tools button { min-inline-size: 90px; }'
+  });
+  const expanded = await checkRows('Inline values', 'Values');
+  assert(expanded.width >= 270);
+  await longLabels.evaluate(style => style.remove());
   assert(await button('Inspect number').isDisabled());
   await moveFocus('ArrowLeft', 'Insert value');
   await moveFocus('ArrowUp', 'Values');
@@ -65,11 +141,7 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   await moveFocus('ArrowRight', 'Italic');
   await page.screenshot({path: root + '/../toolbar-keyboard.png'});
   const formatting = page.getByRole('group', {name: 'Text formatting'});
-  const background = node => getComputedStyle(node).backgroundColor;
-  const shade = await formatting.evaluate(background);
-  assert.equal(await button('Text').evaluate(background), shade);
-  assert.notEqual(await button('Text').evaluate(node =>
-    getComputedStyle(node.parentElement).backgroundColor), shade);
+  await checkRows('Text formatting', 'Text');
   const icon = name => button(name).locator('svg').boundingBox();
   assert((await icon('Italic')).width < (await icon('Text')).width);
   const labelSize = node => getComputedStyle(node).fontSize;
@@ -80,7 +152,7 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   await button('Bold').waitFor({state: 'hidden'});
   await key('Enter');
   await button('Bold').waitFor();
-  for (const name of ['Values', 'Dock block toolbar', 'Close block toolbar', 'Bold']) {
+  for (const name of ['Values', 'Block', 'Dock block toolbar', 'Close block toolbar', 'Bold']) {
     await moveFocus('Tab', name);
   }
   await key('Escape');

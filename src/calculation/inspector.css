@@ -202,7 +202,7 @@
           > :is(.solid-cobalt-draft, .solid-cobalt-bar) {
         opacity: .5;
       }
-      .solid-cobalt-draft[inert] .muze-solid-notebook-block-tools {
+      .solid-cobalt-bar[inert] .muze-solid-notebook-block-tools {
         display: none;
       }
       .solid-cobalt-inspector:not([hidden]) {
@@ -234,7 +234,7 @@
         grid-column: 1;
         padding-inline: 0;
       }
-      .solid-cobalt-readings > .solid-cobalt-bar .solid-command {
+      .solid-cobalt-readings > .solid-cobalt-bar > .solid-command {
         padding-inline: .5rem;
       }
       .solid-cobalt-inspector:not([hidden], [data-expanded]) {

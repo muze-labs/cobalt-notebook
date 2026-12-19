@@ -1,3 +1,5 @@
+import { validLayout } from '../pages/styles.mjs';
+import { readLayout, writeLayout } from '../pages/storage.mjs';
 import { readRetained, writeRetained } from '../calculation/storage.mjs';
 import { referenceText } from '../calculation/values.mjs';
 import { definitions } from '../calculation/catalogue.mjs';
@@ -41,6 +43,7 @@ export function writeBlocks(graph, subject, blocks, recovery = false) {
     graph.set(item, cn + 'kind', named(type ? cn + kind : value.type));
     if (type) {
       type.write(graph, item, value);
+      writeLayout(graph, item, blocks[position]);
       if (blocks[position].definition) {
         graph.set(item, cn + 'definition', named(blocks[position].definition));
       }
@@ -93,6 +96,7 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
     const value = types.get(kind)?.read(graph, item) ??
       { type, text: 'Unavailable block · ' + type };
     blocks[position] = { id, kind, value };
+    readLayout(graph, item, blocks[position]);
     if (kind === 'calculation') {
       const definition = graph.one(item, cn + 'definition', 'iri')?.id;
       if (definition) {
@@ -111,6 +115,9 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
   }
   if (!blocks.length) {
     throw new Error('blocks: Missing title.');
+  }
+  if (!singleChange && !validLayout(blocks)) {
+    throw new Error('blocks: Invalid heading level or missing style.');
   }
   // Reject conflicting definitions before editing or executing any of them.
   definitions(blocks);

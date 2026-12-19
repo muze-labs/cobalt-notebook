@@ -152,7 +152,6 @@
                 data-simply-field="solidCobaltUnderInspector" data-simply-transform="attributes"
                 data-simply-attributes="inert">
                 <div class="solid-cobalt-caption">Editing · Current draft</div>
-                {{view:muze-solid-notebook-block-tools:../block-tools.html}}
                 {{view:solid-cobalt-writing:./writing.html}}
                 <ul class="solid-cobalt-list" data-simply-list="solidCobaltLinks">
                   <template><li class="solid-cobalt-row">
@@ -168,6 +167,7 @@
                 </ul>
               </div>
               {{include:../calculation/inspector.html}}
+              {{view:solid-cobalt-setup:../pages/setup.html}}
               <section class="solid-cobalt-fixed solid-cobalt-scroll" tabindex="0"
                 aria-label="Read-only version">
                 <div class="solid-cobalt-caption">Read-only · <span
@@ -200,10 +200,11 @@
                     <use href="../assets/feather-icons.svg#arrow-left"></use>
                   </svg>Notebooks
                 </button>
-                <button class="solid-command" data-simply-command="solidCobaltSave">
+                <button class="solid-command" data-simply-command="solidCobaltSave"
+                  title="Save to Pod" aria-label="Save to Pod">
                   <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
                     <use href="../assets/feather-icons.svg#save"></use>
-                  </svg>Save to Pod
+                  </svg>Save
                 </button>
                 <button class="solid-command solid-cobalt-panel-toggle solid-cobalt-history-toggle"
                   aria-label="History" title="History"
@@ -241,6 +242,10 @@
                         data-simply-command="solidCobaltRedo"
                         data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
                         data-simply-attributes="disabled">Redo</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltSetup">
+                        Document settings</button></li>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltPrint">
+                        Print or save PDF</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltListValues">
                         Show all calculations</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltLinked">
@@ -253,6 +258,7 @@
                     </ul>
                   </div>
                 </div>
+                {{view:muze-solid-notebook-block-tools:../block-tools.html}}
               </nav>
             </div>
           </section>

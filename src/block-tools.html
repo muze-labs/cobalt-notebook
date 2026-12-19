@@ -1,9 +1,9 @@
 <div
   class="solid-floating-bar muze-solid-notebook-block-tools"
   role="group"
-  data-simply-field="muzeSolidNotebookBlockToolbar"
+  data-simply-field="solidCobaltToolbar"
   data-simply-transform="attributes"
-  data-simply-attributes="style aria-label aria-hidden inert data-muze-solid-notebook-tool-block"
+  data-simply-attributes="style aria-label aria-hidden inert data-docked data-muze-solid-notebook-tool-block"
 >
   <div class="solid-command-bar solid-cobalt-tool-row" data-solid-cobalt-drag-scroll>
     <button type="button" class="solid-command" aria-controls="solid-cobalt-text-tools"
@@ -25,6 +25,36 @@
         <use href="../assets/feather-icons.svg#hash"></use>
       </svg>
       Values
+    </button>
+    <button type="button" class="solid-command" data-simply-command="solidCobaltBlock"
+      data-simply-field="solidCobaltBlockMenu" data-simply-transform="attributes"
+      data-simply-attributes="hidden" data-muze-solid-action="muzeSolidNotebookBlockSettings">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#layers"></use>
+      </svg>
+      Block
+    </button>
+    <button type="button" class="solid-command solid-cobalt-level"
+      data-simply-command="solidCobaltShiftHeading" data-simply-value="-1"
+      data-muze-solid-action="muzeSolidNotebookBlockUp"
+      data-simply-field="solidCobaltHeadingUp" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled" hidden
+      aria-label="Up a level" title="Up a level (Alt+Shift+Left)">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#arrow-up"></use>
+      </svg>
+      <span>Up<span class="solid-cobalt-level-label"> a level</span></span>
+    </button>
+    <button type="button" class="solid-command solid-cobalt-level"
+      data-simply-command="solidCobaltShiftHeading" data-simply-value="1"
+      data-muze-solid-action="muzeSolidNotebookBlockDown"
+      data-simply-field="solidCobaltHeadingDown" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled" hidden
+      aria-label="Down a level" title="Down a level (Alt+Shift+Right)">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#arrow-down"></use>
+      </svg>
+      <span>Down<span class="solid-cobalt-level-label"> a level</span></span>
     </button>
     <div style="display: contents" data-simply-list="solidCobaltWindowTools">
       {{include:./notebook/tool-button.html}}
