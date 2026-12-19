@@ -6,7 +6,7 @@
 
 **[Review accepted](../.spiral/evidence/ACC-20261219-8K23W-390.md)** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
 
-**Proposed next experiment.** [The €540 weekend](independent-design-review.md#three-demos-in-order).
+**In review** · [The €540 weekend](../demos/README.md) · [Cycle 391](../.spiral/cycles/CYC-20261219-8K23W-391.md).
 Keep the total constant while changing who paid. Then remove one count.
 Can the report explain the difference and flag the missing assumption
 using ordinary prose and a calculated table? Compare with a quotation
@@ -1360,6 +1360,24 @@ Check that editing a rule preserves unfamiliar statements.
 What should a dependent calculation show while the value is invalid?
 Can the writer tell that case apart from a lost link to the passage?
 
+#### Check a column against another value in the row
+
+[Weekend review](../.spiral/sources/SRC-20261219-8K23W-398.md).
+Let the author specify once that **free** needs a whole number from
+zero through **visits** in the same row. Try this alongside the
+[demo’s separate checks calculation](../demos/README.md). Can the
+writer leave the arithmetic alone? Try −1, 0, 12.5, 60 and 61 against
+60 visits. Then lower visits to 11 while free is 12. Either count
+could need correction. Show both values and link to both cells.
+
+Keep the draft available for correction. An invalid entry must not
+count as valid input, quietly become zero or leave an old total looking
+current. Distinguish missing, invalid and unchecked with execution off.
+Try the same edit from Inspector, a second view and a paste. Resolve
+links by source identity after sorting or filtering. Check undo, offline
+reload, keyboard focus and screen reader feedback. Compare with
+[validation in prose](#describe-and-validate-a-marked-value).
+
 #### Reading calculation code
 
 [Later work](../.spiral/sources/SRC-20261216-8K23W-210.md). Try a small
@@ -1394,6 +1412,38 @@ note. Which should appear in a linked notebook, travel with a borrowed
 definition or print with an explanatory block? Check offline editing,
 Undo, revisions, attribution and private notes. Editing an explanation
 should never require changing or running the code.
+
+#### Explain a failed calculation in Inspector
+
+[Weekend review](../.spiral/sources/SRC-20261219-8K23W-398.md) ·
+[QuickJS and SimplyFlow trials](../.spiral/evidence/EVD-20261219-8K23W-393.md#which-figure-needs-attention).
+
+Try the approach Auke used for SimplyStore’s jaqt queries first. Show
+the JavaScript error name and message just below the calculation code
+in Inspector. Point to the failing expression when the location can be
+mapped to the writer’s code. Keep the report readable. Preserve the
+existing explanation for access, time and memory limits. Treat thrown
+values as untrusted. Keep diagnostics bounded, plain text and local to
+that run. Check exceptions that echo private inputs, custom throws,
+linked functions, stale results and correction with a keyboard.
+
+Keep the error visible. Offer **Stack trace** below it, collapsed by
+default. Start at the failure and work back to the calculation. Can the
+reader open each available definition at the calling line, then return
+with Back? Show only locations we can verify against that run. Use the
+existing Inspector navigation and respect current access to linked code.
+Check the disclosure on a phone, with a keyboard and a screen reader.
+
+Try [three nested calls](../.spiral/evidence/EVD-20261219-8K23W-393.md#following-a-failure-through-named-functions).
+Preserve the original exception when a call crosses QuickJS contexts.
+Leave out internal wrappers and earlier successful calls. Keep the
+separate **Uses** list for inputs and other functions the calculation read.
+
+Try a blank in each of two rows. A stack can identify the same line
+for both. A signal read may just be copying the table. Follow a known
+input to its source. Label candidates honestly when the cause is
+uncertain. Try the simplest useful message before paying to record
+every read. Do not replay a calculation to diagnose it.
 
 #### What can this notebook do and can I build on it?
 
@@ -1440,9 +1490,38 @@ Later, let the writer assign or create a SimplyFlow view template for
 a value. Try showing a list of daily revenues as a table. Can the writer
 change the presentation without changing the calculation?
 
-After that, let the writer turn a value into a SimplyFlow model. Try
-sorting by revenue and filtering by day. Check that the view can change
-without reordering or discarding data in the source.
+#### One value, several views
+
+[Agreed during the weekend demo](../.spiral/sources/SRC-20261219-8K23W-397.md).
+A value can exist without appearing on the page. Each placement chooses
+a compatible view, including ordinary inline text. Offer a default so
+a single action still works. Let Inspector switch between the same views
+independently. Try **Insert this view** to place the current representation
+at the cursor. Keep the author's view settings with the placement.
+Keep personal browsing state local to Inspector. A view change grants
+no permission to execute code or edit its source.
+
+For an array, give each view its own SimplyFlow model over the same data.
+Use model effects to filter, sort and page. Bind the view to the pipeline
+output. Test a report sorted by takings alongside an Inspector in source
+order. Move Inspector to page two. The report, source order and weekend
+total must stay unchanged. When the writer wants a filtered total, make
+the subset explicit in the calculation. Check whether a custom view can
+reuse this pipeline without a separate editor block.
+
+A Chrome probe with SimplyFlow Model 0.10.4 used 10,000 synthetic rows
+with id and amount equal to the index. Filtering even IDs, sorting by
+amount descending and paging by 20 gave a report starting at 9998.
+The independent Inspector moved from 0 to 20. The report retained the
+same first source object and the input array was unchanged. This tested
+the model alone with data already in memory.
+
+For calculated arrays, the [worker projection](../src/calculation/table-result.mjs)
+currently declines tables above 500 rows, 64 keys or 4,000 cells. Test
+bounded access before rendering. Sorting and filtering a single page
+cannot answer a question about the whole result. Preserve the worker
+boundary, keep untrusted objects out of the editor and measure the
+cost of processing the full input separately from drawing a page.
 
 #### Leave empty blocks blank
 
@@ -1483,6 +1562,61 @@ with a visible stutter. Try a value at the end of the line, between
 words and at a wrap. **End** should reach the visual line end. A single
 **Right Arrow** should move past the inline result. Type a character
 to check that the insertion point agrees with the visible cursor.
+
+#### Insert a calculated result as a block
+
+[Demo feedback](../.spiral/sources/SRC-20261219-8K23W-396.md).
+Hide the calculation block for `breakdown`. In a paragraph choose
+**+ → Insert value → breakdown → Table**. Place its live, read-only
+table at the cursor with the code kept in Inspector. Split the paragraph
+as for an authored table. Continue a split heading in ordinary prose.
+Keep simple inline insertion for `weekend` and offer the compatible
+block views beside the inline choice when it makes sense.
+
+Use one calculation and several independent placements. Try a table
+in the report and [code with its result](#show-the-result-with-or-without-code)
+in a worked example. Edit the source and verify both update. Removing
+one placement must leave the others, the calculation and its dependents
+intact. Check Undo, keyboard and phone selection, print and offline
+reload. Preserve the chosen block view when execution is off or the
+result changes shape. Explain an unavailable view in place. Never run
+code to populate the chooser.
+
+#### Show the result with or without code
+
+[Demo feedback](../.spiral/sources/SRC-20261219-8K23W-395.md).
+Use the same calculation in a report and a worked example. Try a
+**Show code** switch beside the current result view choice. Off shows
+the result alone. On shows code and result. Keep the table or text
+choice independent. Label removal of the entire appearance **Remove
+from page** and retain the definition in Inspector.
+
+Compare saving this per placement with the current temporary fold.
+Try opening the code to inspect it without changing what other readers
+see. Check Undo, keyboard and touch, reload, print and two appearances
+of one calculation. Never enable execution by changing presentation.
+When no result is available, make the next step clear.
+
+#### Inspect an object
+
+[During the €540 weekend demo](../.spiral/sources/SRC-20261219-8K23W-394.md).
+Can the reader follow the weekend total to the actual data behind it?
+Keep the report's table on the page. In Inspector, try expanding
+`breakdown`, then entry `1`, then `amount`. Compare the 48 paid visits
+and €240 with the source record. Show the path `$.breakdown[1].amount`
+and make clear that index 1 follows the position.
+
+Try a single record, nested arrays, empty values, missing fields and
+keys requiring bracket notation. Distinguish numbers from strings,
+false, zero and null. Use the same viewer for the fields of a calculated
+table row. Keep calculated results read-only. Link to editable inputs
+when known. Compare with the [existing table approach](independent-design-review.md#the-programmers-task)
+before adding a new block or command.
+
+Inspect an available data snapshot without running code, invoking
+getters or granting access. Limit depth and size, indicate omitted or
+cyclic data and explain when only a recorded text result is available.
+Check keyboard expansion, spoken labels, narrow screens and offline use.
 
 #### Lists and records as named values
 
@@ -1563,6 +1697,26 @@ the source rows and revision. Check the same result as a table and later
 as an accessible bar chart with category and value columns. Keep the
 choice of view in the report. Never require source code to run to read
 an authored table.
+
+#### Inspect a calculated cell
+
+[Adding Sunday](../.spiral/evidence/EVD-20261219-8K23W-393.md#inspecting-a-successful-result)
+worked. Can a reader also select a result cell and understand how that
+particular figure was calculated? Try one rule per calculated column
+applied to each source row. Adding Sunday should require no copying.
+
+Select Saturday’s **amount** in the original demo. Show the rule,
+including rounding, and the actual inputs in Inspector. Follow **48 paid**
+in **48 × €5 = €240** to **60 visits − 12 free = 48 paid**. Follow either
+count back to its source. Try the same path by touch and keyboard after
+adding Sunday and changing the sort order. Can Back restore the cell?
+
+Keep the link to the source row with the calculation. Friday and Saturday
+can share an amount, and a view can move rows. For arbitrary JavaScript
+that only supplies result values, open the producing calculation and
+identify what is known. Never infer a source from matching numbers or
+display position. Compare with entering formulas
+directly in cells before introducing another calculation system.
 
 #### Can a notebook query a service I approve?
 
