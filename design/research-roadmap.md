@@ -4,7 +4,7 @@
 
 *19 December 2026 · [Cycle 329 accepted](../.spiral/evidence/ACC-20261219-8K23W-382.md) · [Tables as data and views](../README.md#write-a-table-and-inspect-its-data) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
 
-**In review** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
+**[Review accepted](../.spiral/evidence/ACC-20261219-8K23W-390.md)** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
 
 **Proposed next experiment.** [The €540 weekend](independent-design-review.md#three-demos-in-order).
 Keep the total constant while changing who paid. Then remove one count.
@@ -444,7 +444,7 @@ the original still works and its history remains intact.
 The review asks which uses of a value should follow edits, preserve
 an earlier statement or let a reader try an alternative privately.
 It uses existing studies and published accounts. Participant work
-remains for later. The proposed demo order awaits discussion.
+remains for later. The first proposed demo is the €540 weekend.
 
 [Requested during the table experiment](../.spiral/sources/SRC-20261219-8K23W-333.md).
 Immediately after the table cycle, use today's app to test the goals
