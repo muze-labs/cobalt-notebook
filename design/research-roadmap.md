@@ -2,9 +2,20 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*19 December 2026 · [Cycle 306 accepted](../.spiral/evidence/ACC-20261219-8K23W-326.md) · [Typography, sections and editable pages](../README.md#typeset-a-quotation) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
+*19 December 2026 · [Cycle 329 accepted](../.spiral/evidence/ACC-20261219-8K23W-382.md) · [Tables as data and views](../README.md#write-a-table-and-inspect-its-data) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
 
-**Next on the roadmap** · [From a blank page to a working notebook](#from-a-blank-page-to-a-working-notebook)
+**In review** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
+
+**Proposed next experiment.** [The €540 weekend](independent-design-review.md#three-demos-in-order).
+Keep the total constant while changing who paid. Then remove one count.
+Can the report explain the difference and flag the missing assumption
+using ordinary prose and a calculated table? Compare with a quotation
+and a curriculum review before generalising the solution.
+
+**Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
+until several different notebooks are working. Use the design review to
+choose what the demos should test. Defer broad refactoring, including
+splitting the sidebars into separate apps, until we can compare the demos.
 
 **[Following the design review](../.spiral/sources/SRC-20261217-8K23W-268.md)**
 
@@ -15,6 +26,8 @@
    and [compare changed code](#can-i-review-just-the-code-that-changed-in-a-linked-notebook).
 4. Build a [complete example](#from-a-blank-page-to-a-working-notebook)
    from a blank page through to a finished document.
+5. Once several different notebooks work together as a demo,
+   [review the architecture and revisit design choices](#architecture-review-after-the-working-demo).
 
 Revisit [startup cost](#load-history-and-the-inspector-on-demand) as measurements warrant.
 
@@ -426,6 +439,13 @@ the original still works and its history remains intact.
 
 #### Next cycle — independent design review
 
+[Read the comparison](independent-design-review.md) and
+[reproduce the engine checks](../.spiral/evidence/EVD-20261219-8K23W-387.md).
+The review asks which uses of a value should follow edits, preserve
+an earlier statement or let a reader try an alternative privately.
+It uses existing studies and published accounts. Participant work
+remains for later. The proposed demo order awaits discussion.
+
 [Requested during the table experiment](../.spiral/sources/SRC-20261219-8K23W-333.md).
 Immediately after the table cycle, use today's app to test the goals
 and roadmap themselves. Walk through real author and reader tasks.
@@ -449,6 +469,12 @@ as one concrete test of where an abstraction helps the writer.
 Include the [toolbar consistency review](../.spiral/sources/SRC-20261219-8K23W-374.md)
 when comparing table editing on the page and in Inspector.
 
+Compare our findings with [Claude’s outside review](#outside-review-for-cycle-planning).
+Try editing one price in several sentences and hiding its last appearance.
+Would storing the price once simplify that task while preserving direct
+editing, partial formatting, copy and Undo? Compare the costs with the
+shared table we can already edit from Inspector.
+
 Keep the later demo review as a chance to retest the conclusions across
 several notebooks and decide what warrants extraction.
 
@@ -459,6 +485,12 @@ Start this review when we can demonstrate the features through several
 different working notebooks. Use those notebooks as concrete examples
 throughout the review. Pick a change an author might reasonably want
 in each one and trace what it takes to make it.
+
+Revisit the [decision to carry technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md).
+As we build each demo, note where a task stalled, what workaround it
+needed and whether the same cost appeared in another notebook. Compare
+those observations with [Claude’s ranking](#outside-review-for-cycle-planning)
+to decide which changes would help and which can wait.
 
 - **What belongs in a shared library?** Identify who else needs the
   same behaviour, which existing library could provide it and what a
@@ -662,6 +694,20 @@ Can someone start writing without initialising the full History view
 or the inspector? Try two separate components. Load each into the editor
 when the writer first opens it, including via a result in prose or a
 keyboard command. Reuse it on subsequent visits.
+
+[Auke highlighted](../.spiral/sources/SRC-20261219-8K23W-383.md)
+a second approach from [Claude’s review](claude-notebook-architecture-review.md#5-separate-panels-not-one-app-object).
+Compare a lazily loaded component with a separate SimplyFlow app mounted
+in its own container in the same window. Try History first. Let it own
+its filters, selection and commands. Give it access to the current
+timeline and a way to request a change. Keep one document and one undo
+history. Can we do this without sharing the editor’s entire runtime?
+
+Edit before opening History, undo from the editor, then open History
+and check the current step. Switch notebooks during loading. Check that
+the panel follows the right document and that shortcuts run once with
+focus on either side. Use the result to judge whether Inspector would
+benefit from the same boundary.
 
 Keep recording edits, Undo, Redo, recovery and ordinary document display
 available independently. Check that opening one view never starts the
@@ -1224,6 +1270,54 @@ calculation and showing it in prose. Keep its meaning through History,
 offline reload, linked reads and native RDF exchange. Check that changing
 the display language preserves the value. Keep opening a URL or composing
 an email an explicit action.
+
+#### Names and labels
+
+[Maintainer correction during the design review](../.spiral/sources/SRC-20261219-8K23W-388.md).
+A name used in a program is a plain string. Apply JavaScript naming
+rules to authored values, calculations, functions, table names, optional
+row aliases, column names and local import aliases. A path such as
+`$.sales[0].ticketPrice` contains separate names. A human label can be
+rich text. A person's name or a day in a cell is data and may contain
+spaces and punctuation.
+
+**Proposed experiment.** Keep the column ID for history and references.
+Store the rich label and a unique plain name for each authored column.
+Offer the name through Inspector and autocomplete. Use it as the actual
+record key so the reader can copy a working expression directly.
+
+| Label | Proposed name in this table | Reason |
+| --- | --- | --- |
+| Empty first heading | `A` | Keep the current automatic name |
+| Ticket **price** (€) | `ticketPrice` | Use visible words, ignore markup and punctuation |
+| Ticket-price | `ticketPrice2` | Resolve a collision without changing its neighbour |
+| 2026 sales | `_2026Sales` | A digit cannot start an identifier |
+| Café | `café` | Keep valid Unicode letters |
+
+Try deriving the name on completion of the first meaningful label edit.
+Fall back to the next free automatic name for a symbol-only label. Keep
+the name stable on reformatting, translation, clearing the label or
+reordering. If the automatic letter is already used by a formula, keep
+it and offer the derived name via explicit Rename. Include dynamic reads
+in the risk assessment. A static scan cannot prove a letter is unused.
+Compare with keeping the letter until the author explicitly names the
+column. No per-keystroke rewrites or mandatory naming dialogs.
+
+**Which JavaScript rule?** ECMAScript 2026 defines
+[IdentifierName](https://tc39.es/ecma262/2026/multipage/ecmascript-language-lexical-grammar.html#sec-names-and-keywords)
+for [dot access](https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-property-accessors).
+[Standalone identifiers](https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-identifiers)
+have additional restrictions. For instance, `row.class` is legal and
+`const class = 1` is invalid. Try deriving names usable in both contexts
+so destructuring also works. Compare `_class` with allowing `class` as a
+property. Preserve valid dollar signs, underscores and Unicode names.
+Treat length limits and uniqueness as Notebook policy. Keep arbitrary
+keys in external records and calculated objects intact.
+
+Test repeated labels, editing an existing column named A, explicit
+overrides, Undo, shared views, reload and old files containing keys
+with spaces. Compare direct inputs with imported data. Never silently
+rename an existing key on read. See the [review findings](independent-design-review.md#names-labels-and-values).
 
 #### Can I rename a value or function and keep its uses working?
 
@@ -2353,6 +2447,12 @@ from publishing a calculator.
 
 ## How we decide
 
+[Before acting on each Notebook request or decision](../.spiral/sources/SRC-20261219-8K23W-389.md),
+check it against this roadmap and the [independent design review](independent-design-review.md).
+Raise any conflict or material concern with Auke before proceeding.
+Explain what would change for the person doing the work and whether
+the concern comes from an agreed decision or an open hypothesis.
+
 The [passages](cobalt-passages.md) and [compositions](cobalt-compositions.md)
 briefs contain earlier starting proposals. This draft proposes bringing AI
 forward and using their existing studies as evidence. It leaves the
@@ -2375,6 +2475,28 @@ technology review. Check recovery after reload, disconnection, account
 changes and conflicting edits. Measure the cold cost and time to the first
 useful action, including what AI adds. Keep automated results, participant
 observations and human acceptance distinct.
+
+### Outside review for cycle planning
+
+[Claude’s architecture and tech-debt review](claude-notebook-architecture-review.md)
+covers [the accepted table cycle](https://github.com/muze-labs/cobalt-notebook/commit/6691ac2).
+[Auke supplied it](../.spiral/sources/SRC-20261219-8K23W-383.md) as an
+independent code review. Claude ran the standalone tests and did not
+exercise the assembled app in a browser.
+
+When planning a cycle, identify which finding could change the choice
+of experiment. Check it against current code and a concrete author or
+reader task. When revisiting the roadmap, compare our independent findings
+with Claude’s ranking. Record disagreements, evidence and any change of
+priority. Recheck proposed library boundaries against the
+[working demos](#architecture-review-after-the-working-demo) before extraction.
+
+For example, the pinned Workbench StateGraph already imports OLDM.
+Measure repeated parsing and writing separately from dependency size.
+For [sidebar loading](#load-history-and-the-inspector-on-demand), compare
+first use and offline readiness as well as startup cost. The full graph
+remains advisory. The [final cycle measurement](../.spiral/evidence/EVD-20261219-8K23W-332.md)
+was 377000 bytes gzip including the callback.
 
 ## Research trail
 
