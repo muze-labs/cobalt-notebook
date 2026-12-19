@@ -2,7 +2,7 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*17 December 2026 · [Cycle 295 accepted](../.spiral/evidence/ACC-20261217-8K23W-304.md) · [Typed values](#which-types-can-a-named-value-have), inspector edits in History and [linked code review](#can-i-review-just-the-code-that-changed-in-a-linked-notebook)*
+*19 December 2026 · [Cycle 306 accepted](../.spiral/evidence/ACC-20261219-8K23W-326.md) · [Typography, sections and editable pages](../README.md#typeset-a-quotation) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
 
 **Next on the roadmap** · [From a blank page to a working notebook](#from-a-blank-page-to-a-working-notebook)
 
@@ -633,6 +633,101 @@ Try typing `//` after the menu takes focus. Does one slash appear at
 the original caret? Try `@` with several address books, with none
 available and offline. Can the writer still enter an email address
 and a URL without accidentally choosing a contact or inserting a block?
+
+### Typesetting a live notebook
+
+[Maintainer direction, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-244.md).
+[The aim is a native digital document](../.spiral/sources/SRC-20261219-8K23W-318.md).
+Design for reading, editing, exploring and running it on screen first.
+Support print with a legible representation of the same content. A
+paper size should never be a prerequisite for designing an interaction.
+
+Could someone who usually finishes a report in a word processor write,
+calculate, typeset and print it in Notebook without a second layout pass?
+Try a WYSIWYG page view in the editor itself.
+
+#### Can someone else design the whole interface?
+
+[Long-term direction, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-319.md).
+An author should eventually be able to create any website or web app
+layout they need. The layout can govern the whole experience, including
+navigation between views. Keep a plain notebook useful on its own.
+Let people supply specialised layouts and behaviour through templates
+they write or borrow, with custom code in a template or a linked notebook.
+
+**Try it with two authors.** One person designs an event programme with
+a timetable, session details and a personal itinerary. Another borrows
+the template, connects their own sessions and changes the layout for a
+festival. Can they do this without a new Notebook release? Can they
+switch back to the working document, change a session once and see the
+same change in the programme and its printable schedule?
+
+Give the second author a template update. Can they inspect what runs,
+review changed permissions, keep local alterations and decline the
+update? Try opening offline or with code disabled. Preserve the source
+material and the author's ability to choose a different view.
+
+Use [columns and linked panes](#page-layouts-and-linked-panes) to
+discover which capabilities a plain notebook needs. Compare a borrowed
+template with a generated interface
+and [a contributed view inside prose](#editing-an-unforeseen-view).
+Which parts can all three reuse?
+
+#### Page layouts and linked panes
+
+[Maintainer request, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-318.md).
+Let the author choose different layouts within a notebook. Try two
+ways to use columns in an event report.
+
+- **Flowing columns.** Start with a full-width title. Let the story
+  flow down the first column and continue at the top of the second.
+  Return to full width for the sales table. Change a paragraph and
+  check reading order, keyboard selection, page breaks and print.
+- **List–detail split.** List sessions on the left. Selecting a session
+  drives the right pane, showing its description, ticket sales and
+  calculated revenue. Can the author choose the list and connect the
+  detail fields once, then reuse the layout for every session?
+
+On a phone, try a single reading column and a list that opens a detail
+view. Return to the same item, scroll position and keyboard focus.
+Check that a screen reader announces the new selection. Edit a session
+offline, switch sessions, reorder the list and reopen the notebook.
+Keep edits attached to the right session. What should happen if the
+selection disappears?
+
+**Print study.** Try expanding the list into a complete report in list
+order. Use each session title as a heading followed by its details
+and calculated results. Omit navigation controls. Keep headings with
+their content and let long entries continue across pages. Offer the
+selected session alone as an explicit alternative. Can a reader tell
+what the printout covers without access to the interactive document?
+Check that printing leaves the selection, edits and layout intact.
+
+#### Compare the editor, PDF and paper
+
+[Print review, 19 December](../.spiral/sources/SRC-20261219-8K23W-323.md) ·
+[Browser comparison](../.spiral/evidence/EVD-20261218-8K23W-309.md#print-review-19-december).
+Auke missed the header and footer in print preview. Test the actual
+print dialog and saved PDF in several browsers. Verify the authored
+header, footer and page number on every page, separately from any
+date, title or URL the browser adds. Check for stray carets. Try a
+print layout that keeps running content when the browser drops CSS
+margin boxes. Check for duplicates where the browser supports them.
+Keep the digital document editable and usable without a print engine.
+
+Typeset a two-page quotation with a logo, a table near a page break
+and a total. Use the same paper size and margins in all three views.
+Change a figure so a line wraps. Compare fonts, line and page breaks,
+image placement, table rows and totals. Record anything the writer has
+to fix by hand. Repeat with the explanation included. The code block
+belongs on the page only when the author put it there. Inspectors,
+selection marks and editing controls stay off the printed page.
+
+Try printing offline with a missing font or an unavailable linked value.
+Can the writer see the problem before sending the PDF? Check that a
+recipient can read the figures without running code and that the PDF
+contains only the intended material. Hiding a definition on the page
+does not make it private when sharing the editable notebook.
 
 ### Which distinctions earn a place in the system?
 
@@ -1570,6 +1665,20 @@ typing. Can the writer see the effects and keep their place without
 reopening the menu? Test touch on a narrow phone and keyboard navigation,
 including disabled controls at either end and Escape to return to work.
 
+#### Which branch should Redo follow?
+
+[Maintainer request, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-327.md).
+At a fork, let the writer choose which branch **Redo** follows. Today
+Redo follows the last undone step. Try keeping a single action when
+only one continuation exists and offering a choice when several do.
+
+Change the hourly rate on one branch and the hours on another. Undo
+back to the fork. Can the writer recognise both choices by what each
+changes, choose either next step and continue along that branch?
+Try the menu and keyboard shortcut, including on a phone. Cancelling
+should leave the draft and history untouched. Check that choosing
+one path preserves the others, including after an offline reload.
+
 #### When was this step written?
 
 On 14 December 2026 the maintainer asked to put timestamps for
@@ -1632,6 +1741,35 @@ leave that question for human evaluation. The maintainer found the
 selected step distinctive and [accepted the full cycle](../.spiral/evidence/ACC-20261213-8K23W-43.md).
 The double bar is one way of distinguishing the step from the rest of
 the changes. Other treatments remain possible.
+
+#### Finding a change and navigating the reference
+
+[Maintainer feedback, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-325.md).
+Auke found it hard to see which difference **Next change** had reached
+and missed the history controls in [Morning bird count](../README.md#compare-two-versions-while-writing).
+Revisit these two tasks together in a later comparison study.
+
+1. **Find the current difference.** Put two edits in one paragraph,
+   change a heading level, remove a sentence and change a calculation.
+   Start with several differences already visible. The [current command](../src/notebook/review.mjs)
+   updates a counter and scrolls the relevant elements into view. What
+   tells the reader where to look when nothing scrolls? Try a distinct
+   current mark on both sides and a short before-and-after summary.
+   Can the reader point to the exact change and explain it, including
+   when a passage exists on only one side?
+2. **Follow the read-only version through History.** Revisit the
+   [experiment’s controls](../experiments/field-note/comparison.mjs).
+   Step back to the parent, move forward and choose each path at a
+   fork without reopening or changing the draft. Keep both positions
+   clear in History. Can the reader distinguish what the selected
+   step changed relative to its parent from what differs between the
+   two displayed versions? Include a step whose result matches the
+   draft and a compacted revision with no retained parent.
+
+Try both tasks on a phone while switching views and side by side on
+desktop. Check that the same passage stays in view, keyboard focus
+remains predictable and the active change can be identified without
+colour or sight. Record where readers lose their place.
 
 #### Should two tracks meet again?
 
