@@ -1,3 +1,4 @@
+import { table } from '../tables/storage.mjs';
 import { calculation, readProse, writeProse } from '../calculation/storage.mjs';
 import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
 import { literal, rdf } from '@muze-labs/solid-app-data/state-rdf.mjs';
@@ -33,7 +34,7 @@ const markdown = {
 
 export const types = new Map([
   ['title', rich], ['prose', rich], ['heading', rich], ['markdown', markdown],
-  ['calculation', calculation]
+  ['calculation', calculation], ['table', table]
 ]);
 
 // Optional imports wait for the offline worker to control the first page.

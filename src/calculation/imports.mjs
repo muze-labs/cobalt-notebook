@@ -367,6 +367,7 @@ export const solidCobaltImports = {
       this.actions.solidCobaltInspectorVisible(true);
       this.data.solidCobaltCatalogue = { hidden: '' };
       this.data.solidCobaltLinkReview = { hidden: null };
+      this.actions.solidCobaltReleaseTable();
       this.data.solidCobaltPane = [];
       this.data.solidCobaltPrevious = [];
       this.data.solidCobaltTrail = view.returning ?
@@ -401,7 +402,8 @@ export const solidCobaltImports = {
       const id = form.elements.copy.value;
       const pin = form.elements.pin.checked;
       const entries = this.api.definitions(items);
-      if (!this.api.validName(alias) || entries.some(entry => entry.value.name === alias)) {
+      if (!this.api.validName(alias) || entries.some(entry =>
+          entry.value.name === alias || entry.value.rows?.some(row => row.name === alias))) {
         this.data.solidCobaltImportError = 'Choose an unused name using letters, digits and underscores.';
         return;
       }

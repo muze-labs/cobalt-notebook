@@ -200,3 +200,21 @@ test('passages distinguish adjacent copies from unbound digits', () => {
   assert.deepEqual(rows.map(row => row.text), ['[7]77', '7[7]7']);
   assert.notEqual(rows[0].id, rows[1].id);
 });
+
+test('a named row leads to its hidden table and back to the reader', () => {
+  const retained = [
+    { id: 'table', kind: 'table', value: {
+      name: 'quotation', rows: [{ name: 'saturday' }]
+    } },
+    { id: 'total', kind: 'calculation', value: {
+      name: 'total', text: 'return $.saturday.hours'
+    } }
+  ];
+  const items = [{ kind: 'title', retained }];
+  const [total] = follow(items, [{ id: 'total' }], null, analyse);
+  assert.deepEqual(total.links, [
+    { id: 'table', path: 'saturday', observed: false }
+  ]);
+  const [table] = follow(items, [{ id: 'table' }], null, analyse);
+  assert.deepEqual(table.callers.map(link => link.id), ['total']);
+});

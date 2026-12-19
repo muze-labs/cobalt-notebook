@@ -1,0 +1,16 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261219-8K23W-331 a sd:Implementation ;
+    dcterms:identifier "IMP-20261219-8K23W-331" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261219-8K23W-331.md" ;
+    dcterms:references project:SRC-20261219-8K23W-330, project:SRC-20261219-8K23W-334, project:SRC-20261219-8K23W-335, project:SRC-20261219-8K23W-336, project:SRC-20261219-8K23W-337, project:SRC-20261219-8K23W-339, project:SRC-20261219-8K23W-340, project:SRC-20261219-8K23W-341, project:SRC-20261219-8K23W-342, project:SRC-20261219-8K23W-343, project:SRC-20261219-8K23W-344, project:SRC-20261219-8K23W-346, project:SRC-20261219-8K23W-347, project:SRC-20261219-8K23W-348, project:SRC-20261219-8K23W-349, project:SRC-20261219-8K23W-350, project:SRC-20261219-8K23W-351, project:SRC-20261219-8K23W-352, project:SRC-20261219-8K23W-353, project:SRC-20261219-8K23W-354, project:SRC-20261219-8K23W-355, project:SRC-20261219-8K23W-356, project:SRC-20261219-8K23W-357, project:SRC-20261219-8K23W-358, project:SRC-20261219-8K23W-359, project:SRC-20261219-8K23W-361, project:SRC-20261219-8K23W-362, project:SRC-20261219-8K23W-363, project:SRC-20261219-8K23W-364, project:SRC-20261219-8K23W-365, project:SRC-20261219-8K23W-366, project:SRC-20261219-8K23W-367, project:SRC-20261219-8K23W-368, project:SRC-20261219-8K23W-369, project:SRC-20261219-8K23W-370, project:SRC-20261219-8K23W-371, project:SRC-20261219-8K23W-372, project:SRC-20261219-8K23W-375, project:SRC-20261219-8K23W-376, project:SRC-20261219-8K23W-377, project:SRC-20261219-8K23W-378, project:SRC-20261219-8K23W-379, project:SRC-20261219-8K23W-380, project:SRC-20261219-8K23W-381 ;
+    dcterms:isPartOf project:CYC-20261219-8K23W-329 ;
+    sd:implementationLocation "src/", "test/" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [ a sd:ArtifactReference ; sd:artifact project:IMP-20261218-8K23W-308 ;
+        sd:gitCommit "1b74f1fe2f1ee806b0e1b5f01c5cd3047a340cef" ] ;
+    sd:changeCausedBy [ a sd:ArtifactReference ; sd:artifact project:SRC-20261219-8K23W-330 ;
+        sd:gitCommit "ecf62d22973f6f0f78a451973e659ae25199ffbc" ] ;
+    sd:status sd:Active .

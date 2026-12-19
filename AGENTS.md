@@ -21,3 +21,9 @@ This rule also covers the first calculation experiment. No further delivery
 confirmation is needed. Publication of packages and deployment require
 separate instructions. Outside this rule, commit, merge or publish only
 when requested.
+
+## Editing text
+
+[Use Cobalt for all editable text](.spiral/sources/SRC-20261219-8K23W-368.md).
+Reuse its editing, selection and formatting behavior and standard linked
+data fragments. Combine text tools with contextual block tools.

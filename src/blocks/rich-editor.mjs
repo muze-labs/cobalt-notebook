@@ -1,13 +1,13 @@
 import { binding, resultBinding, resultStep } from '../calculation/values.mjs';
 import {
-  edit, insertText, deleteRange, addAnnotation, getNextOrder, defaultRegistry,
+  edit, insertText, splitFragment, deleteRange, addAnnotation, getNextOrder, defaultRegistry,
   createLinkAnnotationTag, readFragmentsFromClipboard,
   writeFragmentsToClipboard, COBALT_NOTEBOOK_CLIPBOARD_MIME
 } from '@muze-labs/cobalt-rich-text-note';
 
 // The host's formatting and clipboard commands use these public adapters.
 export const api = {
-  fragmentEdit: { insertText, deleteRange, addAnnotation, getNextOrder },
+  fragmentEdit: { insertText, splitFragment, deleteRange, addAnnotation, getNextOrder },
   defaultRegistry, createLinkAnnotationTag, readFragmentsFromClipboard,
   writeFragmentsToClipboard, COBALT_NOTEBOOK_CLIPBOARD_MIME
 };

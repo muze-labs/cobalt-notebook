@@ -14,7 +14,8 @@ export function applyChanges(items, changes) {
     const { name, number, before, origin } = change;
     const matches = known.filter(entry => entry.value.name === name);
     if (!validName(name) || seen.has(name) || matches.length > 1 ||
-        known.some(entry => entry.value.alias === name)) {
+        known.some(entry => entry.value.alias === name ||
+          entry.value.rows?.some(row => row.name === name))) {
       throw new Error('changes: Check the name ' + name + '.');
     }
     seen.add(name);

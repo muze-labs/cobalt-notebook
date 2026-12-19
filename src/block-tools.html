@@ -6,11 +6,41 @@
   data-simply-attributes="style aria-label aria-hidden inert data-docked data-muze-solid-notebook-tool-block"
 >
   <div class="solid-command-bar solid-cobalt-tool-row" data-solid-cobalt-drag-scroll>
+    <button type="button" class="solid-command" aria-controls="solid-cobalt-table-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockTable" hidden disabled
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Table"
+      data-simply-field="solidCobaltTableToggle" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled aria-expanded">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#grid"></use>
+      </svg>
+      Table
+    </button>
+    <button type="button" class="solid-command" aria-controls="solid-cobalt-type-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockType" hidden disabled
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Type"
+      data-simply-field="solidCobaltTypeToggle" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled aria-expanded title">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#sliders"></use>
+      </svg>
+      Type
+    </button>
+    <button type="button" class="solid-command" hidden
+      data-muze-solid-action="muzeSolidNotebookBlockSelect"
+      data-simply-command="solidCobaltSelectCells"
+      data-simply-field="solidCobaltSelectToggle" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled aria-pressed title">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#maximize"></use>
+      </svg>
+      Select
+    </button>
     <button type="button" class="solid-command" aria-controls="solid-cobalt-text-tools"
       data-muze-solid-action="muzeSolidNotebookBlockText"
       data-simply-command="solidCobaltToggleTools" data-simply-value="Text"
       data-simply-field="solidCobaltTextToggle" data-simply-transform="attributes"
-      data-simply-attributes="aria-expanded">
+      data-simply-attributes="hidden disabled aria-expanded">
       <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
         <use href="../assets/feather-icons.svg#type"></use>
       </svg>
@@ -20,7 +50,7 @@
       data-muze-solid-action="muzeSolidNotebookBlockValues"
       data-simply-command="solidCobaltToggleTools" data-simply-value="Values"
       data-simply-field="solidCobaltValuesToggle" data-simply-transform="attributes"
-      data-simply-attributes="aria-expanded">
+      data-simply-attributes="hidden disabled aria-expanded">
       <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
         <use href="../assets/feather-icons.svg#hash"></use>
       </svg>
@@ -73,6 +103,22 @@
     data-simply-field="solidCobaltValuesGroup" data-simply-transform="attributes"
     data-simply-attributes="hidden">
     <div style="display: contents" data-simply-list="solidCobaltValuesTools">
+      {{include:./notebook/tool-button.html}}
+    </div>
+  </div>
+  <div id="solid-cobalt-type-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Column type" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltTypeGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div style="display: contents" data-simply-list="solidCobaltTypeTools">
+      {{include:./notebook/tool-button.html}}
+    </div>
+  </div>
+  <div id="solid-cobalt-table-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Table actions" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltTableGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <div style="display: contents" data-simply-list="solidCobaltTableTools">
       {{include:./notebook/tool-button.html}}
     </div>
   </div>

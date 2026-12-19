@@ -46,7 +46,8 @@ export function historyTurtle(copy, timeline) {
     const index = redo.indexOf(step.id);
     const previous = serialized.get(step);
     if (previous?.copy === copy.id && previous.index === index &&
-        previous.value === step.value && previous.revision === step.revision) {
+        previous.value === step.value && previous.document === step.document &&
+        previous.revision === step.revision) {
       parts.push(previous.text);
       continue;
     }
@@ -89,7 +90,7 @@ export function historyTurtle(copy, timeline) {
     }
     const text = record.write();
     serialized.set(step, { copy: copy.id, index, value: step.value,
-      revision: step.revision, text });
+      document: step.document, revision: step.revision, text });
     parts.push(text);
   }
   return parts.join('\n');

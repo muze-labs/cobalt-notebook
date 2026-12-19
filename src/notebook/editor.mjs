@@ -197,7 +197,8 @@ export const solidCobaltEditor = {
       }
     },
     solidCobaltEscape(event) {
-      if (event.key !== 'Escape' ||
+      if (event.key !== 'Escape' || event.defaultPrevented ||
+          event.target.closest('[data-table-id]') ||
           this.container.querySelector('dialog[open], :popover-open')) {
         return;
       }
@@ -420,7 +421,10 @@ export const solidCobaltEditor = {
         return;
       }
       try {
-        const docs = await new this.api.Books(owner).open({ start: false });
+        // Opening the last draft here can block the whole overview. Let
+        // navigation select the requested notebook once controls are ready.
+        const docs = new this.api.Books(owner);
+        await docs.refreshIndex();
         if (owner !== host.selectedWebId || this.runtime.documents) {
           return;
         }

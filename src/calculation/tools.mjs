@@ -1,3 +1,6 @@
+import { replaceTable } from '../tables/context.mjs';
+import { tableValue } from '../tables/data.mjs';
+import { tableToolbar } from '../tables/toolbar.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import { muzeSolidNotebookRichTextTools as rich } from '../rich-text-tools.mjs';
 import { solidDropdown } from '@muze-labs/solid-design';
@@ -10,6 +13,19 @@ import { calculationSession } from './session.mjs';
 import styles from './tools.css' with { type: 'text' };
 
 const toolbar = rich.api.muzeSolidNotebookToolbars['cobalt.rich-text'];
+
+function valueChoices(data) {
+  const model = simply.model({ data, options: { query: '' } });
+  // Enter and ArrowDown need the current matches even on the last keystroke.
+  model.addEffect(function (input) {
+    return simply.effect(() => {
+      const query = this.state.options.query;
+      return query ? input.current.filter(row =>
+        row.name.toLowerCase().includes(query)) : input.current;
+    });
+  });
+  return model;
+}
 
 function insertionPoint(state, range) {
   const item = state.items?.find(row => row.id === state.active);
@@ -54,10 +70,11 @@ export const solidCobaltCalculations = {
   components: { solidDropdown },
   styles: { 'solid-cobalt-calculations': styles },
   api: {
-    insertable, calculationSession, codeEdit, insertionPoint, insertValue,
+    insertable, valueChoices, calculationSession, codeEdit, insertionPoint, insertValue,
     selectedNumber, numeric, valueTag, planFor, validName,
     sourceCopy, richToolState: rich.actions.muzeSolidNotebookRichTextToolState,
     muzeSolidNotebookToolbars: {
+      table: { ...tableToolbar, tools: [...tableToolbar.tools, ...toolbar.tools] },
       'cobalt.rich-text': {
         ...toolbar, tools: [...toolbar.tools, {
           id: 'NameValue', label: 'Name value', icon: 'hash',
@@ -73,6 +90,12 @@ export const solidCobaltCalculations = {
     }
   },
   events: {
+    solidCobaltChoiceKeys: {
+      target() {
+        return this.container;
+      },
+      type: 'keydown', action: 'solidCobaltChoiceKey'
+    },
     solidCobaltSourceChanged: {
       subscribe(notify) {
         if (!globalThis.BroadcastChannel) {
@@ -101,20 +124,20 @@ export const solidCobaltCalculations = {
         state.host.notify('Place the cursor in text, outside a named number.');
         return;
       }
-      const entries = this.api.insertable(state.items);
-      state.insertion = { field, items: state.items, original: field.item.value };
-      this.data.solidCobaltInsertChoices = entries.map(({ id, kind, value }) => ({
+      const entries = this.api.insertable(state.items, { tables: true });
+      const choices = entries.map(({ id, kind, value }) => ({
         id, name: value.name, description: kind === 'number'
           ? 'Number · ' + (value.text || 'Empty')
           : kind === 'text' ? 'Text · ' + (value.text || '""')
           : kind === 'boolean' ? 'True/false · ' + value.text
+          : kind === 'table' ? 'Table · ' + value.rows.length +
+            (value.rows.length === 1 ? ' row' : ' rows')
           : kind === 'import' ? 'Linked value' : 'Calculation result'
       }));
-      this.data.solidCobaltInsertHelp = entries.length
-        ? 'Type a name or choose below. Edit numbers here and other values in the inspector.'
-        : 'Choose Inspect → Values → Add value, name a number in a paragraph, ' +
-          'or add a calculation.';
-      this.data.solidCobaltInsertError = '';
+      state.insertion?.model.destroy();
+      state.insertion = { field, items: state.items, original: field.item.value,
+        model: this.api.valueChoices(choices) };
+      this.actions.solidCobaltFilterChoices('');
       const dialog = this.container.querySelector('.solid-cobalt-insert-value');
       dialog.querySelector('form').reset();
       await this.binding.whenIdle();
@@ -122,16 +145,20 @@ export const solidCobaltCalculations = {
     },
     async solidCobaltChooseValue(element, id) {
       const state = this.runtime;
-      const { items, field, original } = state.insertion;
+      const { items, field, original, model } = state.insertion;
       const dialog = element.closest('dialog');
       const name = dialog.querySelector('input').value.trim();
-      const matches = this.api.insertable(items).filter(entry =>
-        element.matches('button') ? entry.id === id : entry.value.name === name);
-      if (matches.length !== 1) {
-        this.data.solidCobaltInsertError = 'Choose a name from this notebook.';
+      const choices = model.view.current;
+      if (!element.matches('button')) {
+        const exact = choices.find(row => row.name === name);
+        id = exact?.id ?? (name && choices.length === 1 ? choices[0].id : null);
+      }
+      const entry = this.api.insertable(items, { tables: true }).find(row => row.id === id);
+      if (!entry || !choices.some(row => row.id === id)) {
+        this.data.solidCobaltInsertError = choices.length > 1
+          ? 'Choose a match or keep typing.' : 'Choose a name from this notebook.';
         return;
       }
-      const entry = matches[0];
       if (entry.kind === 'number' && !entry.value.text) {
         this.data.solidCobaltInsertError = 'Fill in the original number first.';
         return;
@@ -140,6 +167,9 @@ export const solidCobaltCalculations = {
       if (state.items !== items || field.item.value !== original || state.busy ||
           state.documents?.owner !== state.host.selectedWebId) {
         return;
+      }
+      if (entry.kind === 'table') {
+        return this.actions.solidCobaltInsert('table', '', false, { field, entry });
       }
       const result = this.api.insertValue(items, field, entry, this.api.fragmentEdit);
       if (result.retained) {
@@ -167,7 +197,7 @@ export const solidCobaltCalculations = {
       const plan = this.api.planFor(items);
       if (!this.api.validName(name) ||
           [...plan.inputs, ...plan.rules, ...plan.members].some(item =>
-            (item.name === name && (!field?.definition || item.id !== field.definition)) ||
+            (item.name === name && (!field?.definition || (item.id ?? item.identity) !== field.definition)) ||
             item.alias === name)) {
         this.data.solidCobaltNameError =
           'Choose an unused name. Start with a letter or underscore.';
@@ -197,6 +227,15 @@ export const solidCobaltCalculations = {
       }
       if (initial) {
         return this.actions.solidCobaltCreateValue(initial);
+      }
+      if (field?.table) {
+        const { table } = field;
+        if (table.value.name !== name) {
+          const { columns, rows, caption } = table.value;
+          const value = tableValue(name, columns, rows, false, caption);
+          replaceTable(this, table, value);
+        }
+        return;
       }
       if (field?.inline) {
         const point = field.inline;
@@ -374,6 +413,43 @@ export const solidCobaltCalculations = {
     }
   },
   actions: {
+    solidCobaltFilterChoices(text) {
+      const { model } = this.runtime.insertion;
+      const query = text.trim().toLowerCase();
+      model.state.options.query = query;
+      const rows = model.view.current;
+      this.data.solidCobaltInsertChoices = rows;
+      this.data.solidCobaltInsertError = '';
+      let message = rows.length === 1 ? '1 value' : rows.length + ' values';
+      if (!model.state.data.length) {
+        message = 'Add a value in Inspector or create a calculation first.';
+      }
+      else if (!rows.length) {
+        message = 'No matches. Clear the name to see all values.';
+      }
+      else if (query && rows.length === 1) {
+        message = 'Press Enter to insert ' + rows[0].name + '.';
+      }
+      this.data.solidCobaltInsertHelp = message;
+    },
+    async solidCobaltChoiceKey(event) {
+      const field = event.target;
+      const dialog = field.closest?.('.solid-cobalt-insert-value');
+      if (!dialog || event.isComposing || event.altKey || event.ctrlKey ||
+          event.metaKey || event.shiftKey ||
+          !['ArrowDown', 'ArrowUp'].includes(event.key) ||
+          !field.matches('input, .solid-cobalt-insert-choice')) {
+        return;
+      }
+      event.preventDefault();
+      await this.binding.whenIdle();
+      const fields = [...dialog.querySelectorAll('input, .solid-cobalt-insert-choice')];
+      const index = fields.indexOf(field);
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      if (index >= 0 && dialog.open) {
+        fields[(index + step + fields.length) % fields.length].focus();
+      }
+    },
     muzeSolidNotebookRichTextToolState(tool, editor, range) {
       if (tool.id === 'InspectNumber') {
         return { disabled: this.api.numberAt(this.runtime, range) ? null : '' };
@@ -465,6 +541,7 @@ export const solidCobaltCalculations = {
       this.runtime.naming = null;
       this.runtime.linking = null;
       this.runtime.importing = null;
+      this.runtime.insertion?.model.destroy();
       this.runtime.insertion = null;
       this.runtime.beforeResult = null;
       this.data.solidCobaltInsertChoices = [];

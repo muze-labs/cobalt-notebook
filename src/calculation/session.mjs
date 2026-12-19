@@ -1,5 +1,6 @@
 import { execution } from './decisions.mjs';
 import { permissions } from './permissions.mjs';
+import { updateResultView } from '../tables/view.mjs';
 import { planFor, linkLabel, inputValue } from './plan.mjs';
 import { recorded, recordResults, resolveValue } from './records.mjs';
 
@@ -80,7 +81,7 @@ export function calculationSession(app) {
     // Numbers are editable in prose. Text and booleans can be empty or
     // change length, so their placements refer to the inspector value.
     for (const input of plan.inputs) {
-      if (input.type) {
+      if (input.type === 'text' || input.type === 'boolean') {
         const key = 'r' + input.identity.slice(9);
         const shown = input.raw || '""';
         inline[key] = inlineResult(shown, input.name + ' · ' + shown,
@@ -166,13 +167,26 @@ export function calculationSession(app) {
         row.access = access || 'No access';
         row.allowLabel = grants.has(rule.id) ? 'Revoke access' : 'Allow read';
         row.refuse = { hidden: grants.has(rule.id) ? '' : null };
+        let figureLabel = labelText;
+        row.reviewLinks = { hidden: review ? null : '' };
+        const selected = state.items.find(item => item.id === row.id)?.view === 'table';
+        updateResultView(row, rule.name, selected, result, state.items);
+        let shown = figure;
+        if (selected && result?.table) {
+          const count = result.table.cells.length;
+          shown = count + (count === 1 ? ' row' : ' rows');
+          figureLabel = rule.name + ' · ' + shown + ' · Read only';
+        }
+        else if (selected && hasValue) {
+          shown = result.recorded !== undefined
+            ? 'Run to show table' : 'Table unavailable · ' + figure;
+        }
         row.figure = {
           hidden: review && message === reviewLinks ? '' : null,
           'data-figure': hasValue ? '' : null,
-          'aria-label': labelText, title: labelText
+          'aria-label': figureLabel, title: figureLabel
         };
-        row.reviewLinks = { hidden: review ? null : '' };
-        row.outcome = figure;
+        row.outcome = shown;
         row.reads = result?.reads?.join(' · ') ?? '';
       }
     }

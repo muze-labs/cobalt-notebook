@@ -23,6 +23,51 @@ export function withoutWorking(source, book) {
     owned.set(node.id, new Set(predicates));
   }
 
+  function annotations(item) {
+    const type = graph.one(item, rdf + 'type', 'iri');
+    if (type && type.id !== cobalt + 'Fragment') {
+      throw new Error('checkpoint: Unfamiliar draft block.');
+    }
+    let list = graph.one(item, cobalt + 'annotations', 'iri');
+    while (list && list.id !== rdf + 'nil') {
+      own(list, [rdf + 'first', rdf + 'rest']);
+      const mark = graph.one(list, rdf + 'first', 'iri', true);
+      own(mark, [cobalt + 'start', cobalt + 'end', cobalt + 'tag', cobalt + 'order']);
+      list = graph.one(list, rdf + 'rest', 'iri', true);
+    }
+  }
+
+  function ownText(fragment) {
+    own(fragment, [rdf + 'type', rdf + 'value', cobalt + 'annotations']);
+    annotations(fragment);
+  }
+
+  function tableFields(item) {
+    const caption = graph.one(item, cn + 'caption', 'iri');
+    if (caption) {
+      ownText(caption);
+    }
+    const shared = [cn + 'position', cn + 'identity'];
+    const cells = graph.values(item, cn + 'column').map(column => {
+      own(column, [...shared, cn + 'key', cn + 'cellType', cn + 'heading']);
+      const heading = graph.one(column, cn + 'heading', 'iri');
+      if (heading) {
+        ownText(heading);
+      }
+      return graph.one(column, cn + 'identity', 'iri', true).id;
+    });
+    for (const row of graph.values(item, cn + 'row')) {
+      own(row, [...shared, cn + 'rowName', ...cells]);
+      for (const column of cells) {
+        const cell = graph.values(row, column)[0];
+        if (cell?.termType === 'NamedNode') {
+          ownText(cell);
+        }
+      }
+    }
+    return [cn + 'name', cn + 'caption', cn + 'automaticName', cn + 'column', cn + 'row'];
+  }
+
   own(head, [cn + 'sequence', cn + 'block', cn + 'parent', cn + 'link',
     cn + 'markdown', 'http://purl.org/dc/terms/creator']);
   for (const item of graph.values(head, cn + 'block')) {
@@ -37,6 +82,10 @@ export function withoutWorking(source, book) {
       fields.push(cn + 'retained');
       for (const node of graph.values(item, cn + 'retained')) {
         const type = graph.one(node, cn + 'kind', 'iri', true).id;
+        if (type === cn + 'table') {
+          own(node, [cn + 'position', cn + 'identity', cn + 'kind', ...tableFields(node)]);
+          continue;
+        }
         const keys = type === cn + 'number' ? ['name']
           : type === cn + 'reference' ? ['name', 'origin']
           : type === cn + 'import' ? importFields : calculationFields;
@@ -46,7 +95,10 @@ export function withoutWorking(source, book) {
       }
     }
     if (kind === cn + 'calculation') {
-      fields.push(cn + 'definition', ...calculationFields.map(key => cn + key));
+      fields.push(cn + 'view', cn + 'definition', ...calculationFields.map(key => cn + key));
+    }
+    if (kind === cn + 'table') {
+      fields.push(cn + 'definition', cn + 'tableSource', ...tableFields(item));
     }
     if (kind === cn + 'prose' || kind === cn + 'heading') {
       fields.push(cn + 'annotation');
@@ -60,17 +112,7 @@ export function withoutWorking(source, book) {
       }
     }
     own(item, fields);
-    const type = graph.one(item, rdf + 'type', 'iri');
-    if (type && type.id !== cobalt + 'Fragment') {
-      throw new Error('checkpoint: Unfamiliar draft block.');
-    }
-    let list = graph.one(item, cobalt + 'annotations', 'iri');
-    while (list && list.id !== rdf + 'nil') {
-      own(list, [rdf + 'first', rdf + 'rest']);
-      const mark = graph.one(list, rdf + 'first', 'iri', true);
-      own(mark, [cobalt + 'start', cobalt + 'end', cobalt + 'tag', cobalt + 'order']);
-      list = graph.one(list, rdf + 'rest', 'iri', true);
-    }
+    annotations(item);
   }
 
   graph.quads = graph.quads.filter(({ subject, predicate, object }) => {

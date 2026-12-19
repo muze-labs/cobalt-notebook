@@ -1,3 +1,4 @@
+import { table } from '../tables/storage.mjs';
 import {
   named, literal, rdf, xsd
 } from '@muze-labs/solid-app-data/state-rdf.mjs';
@@ -218,6 +219,9 @@ export function writeRetained(graph, item, retained) {
     if (entry.kind === 'calculation') {
       calculation.write(graph, node, entry.value);
     }
+    else if (entry.kind === 'table') {
+      table.write(graph, node, entry.value);
+    }
     else if (entry.kind === 'reference') {
       graph.set(node, cn + 'name', literal(entry.value.name));
       graph.set(node, cn + 'origin', named(identity(entry.value.origin)));
@@ -258,6 +262,9 @@ export function readRetained(graph, item) {
     const type = graph.one(node, cn + 'kind', 'iri', true).id;
     if (type === cn + 'calculation') {
       retained[position] = { id, kind: 'calculation', value: calculation.read(graph, node) };
+    }
+    else if (type === cn + 'table') {
+      retained[position] = { id, kind: 'table', value: table.read(graph, node) };
     }
     else if (type === cn + 'reference') {
       const name = graph.one(node, cn + 'name', 'string', true).value;

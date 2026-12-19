@@ -1,3 +1,6 @@
+import { inspectorTools, updateInspectorTools } from '../tables/toolbar.mjs';
+import { tableItem } from '../tables/context.mjs';
+import { grid } from '../tables/view.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import { editDefinition, follow } from './trail.mjs';
 import { binding, resultBinding } from './values.mjs';
@@ -28,6 +31,9 @@ function dependencyRows(links, selected) {
 // Synchronize the native editor before a new label becomes visible.
 // In particular, clear approved source immediately when access changes.
 function syncField(panel, current) {
+  if (current.kind === 'table') {
+    return panel.querySelector('h2');
+  }
   const selector = current.code ? '.solid-cobalt-source'
     : current.type === 'text' ? '.solid-cobalt-text-value'
     : current.type === 'boolean' ? 'select' : 'input';
@@ -83,7 +89,7 @@ function inspectorPosition(state, element, point) {
 // of that character should take the writer straight to its definition.
 function selectedDefinition(state) {
   const item = state.items.find(row => row.id === state.active);
-  if (item?.kind === 'calculation') {
+  if (item?.kind === 'calculation' || item?.kind === 'table') {
     return item.definition ?? item.id;
   }
   if (!isPassage(item?.kind) || !state.range) {
@@ -425,7 +431,12 @@ export const solidCobaltInspector = {
       this.actions.solidCobaltDraftAccess();
       this.data.solidCobaltInspectToggle = { 'aria-expanded': String(open) };
     },
+    solidCobaltReleaseTable() {
+      this.runtime.inspectedTable?.editor?.destroy();
+      this.runtime.inspectedTable = null;
+    },
     solidCobaltClearInspector() {
+      this.actions.solidCobaltReleaseTable();
       this.actions.solidCobaltEndLinkReview();
       this.runtime.inspector = null;
       this.runtime.historyFolded = false;
@@ -451,6 +462,7 @@ export const solidCobaltInspector = {
       this.data.solidCobaltCatalogue = { hidden: '' };
       this.data.solidCobaltValues = [];
       this.data.solidCobaltProviders = [];
+      this.actions.solidCobaltReleaseTable();
       this.data.solidCobaltPane = [{}];
       const opening = this.actions.solidCobaltInspectRefresh(true);
       this.actions.solidCobaltColour();
@@ -587,7 +599,8 @@ export const solidCobaltInspector = {
         repeat: visible(placed && !linked),
         action: placed ? 'Go to block' : ['text', 'boolean'].includes(current.kind)
           ? 'Show in notebook' : 'Put back in notebook',
-        remove: fn ? 'Remove function' : code ? 'Remove calculation' : 'Remove named value'
+        remove: current.kind === 'table' ? 'Remove table data'
+          : fn ? 'Remove function' : code ? 'Remove calculation' : 'Remove named value'
       };
       if (!this.api.sameValue(data.solidCobaltManagement[0], menu)) {
         data.solidCobaltManagement = [menu];
@@ -655,6 +668,45 @@ export const solidCobaltInspector = {
       row.detail = current.detail;
       this.actions.solidCobaltSourceLink(current);
       row.outcome = outcome;
+      const table = current.kind === 'table';
+      const source = table && tableItem(state, id);
+      const inspected = state.inspectedTable;
+      if (changed || inspected && inspected.value !== source?.value) {
+        this.actions.solidCobaltReleaseTable();
+        row.tableTools = [];
+        row.editSource = { hidden: '' };
+      }
+      if (table && !state.inspectedTable) {
+        const entry = source ?? this.api.definitions(state.items).find(item => item.id === id);
+        const { name, columns, rows } = entry.value;
+        const index = rows.findIndex(item => item.name === path);
+        if (source && index < 0 && !state.modules.get('table')) {
+          await this.actions.solidCobaltPrepare([entry]);
+          if (view.current !== current || state.inspector !== view) {
+            return;
+          }
+        }
+        const module = source && index < 0 && state.modules.get('table');
+        if (module) {
+          const projection = module.project(entry.value);
+          projection.gridState['data-table-id'] = id;
+          projection.captionField.hidden = '';
+          projection.tableTools = structuredClone(inspectorTools);
+          updateInspectorTools(projection);
+          Object.assign(row, projection);
+          state.inspectedTable = { id, value: entry.value };
+        }
+        else if (changed || old.text !== text || inspected) {
+          row.editSource = { hidden: source && index >= 0 ? null : '' };
+          Object.assign(row, index < 0 ? grid(name, columns, rows)
+            : grid(name + '[' + index + ']', columns, [rows[index]]));
+        }
+      }
+      else if (!table && changed) {
+        row.gridState = { hidden: '' };
+        row.gridRows = [];
+        row.gridColumns = [];
+      }
       row.code = { hidden: code ? null : '' };
       const available = !code && (!linked || current.available);
       const plain = current.type === 'number' || current.type === 'calculation';
@@ -688,6 +740,15 @@ export const solidCobaltInspector = {
       }
       this.actions.solidCobaltHighlight();
       const panel = this.container.querySelector('.solid-cobalt-detail');
+      const active = state.inspectedTable;
+      if (active && !active.editor) {
+        const module = state.modules.get('table');
+        active.editor = module.mount(panel, source, state, this.binding);
+        if (state.tableFocus?.inspector && state.tableFocus.id === id) {
+          view.focus = false;
+          active.editor.focus();
+        }
+      }
       const field = this.api.syncField(panel, current);
       if (view.focus) {
         view.focus = false;
@@ -755,6 +816,9 @@ export const solidCobaltInspector = {
     },
     solidCobaltSideInput(event) {
       const field = event.target;
+      if (field.matches('.solid-cobalt-insert-value input')) {
+        return this.actions.solidCobaltFilterChoices(field.value);
+      }
       if (field.closest('.solid-cobalt-name')) {
         this.data.solidCobaltNameError = '';
         if (field.name === 'valueType') {
@@ -762,7 +826,8 @@ export const solidCobaltInspector = {
         }
         return;
       }
-      if (!field.matches('.solid-cobalt-detail :is(input,textarea,select)')) {
+      if (field.closest('.solid-cobalt-grid') ||
+          !field.matches('.solid-cobalt-detail :is(input,textarea,select)')) {
         return;
       }
       const state = this.runtime;

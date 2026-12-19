@@ -39,6 +39,14 @@ export function fromGuest(vm, handle, stringify) {
   const converted = vm.callFunction(stringify, vm.undefined, handle);
   if (converted.error) {
     converted.error.dispose();
+    // A perfectly valid column called toString shadows the method
+    // used by Array.join. Keep the value available to other views.
+    if (type === 'object') {
+      const bytes = snapshot(vm, handle);
+      if (bytes) {
+        return { bytes, text: 'Structured result' };
+      }
+    }
     throw new Error('engine: Cannot display this value as text.');
   }
   const text = converted.value.consume(value => vm.getString(value));
@@ -49,6 +57,40 @@ export function fromGuest(vm, handle, stringify) {
     }
   }
   return text;
+}
+
+// Only data travels between workers and calculations. Restore the methods
+// inside QuickJS, including after a filter or a call to another rule.
+function revive(value) {
+  const seen = new Set();
+  const prototype = Object.create(String.prototype, {
+    toHTML: { value() { return this.cobaltHTML; } },
+    toString: { value() { return this.cobaltText; } },
+    valueOf: { value() { return this.cobaltText; } },
+    toJSON: { value() { return this.cobaltText; } },
+    length: { get() { return this.cobaltText.length; } }
+  });
+  function visit(item) {
+    if (!item || typeof item !== 'object' || seen.has(item)) {
+      return;
+    }
+    seen.add(item);
+    if (typeof item.cobaltText === 'string' && typeof item.cobaltHTML === 'string' &&
+        Object.keys(item).length === 2) {
+      Object.setPrototypeOf(item, prototype);
+      return;
+    }
+    for (const key of Object.keys(item)) {
+      visit(item[key]);
+    }
+  }
+  visit(value);
+  return value;
+}
+
+function restoreText(vm, data) {
+  return data.consume(value => vm.unwrapResult(vm.evalCode('(' + revive.toString() + ')'))
+    .consume(fn => vm.unwrapResult(vm.callFunction(fn, vm.undefined, value))));
 }
 
 export function toGuest(vm, value) {
@@ -70,10 +112,23 @@ export function toGuest(vm, value) {
     case 'symbol':
       return vm.newSymbolFor(value.description);
     default: {
+      if (value.records) {
+        // Transfer data separately from code. JSON.parse preserves own
+        // properties such as __proto__ and creates a fresh mutable copy.
+        const data = vm.newString(JSON.stringify(value.records));
+        const json = vm.getProp(vm.global, 'JSON');
+        try {
+          return restoreText(vm, vm.unwrapResult(vm.callMethod(json, 'parse', [data])));
+        }
+        finally {
+          json.dispose();
+          data.dispose();
+        }
+      }
       const copy = vm.newArrayBuffer(value.bytes).consume(buffer =>
         vm.decodeBinaryJSON(buffer));
       if (vm.typeof(copy) === 'object') {
-        return copy;
+        return restoreText(vm, copy);
       }
       copy.dispose();
       return vm.newString(value.text);

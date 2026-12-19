@@ -68,7 +68,9 @@ export function follow(items, steps, session, analyse) {
         return;
       }
       const target = entries.find(row => row.value.name === name) ??
-        entries.find(row => row.id === origin);
+        entries.find(row => row.id === origin) ??
+        entries.find(entry => entry.kind === 'table' &&
+          entry.value.rows.some(row => row.name === name));
       if (target) {
         checkUpdate(target);
         links.push({ id: target.id, path: name, observed });
@@ -78,7 +80,11 @@ export function follow(items, steps, session, analyse) {
       add(edge.path, edge.origin, true);
     }
     for (const name of syntax?.names ?? []) {
-      add(scope + name, undefined, false);
+      const root = name.split('.')[0];
+      const localTable = !scope && root !== name && entries.some(entry =>
+        entry.kind === 'table' && (entry.value.name === root ||
+          entry.value.rows.some(row => row.name === root)));
+      add(localTable ? root : scope + name, undefined, false);
     }
     const origin = source?.value.name ?? 'Missing source';
     const detail = linked ? (origin === path ? 'Read only' : origin + ' · Read only') : '';

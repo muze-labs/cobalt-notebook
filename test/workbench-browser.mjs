@@ -1399,7 +1399,7 @@ async function exerciseEditor() {
     document.querySelector('.solid-cobalt-prose').innerText === 'North pole');
   await editor().click();
   await page.locator('li[data-active]:focus-within > .solid-cobalt-add').press('Enter');
-  await page.locator('[data-simply-command=solidCobaltText]:focus').waitFor();
+  await button('Text').and(page.locator('#solid-cobalt-insert :focus')).waitFor();
   await page.keyboard.press('Enter');
   await prose().nth(2).waitFor();
   await page.keyboard.type('After');
@@ -2144,6 +2144,62 @@ try {
     await open();
     await trial({ page, button, prose, insert, checkWidth, waitForDraft,
       historyPanel, root });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.BROKEN_DRAFT) {
+    await open();
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await waitForDraft();
+    // In this isolated browser profile, leave an index entry whose
+    // selected draft cannot open. Other notebooks must remain usable.
+    const broken = await page.evaluate(async () => {
+      const docs = solidCobaltApp.runtime.documents;
+      await docs.store(docs.id).save('');
+      return docs.id;
+    });
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.getByText(/Missing draft/).first().waitFor();
+    const create = page.getByRole('link', { name: 'New notebook' });
+    await create.press('Enter');
+    await prose().first().waitFor();
+    await prose().first().tap();
+    await page.keyboard.type('Still working');
+    await waitForDraft();
+    assert.notEqual(await page.evaluate(() => solidCobaltApp.runtime.documents.id), broken);
+    await page.reload();
+    await prose().first().filter({ hasText: 'Still working' }).waitFor();
+    assert.deepEqual(errors, []);
+    console.log('Unreadable draft leaves New notebook and offline editing usable');
+  }
+  else if (process.env.FLICKER) {
+    await open();
+    const { trial } = await import('./flicker-browser.mjs');
+    await trial({ page, button, insert, waitForDraft });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.REPEAT_TABLE) {
+    await open();
+    const { repeatTable } = await import('./tables-browser.mjs');
+    await repeatTable({ page, button, insert, waitForDraft });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.INSPECT_TABLE) {
+    await open();
+    const { inspectTable } = await import('./tables-browser.mjs');
+    await inspectTable({ page, button, insert, more, checkWidth, root, waitForDraft });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.HEADINGS) {
+    await open();
+    const { headings } = await import('./tables-browser.mjs');
+    await headings({ page, button, prose, insert, waitForDraft, root });
+    assert.deepEqual(errors, []);
+  }
+  else if (process.env.TABLES) {
+    await open();
+    const { trial } = await import('./tables-browser.mjs');
+    await trial({ page, button, insert, more, checkWidth, waitForDraft, root });
     assert.deepEqual(errors, []);
   }
   else if (process.env.PAGES) {
