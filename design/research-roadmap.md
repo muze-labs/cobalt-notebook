@@ -160,6 +160,30 @@ code without accidentally approving it? Compare the two proposals for
 [repeated Undo and Redo](#can-i-undo-several-changes-without-reopening-the-menu)
 against the space and touch targets available on the phone command bar.
 
+**[Consistent toolbar placement and behaviour](../.spiral/sources/SRC-20261219-8K23W-374.md).**
+The wrapping controls for hidden tables in Inspector → Values are provisional.
+Before repeating this pattern, compare the same tasks in a visible table
+and in Inspector. Change a column type, select rows and undo a deletion.
+Where do users look for the command, and where does focus return?
+
+Start with Workbench’s bottom list commands, pane actions and single set
+of controls for an embedded editor. Compare Notebook’s floating and docked
+tools with those conventions on a phone and desktop. Define when each
+surface applies and how it handles selection, overflow and keyboard access.
+Prefer existing shared components. Document any unmet need before adding
+a custom control, and check whether other apps share it.
+
+**[Review the Insert value chooser](../.spiral/sources/SRC-20261219-8K23W-375.md).**
+Try finding a named table among many values on a phone and by keyboard.
+Can writers tell which choices insert inline and which split the passage?
+Check whether a shared Workbench picker can cover typing and browsing.
+
+**[Open Inspector in a separate window](../.spiral/sources/SRC-20261219-8K23W-373.md).**
+Keep the notebook visible while inspecting or editing its sources on a
+second screen. Explore a shared local draft and undo history, live updates
+in both windows and returning focus when the window closes. Keep the
+in-page Inspector available on phones and when a window cannot open.
+
 **History and Inspector on opposite sides.**
 [Maintainer feedback](../.spiral/sources/SRC-20261217-8K23W-268.md).
 [Keep both panels open](../.spiral/sources/SRC-20261217-8K23W-276.md)
@@ -278,6 +302,17 @@ These are candidates for a later cycle. Try them first on a phone.
    screen with the keyboard open. Check that the selection stays visible,
    the tools remain reachable and Float restores the previous behavior.
 
+8. **[Move a notebook to Trash](../.spiral/sources/SRC-20261219-8K23W-360.md).**
+   Offer full notebook deletion from the overview. Distinguish unchecking
+   a category, removing a collection link and moving the actual Pod file
+   to Trash. Show the title and storage location, including the impact
+   on other collections and linked notebooks. Use Solid Workbench Files’
+   existing trash and restore workflow. Leave permanent erasure to Files.
+   Test offline queuing, reconnection, permission failure, unsynced edits
+   and restoration when the original path is occupied. Prevent a local
+   copy from silently recreating a trashed resource. Decide separately
+   how to discard a draft that has never been saved to a Pod.
+
 ### Browsing all articles
 
 In the [knowledge centre trial](../README.md#try-the-muze-knowledge-centre),
@@ -388,6 +423,65 @@ choice. Let a reader compare an early paragraph with the finished
 page, inspect the first calculation, follow the styling changes and
 borrow an intermediate version to try a different approach. Check that
 the original still works and its history remains intact.
+
+#### Next cycle — independent design review
+
+[Requested during the table experiment](../.spiral/sources/SRC-20261219-8K23W-333.md).
+Immediately after the table cycle, use today's app to test the goals
+and roadmap themselves. Walk through real author and reader tasks.
+Trace where the UI, data, execution, history and sharing models demand
+extra concepts or repeated work. Question decisions by both Auke and Kit.
+Identify which assumptions earned their place and which ones to challenge.
+
+Compare earlier local experiments, sibling libraries, published research
+and working systems, including literate and reactive notebooks, spreadsheets,
+moldable tools, hypermedia and local-first editing. Cite primary sources,
+look for counterexamples and explain where analogies break down.
+For each strong opportunity compare removing a concept, simplifying the
+existing design and adopting a more expressive abstraction. Demonstrate
+each promising alternative with a concrete task, including failures,
+privacy, offline use, accessibility and cost to authors. Rank recommendations
+by impact, evidence and reversibility. Propose small discriminating experiments
+and roadmap changes for discussion before committing to a redesign.
+
+Use [document tables and spreadsheets](#from-a-document-table-to-a-spreadsheet)
+as one concrete test of where an abstraction helps the writer.
+Include the [toolbar consistency review](../.spiral/sources/SRC-20261219-8K23W-374.md)
+when comparing table editing on the page and in Inspector.
+
+Keep the later demo review as a chance to retest the conclusions across
+several notebooks and decide what warrants extraction.
+
+#### Architecture review after the working demo
+
+[Maintainer request, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-328.md).
+Start this review when we can demonstrate the features through several
+different working notebooks. Use those notebooks as concrete examples
+throughout the review. Pick a change an author might reasonably want
+in each one and trace what it takes to make it.
+
+- **What belongs in a shared library?** Identify who else needs the
+  same behaviour, which existing library could provide it and what a
+  caller would have to understand. Compare that with keeping the code
+  in Notebook. Look for assumptions specific to one example that could
+  move into its template or a linked notebook.
+- **What can we simplify or remove?** Look for duplicated state,
+  conversion steps, special cases and layers that make a small change
+  hard to follow. Try the simplest promising change against the demos.
+  Check whether it makes the code easier to read and alter and whether
+  it moves work elsewhere.
+- **Which of Auke’s decisions introduced complexity?** Revisit the
+  original requests with Auke. For each costly choice, explain the
+  user need behind it and point to the code, tests or interactions it
+  made necessary. Separate costs of the decision from costs of our
+  implementation. Compare a simpler implementation of the same choice
+  with a different design that serves the underlying need. Spell out
+  what users would gain or lose and which constraints could be relaxed.
+
+Record the strongest examples and recommend what to keep, remove,
+simplify, share or reconsider with Auke. Check the alternatives against
+the same author tasks, including offline use and keyboard access. Use
+the findings to choose follow-up work.
 
 ### Explore and prune the provenance chain
 
@@ -676,9 +770,19 @@ Which parts can all three reuse?
 #### Page layouts and linked panes
 
 [Maintainer request, 19 December 2026](../.spiral/sources/SRC-20261219-8K23W-318.md).
-Let the author choose different layouts within a notebook. Try two
+Let the author choose different layouts within a notebook. Try three
 ways to use columns in an event report.
 
+- **[Responsive side-by-side blocks](../.spiral/sources/SRC-20261219-8K23W-345.md).**
+  Ask someone to put the venue address beside a map. Can they find
+  Columns as easily as Table in the + menu? Let them arrange existing
+  blocks side by side and return to one column without losing edits.
+  Keep each group independent as its content grows. When space runs
+  out on a phone, in a narrow pane or at high zoom, stack the groups
+  in reading order without horizontal scrolling. Check keyboard focus,
+  screen-reader order and print. The layout should introduce no table
+  semantics, row numbers or calculation data. A real sales table inside
+  a column keeps all three where appropriate.
 - **Flowing columns.** Start with a full-width title. Let the story
   flow down the first column and continue at the top of the second.
   Return to full width for the sales table. Change a paragraph and
@@ -1317,6 +1421,54 @@ calculations, Undo, offline reload and recovery from the named values
 list. If another notebook needs only Friday’s price, can the reader grant
 access to that field alone? Keep the interaction, formula syntax and
 native RDF representation open until the examples are understood.
+
+#### From a document table to a spreadsheet
+
+[Uninterrupted editing](../.spiral/sources/SRC-20261219-8K23W-352.md).
+Prefer immediate, reversible local edits. Check how often a writer has
+to stop, answer a question or dismiss feedback. Can they undo one
+complete action, recover its data and continue where they left off?
+Keep transient feedback out of the document.
+
+[Review of the first grid](../.spiral/sources/SRC-20261219-8K23W-338.md).
+For side-by-side content, offer [responsive columns](#page-layouts-and-linked-panes)
+alongside Table in the insertion menu.
+
+The first version shows generated identifiers, row indexes, type
+selectors and resize commands even in a simple document. Try writing a
+two-column quotation with no visible labels, adding totals and a named
+row later, then sharing a clean quotation with a client. Can a reader
+tell what they can edit? Can the author find the calculation again?
+
+[Wrapping defaults](../.spiral/sources/SRC-20261219-8K23W-344.md).
+Wrap text in document tables. Switch wrapping off when entering a
+spreadsheet or virtual table so rows can keep a predictable height.
+Restore wrapping for document view and print. Verify that long values
+remain accessible in the editor and that switching never truncates data.
+
+Compare progressive disclosure at the selected cell, quick presets for
+document tables and spreadsheets, and a temporary spreadsheet editing
+view independent of the published style. Try changing borders and headers
+without changing tools, then exposing indexes and types without changing
+the printed document or the view seen by another reader. Test whether
+the first row is data or headings. Preserve every cell and its identity
+throughout. Verify that a style change leaves references, permissions,
+calculation results and the JavaScript data shape intact. Decide which
+choices belong to the author, the current user or the active selection
+after trying all three approaches on a phone and with the keyboard.
+
+#### Can a report use another notebook’s table?
+
+[Requested check](../.spiral/sources/SRC-20261219-8K23W-355.md).
+The link picker and reader currently support scalar inputs only. Expose a
+named table as a read-only array of records through the same reviewed link,
+including when its author hides the grid. Try a live local copy and a kept
+revision. Preserve column keys, typed values and nulls. Make missing,
+changed and revoked sources clear. Follow a total through Inspector to
+the source rows and revision. Check the same result as a table and later
+as an accessible bar chart with category and value columns. Keep the
+choice of view in the report. Never require source code to run to read
+an authored table.
 
 #### Can a notebook query a service I approve?
 
