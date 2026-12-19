@@ -1,3 +1,8 @@
+import { insertMenu, choices } from '../blocks/insert-menu.mjs';
+import { tablePosition } from '../tables/placement.mjs';
+import { freshTable, nextTableName } from '../tables/data.mjs';
+import { tableCommands, tableEvents, tableActions } from '../tables/commands.mjs';
+import gridStyles from '../tables/grid.css' with { type: 'text' };
 import { isPassage, previousLevel, closeGaps, setLevel } from '../blocks/sections.mjs';
 import { resultClipboard } from '../calculation/clipboard.mjs';
 import { validateProse } from '../calculation/storage.mjs';
@@ -33,12 +38,32 @@ function unavailableEditor(row) {
 export const solidCobaltWriting = {
   templates: { 'solid-cobalt-writing': template },
   styles: {
+    'solid-cobalt-grid': gridStyles,
     'solid-cobalt-writing': styles,
     'solid-cobalt-markdown': markdownStyles
   },
   components: { solidDialog },
+  transformers: {
+    solidCobaltCell(context, next) {
+      const result = next(context);
+      if (!context.value) {
+        return result;
+      }
+      // The mixed state has no HTML attribute. Native clicks also
+      // detach checked from its initial attribute.
+      if (context.element.type === 'textarea' || context.element.dataset.part === 'row') {
+        context.element.value = context.value.value ?? '';
+      }
+      else if (context.element.type === 'checkbox') {
+        context.element.checked = context.value.checked === '';
+        context.element.indeterminate = context.value.unknown;
+      }
+      return result;
+    }
+  },
   api: {
     NotebookController, validateFragment, types, unavailableEditor,
+    insertMenu, choices,
     validateProse, retainValues, binding, trimResults,
     workingHistory, blocksAt, snapshot, sameValue,
     textView, readOnlyView,
@@ -50,6 +75,7 @@ export const solidCobaltWriting = {
     richEvent: muzeSolidNotebookInteractions.actions.muzeSolidNotebookInteraction
   },
   events: {
+    ...tableEvents,
     muzeSolidNotebookLinkClose: muzeSolidNotebook.events.muzeSolidNotebookLinkClose,
     muzeSolidNotebookSelection: muzeSolidNotebook.events.muzeSolidNotebookSelection,
     solidCobaltGesture: {
@@ -77,19 +103,21 @@ export const solidCobaltWriting = {
     }
   },
   commands: {
+    ...tableCommands,
     muzeSolidNotebookEditLink: muzeSolidNotebook.commands.muzeSolidNotebookEditLink,
     muzeSolidNotebookLink: muzeSolidNotebook.commands.muzeSolidNotebookLink,
     solidCobaltShiftHeading(button, step) {
       this.actions.solidCobaltChangeLevel(Number(step));
     },
-    solidCobaltAddHeading() {
-      return this.actions.solidCobaltInsert('heading');
-    },
-    solidCobaltText() {
-      return this.actions.solidCobaltInsert('prose');
-    },
-    solidCobaltMarkdown() {
-      return this.actions.solidCobaltInsert('markdown');
+    solidCobaltChooseBlock(element, id) {
+      const entry = this.api.insertMenu.find(item => (item.command ?? item.kind) === id);
+      if (!entry || !this.data.solidCobaltChoices.some(item => item.id === id)) {
+        return;
+      }
+      if (entry.command) {
+        return this.commands.call(entry.command, element);
+      }
+      return this.actions.solidCobaltInsert(entry.kind);
     },
     solidCobaltRemove(element, id) {
       const items = this.runtime.items.slice();
@@ -126,6 +154,7 @@ export const solidCobaltWriting = {
     }
   },
   actions: {
+    ...tableActions,
     // Use only rich editing here. The host's overview, document mutation
     // and click-below-the-page behaviour belong to its own editor.
     muzeSolidNotebookPoint:
@@ -326,7 +355,8 @@ export const solidCobaltWriting = {
       this.actions.solidCobaltDisclosure();
       this.actions.solidCobaltRefreshResults({ rebuild: true, reopen: Boolean(historyStep) });
       this.actions.solidCobaltHeading();
-      state.nextFocus = { id: focus, offset, historyStep };
+      state.nextFocus = { id: focus, offset, historyStep,
+        inspector: state.tableFocus?.inspector && Boolean(state.inspectedTable) };
       this.binding.whenIdle().then(() => this.actions.solidCobaltMount());
     },
     solidCobaltMount() {
@@ -348,7 +378,7 @@ export const solidCobaltWriting = {
       for (const [index, row] of rows.entries()) {
         const item = items[index];
         const module = state.modules.get(item.kind);
-        const editor = module ? module.mount(row, item, state)
+        const editor = module ? module.mount(row, item, state, this.binding)
           : this.api.unavailableEditor(row);
         state.editors.set(item.id, editor);
       }
@@ -375,7 +405,7 @@ export const solidCobaltWriting = {
           }
         });
       }
-      else if (focus || state.focusWriting) {
+      else if (!state.nextFocus.inspector && (focus || state.focusWriting)) {
         state.focusWriting = false;
         this.actions.solidCobaltPlace(target, offset);
       }
@@ -412,10 +442,11 @@ export const solidCobaltWriting = {
         state.range = { start: end, end };
       }
       state.active = id;
-      this.data.solidCobaltInsertMenu = {
-        hidden: isPassage(block?.kind) ? null : ''
-      };
       const editable = index > 0 && !state.editors.get(id)?.readOnly;
+      const menu = this.api.choices(this.api.insertMenu, { block, index, editable });
+      if (!this.api.sameValue(menu, this.data.solidCobaltChoices)) {
+        this.data.solidCobaltChoices = menu;
+      }
       this.data.solidCobaltBlockMenu = { hidden: editable ? null : '' };
       const heading = editable && block.kind === 'heading';
       this.data.solidCobaltHeadingUp = {
@@ -512,6 +543,7 @@ export const solidCobaltWriting = {
         return;
       }
       if (this.container.contains(element) &&
+          !element.closest?.('[data-table-id]') &&
           element.matches?.('[data-kind="calculation"] textarea, .solid-cobalt-detail :is(input,textarea)') &&
           this.actions.solidCobaltCodeKey(event)) {
         return;
@@ -533,6 +565,11 @@ export const solidCobaltWriting = {
       }
       if (event.type === 'compositionend') {
         state.composing = null;
+      }
+      // A touchstart can precede the synthetic mouse event by a frame.
+      // Revealing the header then would move it underneath the tap.
+      if (row.dataset.kind === 'table' && event.type === 'touchstart') {
+        return;
       }
       if (['focusin', 'mousedown', 'touchstart'].includes(event.type)) {
         state.softBreak = null;
@@ -640,6 +677,9 @@ export const solidCobaltWriting = {
       const key = event.key;
       const view = (itemId, preview) => {
         const editor = state.editors.get(itemId);
+        if (editor.navigation) {
+          return editor.navigation;
+        }
         if (editor.readOnly) {
           return this.api.readOnlyView(editor.element);
         }
@@ -679,12 +719,14 @@ export const solidCobaltWriting = {
       event.stopPropagation();
       document.activeElement.scrollIntoView({ block: 'nearest' });
     },
-    async solidCobaltInsert(kind, name, isFunction = false) {
+    async solidCobaltInsert(kind, name, isFunction = false, table) {
       const state = this.runtime;
       if (state.busy || state.mounting || state.inserting || state.composing) {
         return;
       }
       const current = state.items;
+      const field = table?.field;
+      const original = field?.item.value;
       const active = state.active;
       const after = active === current[0].id && current.length > 1
         ? current[1].id : active;
@@ -718,7 +760,19 @@ export const solidCobaltWriting = {
       }
       const items = state.items.slice();
       const index = items.findIndex(item => item.id === after);
+      if (field && (!items.includes(field.item) || field.item.value !== original)) {
+        return;
+      }
+      const position = field ? tablePosition(items, field, this.api) : index + 1;
+      if (table?.entry) {
+        const next = this.api.restore(items, table.entry, this.api.block, position);
+        return this.actions.solidCobaltStructure(next, next[position].id, 0, field.start);
+      }
       const inserted = this.api.block(kind);
+      if (kind === 'table') {
+        const tableName = nextTableName(this.api.planFor(items));
+        inserted.value = freshTable(tableName, table.width, table.height);
+      }
       if (kind === 'heading') {
         inserted.level = previousLevel(items, index + 1) || 1;
       }
@@ -730,9 +784,9 @@ export const solidCobaltWriting = {
         }
         state.modes.set(inserted.id, 'edit');
       }
-      items.splice(index + 1, 0, inserted);
+      items.splice(position, 0, inserted);
       const offset = inserted.value.isFunction ? 'function('.length : 0;
-      this.actions.solidCobaltStructure(items, inserted.id, offset);
+      this.actions.solidCobaltStructure(items, inserted.id, offset, field?.start);
     },
     muzeSolidNotebookEdit(work) {
       const state = this.runtime;
@@ -892,6 +946,7 @@ export const solidCobaltWriting = {
       }
       const step = state.timeline[method](id);
       if (!step) {
+        state.tableFocus = null;
         return;
       }
       if (state.layoutEdit) {
@@ -931,13 +986,19 @@ export const solidCobaltWriting = {
     solidCobaltInput(event) {
       const state = this.runtime;
       if (!state.documents || state.mounting || state.busy || state.structuring ||
-          (event.type === 'input' && !event.target.matches('textarea'))) {
+          (event.type === 'input' && !event.target.matches('textarea.solid-cobalt-source'))) {
         return;
+      }
+      if (event.target.closest('[data-table-id]')) {
+        return this.actions.solidCobaltGridInput(event);
       }
       const id = event.target.closest('[data-block-id]')?.dataset.blockId;
       const item = state.items.find(entry => entry.id === id);
       if (!item) {
         return;
+      }
+      if (item.kind === 'table') {
+        return this.actions.solidCobaltGridInput(event);
       }
       const value = state.editors.get(id).getValue();
       if (this.api.sameValue(item.value, value)) {

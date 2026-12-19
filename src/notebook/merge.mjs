@@ -28,7 +28,7 @@ function mergeBlock(base, mine, theirs) {
   if (sameValue(base, mine)) {
     return theirs;
   }
-  if (!base || !mine || !theirs || mine.kind === 'calculation' ||
+  if (!base || !mine || !theirs || ['calculation', 'table'].includes(mine.kind) ||
       base.retained || mine.retained || theirs.retained ||
       base.kind !== mine.kind || base.kind !== theirs.kind) {
     return;

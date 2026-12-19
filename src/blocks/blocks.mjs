@@ -2,6 +2,7 @@ import { validLayout } from '../pages/styles.mjs';
 import { readLayout, writeLayout } from '../pages/storage.mjs';
 import { readRetained, writeRetained } from '../calculation/storage.mjs';
 import { referenceText } from '../calculation/values.mjs';
+import { sameValue } from '../history/edits.mjs';
 import { definitions } from '../calculation/catalogue.mjs';
 import {
   StateGraph, named, literal, xsd
@@ -34,6 +35,9 @@ export function plainText(draft) {
 // The block ID survives ordinary edits. Each revision owns separate values
 // so an annotation added today cannot alter yesterday's paragraph.
 export function writeBlocks(graph, subject, blocks, recovery = false) {
+  // Each snapshot owns one set of rows per table. Other placements
+  // link to that snapshot's source, never to a prior revision.
+  const tables = new Map();
   for (const [position, { id, kind, value }] of blocks.entries()) {
     const item = named('urn:uuid:' + crypto.randomUUID());
     const type = types.get(kind);
@@ -42,7 +46,23 @@ export function writeBlocks(graph, subject, blocks, recovery = false) {
     graph.set(item, cn + 'identity', named(id));
     graph.set(item, cn + 'kind', named(type ? cn + kind : value.type));
     if (type) {
-      type.write(graph, item, value);
+      const definition = blocks[position].definition ?? id;
+      if (kind === 'table' && tables.has(definition)) {
+        const source = tables.get(definition);
+        if (!sameValue(source.value, value)) {
+          throw new Error('blocks: Conflicting views of a table.');
+        }
+        graph.set(item, cn + 'tableSource', source.item);
+      }
+      else {
+        type.write(graph, item, value);
+        if (kind === 'table') {
+          tables.set(definition, { item, value });
+        }
+      }
+      if (kind === 'calculation' && blocks[position].view === 'table') {
+        graph.set(item, cn + 'view', literal('table'));
+      }
       writeLayout(graph, item, blocks[position]);
       if (blocks[position].definition) {
         graph.set(item, cn + 'definition', named(blocks[position].definition));
@@ -80,6 +100,8 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
   const items = graph.values(subject, cn + 'block');
   const blocks = new Array(items.length);
   const seen = new Set();
+  const sources = new Map();
+  const views = new Map();
   for (const item of items) {
     const position = Number(graph.one(item, cn + 'position', 'integer', true).value);
     const id = graph.one(item, cn + 'identity', 'iri', true).id;
@@ -93,15 +115,38 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
       throw new Error('blocks: Invalid block identity, type or order.');
     }
     seen.add(id);
-    const value = types.get(kind)?.read(graph, item) ??
-      { type, text: 'Unavailable block · ' + type };
-    blocks[position] = { id, kind, value };
+    const source = kind === 'table' && graph.one(item, cn + 'tableSource', 'iri');
+    const block = { id, kind };
+    if (source) {
+      if (['name', 'row', 'column', 'caption', 'automaticName'].some(key =>
+          graph.values(item, cn + key).length)) {
+        throw new Error('blocks: Table view also contains source data.');
+      }
+      views.set(block, source.id);
+    }
+    else {
+      block.value = types.get(kind)?.read(graph, item) ??
+        { type, text: 'Unavailable block · ' + type };
+      if (kind === 'table') {
+        sources.set(item.id, block);
+      }
+    }
+    blocks[position] = block;
     readLayout(graph, item, blocks[position]);
     if (kind === 'calculation') {
+      const view = graph.one(item, cn + 'view', 'string')?.value;
+      if (view !== undefined) {
+        if (view !== 'table') {
+          throw new Error('blocks: Unsupported result view.');
+        }
+        blocks[position].view = view;
+      }
+    }
+    if (kind === 'calculation' || kind === 'table') {
       const definition = graph.one(item, cn + 'definition', 'iri')?.id;
       if (definition) {
         if (!definition.startsWith('urn:uuid:') || !validId(definition.slice(9))) {
-          throw new Error('blocks: Invalid calculation identity.');
+          throw new Error('blocks: Invalid definition identity.');
         }
         blocks[position].definition = definition;
       }
@@ -112,6 +157,13 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
         blocks[position].retained = retained;
       }
     }
+  }
+  for (const [view, target] of views) {
+    const source = sources.get(target);
+    if (!source || (source.definition ?? source.id) !== (view.definition ?? view.id)) {
+      throw new Error('blocks: Missing or mismatched table source.');
+    }
+    view.value = source.value;
   }
   if (!blocks.length) {
     throw new Error('blocks: Missing title.');

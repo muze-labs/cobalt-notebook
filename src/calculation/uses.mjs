@@ -24,10 +24,25 @@ export function callersByName(entries, inspection, analyse) {
   for (const entry of entries) {
     const name = entry.value.name;
     byName.set(name, byName.has(name) ? null : entry);
+    if (entry.kind === 'table') {
+      for (const row of entry.value.rows) {
+        if (row.name) {
+          byName.set(row.name, byName.has(row.name) ? null : entry);
+        }
+      }
+    }
   }
   function add(target, caller, observed) {
+    const root = target.split('.')[0];
+    if (!byName.has(target) && byName.get(root)?.kind === 'table') {
+      target = root;
+    }
     if (!byName.get(target)) {
       return;
+    }
+    const entry = byName.get(target);
+    if (entry.kind === 'table' && target !== entry.value.name) {
+      add(entry.value.name, caller, observed);
     }
     if (!callers.has(target)) {
       callers.set(target, new Map());

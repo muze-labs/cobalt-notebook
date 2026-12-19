@@ -36,7 +36,21 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   }
 
   await page.waitForFunction(() => navigator.serviceWorker.controller);
-  await prose().tap();
+  const floating = page.locator('.muze-solid-notebook-block-tools');
+  for (const width of [1100, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await prose().tap();
+    await moveFocus('Control+Space', 'Text');
+    const empty = await prose().boundingBox();
+    const bar = await floating.boundingBox();
+    assert(Math.abs(bar.y - empty.y - empty.height - 8) < 2,
+      'Toolbar below empty paragraph ' + JSON.stringify({ empty, bar }));
+    if (width === 1100) {
+      assert(Math.abs(bar.x - empty.x) < 2, 'Aligned with the empty paragraph');
+    }
+    await key('Escape');
+    await focus();
+  }
   await page.keyboard.insertText('Estimate ');
   await insert('Calculation');
   await dialog.getByLabel('Name', {exact: true}).fill('total');

@@ -109,40 +109,25 @@
               <div role="status" data-simply-field="access" data-simply-transform="escape_html"></div>
             </div>
           </section>
+          {{include:../tables/grid.html}}
         </li>
       </template>
     </ol>
     <div class="solid-menu solid-cobalt-block-menu" id="solid-cobalt-insert"
       popover aria-label="Insert block below">
-      <ul>
-        <li><button class="solid-menu-item" autofocus data-simply-command="solidCobaltText">
-          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-            <use href="../assets/feather-icons.svg#align-left"></use>
-          </svg>Text</button></li>
-        <li><button class="solid-menu-item" data-simply-command="solidCobaltAddHeading">
-          Heading</button></li>
-        <li><button class="solid-menu-item" data-simply-command="solidCobaltMarkdown">
-          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-            <use href="../assets/feather-icons.svg#code"></use>
-          </svg>Markdown</button></li>
-        <li><button class="solid-menu-item" data-simply-command="solidCobaltCalculation">
-          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-            <use href="../assets/feather-icons.svg#hash"></use>
-          </svg>Calculation</button></li>
-        <li><button class="solid-menu-item" data-simply-command="solidCobaltFunction">
-          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-            <use href="../assets/feather-icons.svg#code"></use>
-          </svg>Function</button></li>
-        <li data-simply-field="solidCobaltInsertMenu" data-simply-transform="attributes"
-          data-simply-attributes="hidden">
-          <button class="solid-menu-item" data-simply-command="solidCobaltInsertValue">
+      <ul data-simply-list="solidCobaltChoices">
+        <template><li>
+          <button type="button" class="solid-menu-item"
+            data-simply-command="solidCobaltChooseBlock" data-simply-value=":value.id"
+            data-simply-field="focus" data-simply-transform="attributes"
+            data-simply-attributes="autofocus">
             <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-              <use href="../assets/feather-icons.svg#plus-square"></use>
-            </svg>Insert value</button></li>
-        <li data-simply-field="solidCobaltBlockMenu" data-simply-transform="attributes"
-          data-simply-attributes="hidden">
-          <button class="solid-menu-item" data-simply-command="solidCobaltBlock">
-            Block settings</button></li>
+              <use data-simply-field="icon" data-simply-transform="attributes"
+                data-simply-attributes="href"></use>
+            </svg>
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+          </button>
+        </li></template>
       </ul>
     </div>
   </div>

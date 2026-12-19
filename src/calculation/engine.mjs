@@ -1,3 +1,5 @@
+import { sameValue } from '../history/edits.mjs';
+import { tableResult } from './table-result.mjs';
 import { signal, effect, destroy, batch, raw } from '@muze-labs/simplyflow/state';
 import { installNotebook } from './objects.mjs';
 import { execute } from './execute.mjs';
@@ -35,6 +37,19 @@ export function evaluate(engine, body, read, access, values) {
     throw new Error('Shorten the calculation to 16,000 characters.');
   }
   const vm = engine.newContext();
+  // A named row and its array entry share one object in this evaluation.
+  // Never reuse a guest object across calculations or reruns.
+  const tables = new Map();
+  function transfer(value) {
+    if (!value?.records) {
+      return toGuest(vm, value);
+    }
+    if (!tables.has(value.records)) {
+      tables.set(value.records, toGuest(vm, value));
+    }
+    const array = tables.get(value.records);
+    return value.index === undefined ? array.dup() : vm.getProp(array, value.index);
+  }
   const stringify = vm.getProp(vm.global, 'String');
   try {
     vm.runtime.setMemoryLimit(4 * 1024 * 1024);
@@ -53,7 +68,7 @@ export function evaluate(engine, body, read, access, values) {
         if (!validName(name)) {
           throw new Error('Check the value name in read().');
         }
-        return toGuest(vm, read(name, source));
+        return transfer(read(name, source));
       }
       catch (error) {
         failure = error;
@@ -79,7 +94,7 @@ export function evaluate(engine, body, read, access, values) {
             return vm.getNumber(arg);
           });
           const value = access(op, vm.getString(key), ...argumentsList);
-          return toGuest(vm, value);
+          return transfer(value);
         }
         catch (error) {
           failure = error;
@@ -117,6 +132,9 @@ export function evaluate(engine, body, read, access, values) {
     }
   }
   finally {
+    for (const array of tables.values()) {
+      array.dispose();
+    }
     stringify.dispose();
     vm.dispose();
   }
@@ -229,6 +247,14 @@ function graph(engine, inputs, rules, external, members, approved) {
           error.reviewLinks = dependency?.reviewLinks;
           throw error;
         }
+        if (item.type === 'row') {
+          if (names.get(value.source)?.type !== 'table') {
+            throw new Error('Check the table for ' + name + '.');
+          }
+          const table = read(value.source);
+          reads.add(name + ' = ' + value.text);
+          return { records: table.records, index: value.index, text: value.text };
+        }
         reads.add(name + ' = ' + displayText(value));
         return value;
       }
@@ -236,7 +262,13 @@ function graph(engine, inputs, rules, external, members, approved) {
         engine, evaluate, read, reads, names, members, imported, trace: output.trace
       });
       Object.assign(output, details);
-      // Only the effect keeps live structured data. The page needs a figure.
+      // The page gets only a bounded view, never the guest snapshot.
+      if (value?.bytes) {
+        const table = tableResult(engine, value.bytes);
+        if (table) {
+          output.table = table;
+        }
+      }
       if (Number.isFinite(value)) {
         output.number = value;
       }
@@ -272,7 +304,12 @@ function graph(engine, inputs, rules, external, members, approved) {
     update(next, granted, resolved) {
       batch(() => {
         for (const input of next) {
-          inputsByName.get(input.name).current = inputValue(input);
+          const signal = inputsByName.get(input.name);
+          const value = inputValue(input);
+          // Each worker message clones even untouched tables and row aliases.
+          if (!input.table || !sameValue(raw(signal.current), value)) {
+            signal.current = value;
+          }
         }
         for (const [id, input] of imported) {
           const value = resolved.get(id);

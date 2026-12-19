@@ -1632,3 +1632,163 @@ test('different page edits on two devices preserve both drafts', async () => {
   assert.match(recovered.draft[0].stylesheet, /12mm/);
   assert.match(before.body, /25mm/);
 });
+
+test('table keys, typed cells, identities and result view survive device and Pod', async () => {
+  const { block, blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { identity, tableValue, freshTable } = await import('../apps/notebook/src/tables/data.mjs');
+  const { session, files } = pod();
+  const store = device();
+  const writer = await new Books(owner, store).open();
+  const columns = ['text', 'number', 'boolean'].map((type, i) =>
+    ({ id: identity(), type, key: ['Task name', 'hours', 'done'][i] }));
+  const table = block('table', 'quotation');
+  const rows = [{ id: identity(), cells: ['', 0, false] },
+    { id: identity(), name: 'saturday', cells: ['Review', null, null] }];
+  table.value = tableValue('quotation', columns, rows);
+  const formula = block('calculation');
+  formula.value.name = 'summary';
+  formula.value.text = 'return $.quotation';
+  formula.view = 'table';
+  const unnamed = block('table');
+  unnamed.value = freshTable('Table1', 1, 1);
+  const items = [block('title', 'Quote'), table, formula, unnamed];
+  await writer.edit(items);
+  const reopened = await new Books(owner, store).open();
+  assert.deepEqual(reopened.draft, items);
+  await reopened.keep();
+  await reopened.save(session, url, true);
+  const source = files.get(url).body;
+  assert.deepEqual(openNotebook(source, blockFormat).current.blocks, items);
+  const { readFragment } = await import('@muze-labs/solid-app-data/cobalt-fragment.mjs');
+  const graph = new StateGraph(source);
+  const fragments = graph.quads.filter(quad => quad.predicate.id === columns[0].id);
+  assert.deepEqual(fragments.map(({ object }) => {
+    assert.equal(object.termType, 'NamedNode');
+    return readFragment(graph, object.id).text;
+  }).sort(), ['', 'Review']);
+  assert.match(source, /double/);
+  assert.match(source, /boolean/);
+  assert.doesNotMatch(source, /rdf:JSON|\[object Object\]/);
+  assert.throws(() => openNotebook(source.replace('"hours"', '"done"'), blockFormat),
+    /Invalid table/);
+});
+
+test('installed insert choices can depend on the block and its location', async () => {
+  const { choices, insertMenu } = await import('../apps/notebook/src/blocks/insert-menu.mjs');
+  const extra = { kind: 'chart', label: 'Chart', icon: 'bar-chart',
+    when: ({ block, index }) => index > 0 && block.kind === 'table' };
+  const entries = [...insertMenu, extra];
+  const labels = (kind, index, editable) => choices(entries, {
+    block: { kind }, index, editable
+  }).map(item => item.label);
+  const common = ['Text', 'Heading', 'Markdown', 'Table', 'Calculation', 'Function'];
+  assert.deepEqual(labels('title', 0, false), common);
+  assert.deepEqual(labels('prose', 1, true), [...common, 'Insert value', 'Block settings']);
+  assert.deepEqual(labels('table', 2, false), [...common, 'Chart']);
+});
+
+test('table placements share rows only within their own revision', async () => {
+  const { writeBlocks, readBlocks } =
+    await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { restore } = await import('../apps/notebook/src/calculation/catalogue.mjs');
+  const { freshTable } = await import('../apps/notebook/src/tables/data.mjs');
+  const table = block('table');
+  table.value = freshTable('Table1', 2, 1);
+  const items = restore([block('title'), table], table, block, 1);
+  const graph = new StateGraph();
+  const first = named('urn:book:first');
+  const second = named('urn:book:second');
+  const cn = 'urn:muze:cobalt:trial:';
+  const statements = key => graph.quads.filter(q => q.predicate.id === cn + key);
+  writeBlocks(graph, first, items);
+  assert.equal(statements('row').length, 1);
+  assert.equal(statements('tableSource').length, 1);
+  writeBlocks(graph, second, items);
+  assert.equal(statements('row').length, 2);
+  const [original, next] = statements('tableSource');
+  graph.set(next.subject, cn + 'tableSource', original.object);
+  assert.throws(() => readBlocks(graph, second), /table source/);
+  assert.equal(readBlocks(graph, first).length, 3);
+});
+
+test('hiding a table retains its data, references and identities across working saves', async () => {
+  const { freshTable, tableValue, setHeading } = await import('../apps/notebook/src/tables/data.mjs');
+  const catalogue = await import('../apps/notebook/src/calculation/catalogue.mjs');
+  const value = freshTable('Table1', 2, 1);
+  setHeading(value.columns, 0, 'A', [{ tag: '<em>', range: [0, 1], order: 0 }]);
+  value.rows[0].name = 'saturday';
+  value.rows[0].cells = ['Print', true];
+  value.rows[0].marks = {
+    [value.columns[0].id]: [{ tag: '<strong>', range: [0, 5], order: 0 }]
+  };
+  value.columns[1].type = 'boolean';
+  const table = block('table');
+  table.value = tableValue(value.name, value.columns, value.rows, true);
+  table.value.caption = {
+    text: 'Work this week',
+    annotations: [{ tag: '<em>', range: [0, 4], order: 0 }]
+  };
+  const items = [block('title', 'Report'), block('prose', 'Sales'), table];
+  const store = device();
+  const writer = await new Books(owner, store).open();
+  const { session } = pod();
+  await writer.edit(items);
+  await writer.keep();
+  await writer.save(session, url, true);
+  const hidden = items.slice(0, 2);
+  assert(retainMissing(items, hidden));
+  await writer.edit(hidden);
+  await writer.syncDraft(session);
+  const back = await new Books(owner, store).open();
+  assert.deepEqual(back.draft, hidden);
+  const fresh = await new Books(owner, device()).open();
+  await fresh.load(session, url);
+  assert.deepEqual(planFor(fresh.draft), planFor(items));
+  const restored = catalogue.restore(back.draft, back.draft[0].retained[0], block);
+  assert.deepEqual(restored, items);
+  const repeated = catalogue.restore(restored, table, block, 1);
+  await back.edit(repeated);
+  await back.syncDraft(session);
+  const remote = await new Books(owner, device()).open();
+  await remote.load(session, url);
+  assert.deepEqual(remote.draft, repeated);
+  assert.deepEqual(planFor(remote.draft), planFor(restored));
+  await back.edit(restored);
+  await back.syncDraft(session);
+  await back.edit(hidden);
+  await back.syncDraft(session);
+  const updated = await new Books(owner, device()).open();
+  await updated.load(session, url);
+  assert.deepEqual(updated.draft, hidden);
+});
+
+test('earlier text cells open in history and new revisions use fragments', async () => {
+  const { literal } = await import('@muze-labs/solid-app-data/state-rdf.mjs');
+  const { revise } = await import('../apps/notebook/src/notebook/document.mjs');
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { freshTable, tableValue } = await import('../apps/notebook/src/tables/data.mjs');
+  const { columns, rows } = freshTable('Table1', 1, 2);
+  rows[0].cells[0] = 'Earlier <text>';
+  const grid = block('table');
+  grid.value = tableValue('Table1', columns, rows, true);
+  const blocks = [block('title', 'Report'), grid];
+  const graph = new StateGraph(await createNotebook({ author: owner, blocks }, blockFormat));
+  const key = columns[0].id;
+  const cells = graph.quads.filter(quad => quad.predicate.id === key);
+  for (const { subject, object } of cells) {
+    const text = graph.one(object, 'http://www.w3.org/1999/02/22-rdf-syntax-ns#value', 'string', true);
+    graph.set(subject, key, text);
+  }
+  const earlier = graph.write();
+  const first = openNotebook(earlier, blockFormat).current;
+  assert.deepEqual(first.blocks, blocks);
+  const updated = await revise(earlier, owner, { blocks }, first.id, blockFormat);
+  const book = openNotebook(updated, blockFormat);
+  assert.deepEqual(book.revisions.get(first.id).blocks, blocks);
+  assert.deepEqual(book.current.blocks, blocks);
+  const kinds = new StateGraph(updated).quads.filter(quad => quad.predicate.id === key)
+    .map(quad => quad.object.termType).sort();
+  assert.deepEqual(kinds, ['Literal', 'Literal', 'NamedNode', 'NamedNode']);
+  graph.add(cells[0].subject, key, literal('duplicate'));
+  assert.throws(() => openNotebook(graph.write(), blockFormat), /Expected one/);
+});

@@ -38,11 +38,12 @@ function definitionRows(items, calculations, review) {
     const linked = kind === 'import' || kind === 'reference';
     const fn = value.isFunction || kind === 'reference' || value.role === 'function';
     const role = value.role ?? kind;
-    const input = inputKinds.includes(role);
-    const type = fn ? 'Function' : role === 'text' ? 'Text'
+    const input = kind === 'table' || inputKinds.includes(role);
+    const type = kind === 'table' ? 'Table' : fn ? 'Function' : role === 'text' ? 'Text'
       : role === 'boolean' ? 'True/false' : input ? 'Number' : 'Calculation';
     const figure = calculations?.figures.get(id);
-    const result = inputKinds.includes(kind) ? value.text : figure?.value;
+    const result = kind === 'table' ? value.rows.length + ' rows'
+      : inputKinds.includes(kind) ? value.text : figure?.value;
     const outcome = fn ? '' : calculations?.outcomes.get(id) ?? '';
     const notes = [];
     if (linked || review || input) {
@@ -50,6 +51,9 @@ function definitionRows(items, calculations, review) {
     }
     if (!linked && !input && !hidden.has(id)) {
       notes.push('Code on page');
+    }
+    if (kind === 'table' && hidden.has(id)) {
+      notes.push('Hidden');
     }
     if (figure?.recorded) {
       notes.push('Recorded');
@@ -71,7 +75,7 @@ function definitionRows(items, calculations, review) {
 
 function occurrence(items, id) {
   for (const item of items) {
-    if (item.kind === 'calculation' && (item.definition ?? item.id) === id) {
+    if (['table', 'calculation'].includes(item.kind) && (item.definition ?? item.id) === id) {
       return { id: item.id, offset: 0 };
     }
     if (isPassage(item.kind)) {
@@ -200,6 +204,7 @@ export const solidCobaltValueList = {
       this.actions.solidCobaltSourceLink(null);
       this.data.solidCobaltCatalogue = { hidden: null };
       this.actions.solidCobaltInspectorVisible(true);
+      this.actions.solidCobaltReleaseTable();
       this.data.solidCobaltPane = [];
       this.data.solidCobaltTrail = [];
       this.data.solidCobaltPrevious = [];
@@ -288,7 +293,7 @@ export const solidCobaltValueList = {
         return;
       }
       if (!this.runtime.modules.get('prose') ||
-          (entry.kind === 'calculation' && !this.runtime.modules.get('calculation'))) {
+          (['table', 'calculation'].includes(entry.kind) && !this.runtime.modules.get(entry.kind))) {
         this.runtime.host.notify('Loading block editor…', { progress: true });
         try {
           await this.actions.solidCobaltPrepare([entry, items[0]]);
@@ -296,6 +301,10 @@ export const solidCobaltValueList = {
         finally {
           this.runtime.host.clearProgress();
         }
+      }
+      if (entry.kind === 'table' && !this.runtime.modules.get('table')) {
+        this.runtime.host.notify('Reconnect to load the table editor.');
+        return;
       }
       if (items === this.runtime.items) {
         const next = this.api.restore(items, entry, this.api.block);
@@ -312,8 +321,14 @@ export const solidCobaltValueList = {
         return;
       }
       const name = entry.value.name;
-      const uses = this.api.readers(items, name, calculations?.observed);
+      const names = [name];
+      if (entry.kind === 'table') {
+        names.push(...entry.value.rows.map(row => row.name).filter(Boolean));
+      }
+      const uses = [...new Set(names.flatMap(key =>
+        this.api.readers(items, key, calculations?.observed)))];
       const label = entry.value.isFunction ? 'Remove function'
+        : entry.kind === 'table' ? 'Remove table'
         : entry.kind === 'import' ? 'Remove link'
         : entry.kind === 'calculation' ? 'Remove calculation' : 'Remove named value';
       const count = this.api.referenceCount(items, id);
@@ -321,7 +336,8 @@ export const solidCobaltValueList = {
       const warning = uses.length
         ? 'These calculations may stop working: ' + uses.join(', ') + '.'
         : 'No direct reads found in this notebook.';
-      const accepted = await this.actions.solidConfirm({
+      const unreferencedTable = entry.kind === 'table' && !uses.length && !count;
+      const accepted = unreferencedTable || await this.actions.solidConfirm({
         title: label + '?',
         message: 'Remove “' + name + '” from this notebook? ' + warning,
         detail: inline + 'Dynamic reads and other notebooks may also use this name. ' +

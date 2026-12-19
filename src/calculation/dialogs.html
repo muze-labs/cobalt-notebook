@@ -114,12 +114,13 @@
     <div class="solid-dialog-content">
       <label class="solid-label">Value name
         <input class="solid-control" name="variable" autocapitalize="off"
+          placeholder="Search values" spellcheck="false"
           autocomplete="off" maxlength="129" required autofocus>
       </label>
       <p role="alert" data-simply-field="solidCobaltInsertError"
         data-simply-transform="escape_html"></p>
-      <p data-simply-field="solidCobaltInsertHelp" data-simply-transform="escape_html"></p>
-      <ul class="solid-cobalt-list" data-simply-list="solidCobaltInsertChoices">
+      <p role="status" data-simply-field="solidCobaltInsertHelp" data-simply-transform="escape_html"></p>
+      <ul class="solid-cobalt-list" aria-label="Values" data-simply-list="solidCobaltInsertChoices">
         <template>
           <li><button type="button" class="solid-command solid-cobalt-insert-choice"
             data-simply-command="solidCobaltChooseValue" data-simply-value=":value.id">

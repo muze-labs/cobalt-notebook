@@ -1,0 +1,59 @@
+<section class="solid-cobalt-grid" hidden data-simply-field="gridState"
+  data-simply-transform="attributes" data-simply-attributes="hidden aria-label data-selecting data-table-id">
+  <div class="solid-cobalt-grid-scroll" tabindex="0">
+    <table>
+      <caption>
+        <span data-simply-field="gridName" data-simply-transform="escape_html"></span>
+        <div class="solid-cobalt-table-caption" hidden data-part="table" role="textbox"
+          aria-label="Table caption" aria-multiline="true"
+          data-simply-field="captionField" data-simply-transform="attributes"
+          data-simply-attributes="hidden data-placeholder"></div>
+      </caption>
+      <thead><tr data-simply-list="gridColumns">
+        <template><th scope="col">
+          <span data-simply-field="label" data-simply-transform="escape_html"></span>
+          <button type="button" class="solid-cobalt-pick"
+            data-simply-command="solidCobaltPickColumn" data-simply-value=":value.pickIndex"
+            data-simply-field="pick" data-simply-transform="attributes"
+            data-simply-attributes="aria-pressed aria-label">
+            <span data-simply-field="pickLabel" data-simply-transform="escape_html"></span>
+          </button>
+          <div class="solid-cobalt-column" hidden role="textbox"
+            data-simply-field="heading" data-simply-transform="attributes"
+            data-simply-attributes="hidden data-placeholder aria-label data-column data-part"></div>
+        </th></template>
+      </tr></thead>
+      <tbody data-simply-list="gridRows"><template>
+        <tr data-simply-list="cells">
+          <template><td data-simply-field="alignment" data-simply-transform="attributes"
+            data-simply-attributes="data-numeric data-picked">
+            <button type="button" class="solid-cobalt-pick"
+              data-simply-command="solidCobaltPickBody"
+              data-simply-field="pick" data-simply-transform="attributes"
+              data-simply-attributes="aria-pressed aria-label">
+              <span data-simply-field="pickLabel" data-simply-transform="escape_html"></span>
+            </button>
+            <div class="solid-cobalt-cell" hidden tabindex="0" role="textbox"
+              aria-multiline="true" data-simply-field="rich"
+              data-simply-transform="attributes"
+              data-simply-attributes="hidden aria-label data-column data-part data-row"></div>
+            <textarea rows="1" cols="1" hidden autocomplete="off" autocapitalize="off"
+              data-simply-field="textField" data-simply-transform="attributes solidCobaltCell"
+              data-simply-attributes="hidden readonly aria-label data-column inputmode data-part data-row"></textarea>
+            <input size="1" autocomplete="off" autocapitalize="off" data-simply-field="field"
+              data-simply-transform="attributes solidCobaltCell"
+              data-simply-attributes="type hidden value checked disabled aria-label data-column placeholder inputmode data-part data-row title">
+            <span data-simply-field="display" data-simply-transform="escape_html"></span>
+          </td></template>
+        </tr>
+      </template></tbody>
+    </table>
+  </div>
+  <button type="button" class="solid-tool solid-cobalt-grid-trigger"
+    aria-label="Open table tools" title="Table tools (Ctrl+Space)"
+    data-simply-command="solidCobaltOpenTableTools" data-simply-value=":value.id">
+    <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+      <use href="../assets/feather-icons.svg#grid"></use>
+    </svg>
+  </button>
+</section>

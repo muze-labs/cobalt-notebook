@@ -173,6 +173,38 @@ definitions. It runs no code and grants no permissions. The list can
 miss names built at runtime, unavailable linked code and references
 when syntax support is unavailable.
 
+### Write a table and inspect its data
+
+Choose **+ → Table** and pick the size. Click a cell to edit it or
+navigate with the arrow keys and press Enter. Tab edits the next cell.
+Escape keeps the edit and returns to navigation. Use Undo to reverse it.
+Enter in the last cell adds a row. Shift+Enter adds a line break in a text
+cell. From the last row, press Arrow Down to focus the caption, then
+Enter to start a paragraph below the table. Select text for **Text** formatting or
+press Ctrl+Space for the toolbar. **Table** adds or removes rows and
+columns. **Type** converts the current column. Incompatible values are
+cleared and Undo restores them. **Select** lets you choose two corners,
+whole rows or columns and copy, cut or clear them.
+
+Select caption text to use **Text** alongside the table controls.
+**Table → Name table** sets the name for calculations. The empty caption
+shows that name as a placeholder. Editing a caption leaves formulas unchanged.
+With the default names, a calculation can use `$.Table1[0].A`. Text cells are
+objects. Use `cell.toString()` for a plain label or strict comparison
+and `cell.toHTML()` for escaped text with Cobalt formatting. String
+interpolation uses plain text. Calculation results never render arbitrary
+HTML. Numbers, booleans and unknown values stay numbers, booleans and
+`null`. Table inputs currently work within their own notebook.
+
+Use **Insert value** to show the same table in another place. Edit any
+view or the table in Inspector to update every view, including the caption.
+**Table → Hide table** removes that view and leaves the data in the notebook. Inspect a result
+and follow **Uses**, or open **Inspect → Values** and select the table.
+Choose **More → Put back in notebook** to append it, or Undo the hide
+to restore its original location. **Remove table data** also removes
+the definition. Hiding data keeps it out of print. Anyone with the
+notebook can still inspect it.
+
 ### Move and format a sentence with a result
 
 Select text or press **Ctrl+Space**. **Text** opens Bold, Italic,

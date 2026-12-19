@@ -114,8 +114,10 @@
     gap: .25rem;
   }
 }
-@layer component {
-  .solid-cobalt-insert-choice {
+@layer page {
+  .solid-cobalt-insert-value .solid-cobalt-insert-choice {
+    border-block-start: 1px solid var(--solid-cobalt-rule);
+    min-block-size: var(--solid-target);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -125,6 +127,8 @@
     overflow-wrap: anywhere;
     white-space: normal;
   }
+}
+@layer component {
   /* Keep the editable caret stop after the generated figure full height. */
   [data-solid-cobalt-result] {
     display: inline-block;

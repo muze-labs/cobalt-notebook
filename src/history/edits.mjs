@@ -66,16 +66,23 @@ export function editHistory(data, entries, { onAppend, onDiscard } = {}) {
     data.redo = [];
   }
 
+  // Several placements may change in a single typing group. Keep them
+  // together in history, including when a second keystroke extends it.
+  function recordDocument(document, id, combine) {
+    record(id, document[id], combine, { before: id, after: id }, document);
+  }
+
   // Returning to the original value during a typing group restores redo.
-  function record(part, value, combine = false, caret) {
-    const continuing = combine && group?.part === part;
+  function record(part, value, combine = false, caret, document) {
+    const continuing = combine && group?.part === part &&
+      Boolean(document) === Boolean(current().document);
     if (!continuing) {
       const original = valueAt(data.current, part);
       if (sameValue(original, value)) {
         return;
       }
       const redo = data.redo;
-      append({ part, value: structuredClone(value), caret });
+      append(document ? { document, caret } : { part, value: structuredClone(value), caret });
       group = { part, original, redo };
     }
     else if (sameValue(group.original, value)) {
@@ -84,6 +91,9 @@ export function editHistory(data, entries, { onAppend, onDiscard } = {}) {
       data.current = data.entries.pop().parent;
       data.redo = group.redo;
       finish();
+    }
+    else if (document) {
+      current().document = document;
     }
     else {
       current().value = structuredClone(value);
@@ -179,7 +189,7 @@ export function editHistory(data, entries, { onAppend, onDiscard } = {}) {
   }
 
   return {
-    data, current, append, stateAt, valueAt, record, finish, undo, redo,
+    data, current, append, stateAt, valueAt, record, recordDocument, finish, undo, redo,
     choices, undoOnly, reopen
   };
 }

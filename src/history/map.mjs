@@ -1,3 +1,4 @@
+import { sameValue } from './edits.mjs';
 import { describeDefinitions } from './definitions.mjs';
 import { trackTree, track, trackColour } from './tracks.mjs';
 
@@ -101,7 +102,7 @@ export function mapRows(entries, path, redo, describe, colours = new Map()) {
 }
 
 const names = { prose: 'Text', heading: 'Heading', title: 'Title', markdown: 'Markdown',
-  calculation: 'Calculation' };
+  table: 'Table', calculation: 'Calculation' };
 
 function excerpt(text, offset = 0) {
   const start = Math.max(0, offset - 20);
@@ -136,9 +137,11 @@ function describe(timeline, step, kept) {
     if (definition) {
       return definition;
     }
-    const before = previous.value.text;
-    const after = step.value.value.text;
-    const kind = names[step.value.kind];
+    const caption = step.value.kind === 'table' &&
+      !sameValue(previous.value.caption, step.value.value.caption);
+    const before = caption ? previous.value.caption?.text ?? '' : previous.value.text;
+    const after = caption ? step.value.value.caption?.text ?? '' : step.value.value.text;
+    const kind = caption ? 'Table caption' : names[step.value.kind];
     let offset = 0;
     while (offset < before.length && before[offset] === after[offset]) {
       offset++;
@@ -199,6 +202,11 @@ function describe(timeline, step, kept) {
         ? (styled.pageBreak ? 'Added page break' : 'Removed page break')
         : 'Paragraph style · ' + (styled.paragraph ?? 'body');
       return { label, excerpt: excerpt(styled.value.text) };
+    }
+    const switched = current.find(row => before[row.id] && row.view !== before[row.id].view);
+    if (switched) {
+      return { label: 'Showed ' + switched.value.name + ' as ' + (switched.view ?? 'text'),
+        excerpt: '' };
     }
     const definition = describeDefinitions(prior, current);
     if (definition) {

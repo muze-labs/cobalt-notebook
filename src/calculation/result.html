@@ -9,6 +9,12 @@
   <div class="solid-menu solid-cobalt-options" popover
     data-simply-field="optionsMenu" data-simply-transform="attributes"
     data-simply-attributes="id aria-label">
+    <div hidden data-simply-field="viewChoice" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltResultView"
+        data-simply-value=":value.id" data-simply-field="viewLabel"
+        data-simply-transform="escape_html"></button>
+    </div>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltToggleRun"
       data-simply-field="runLabel" data-simply-transform="escape_html"></button>
     <button class="solid-menu-item ds-dropdown-link" data-simply-command="solidCobaltInspect"

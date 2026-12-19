@@ -1,0 +1,410 @@
+@layer page {
+  .solid-cobalt-data-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+  }
+  .solid-cobalt-data-tools [aria-pressed=true] {
+    background: var(--solid-cobalt-blue);
+    color: white;
+  }
+  .solid-cobalt-grid[data-table-id] caption {
+    display: none;
+  }
+  .solid-cobalt-grid {
+    min-inline-size: 0;
+    margin-block: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-grid-scroll {
+    overflow-x: auto;
+  }
+  .solid-cobalt-grid table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    text-align: start;
+  }
+  .solid-cobalt-grid caption {
+    caption-side: bottom;
+    font-size: .9em;
+    text-align: start;
+    padding-block: .35rem;
+  }
+  .solid-cobalt-grid :is(th, td) {
+    border: 1px solid var(--solid-cobalt-rule);
+    padding: .35rem .5rem;
+    min-inline-size: 4.5rem;
+    text-align: start;
+  }
+  [data-kind=table] .solid-cobalt-grid th:first-of-type span {
+    display: block;
+    text-align: center;
+  }
+  .solid-cobalt-grid :is(th, td) > span {
+    white-space: pre-wrap;
+  }
+  .solid-cobalt-grid :is(th, td) > span:empty {
+    display: none;
+  }
+  .solid-cobalt-grid th {
+    font-size: .9em;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .solid-cobalt-grid-trigger {
+    display: none;
+  }
+  @media screen {
+    /* The row controls use the existing block margin. Revealing them
+       must not move a cell between pointer down and click. */
+    [data-kind=table]:is([data-active], :focus-within) .solid-cobalt-grid-scroll {
+      margin-inline-start: -2.6rem;
+    }
+    [data-kind=table]:is([data-active], :focus-within) .solid-cobalt-grid caption {
+      padding-inline-start: 2.6rem;
+    }
+    [data-kind=table]:is([data-active], :focus-within) .solid-cobalt-grid caption > .solid-cobalt-table-caption:not([hidden]) {
+      inset-inline-start: 2.6rem;
+      max-inline-size: calc(100cqi - 2.6rem);
+    }
+    [data-kind=table]:not([data-active], :focus-within) .solid-cobalt-grid
+      :is(th:first-of-type, td:first-of-type) {
+      display: none;
+    }
+    /* Arrow Up from the following paragraph can focus an empty caption. */
+    [data-kind=table]:not([data-active], :focus-within) caption:has(.solid-cobalt-table-caption:empty),
+    [data-kind=table]:not([data-active], :focus-within) .solid-cobalt-table-caption:empty {
+      padding-block: 0;
+      min-block-size: 0;
+      block-size: 0;
+      overflow: hidden;
+    }
+    [data-kind=table]:is([data-active], :focus-within, :hover) .solid-cobalt-grid-trigger {
+      display: inline-flex;
+      position: absolute;
+      inset-inline-start: -.375rem;
+      inset-block-end: 0;
+      color: var(--solid-cobalt-blue);
+    }
+    [data-kind=table] .solid-cobalt-grid table :is(th, td):first-of-type {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: color-mix(in srgb, CanvasText 6%, Canvas);
+    }
+    [data-kind=table] .solid-cobalt-grid table td:first-of-type:focus-within {
+      z-index: 2;
+    }
+    [data-kind=table] > .solid-cobalt-add {
+      z-index: 2;
+    }
+    [data-kind=table] .solid-cobalt-grid-scroll {
+      scroll-padding-inline-start: 2.6rem;
+    }
+    .solid-cobalt-blocks > li[data-kind=table][data-active]::before {
+      display: none;
+    }
+  }
+  .solid-cobalt-grid[data-table-id] :is(th, td),
+  [data-kind=table] .solid-cobalt-grid :is(th, td) {
+    padding: 0;
+    min-inline-size: 6rem;
+  }
+  .solid-cobalt-grid[data-table-id] :is(th, td):first-of-type,
+  [data-kind=table] .solid-cobalt-grid :is(th, td):first-of-type {
+    min-inline-size: 2.6rem;
+    inline-size: 2.6rem;
+    text-align: center;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  .solid-cobalt-grid :is(input, textarea) {
+    font: inherit;
+    margin: 0;
+    outline: none;
+    box-sizing: border-box;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding: .4rem;
+  }
+  .solid-cobalt-column {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-block-size: 1lh;
+    box-sizing: content-box;
+    padding: .4rem;
+  }
+  .solid-cobalt-grid th:has(.solid-cobalt-column:not([hidden])) > span {
+    display: none;
+  }
+  @media screen {
+    .solid-cobalt-grid[data-table-id] .solid-cobalt-column:empty::before,
+    [data-kind=table]:is([data-active], :focus-within) .solid-cobalt-column:empty::before {
+      content: attr(data-placeholder);
+      opacity: .65;
+      pointer-events: none;
+    }
+    /* Float the single line of automatic keys into the preceding space.
+       Keep the native header in the horizontal scroller with its cells.
+       The flow root keeps the negative margin inside the grid. */
+    [data-kind=table] {
+      --solid-cobalt-auto-heading: 2.5rem;
+    }
+    [data-kind=table] .solid-cobalt-grid {
+      display: flow-root;
+    }
+    /* A continuous document can begin with a table. Leave room above
+       it even when inactive so the app bar never covers the keys. */
+    .solid-cobalt-sheet:not([data-pages]) .solid-cobalt-blocks:has(> li:first-of-type[data-kind=table]):not(:has(> li:first-of-type .solid-cobalt-column:not(:empty))) {
+      padding-block-start: 1.5rem;
+    }
+    .solid-cobalt-sheet[data-pages] [data-kind=table] .solid-cobalt-grid-trigger {
+      inset-inline-start: -2.6rem;
+    }
+    [data-kind=table]:is([data-active], :focus-within):not(:has(.solid-cobalt-column:not(:empty)))
+      > .solid-cobalt-add {
+      inset-block-start: calc((-1 * var(--solid-cobalt-auto-heading) - 1px)
+        * var(--solid-paper-zoom, 1));
+    }
+    [data-kind=table]:is([data-active], :focus-within)
+      .solid-cobalt-grid-scroll:not(:has(.solid-cobalt-column:not(:empty))) {
+      position: relative;
+      margin-block-start: calc(-1 * var(--solid-cobalt-auto-heading) - 1px);
+    }
+    [data-kind=table] thead:not(:has(.solid-cobalt-column:not(:empty))) {
+      background: Canvas;
+    }
+    [data-kind=table] thead:not(:has(.solid-cobalt-column:not(:empty)))
+      .solid-cobalt-column {
+      box-sizing: border-box;
+      block-size: var(--solid-cobalt-auto-heading);
+    }
+    [data-kind=table]:not([data-active], :focus-within)
+      thead:not(:has(.solid-cobalt-column:not(:empty))) {
+      display: none;
+    }
+  }
+  .solid-cobalt-table-caption {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-block-size: 1lh;
+    padding-block: .2rem;
+  }
+  .solid-cobalt-table-caption:empty::before {
+    content: attr(data-placeholder);
+    opacity: .6;
+    pointer-events: none;
+  }
+  .solid-cobalt-column:focus,
+  .solid-cobalt-table-caption:focus {
+    outline: 2px solid var(--solid-cobalt-blue);
+    outline-offset: -2px;
+  }
+  .solid-cobalt-cell {
+    outline: none;
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: .4rem;
+  }
+  .solid-cobalt-grid td:has(> .solid-cobalt-cell:focus) {
+    outline: 2px solid var(--solid-cobalt-blue);
+    outline-offset: -2px;
+  }
+  .solid-cobalt-cell:not([hidden]) ~ span {
+    display: none;
+  }
+  .solid-cobalt-grid textarea {
+    display: block;
+    resize: none;
+    overflow-wrap: anywhere;
+    min-block-size: 0;
+    max-inline-size: 100%;
+  }
+  .solid-cobalt-grid textarea[hidden] {
+    display: none;
+  }
+  .solid-cobalt-grid td[data-numeric],
+  .solid-cobalt-grid td[data-numeric] textarea {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .solid-cobalt-grid td input[type=checkbox] {
+    appearance: auto;
+    accent-color: var(--solid-cobalt-blue);
+    vertical-align: middle;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin: .4rem;
+    outline-offset: 2px;
+  }
+  .solid-cobalt-grid [data-part=row] {
+    block-size: calc(1lh + .8rem);
+    display: block;
+    text-align: center;
+    font-size: .9em;
+  }
+  .solid-cobalt-grid [data-part=row]:focus {
+    position: relative;
+    z-index: 1;
+    min-inline-size: 7rem;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .solid-cobalt-grid :is(input, textarea):focus {
+    outline: 2px solid var(--solid-cobalt-blue);
+    outline-offset: -2px;
+  }
+  .solid-cobalt-grid :is(input, textarea):invalid {
+    outline-color: red;
+  }
+  .solid-cobalt-size {
+    margin: auto;
+    border: 1px solid var(--solid-cobalt-rule);
+    padding: .75rem;
+    box-shadow: 0 .35rem 1rem #0003;
+    max-block-size: calc(100dvh - 2rem);
+  }
+  .solid-cobalt-size-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    inline-size: min(18rem, 85vw, 75dvh);
+    margin-block-start: .5rem;
+    touch-action: none;
+    user-select: none;
+  }
+  .solid-cobalt-size-grid button {
+    padding: 0;
+    aspect-ratio: 1;
+    border: 2px solid Canvas;
+    background: color-mix(in srgb, CanvasText 14%, Canvas);
+  }
+  .solid-cobalt-size-grid [data-lit] {
+    background: var(--solid-cobalt-blue, Highlight);
+  }
+  .solid-cobalt-size-grid button:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .solid-cobalt-pick {
+    display: none;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    border: 0;
+  }
+  @media screen {
+    /* Keep the caption in view when the grid scrolls sideways. */
+    .solid-cobalt-grid-scroll {
+      container-type: inline-size;
+    }
+    .solid-cobalt-grid caption > :is(.solid-cobalt-table-caption, span):not([hidden], span:empty) {
+      display: block;
+      position: sticky;
+      inset-inline-start: 0;
+      max-inline-size: 100cqi;
+    }
+    /* Native textarea sizing can use the table's intrinsic width instead
+       of the final column width. Let the print text size each row. */
+    .solid-cobalt-grid[data-table-id] td:has(textarea:not([hidden])),
+    [data-kind=table] .solid-cobalt-grid td:has(textarea:not([hidden])) {
+      position: relative;
+    }
+    .solid-cobalt-grid textarea:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      block-size: 100%;
+    }
+    .solid-cobalt-grid textarea:not([hidden]) ~ span {
+      display: block;
+      visibility: hidden;
+      contain: inline-size;
+      min-block-size: 1lh;
+      box-sizing: content-box;
+      padding: .4rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .solid-cobalt-grid textarea:not([hidden]) ~ span::after {
+      content: "\200b";
+    }
+    /* Keep column widths and row heights fixed under the pointer. */
+    .solid-cobalt-grid[data-selecting] :is(th, td) {
+      position: relative;
+    }
+    .solid-cobalt-grid[data-selecting] :is(th:not(:first-of-type), td) .solid-cobalt-pick {
+      display: block;
+      position: absolute;
+      inset: 0;
+      block-size: 100%;
+      min-block-size: 0;
+      padding: .4rem;
+      overflow: hidden;
+    }
+    .solid-cobalt-grid[data-selecting] :is(th, td) > :is(input, textarea, .solid-cobalt-cell, .solid-cobalt-column) {
+      visibility: hidden;
+    }
+    .solid-cobalt-grid[data-selecting] td .solid-cobalt-pick {
+      text-align: inherit;
+      overflow-wrap: anywhere;
+      user-select: none;
+    }
+    .solid-cobalt-grid[data-selecting] td .solid-cobalt-pick span {
+      white-space: pre-wrap;
+    }
+    .solid-cobalt-grid td[data-picked] {
+      background: var(--solid-cobalt-blue);
+      color: white;
+    }
+    .solid-cobalt-grid [aria-pressed=true] {
+      color: white;
+      background: var(--solid-cobalt-blue);
+    }
+    .solid-cobalt-grid [data-part=cell][readonly] {
+      caret-color: transparent;
+      cursor: pointer;
+    }
+    .solid-cobalt-grid td:has([data-part=cell][readonly]:focus) {
+      background: color-mix(in srgb, var(--solid-cobalt-blue) 13%, transparent);
+    }
+    .solid-cobalt-grid td:has(:is(.solid-cobalt-cell, textarea):focus:not([readonly])) {
+      background: color-mix(in srgb, #f8b51c 14%, transparent);
+      outline: 2px solid light-dark(#96650c, #ffd178);
+      outline-offset: -2px;
+    }
+    .solid-cobalt-grid textarea:focus {
+      outline: none;
+    }
+    .solid-cobalt-grid td:has(textarea[readonly]:focus) {
+      outline: 2px solid var(--solid-cobalt-blue);
+      outline-offset: -2px;
+    }
+    .solid-cobalt-pick:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+  }
+  @media print {
+    .solid-cobalt-grid caption:has(.solid-cobalt-table-caption:not([hidden]):empty),
+    [data-kind=table] .solid-cobalt-grid :is(th, td):first-of-type,
+    [data-kind=table] thead:not(:has(.solid-cobalt-column:not(:empty))),
+    .solid-cobalt-grid textarea {
+      display: none;
+    }
+    .solid-cobalt-grid-scroll {
+      overflow: visible;
+    }
+    .solid-cobalt-grid table {
+      table-layout: fixed;
+      overflow-wrap: anywhere;
+    }
+    [data-kind=table] .solid-cobalt-grid :is(th, td) {
+      min-inline-size: 0;
+      padding: .35rem;
+    }
+  }
+}

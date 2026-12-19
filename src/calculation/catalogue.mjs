@@ -7,7 +7,7 @@ import { binding, valueTag, resultBinding, resultTag, resultMarker } from './val
 function occurrences(items) {
   const result = [];
   for (const item of items) {
-    if (item.kind === 'calculation') {
+    if (item.kind === 'calculation' || item.kind === 'table') {
       result.push({ id: item.definition ?? item.id, kind: item.kind, value: item.value });
     }
     if (isPassage(item.kind)) {
@@ -174,7 +174,7 @@ export function referenceCount(items, id) {
 export function forget(items, id) {
   const entry = definitions(items).find(item => item.id === id);
   const next = structuredClone(items).filter(item =>
-    item.kind !== 'calculation' || (item.definition ?? item.id) !== id);
+    !['calculation', 'table'].includes(item.kind) || (item.definition ?? item.id) !== id);
   setRetained(next, (next[0].retained ?? []).filter(entry => entry.id !== id));
   for (const item of next) {
     if (isPassage(item.kind)) {
@@ -192,7 +192,7 @@ export function forget(items, id) {
   return next;
 }
 
-export function restore(items, definition, block) {
+export function restore(items, definition, block, tableIndex = items.length) {
   const next = items.slice();
   const retained = next[0].retained ?? [];
   if (definition.kind === 'text' || definition.kind === 'boolean') {
@@ -203,7 +203,16 @@ export function restore(items, definition, block) {
     return next;
   }
   setRetained(next, retained.filter(item => item.id !== definition.id));
-  if (definition.kind === 'calculation') {
+  if (definition.kind === 'table') {
+    const existing = next.find(item => item.kind === 'table' &&
+      (item.definition ?? item.id) === definition.id);
+    const placement = existing
+      ? { id: 'urn:uuid:' + crypto.randomUUID(), kind: 'table',
+          definition: definition.id, value: existing.value }
+      : structuredClone(definition);
+    next.splice(tableIndex, 0, placement);
+  }
+  else if (definition.kind === 'calculation') {
     if (next.some(item => item.id === definition.id)) {
       const row = block('calculation');
       row.value = structuredClone(definition.value);
