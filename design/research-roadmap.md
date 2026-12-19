@@ -6,11 +6,15 @@
 
 **[Review accepted](../.spiral/evidence/ACC-20261219-8K23W-390.md)** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
 
-**In review** · [The €540 weekend](../demos/README.md) · [Cycle 391](../.spiral/cycles/CYC-20261219-8K23W-391.md).
-Keep the total constant while changing who paid. Then remove one count.
-Can the report explain the difference and flag the missing assumption
-using ordinary prose and a calculated table? Compare with a quotation
-and a curriculum review before generalising the solution.
+**[Cycle 391 accepted](../.spiral/evidence/ACC-20261219-8K23W-399.md)** · [The €540 weekend](../demos/README.md).
+The report explains two ways to earn €540 and withholds receipts
+when a count is missing. Adding Sunday worked. Following an individual
+amount back to its [calculation and inputs](#inspect-a-calculated-cell)
+remains open.
+
+**Proposed next experiment.** [A quotation I can question](independent-design-review.md#three-demos-in-order).
+Can a reader try a different rate while keeping the original offer
+identifiable? Compare with the curriculum review before generalising.
 
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
