@@ -535,6 +535,27 @@ export const solidCobaltWriting = {
       if (state.mounting || state.busy || !state.documents) {
         return;
       }
+      if (event.type === 'keydown' && event.key === 'Enter' &&
+          (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+          !event.isComposing && !event.defaultPrevented && state.inspector &&
+          this.container.contains(event.target) &&
+          !this.container.querySelector('dialog[open], :popover-open')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) {
+          this.actions.solidCobaltSwitchInspector(event.target);
+        }
+        return;
+      }
+      // A focused button can send copy to the document body.
+      const active = this.container.ownerDocument.activeElement;
+      if (event.type === 'copy' && this.container.contains(active) &&
+          active.matches('[data-computed] td .solid-cobalt-pick')) {
+        event.clipboardData.setData('text/plain', active.querySelector('span').textContent);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       const element = event.target;
       if (event.type === 'keydown' && event.key === 'Escape' &&
           element.closest?.('.solid-cobalt-setup') && this.container.contains(element)) {
@@ -589,6 +610,34 @@ export const solidCobaltWriting = {
           const command = element.dataset.simplyCommand === 'solidCobaltInspect'
             ? 'solidCobaltInspect' : 'solidCobaltLinked';
           this.commands.call(command, element);
+        }
+        return;
+      }
+      if (element.closest('[data-computed]')) {
+        if (event.type === 'keydown' && !event.isComposing) {
+          const key = event.key.toLowerCase();
+          if (key.startsWith('arrow') && !event.shiftKey && !event.metaKey &&
+              !event.ctrlKey && !event.altKey) {
+            state.timeline.finish();
+            this.actions.solidCobaltMove(event, id, false);
+            return;
+          }
+          state.desiredX = undefined;
+          if (!element.matches('[data-part]')) {
+            return;
+          }
+          if ((event.ctrlKey || event.metaKey) && ['z', 'y'].includes(key)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const redo = event.shiftKey || key === 'y';
+            this.actions.solidCobaltTravel(redo ? 'redo' : 'undo');
+          }
+          else if (element.dataset.part === 'table' &&
+              (key === 'enter' || key === 'escape')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            element.blur();
+          }
         }
         return;
       }
@@ -677,6 +726,10 @@ export const solidCobaltWriting = {
       const key = event.key;
       const view = (itemId, preview) => {
         const editor = state.editors.get(itemId);
+        const demo = state.columnDemo;
+        if (demo?.navigation && demo.result.id === itemId) {
+          return demo.navigation;
+        }
         if (editor.navigation) {
           return editor.navigation;
         }
@@ -989,7 +1042,7 @@ export const solidCobaltWriting = {
           (event.type === 'input' && !event.target.matches('textarea.solid-cobalt-source'))) {
         return;
       }
-      if (event.target.closest('[data-table-id]')) {
+      if (event.target.closest('[data-table-id], [data-computed] [data-part]')) {
         return this.actions.solidCobaltGridInput(event);
       }
       const id = event.target.closest('[data-block-id]')?.dataset.blockId;

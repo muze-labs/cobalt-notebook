@@ -196,7 +196,6 @@
     opacity: .6;
     pointer-events: none;
   }
-  .solid-cobalt-column:focus,
   .solid-cobalt-table-caption:focus {
     outline: 2px solid var(--solid-cobalt-blue);
     outline-offset: -2px;
@@ -364,28 +363,33 @@
       color: white;
       background: var(--solid-cobalt-blue);
     }
-    .solid-cobalt-grid [data-part=cell][readonly] {
+    /* Keep focus on the same field. Colour and the caret tell the
+       reader whether arrows move between cells or within the text. */
+    .solid-cobalt-grid :is(.solid-cobalt-column, textarea):focus {
+      outline: none;
+    }
+    .solid-cobalt-grid [readonly] {
       caret-color: transparent;
       cursor: pointer;
     }
-    .solid-cobalt-grid td:has([data-part=cell][readonly]:focus) {
-      background: color-mix(in srgb, var(--solid-cobalt-blue) 13%, transparent);
+    .solid-cobalt-grid [readonly]::selection {
+      background: transparent;
     }
-    .solid-cobalt-grid td:has(:is(.solid-cobalt-cell, textarea):focus:not([readonly])) {
-      background: color-mix(in srgb, #f8b51c 14%, transparent);
-      outline: 2px solid light-dark(#96650c, #ffd178);
+    .solid-cobalt-grid :is(th, td):has([readonly]:focus) {
+      background: light-dark(#deebff, #203858);
+      outline: 2px solid var(--solid-cobalt-blue);
       outline-offset: -2px;
     }
-    .solid-cobalt-grid textarea:focus {
-      outline: none;
-    }
-    .solid-cobalt-grid td:has(textarea[readonly]:focus) {
-      outline: 2px solid var(--solid-cobalt-blue);
+    .solid-cobalt-grid :is(th, td):has(
+      :is(.solid-cobalt-cell, .solid-cobalt-column, textarea):focus:not([readonly])
+    ) {
+      background: light-dark(#fff8df, #423617);
+      outline: 2px solid light-dark(#96650c, #ffd178);
       outline-offset: -2px;
     }
     .solid-cobalt-pick:focus-visible {
       outline: 2px solid currentColor;
-      outline-offset: -4px;
+      outline-offset: -3px;
     }
   }
   @media print {
@@ -405,6 +409,122 @@
     [data-kind=table] .solid-cobalt-grid :is(th, td) {
       min-inline-size: 0;
       padding: .35rem;
+    }
+  }
+}
+
+
+@layer page {
+  .solid-cobalt-blocks > li:has(> [data-columns]) > .solid-cobalt-markdown,
+  .solid-cobalt-blocks > li:has(> .solid-cobalt-run-columns:not([hidden]))
+    > .solid-cobalt-markdown,
+  .solid-cobalt-blocks > li:has(> .solid-cobalt-run-columns:not([hidden]))
+    > .solid-cobalt-code-mark,
+  .solid-cobalt-blocks > li:has(> [data-columns]) > .solid-cobalt-code-mark,
+  .solid-cobalt-grid[data-columns]:not([data-computed]) caption {
+    display: none;
+  }
+  @media screen {
+    .solid-cobalt-grid[data-computed] th > span {
+      display: none;
+    }
+    .solid-cobalt-grid[data-computed] th {
+      padding: 0;
+    }
+    .solid-cobalt-grid[data-computed] [data-part=computed-label] {
+      padding: .5rem;
+      cursor: text;
+    }
+    [data-part=computed-label]:empty::before {
+      content: attr(data-placeholder);
+      color: var(--solid-cobalt-muted);
+    }
+    .solid-cobalt-grid[data-computed] th:first-of-type {
+      position: relative;
+    }
+    .solid-cobalt-grid[data-computed] th:first-of-type .solid-cobalt-column {
+      margin-inline-end: var(--solid-target);
+    }
+    .solid-cobalt-grid[data-computed] th:first-of-type:focus-within .solid-cobalt-pick {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-start: 0;
+      inline-size: var(--solid-target);
+      display: block;
+      padding-inline: .5rem;
+      min-block-size: var(--solid-target);
+      color: var(--solid-cobalt-blue);
+      background: transparent;
+      border: 0;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: .15em;
+    }
+    .solid-cobalt-grid[data-columns] td[data-step] {
+      padding: 0;
+    }
+    .solid-cobalt-grid td[data-step] > span {
+      display: none;
+    }
+    .solid-cobalt-grid td[data-step] .solid-cobalt-pick {
+      display: block;
+      text-align: inherit;
+      padding: .35rem .5rem;
+      min-block-size: var(--solid-target);
+      color: var(--solid-cobalt-blue);
+      cursor: pointer;
+    }
+    .solid-cobalt-grid td[data-step] [aria-pressed=true] {
+      background: color-mix(in srgb, var(--solid-cobalt-blue) 10%, transparent);
+    }
+    .solid-cobalt-grid td[data-step] .solid-cobalt-pick:focus {
+      background: light-dark(#deebff, #203858);
+      outline: 2px solid var(--solid-cobalt-blue);
+      outline-offset: -2px;
+    }
+    .solid-cobalt-grid td[data-step] .solid-cobalt-pick::before {
+      content: 'ƒx' / '';
+      visibility: hidden;
+      float: inline-end;
+      font-weight: bold;
+      font-size: .85em;
+      padding-inline-start: .25rem;
+    }
+    .solid-cobalt-grid td[data-step][data-numeric] .solid-cobalt-pick::before {
+      float: inline-start;
+      padding-inline: 0 .25rem;
+    }
+    .solid-cobalt-grid td[data-step] .solid-cobalt-pick:focus::before {
+      visibility: visible;
+    }
+    .solid-cobalt-grid td[data-input]:not(:focus-within) {
+      outline: 2px solid var(--solid-cobalt-blue);
+      outline-offset: -2px;
+      background: color-mix(in srgb, var(--solid-cobalt-blue) 12%, transparent);
+    }
+    /* A dashed inset marks where Ctrl+Enter will return, even when
+       the same cell also has a solid outline as an input. */
+    .solid-cobalt:has(.solid-cobalt-inspector:focus-within)
+      .solid-cobalt-grid td[data-return] > :is(.solid-cobalt-pick, [data-part=cell]) {
+      outline: 2px dashed var(--solid-cobalt-blue);
+      outline-offset: -3px;
+    }
+    .solid-cobalt-grid[data-sales] table :is(td, th):not(:first-child) {
+      min-inline-size: 3rem;
+    }
+    .solid-cobalt-grid[data-columns] :is(th, td) {
+      min-inline-size: 3rem;
+    }
+    .solid-cobalt-run-columns:not([hidden]) {
+      display: inline-flex;
+      color: var(--solid-cobalt-blue);
+    }
+  }
+  @media print {
+    .solid-cobalt-run-columns {
+      display: none;
     }
   }
 }

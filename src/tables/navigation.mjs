@@ -2,21 +2,25 @@ import { textView } from '../navigation/movement.mjs';
 
 // Keep the native field and focus when switching between navigation and
 // editing, as in the field-note study. The input event owns live history.
-export function navigation(element, state, cellsByField) {
+export function navigation(element, state, editorFor) {
   let editing;
   const table = element.querySelector('table');
-  const rows = table.tBodies[0].rows;
   const caption = table.querySelector('[data-part=table]');
-  const captionView = () => textView(caption, cellsByField.get(caption));
+  const captionView = () => textView(caption, editorFor(caption));
+
+  // Gutter controls and the row formula button are outside the data grid.
+  function cells(row) {
+    return [...row.querySelectorAll(
+      '[data-part=column], [data-part=computed-label], [data-part=cell], td[data-step] button'
+    )];
+  }
 
   function enterRow(row, key, x) {
-    const edge = cells(row);
-    const target = key === 'ArrowRight' ? edge[0]
-      : edge.find(field => field.getBoundingClientRect().right > x);
-    (target ?? edge.at(-1))?.focus();
+    const fields = cells(row);
+    const target = key === 'ArrowRight' ? fields[0]
+      : fields.find(field => field.closest('th,td').getBoundingClientRect().right > x);
+    (target ?? fields.at(-1))?.focus();
   }
-  const cells = row => [...row.querySelectorAll('[data-part=cell]')];
-  const all = () => [...table.querySelectorAll('[data-part=cell]')];
 
   function edit(field, replace = false) {
     if (field.type === 'checkbox' || field === editing) {
@@ -24,9 +28,10 @@ export function navigation(element, state, cellsByField) {
     }
     editing = field;
     state.timeline.finish();
-    const cell = cellsByField.get(field);
+    const cell = editorFor(field);
     if (cell) {
       field.removeAttribute('readonly');
+      field.setAttribute('aria-readonly', 'false');
       if (replace) {
         cell.focus(0, cell.getLength());
       }
@@ -45,8 +50,9 @@ export function navigation(element, state, cellsByField) {
     editing = null;
     // Input already recorded the edit. Only Undo should reverse it.
     state.timeline.finish();
-    if (cellsByField.has(field)) {
+    if (editorFor(field)) {
       field.setAttribute('readonly', '');
+      field.setAttribute('aria-readonly', 'true');
       return;
     }
     field.readOnly = true;
@@ -54,14 +60,14 @@ export function navigation(element, state, cellsByField) {
   }
 
   function horizontal(field, step) {
-    const fields = all();
+    const fields = [...table.querySelectorAll('[data-part=cell]')];
     return fields[fields.indexOf(field) + step];
   }
 
   function keydown(event) {
     const field = event.target;
     const key = event.key;
-    if (key === 'Enter' && event.shiftKey && cellsByField.has(field)) {
+    if (key === 'Enter' && event.shiftKey && editorFor(field)) {
       edit(field);
       return;
     }
@@ -71,7 +77,7 @@ export function navigation(element, state, cellsByField) {
     if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
       return;
     }
-    if (key === 'Tab') {
+    if (key === 'Tab' && field.dataset.part === 'cell') {
       if (field.reportValidity?.() === false) {
         event.preventDefault();
         return;
@@ -104,7 +110,7 @@ export function navigation(element, state, cellsByField) {
       }
       else {
         edit(field);
-        const cell = cellsByField.get(field);
+        const cell = editorFor(field);
         if (cell) {
           cell.focus(cell.getLength());
         }
@@ -120,6 +126,7 @@ export function navigation(element, state, cellsByField) {
 
   return {
     element, edit, finish, keydown,
+    isEditing: field => field === editing,
     caretX() {
       if (document.activeElement === caption) {
         return captionView().caretX();
@@ -132,36 +139,50 @@ export function navigation(element, state, cellsByField) {
       if (field === editing) {
         return;
       }
+      const rows = table.rows;
       if (field === caption) {
         const move = captionView().move(key, x);
-        if (move === 'exit' && key === 'ArrowUp' && rows.length) {
+        if (move === 'exit' && key === 'ArrowUp') {
           enterRow(rows[rows.length - 1], key, x);
           return 'moved';
         }
         return move;
       }
-      const i = Number(field.dataset.row);
-      const j = Number(field.dataset.column);
-      if (key === 'ArrowDown' && i === rows.length - 1 && !caption.hidden) {
+      const row = field.closest('tr');
+      if (!row) {
+        return 'exit';
+      }
+      const backwards = key === 'ArrowUp' || key === 'ArrowLeft';
+      const step = backwards ? -1 : 1;
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        const fields = cells(row);
+        const column = field.matches('th button') ? 0 : fields.indexOf(field);
+        const adjacent = fields[column + step];
+        if (adjacent) {
+          adjacent.focus();
+          return 'moved';
+        }
+      }
+      const next = rows[row.rowIndex + step];
+      if (next) {
+        enterRow(next, key, x);
+        return 'moved';
+      }
+      if (key === 'ArrowDown' && !caption.hidden) {
         captionView().enter(key, x);
         return 'moved';
       }
-      const step = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1;
-      const vertical = key === 'ArrowUp' || key === 'ArrowDown';
-      const next = vertical ? rows[i + step] && cells(rows[i + step])[j]
-        : horizontal(field, step);
-      if (!next) {
-        return 'exit';
-      }
-      next.focus();
-      return 'moved';
+      return 'exit';
     },
     enter(key, x) {
-      if (key === 'ArrowUp' || !rows.length) {
+      if (key === 'ArrowUp' && !caption.hidden) {
         captionView().enter(key, x);
         return;
       }
-      enterRow(rows[key === 'ArrowLeft' ? rows.length - 1 : 0], key, x);
+      const rows = table.rows;
+      // Automatic column names only appear once the table is active.
+      const first = table.tHead.getClientRects().length ? 0 : 1;
+      enterRow(rows[key === 'ArrowLeft' ? rows.length - 1 : first], key, x);
     }
   };
 }

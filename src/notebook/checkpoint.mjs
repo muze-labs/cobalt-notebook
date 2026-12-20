@@ -42,6 +42,19 @@ export function withoutWorking(source, book) {
     annotations(fragment);
   }
 
+  function ruleFields(item) {
+    const keys = [...calculationFields];
+    const fn = graph.one(item, cn + 'role', 'string')?.value === 'function';
+    for (const key of fn ? ['columnLabel'] : ['columnLabel', 'caption']) {
+      const fragment = graph.one(item, cn + key, 'iri');
+      if (fragment) {
+        ownText(fragment);
+        keys.push(key);
+      }
+    }
+    return keys;
+  }
+
   function tableFields(item) {
     const caption = graph.one(item, cn + 'caption', 'iri');
     if (caption) {
@@ -88,14 +101,14 @@ export function withoutWorking(source, book) {
         }
         const keys = type === cn + 'number' ? ['name']
           : type === cn + 'reference' ? ['name', 'origin']
-          : type === cn + 'import' ? importFields : calculationFields;
+          : type === cn + 'import' ? importFields : ruleFields(node);
         const hasText = type === cn + 'number' || type === cn + 'calculation';
         own(node, [cn + 'position', cn + 'identity', cn + 'kind',
           ...(hasText ? [rdf + 'value'] : []), ...keys.map(key => cn + key)]);
       }
     }
     if (kind === cn + 'calculation') {
-      fields.push(cn + 'view', cn + 'definition', ...calculationFields.map(key => cn + key));
+      fields.push(cn + 'view', cn + 'definition', ...ruleFields(item).map(key => cn + key));
     }
     if (kind === cn + 'table') {
       fields.push(cn + 'definition', cn + 'tableSource', ...tableFields(item));

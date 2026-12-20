@@ -44,6 +44,9 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   const cell = (key, index) => source.getByLabel(key + ' · row ' + index, { exact: true });
   const rename = async (label, text) => {
     const field = source.getByLabel(label, { exact: true });
+    if (label.startsWith('Column')) {
+      await field.press('Enter');
+    }
     await field.fill(text);
     await field.press('Enter');
   };
@@ -61,6 +64,8 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await cell('A', 0).and(page.locator(':focus')).waitFor();
   assert.equal(await source.getByLabel('Table caption').textContent(), '');
   assert.equal(await source.getByLabel('Table caption').getAttribute('data-placeholder'), 'Table1');
+  await page.keyboard.press('ArrowUp');
+  await source.getByLabel('Column 1 name').and(page.locator(':focus')).waitFor();
   await page.keyboard.press('ArrowUp');
   await page.locator('.solid-cobalt-prose:focus').waitFor();
   await source.getByLabel('Name row 0').waitFor({ state: 'hidden' });
@@ -367,8 +372,10 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await paneHours.and(page.locator(':focus')).waitFor();
   assert.equal(await hours.inputValue(), '21');
   await result.getByText('<Design>').waitFor();
+  await cell('task', 1).press('Enter');
   await cell('task', 1).fill('Review');
   await paneCell('task', 1).filter({ hasText: 'Review' }).waitFor();
+  await paneCell('task', 1).press('Enter');
   await paneCell('task', 1).fill('Print');
   await cell('task', 1).filter({ hasText: 'Print' }).waitFor();
   await paneCell('done', 1).tap();
@@ -477,6 +484,9 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   assert.equal(await second.getByLabel('Table caption').getAttribute('data-placeholder'), 'Table1');
   await second.getByLabel('A · row 0', { exact: true }).and(page.locator(':focus')).waitFor();
   const lastCell = second.getByLabel('C · row 3', { exact: true });
+  await lastCell.press('Enter');
+  assert.equal(await second.locator('tbody tr').count(), 4);
+  assert.equal(await lastCell.getAttribute('aria-readonly'), 'false');
   await lastCell.press('Enter');
   const newCell = second.getByLabel('A · row 4', { exact: true });
   await newCell.and(page.locator(':focus')).waitFor();
@@ -811,6 +821,7 @@ export async function repeatTable({ page, button, insert, waitForDraft }) {
   const inspector = page.getByLabel('Inspector', { exact: true });
   const field = inspector.getByLabel('A · row 0', { exact: true });
   await field.and(page.locator('[contenteditable]')).waitFor();
+  await field.press('Enter');
   await field.fill('August');
   await inspector.getByRole('button', { name: '+ Row', exact: true }).tap();
   await inspector.getByLabel('A · row 2', { exact: true }).and(page.locator(':focus')).waitFor();
@@ -827,6 +838,7 @@ export async function repeatTable({ page, button, insert, waitForDraft }) {
   await button('Hide table').press('Enter');
   await second.waitFor({ state: 'detached' });
   await first.and(page.locator('[contenteditable]')).waitFor();
+  await first.press('Enter');
   await first.fill('September');
   await waitForDraft();
   await page.reload();

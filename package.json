@@ -17,6 +17,7 @@
     "@muze-labs/cobalt-code-note": "0.1.0",
     "@muze-labs/cobalt-rich-text-note": "0.2.0",
     "@muze-labs/simplyflow": "0.10.7",
+    "@muze-nl/jaqt": "0.10.7",
     "diff": "9.0.0",
     "quickjs-emscripten-core": "0.32.0"
   },

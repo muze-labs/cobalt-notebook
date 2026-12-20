@@ -1,4 +1,4 @@
-import { table } from '../tables/storage.mjs';
+import { table, readText, writeText } from '../tables/storage.mjs';
 import {
   named, literal, rdf, xsd
 } from '@muze-labs/solid-app-data/state-rdf.mjs';
@@ -157,10 +157,16 @@ export const importFields = ['alias', 'input', 'target', 'at', 'location',
 export const calculation = {
   load: () => import('./editor.mjs'),
   create: () => ({ text: '', name: '', link: null }),
-  write(graph, item, { text, name, link, isFunction }) {
+  write(graph, item, { text, name, link, isFunction, columnLabel, caption }) {
     if (isFunction) {
       check(!link);
       graph.set(item, cn + 'role', literal('function'));
+    }
+    if (columnLabel) {
+      writeText(graph, item, cn + 'columnLabel', columnLabel);
+    }
+    if (caption && !isFunction) {
+      writeText(graph, item, cn + 'caption', caption);
     }
     graph.set(item, rdf + 'value', literal(text));
     graph.set(item, cn + 'resultName', literal(name));
@@ -194,7 +200,6 @@ export const calculation = {
     const role = graph.one(item, cn + 'role', 'string')?.value;
     if (role !== undefined) {
       check(role === 'function' && params === undefined && !link);
-      return { text, name, link, isFunction: true };
     }
     // The first trial stored the parameter names separately from the body.
     if (params !== undefined) {
@@ -203,7 +208,20 @@ export const calculation = {
       const source = 'function(' + params + ') {\n' + text + '\n}';
       return { text: source, name, link, isFunction: true };
     }
-    return { text, name, link };
+    const value = { text, name, link };
+    const label = graph.one(item, cn + 'columnLabel', 'iri');
+    if (label) {
+      value.columnLabel = readText(graph, label);
+    }
+    if (role === 'function') {
+      value.isFunction = true;
+      return value;
+    }
+    const caption = graph.one(item, cn + 'caption', 'iri');
+    if (caption) {
+      value.caption = readText(graph, caption);
+    }
+    return value;
   }
 };
 
