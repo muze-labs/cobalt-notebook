@@ -59,7 +59,12 @@ try {
   await page.reload();
   await first.press('Enter');
   await equation('3 times 4 min = 12 min');
-  await type.press('Enter');
+  // The equation can be visible while the rest of the pane is binding.
+  // Finishing the refresh must leave focus on the link we just reached.
+  await type.focus();
+  await page.evaluate(() => solidCobaltApp.binding.whenIdle());
+  assert.ok(await type.evaluate(link => link === document.activeElement));
+  await page.keyboard.press('Enter');
   await analyser.fill('() => { throw Error("cannot explain") }');
   await close.press('Enter');
   await second.press('Enter');

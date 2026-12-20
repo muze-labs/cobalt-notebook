@@ -80,15 +80,11 @@ export async function trial({ page, button, prose, insert, checkWidth,
     assert.notEqual(editor.background, 'rgba(0, 0, 0, 0)');
     assert.equal(await page.getByText('Editor help', { exact: true }).count(), 0);
   }
-  async function checkPanes(stacked) {
-    const prior = await panel.locator('.solid-cobalt-example').boundingBox();
+  async function checkPanes() {
+    const prior = await panel.locator('.solid-cobalt-caller .solid-cobalt-example').boundingBox();
     const detail = await panel.locator('.solid-cobalt-detail').boundingBox();
-    if (stacked) {
-      assert(prior.y + prior.height <= detail.y);
-    }
-    else {
-      assert(prior.x + prior.width <= detail.x);
-    }
+    assert(prior.y + prior.height <= detail.y);
+    assert(detail.x > prior.x && detail.x - prior.x <= 18);
     await checkWidth();
   }
   await checkEditor(code);
@@ -112,12 +108,15 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await code.press('Shift+Tab');
   assert.equal(await code.inputValue(), formula);
   await code.press('Escape');
+  await page.keyboard.press('Shift+Tab');
+  await panel.getByRole('group', {name: 'Used by'}).getByRole('button', {name: /Total/})
+    .and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('Tab');
+  await code.and(page.locator(':focus')).waitFor();
+  await code.press('Escape');
   await page.keyboard.press('Tab');
   assert(await issue.isHidden());
   await panel.getByRole('button', { name: /rate.*In code/ })
-    .and(page.locator(':focus')).waitFor();
-  await page.keyboard.press('Tab');
-  await panel.getByRole('group', {name: 'Used by'}).getByRole('button', {name: /Total/})
     .and(page.locator(':focus')).waitFor();
   await page.keyboard.press('Tab');
   await actions.getByRole('button', { name: 'Include code block' })
@@ -161,7 +160,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   const number = panel.getByRole('textbox', { name: 'Value of rate' });
   assert.equal(await panel.getByText('Value', { exact: true }).count(), 0);
   await checkBar();
-  await checkPanes(true);
+  await checkPanes();
   async function checkValue() {
     const name = await panel.getByRole('heading', { name: 'rate', exact: true }).boundingBox();
     const field = await number.boundingBox();
@@ -176,8 +175,8 @@ export async function trial({ page, button, prose, insert, checkWidth,
     }));
   }
   await checkValue();
-  const keyword = () => panel.locator('.solid-cobalt-example').evaluate(element =>
-    getComputedStyle(element, '::highlight(solid-cobalt-keywords)').color);
+  const keyword = () => panel.locator('.solid-cobalt-caller [data-token~=tok-keyword]')
+    .first().evaluate(element => getComputedStyle(element).color);
   const lightKeyword = await keyword();
   await page.screenshot({ path: resolve(root, '../inspector-stack.png') });
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -282,14 +281,14 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await panel.getByRole('button', { name: /rate.*Used in this run/ }).tap();
   await number.waitFor();
   assert.equal((await panel.boundingBox()).width, beforeFollow);
-  await checkPanes(false);
+  await checkPanes();
   await checkWidth();
   await page.waitForFunction(() => {
     const uses = [...CSS.highlights.get('solid-cobalt-uses')];
-    const keywords = [...CSS.highlights.get('solid-cobalt-keywords')];
+    const keyword = document.querySelector('.solid-cobalt-caller [data-token~=tok-keyword]');
     return uses.some(range => range.toString() === '$.rate') &&
       uses.some(range => range.toString() === '150') &&
-      keywords.some(range => range.toString() === 'return');
+      keyword?.textContent === 'return';
   });
   assert.equal(await result.getAttribute('data-inspected'), null);
   assert.equal(await values.getAttribute('aria-selected'), 'true');
@@ -321,7 +320,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await checkSplit(start - 84);
   await divider.press('Home');
   await checkSplit(Number(await divider.getAttribute('aria-valuemin')));
-  await checkPanes(true);
+  await checkPanes();
   await checkValue();
   await divider.press('End');
   await checkSplit(Number(await divider.getAttribute('aria-valuemax')));
@@ -373,12 +372,12 @@ export async function trial({ page, button, prose, insert, checkWidth,
   const current = parent.locator('[aria-current=true]');
   const trail = panel.getByRole('navigation');
   await current.getByText('cost', { exact: true }).waitFor();
-  await checkPanes(true);
-  const starts = await panel.locator('.solid-cobalt-example, .solid-cobalt-detail textarea.solid-cobalt-source')
+  await checkPanes();
+  const starts = await panel.locator('.solid-cobalt-caller .solid-cobalt-example, .solid-cobalt-detail textarea.solid-cobalt-source')
     .evaluateAll(fields => fields.map(field =>
       field.getBoundingClientRect().left + parseFloat(getComputedStyle(field).paddingLeft)));
   assert.equal(starts.length, 2);
-  assert.equal(starts[0], starts[1]);
+  assert(starts[1] > starts[0] && starts[1] - starts[0] <= 18);
   await page.screenshot({ path: resolve(root, '../inspector-aligned.png') });
   await sibling('rate').tap();
   await number.and(page.locator(':focus')).waitFor();
@@ -389,7 +388,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await sibling('cost').press('Enter');
   await panel.getByRole('textbox', { name: 'Code for cost' })
     .and(page.locator(':focus')).waitFor();
-  await checkPanes(false);
+  await checkPanes();
   await page.screenshot({ path: resolve(root, '../inspector-siblings-wide.png') });
   await panel.locator('.solid-cobalt-detail').getByRole('button',
     { name: 'rate Used in this run' }).press('Enter');
@@ -404,8 +403,8 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await panel.getByRole('button', { name: /cost.*Used in this run/ }).tap();
   await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-uses')]
     .some(range => range.toString() === '$.cost'));
-  await checkPanes(false);
-  const caller = panel.locator('.solid-cobalt-example');
+  await checkPanes();
+  const caller = panel.locator('.solid-cobalt-caller .solid-cobalt-example');
   const decoration = () => caller.evaluate(element =>
     getComputedStyle(element, '::highlight(solid-cobalt-uses)').textDecorationLine);
   assert.equal(await decoration(), 'none');

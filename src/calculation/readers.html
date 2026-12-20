@@ -1,0 +1,15 @@
+<div class="solid-cobalt-relations solid-cobalt-readers" role="group" aria-label="Used by">
+  <h3>Used by</h3>
+  <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="callers">
+    {{include:./dependency.html}}
+  </ul>
+  <ol class="solid-cobalt-list solid-cobalt-passages" data-simply-list="passages">
+    <template>
+      <li><button class="solid-command" data-simply-command="solidCobaltRevealPassage"
+        data-simply-value=":value.id" data-simply-field="attributes"
+        data-simply-transform="attributes" data-simply-attributes="aria-label">
+        <span data-simply-field="text" data-simply-transform="escape_html"></span>
+      </button></li>
+    </template>
+  </ol>
+</div>

@@ -166,11 +166,8 @@ export function paintCode(container, state, addRanges) {
     else {
       mark(detail, current.syntax, current.scope);
     }
-    const example = container.querySelector('.solid-cobalt-example');
-    if (previous?.syntax && example) {
-      colour(example, previous.syntax);
-      mark(example, previous.syntax, previous.scope);
-    }
+    const example = container.querySelector('.solid-cobalt-caller .solid-cobalt-example');
+    mark(example, previous?.syntax, previous?.scope);
     for (const value of container.querySelectorAll('[data-solid-cobalt-value]')) {
       if ('urn:uuid:' + value.dataset.solidCobaltValue === current.id) {
         addRanges(uses, value, [[0, value.textContent.length]]);
