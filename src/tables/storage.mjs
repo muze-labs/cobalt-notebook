@@ -23,13 +23,13 @@ function append(graph, parent, relation, position, id) {
   return node;
 }
 
-function writeText(graph, subject, predicate, value) {
+export function writeText(graph, subject, predicate, value) {
   const fragment = named(identity());
   graph.set(subject, predicate, fragment);
   writeFragment(graph, fragment.id, value);
 }
 
-function readText(graph, fragment) {
+export function readText(graph, fragment) {
   check(graph.one(fragment, rdf + 'type', 'iri', true).id === cobalt + 'Fragment');
   graph.one(fragment, rdf + 'value', 'string', true);
   return readFragment(graph, fragment.id);

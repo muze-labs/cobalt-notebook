@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="UTF-8">
+<title>The €540 weekend · Column demo</title>
+<script>
+  if (!localStorage.getItem('solid-apps.webId')) {
+    localStorage.setItem('solid-apps.webId', new URL('demo-reader.ttl#me', location.href).href)
+  }
+  location.replace('/notebook/#' + new URLSearchParams({resource:new URL('weekend-columns.ttl',location.href).href}))
+</script>

@@ -1,4 +1,4 @@
-<aside id="solid-cobalt-inspector" class="solid-cobalt-inspector" aria-label="Inspector"
+<aside id="solid-cobalt-inspector" class="solid-cobalt-inspector" aria-label="Inspector" aria-keyshortcuts="Control+Enter Meta+Enter"
   hidden data-simply-field="solidCobaltSide" data-simply-transform="attributes"
   data-simply-attributes="hidden data-expanded style">
   <div class="solid-side-handle" role="separator" aria-controls="solid-cobalt-inspector"
@@ -31,6 +31,40 @@
           data-simply-value=":value.id" data-simply-field="name"
           data-simply-transform="escape_html"></button></template>
       </nav>
+      <div class="solid-cobalt-step" data-simply-list="solidCobaltColumnDetail">
+        <template><section>
+          <div class="solid-cobalt-definition-head">
+            <h2 tabindex="-1" data-simply-field="title" data-simply-transform="escape_html"></h2>
+          </div>
+          <p aria-live="polite" class="solid-cobalt-worked">
+            <span data-simply-field="equation" data-simply-transform="escape_html"></span>
+            <span data-simply-list="operands">
+              <template><span><button type="button" class="solid-cobalt-operand"
+                data-simply-command="solidCobaltFollowInput" data-simply-value=":value.index"
+                data-simply-field="attributes" data-simply-transform="attributes"
+                data-simply-attributes="aria-label"><span data-simply-field="value"
+                data-simply-transform="escape_html"></span></button><span
+                data-simply-field="after" data-simply-transform="escape_html"></span></span></template>
+            </span>
+          </p>
+          <div data-simply-field="body" data-simply-transform="attributes"
+            data-simply-attributes="hidden">
+            <code data-simply-field="rule" data-simply-transform="escape_html"></code>
+            <div class="solid-cobalt-relations" role="group" aria-label="Uses">
+              <h3>Uses</h3>
+              <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="links">
+                <template><li><button type="button" class="solid-command"
+                  data-simply-command="solidCobaltFollowInput" data-simply-value=":value.index">
+                  <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+                  <span data-simply-field="value" data-simply-transform="escape_html"></span>
+                </button></li></template>
+              </ul>
+            </div>
+            <button type="button" class="solid-command" data-simply-command="solidCobaltColumnRules"
+              data-simply-value=":value.definition">Inspect column rules</button>
+          </div>
+        </section></template>
+      </div>
       {{include:./list.html}}
       {{include:./linked-review.html}}
       <div class="solid-cobalt-columns">

@@ -3,6 +3,16 @@ import { columnHeading } from './data.mjs';
 import { navigation } from './navigation.mjs';
 import { grid } from './view.mjs';
 
+export { navigation };
+
+export function editTableText(field, fragment) {
+  if (field.closest('th, td')) {
+    field.setAttribute('readonly', '');
+    field.setAttribute('aria-readonly', 'true');
+  }
+  return edit(field, structuredClone(fragment));
+}
+
 export function project({ name, columns, rows }) {
   return grid(name, columns, rows, true);
 }
@@ -14,7 +24,7 @@ export function mount(row, item, state, binding) {
   // reach it before the nested lists have finished binding.
   const caption = element.querySelector('.solid-cobalt-table-caption');
   if (!element.hasAttribute('data-table-id')) {
-    cells.set(caption, edit(caption, structuredClone(item.value.caption)));
+    cells.set(caption, editTableText(caption, item.value.caption));
   }
   let destroyed = false;
   binding.whenIdle().then(() => {
@@ -23,20 +33,20 @@ export function mount(row, item, state, binding) {
     }
     for (const field of element.querySelectorAll('[data-part=column]')) {
       const column = item.value.columns[field.dataset.column];
-      cells.set(field, edit(field, structuredClone(columnHeading(column))));
+      cells.set(field, editTableText(field, columnHeading(column)));
     }
     for (const field of element.querySelectorAll('.solid-cobalt-cell[data-part]')) {
       const row = item.value.rows[field.dataset.row];
       const index = Number(field.dataset.column);
       const id = item.value.columns[index].id;
       const annotations = structuredClone(row.marks?.[id] ?? []);
-      cells.set(field, edit(field, { text: row.cells[index], annotations }));
-      field.setAttribute('readonly', '');
+      cells.set(field, editTableText(field, { text: row.cells[index], annotations }));
     }
   });
   return {
     // The rich text controller treats this as one atomic block.
-    element, readOnly: true, navigation: navigation(element, state, cells),
+    element, readOnly: true,
+    navigation: navigation(element, state, field => cells.get(field)),
     getType: () => 'table',
     syncFragment(part, i, j, fragment) {
       const field = part === 'table' ? caption : part === 'column'
@@ -60,7 +70,7 @@ export function mount(row, item, state, binding) {
     },
     async focus(start, end) {
       if (this.cell && start !== undefined) {
-        if (this.lastField.dataset.part === 'cell') {
+        if (this.lastField.closest('td, th')) {
           this.navigation.edit(this.lastField);
         }
         this.cell.focus(start, end);

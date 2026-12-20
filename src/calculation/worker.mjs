@@ -3,7 +3,10 @@ import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import { calculations } from './engine.mjs';
 
 const engine = await newQuickJSWASMModuleFromVariant(variant);
-const calculate = calculations(engine);
+const calculate = calculations({
+  newContext: () => engine.newContext(),
+  querySource: JAQT_SOURCE
+});
 self.onmessage = ({ data }) => {
   try {
     const outputs = calculate(data.plan);

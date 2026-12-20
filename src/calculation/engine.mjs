@@ -51,11 +51,26 @@ export function evaluate(engine, body, read, access, values) {
     return value.index === undefined ? array.dup() : vm.getProp(array, value.index);
   }
   const stringify = vm.getProp(vm.global, 'String');
+  let copyRows;
   try {
     vm.runtime.setMemoryLimit(4 * 1024 * 1024);
     vm.runtime.setMaxStackSize(256 * 1024);
     const deadline = performance.now() + 75;
     vm.runtime.setInterruptHandler(() => performance.now() > deadline);
+    if (engine.querySource) {
+      const library = vm.evalCode(engine.querySource);
+      if (library.error) {
+        library.error.dispose();
+        throw new Error('engine: Cannot load JAQT.');
+      }
+      library.value.dispose();
+      // Capture the built-ins before author code can redefine them. JAQT
+      // returns a Proxy, which QuickJS cannot serialize between contexts.
+      copyRows = vm.unwrapResult(vm.evalCode(`
+        ((isArray, from) => value => isArray(value) ? from(value) : undefined)
+          (Array.isArray, Array.from)
+      `));
+    }
     let failure;
     let calls = 0;
     const bridge = vm.newFunction('read', (...args) => {
@@ -83,7 +98,7 @@ export function evaluate(engine, body, read, access, values) {
           const op = vm.getString(operation);
           const argumentsList = args.map(arg => {
             if (op === 'call') {
-              return fromGuest(vm, arg, stringify);
+              return fromGuest(vm, arg, stringify, copyRows);
             }
             if (op === 'link' && vm.typeof(arg) === 'string') {
               return vm.getString(arg);
@@ -121,7 +136,7 @@ export function evaluate(engine, body, read, access, values) {
           ? 'Time limit reached. Check for a loop.'
           : 'Cannot run this JavaScript. Check the code and available memory.');
       }
-      const value = fromGuest(vm, handle, stringify);
+      const value = fromGuest(vm, handle, stringify, copyRows);
       if (failure) {
         throw failure;
       }
@@ -135,6 +150,7 @@ export function evaluate(engine, body, read, access, values) {
     for (const array of tables.values()) {
       array.dispose();
     }
+    copyRows?.dispose();
     stringify.dispose();
     vm.dispose();
   }

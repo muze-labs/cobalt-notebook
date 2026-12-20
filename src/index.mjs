@@ -44,6 +44,7 @@ const ui = simply.app(prepareDefinition({
     solidCobaltTabs: [], solidCobaltTabPanel: {}, solidCobaltNotebookTab: { hidden: '' },
     solidCobaltValues: [], solidCobaltValuesHelp: '', solidCobaltHasRules: { hidden: '' },
     solidCobaltSide: { hidden: '' }, solidCobaltPane: [],
+    solidCobaltColumnDetail: [],
     solidCobaltPrevious: [], solidCobaltTrail: [], solidCobaltProviders: [],
     solidCobaltOpenSource: { hidden: '' }, solidCobaltSourceLabel: '',
     solidCobaltInline: {}, solidCobaltInsertChoices: [],

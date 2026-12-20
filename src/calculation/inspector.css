@@ -257,6 +257,32 @@
       padding-inline-end: .75rem;
     }
   }
+  .solid-cobalt-operand {
+    padding-inline: .35rem;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    font: inherit;
+    color: var(--solid-cobalt-blue);
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    cursor: pointer;
+  }
+  .solid-cobalt-operand:is(:hover, :focus-visible) {
+    outline: 2px solid currentColor;
+  }
+  .solid-cobalt-worked {
+    margin-block: .75rem;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .solid-cobalt-step code {
+    white-space: pre-wrap;
+  }
+  .solid-cobalt-step button {
+    text-transform: none;
+  }
   .solid-cobalt-definition-head {
     display: flex;
     flex-wrap: wrap;

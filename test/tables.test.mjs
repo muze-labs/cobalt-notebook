@@ -216,3 +216,26 @@ test('rich text cells retain conversion methods through a filtered result', () =
   const result = calculations(engine)(planFor([{ id: 't', kind: 'table', value }, ...rules]));
   assert.equal(result[1].text, 'object|<A>|<A>|<strong>&lt;A&gt;</strong>|<a>|3');
 });
+
+test('JAQT rows cross QuickJS contexts without an explicit toArray', async () => {
+  const { buildQuerySource } = await import('../scripts/workbench/calculations.mjs');
+  const run = calculations({
+    newContext: () => engine.newContext(),
+    querySource: await buildQuerySource()
+  });
+  const query = `const sales = [{paid: 0}, {paid: 48}]
+    return from(sales)
+      .where(sale => sale.paid > 0)
+      .select({paid: _})`;
+  const rules = [
+    { id: 'a', name: 'selected', text: query },
+    { id: 'b', name: 'explicit', text: query + '.toArray()' },
+    { id: 'c', name: 'total', text: 'return $.selected[0].paid * 5' },
+    { id: 'd', name: 'plain', text: 'return [{paid: 0}]' }
+  ];
+  const [selected, explicit, total, plain] = run({ inputs: [], rules });
+  assert.deepEqual(selected.table, { columns: ['paid'], cells: [[48]] });
+  assert.deepEqual(selected.table, explicit.table);
+  assert.equal(total.number, 240);
+  assert.deepEqual(plain.table.cells, [[0]]);
+});
