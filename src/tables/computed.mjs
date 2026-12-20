@@ -332,8 +332,10 @@ function columnDetail(projectionView, step, depth) {
 // Add row context to the regular function editor.
 // Leave it mounted when a partial edit temporarily has no result.
 export function presentColumn(app, view) {
-  const projectionView = app.runtime.computedTables?.get(view.steps[0].column?.block);
-  const chain = view.steps.map(({ column }) => exampleStep(projectionView, column));
+  const example = view.steps.at(-1).column;
+  const projectionView = app.runtime.computedTables?.get(example.block);
+  const chain = example.fn ? [exampleStep(projectionView, example)]
+    : view.steps.map(({ column }) => exampleStep(projectionView, column));
   if (chain.some(step => !step)) {
     clearColumnSelection(app);
     if (view.steps.at(-1).column.fn) {
@@ -350,7 +352,7 @@ export function presentColumn(app, view) {
   projectionView.selected = chain.at(-1);
   projectionView.selected.cell.pick['aria-pressed'] = 'true';
   const details = chain.map((step, depth) =>
-    columnDetail(projectionView, step, depth));
+    columnDetail(projectionView, step, example.fn ? view.steps.length - 1 : depth));
   app.data.solidCobaltColumnDetail = details;
   if (!projectionView.columns) {
     app.data.solidCobaltTrail = chain.slice(0, -1).map((step, index) =>
@@ -360,11 +362,14 @@ export function presentColumn(app, view) {
   return details.at(-1).links.map(({ index, value }) => {
     const link = projectionView.links[index];
     const kind = link.step ? 'Column calculation' : link.table;
-    return { path: link.key, operand: index, use: kind + ' · ' + value };
+    return {
+      path: link.key, operand: index, definition: link.step?.fn?.id,
+      use: kind + ' · ' + value
+    };
   });
 }
 
-function exampleStep(table, column) {
+export function exampleStep(table, column) {
   return table?.steps.find(item =>
     item.rowId === column.rowId && item.key === column.key);
 }
@@ -468,9 +473,9 @@ export function inspectStep(app, td) {
 export const columnCommands = {
   async solidCobaltFollowInput(element, index) {
     const view = this.runtime.inspector;
-    const projectionView = this.runtime.computedTables?.get(view?.steps[0]?.column?.block);
+    const projectionView = this.runtime.computedTables?.get(view?.steps.at(-1)?.column?.block);
     const link = projectionView?.links?.[index];
-    if (!link || !projectionView.selected || !view?.steps[0]?.column) {
+    if (!link || !projectionView.selected || !view?.steps.at(-1)?.column) {
       return;
     }
     if (link.step) {

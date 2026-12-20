@@ -147,6 +147,28 @@ Revision 21 adds `payingVisitorsView` with the euro prefix and the link
 between `valid` and `checks`. The earlier recorded example adds the
 same information in revision 13. Existing drafts keep their own rules.
 
+### Read a code path
+
+In the [weekend report](http://127.0.0.1:4196/computed.html), select
+Friday's **300**. Inspector shows the worked example and the editable
+amount function. The filled marker identifies the current step.
+
+1. Choose **payingVisitors** in **Used by**. Its code appears above
+   the amount it uses. Choose **paid** under **Uses**. Its subtraction
+   appears below the caller.
+2. Select the **payingVisitors** heading again and follow **valid**,
+   then **issue**. Close **valid** with the arrow beside it. Its code
+   and **issue** fold away together. Open it again to see both.
+3. Choose **payingVisitors** again. The ↩ beside **amount** means it
+   is already in the path. Follow it back to **Friday · amount**.
+4. Choose **Start here** beside **paid**. The other steps disappear.
+   Follow **Uses** or **Used by** to explore from there.
+
+The lines connect callers above to their inputs below. The arrows fold
+the steps you opened from that point, including callers above it.
+Selecting another name moves the editor. Opening a new inspection
+starts a fresh path. These choices leave the notebook unchanged.
+
 ## The rehearsal plan
 
 [Open the rehearsal plan](http://127.0.0.1:4196/rehearsal.html).
@@ -246,6 +268,7 @@ With the server running, check each example from the repository.
 ```sh
 node test/rehearsal-browser.mjs
 node test/analyser-browser.mjs
+node test/code-path-browser.mjs
 node test/computed-browser.mjs http://127.0.0.1:4196/computed.html
 node test/columns-browser.mjs http://127.0.0.1:4196/columns.html
 ```

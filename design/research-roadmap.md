@@ -587,6 +587,31 @@ needed in Notebook itself and what remains readable if the language
 is unavailable. Use that evidence to decide where a language earns
 its cost.
 
+**Edit a notebook-defined language.** Give a notebook that defines a
+language a way to supply syntax highlighting and syntax checking for
+that same revision. Try it in both the editor and Inspector. Can the
+author spot a missing closing bracket, jump to the right character
+and correct it without running the calculation? Include incomplete
+expressions, expected token spans and error locations in the language
+tests. Check that the source stays readable when the language is
+unavailable or the reader has not enabled its code.
+
+**Test the definitions a notebook provides.** When a notebook supplies
+a language, type, operation, rule, explanation or view, include runnable
+test cases with that revision. Give each case inputs and an independently
+worked expected result or diagnostic. Cover ordinary use, boundary cases
+and invalid input. Check what the reader sees and can do. For example,
+the two 12s in the [rehearsal plan](../demos/README.md#the-rehearsal-plan)
+must each open the right calculation and highlight different source cells.
+
+Keep validation of a document's data distinct from tests of the validator
+itself. Can an author deliberately break a rule, see which cases fail and
+compare expected and actual outcomes? When extending a notebook or trying
+a dependency update, rerun the original cases alongside the new ones.
+Make intentional changes in behaviour explicit. Show which revisions were
+tested and distinguish a pass from tests that failed, could not run or
+have become stale. Respect the reader's execution permissions.
+
 As part of this comparison, [consider a **Language** pivot](../.spiral/sources/SRC-20261220-THNM9-5.md#inspector-labels)
 in Inspector. Could authors browse reusable operations and their
 explainers together? How would they identify an ordinary function as
@@ -1469,6 +1494,28 @@ line heights. Open `payingVisitors` and click a character on the first,
 middle and last lines. Check that typing and selection land on the
 visible text. Compare line height, padding, wrapping and scroll position
 across both layers at phone and desktop widths and increased text size.
+
+#### Switch between a feature and a layer
+
+**Maintainer direction, 20 December 2026.** SimplyCode opened a vertical
+slice by default so a developer could work on a feature in context.
+Its planned horizontal view would have shown the parts of one layer
+together. Give Notebook authors both perspectives on the same definitions.
+
+- **Vertical, by feature.** Start with a visible result such as Friday’s
+  €300 in Paying visitors. Follow the source row, calculation, operations,
+  types, rules, explanation, view and tests that contribute to it. Keep
+  the example in sight when a definition comes from a linked notebook.
+- **Horizontal, by layer.** From the arithmetic explainer, switch to all
+  explainers in the notebook with arithmetic selected. Compare them,
+  see which features use each and open any of those uses in context.
+  Try the same switch for rules, views and tests.
+
+Can a reader switch back to Friday’s amount with the same Inspector
+trail and keyboard focus? If a definition is shared, distinguish
+returning to the original example from choosing a different use.
+Keep the same editor and Undo history in both views. Test whether the
+existing Inspector pivots can provide this navigation.
 
 #### Can modules make a large notebook easier to navigate?
 

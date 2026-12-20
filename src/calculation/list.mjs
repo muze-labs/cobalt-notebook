@@ -207,7 +207,6 @@ export const solidCobaltValueList = {
       this.actions.solidCobaltReleaseTable();
       this.data.solidCobaltPane = [];
       this.data.solidCobaltTrail = [];
-      this.data.solidCobaltPrevious = [];
       this.actions.solidCobaltOrient(review ? 'Review' : tab);
       this.actions.solidCobaltListRefresh();
       this.actions.solidCobaltColour(review);

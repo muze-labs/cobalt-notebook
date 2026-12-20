@@ -1,5 +1,7 @@
+import { showPath, chooseStep, visited } from './path.mjs';
 import {
-  clearColumnSelection, presentColumn, exampleButton, explanationLinks, markReturnCell
+  clearColumnSelection, presentColumn, exampleButton,
+  explanationLinks, markReturnCell
 } from '../tables/computed.mjs';
 import { inspectorTools, updateInspectorTools } from '../tables/toolbar.mjs';
 import { tableItem } from '../tables/context.mjs';
@@ -200,6 +202,22 @@ export const solidCobaltInspector = {
       const result = element.dataset.solidCobaltResult;
       return this.actions.solidCobaltExplore(result ? 'urn:uuid:' + result : id, element);
     },
+    async solidCobaltPathStep(element, index) {
+      const view = this.runtime.inspector;
+      const visit = view.routes?.[index];
+      if (!visit) {
+        return;
+      }
+      const action = element.dataset.action;
+      chooseStep(view, visit, action);
+      this.runtime.timeline.finish();
+      await this.actions.solidCobaltInspectRefresh(action !== 'fold');
+      if (action === 'fold' && view === this.runtime.inspector) {
+        const position = view.routes.indexOf(visit);
+        const toggles = this.container.querySelectorAll('.solid-cobalt-path [data-action=fold]');
+        toggles[position]?.focus();
+      }
+    },
     solidCobaltBack(element, index) {
       if (index === 'return') {
         return this.actions.solidCobaltReturnFromReview();
@@ -221,25 +239,30 @@ export const solidCobaltInspector = {
       if (!link) {
         return;
       }
-      if (link.operand !== undefined) {
+      const visit = visited(view, link);
+      if (visit) {
+        chooseStep(view, visit);
+        if (!reverse && !explanation && link.operand === undefined) {
+          // Keep the caller's sibling links in reach. A table can
+          // itself use the column where this inspection started.
+          const caller = visited(view, parent);
+          const returning = caller.steps.some(step => step.id === link.id);
+          const tables = this.runtime.computedTables?.values() ?? [];
+          const columnList = [...tables].some(table =>
+            table.columns && parent.id === table.definition);
+          if (!returning || columnList) {
+            view.steps = [...caller.steps, visit.steps.at(-1)];
+          }
+        }
+      }
+      else if (link.operand !== undefined) {
         return this.commands.call('solidCobaltFollowInput', element, link.operand);
       }
-      if (fromCaller) {
-        view.steps.pop();
-      }
-      const earlier = view.steps.findIndex(step =>
-        step.id === link.id && (step.path ?? view.rootPath) === link.path);
-      // A sibling choice replaces the detail, even if the same name
-      // appears in the trail. A row example is also a different view
-      // from its column definition. The trail still returns to it.
-      const columnList = [...(this.runtime.computedTables?.values() ?? [])]
-        .some(table => table.columns && parent.id === table.definition);
-      const switchingInput = !reverse && (fromCaller || columnList);
-      if (earlier >= 0 && !switchingInput) {
-        view.steps.length = earlier + 1;
-      }
       else {
-        view.steps.push(link);
+        if (fromCaller) {
+          view.steps.pop();
+        }
+        view.steps.push(explanation ? { ...link, explanation: true } : link);
       }
       this.runtime.timeline.finish();
       return this.actions.solidCobaltInspectRefresh(true);
@@ -254,7 +277,7 @@ export const solidCobaltInspector = {
       if (!pane) {
         return;
       }
-      view.focus = false;
+      view.focusFrom = null;
       if (state.narrow) {
         await this.actions.solidCobaltFold('inspector');
       }
@@ -476,7 +499,8 @@ export const solidCobaltInspector = {
     },
     solidCobaltFocusInspector() {
       const panel = this.container.querySelector('.solid-cobalt-inspector');
-      const target = panel.querySelector('.solid-cobalt-step section:last-child h2') ??
+      const target = panel.querySelector('[data-current][data-closed] [data-action=fold]') ??
+        panel.querySelector('.solid-cobalt-step section:last-child h2') ??
         panel.querySelector('.solid-cobalt-detail h2') ??
         panel.querySelector('[aria-selected="true"]');
       (target ?? panel.querySelector('.solid-side-close')).focus();
@@ -491,6 +515,9 @@ export const solidCobaltInspector = {
       this.data.solidCobaltUnderInspector = { inert: overlay ? '' : null };
     },
     solidCobaltInspectorVisible(open) {
+      if (!this.runtime.inspector?.current || open && !this.runtime.inspectorFolded) {
+        showPath(this);
+      }
       markReturnCell(this);
       if (open && this.runtime.layoutEdit) {
         this.actions.solidCobaltCloseLayout();
@@ -527,7 +554,6 @@ export const solidCobaltInspector = {
       this.data.solidCobaltProviders = [];
       this.data.solidCobaltPane = [];
       this.data.solidCobaltTrail = [];
-      this.data.solidCobaltPrevious = [];
     },
     async solidCobaltExplore(id, element, point) {
       const state = this.runtime;
@@ -543,7 +569,6 @@ export const solidCobaltInspector = {
       const standalone = point?.column && !point.column.fn;
       this.data.solidCobaltPane = standalone ? [] : [{}];
       if (standalone) {
-        this.data.solidCobaltPrevious = [];
         this.actions.solidCobaltSourceLink(null);
         this.actions.solidCobaltHighlight();
         this.actions.solidCobaltOrient('Computed');
@@ -748,12 +773,13 @@ export const solidCobaltInspector = {
       view.steps.length = panes.length;
       const old = view.current;
       view.current = current;
-      view.rootPath = panes[0].path;
       const row = this.data.solidCobaltPane[0];
       const { id, text, path, linked, code, outcome } = current;
       const changed = old?.id !== id || old.path !== path;
-      view.focus ||= focus || changed;
-      const mounted = this.container.querySelector('.solid-cobalt-detail');
+      if (focus || changed) {
+        view.focusFrom = this.container.ownerDocument.activeElement;
+      }
+      const mounted = this.container.querySelector('.solid-cobalt-definition-editor');
       if (mounted) {
         this.api.syncField(mounted, current);
       }
@@ -771,24 +797,20 @@ export const solidCobaltInspector = {
         .map(({ id, text }, index) => ({
           id, text, attributes: { 'aria-label': 'Passage ' + (index + 1) + '. ' + text }
         }));
-      const prior = example ? undefined : panes.at(-2);
+      const prior = example && view.steps.at(-2)?.column ? undefined : panes.at(-2);
       current.explanations = explanationLinks(this, example);
       if (prior) {
         prior.explanations = explanationLinks(this, view.steps.at(-2)?.column);
       }
       view.previous = prior;
       const previous = prior ? [{
-        text: prior.text,
-        context: { 'aria-label': current.reading ? 'Previous definition' : 'Calling definition' },
         explanations: this.api.dependencyRows(prior.explanations, current),
         links: current.reading ? [] : this.api.dependencyRows(prior.links, current),
         callers: current.reading ? this.api.dependencyRows(prior.callers, current) : [],
         passages: current.reading ? passageRows(prior) : [],
         updates: [...prior.updates.values()].filter(item => !current.updates.has(item.id))
       }] : [];
-      if (!this.api.sameValue(this.data.solidCobaltPrevious, previous)) {
-        this.data.solidCobaltPrevious = previous;
-      }
+      showPath(this, panes, previous);
       this.actions.solidCobaltToolbar(null, current);
       row.id = id;
       row.name = path;
@@ -847,17 +869,24 @@ export const solidCobaltInspector = {
         readonly: linked ? '' : null, disabled: linked ? '' : null,
         'aria-label': (code ? 'Code for ' : 'Value of ') + path,
         'aria-description': code && !linked
-          ? 'Tab indents. Shift+Tab outdents. Press Escape then Tab to leave.' : null
+          ? 'Tab indents. Shift+Tab outdents. Press Escape then Tab or Shift+Tab to leave.' : null
       };
       const updates = [...current.updates.values()];
       if (!this.api.sameValue(row.updates, updates)) {
         row.updates = updates;
       }
       // Leave focused buttons mounted across unrelated edits and runs.
+      const linksFor = links => this.api.dependencyRows(links).map((row, i) => {
+        if (visited(view, links[i])) {
+          row.attributes['data-return'] = '';
+          row.attributes['aria-description'] = 'Return to this step';
+        }
+        return row;
+      });
       const lists = {
-        explanations: this.api.dependencyRows(current.explanations),
-        links: this.api.dependencyRows(current.links),
-        callers: this.api.dependencyRows(current.callers),
+        explanations: linksFor(current.explanations),
+        links: linksFor(current.links),
+        callers: linksFor(current.callers),
         passages: passageRows(current)
       };
       for (const [name, rows] of Object.entries(lists)) {
@@ -870,25 +899,36 @@ export const solidCobaltInspector = {
         return;
       }
       this.actions.solidCobaltHighlight();
-      const panel = this.container.querySelector('.solid-cobalt-detail');
+      const panel = this.container.querySelector('.solid-cobalt-definition-editor');
       const active = state.inspectedTable;
       if (active && !active.editor) {
         const module = state.modules.get('table');
         active.editor = module.mount(panel, source, state, this.binding);
         if (state.tableFocus?.inspector && state.tableFocus.id === id) {
-          view.focus = false;
+          view.focusFrom = null;
           active.editor.focus();
         }
       }
       const field = this.api.syncField(panel, current);
-      if (view.focus) {
-        view.focus = false;
+      if (view.focusFrom) {
+        const origin = view.focusFrom;
+        view.focusFrom = null;
+        // A newly displayed link may already have focus while the rest
+        // of the pane is still binding. Leave the next key with the reader.
+        const doc = this.container.ownerDocument;
+        if (doc.activeElement !== origin && doc.activeElement !== doc.body) {
+          return;
+        }
+        if (this.data.solidCobaltStation['data-closed'] === '') {
+          this.actions.solidCobaltFocusInspector();
+          return;
+        }
         // Side by side, keep keyboard navigation in the result grid.
         if (example && !state.narrow &&
             view.element?.closest('[data-computed]')?.matches(':focus-within')) {
           return;
         }
-        const target = linked || example ? panel.querySelector('h2') : field;
+        const target = linked || example && !prior ? panel.querySelector('h2') : field;
         target.focus();
       }
     },
@@ -913,6 +953,10 @@ export const solidCobaltInspector = {
       }
       if (event.key === 'Escape') {
         state.escapeTab = field;
+        return;
+      }
+      // Shift is part of Shift+Tab when leaving the editor backwards.
+      if (event.key === 'Shift') {
         return;
       }
       const exit = state.escapeTab === field;
