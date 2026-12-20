@@ -2,6 +2,7 @@ import { sameValue } from '../history/edits.mjs';
 import { tableResult } from './table-result.mjs';
 import { signal, effect, destroy, batch, raw } from '@muze-labs/simplyflow/state';
 import { installNotebook } from './objects.mjs';
+import { explainTables } from './explanations.mjs';
 import { execute } from './execute.mjs';
 import { fromGuest, toGuest, displayText } from './transfer.mjs';
 import { validName, inputValue } from './plan.mjs';
@@ -371,6 +372,7 @@ export function calculations(engine) {
       active = graph(engine, inputs, rules, external, members, approved);
       previous = structure;
     }
-    return rules.map(rule => active.outputs.get(rule.id));
+    const outputs = rules.map(rule => active.outputs.get(rule.id));
+    return explainTables(engine, evaluate, rules, outputs);
   };
 }

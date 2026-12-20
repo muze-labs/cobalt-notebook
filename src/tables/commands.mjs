@@ -1,4 +1,4 @@
-import { columnCommands, inspectStep, editLabel } from './column-demo.mjs';
+import { columnCommands, inspectStep, editLabel } from './computed.mjs';
 import { inspectorTools, updateInspectorTools } from './toolbar.mjs';
 import { inInspector, tableId, tableView, tableItem, tableEditor,
   sameTable, replaceTable } from './context.mjs';
@@ -230,7 +230,7 @@ export const tableActions = {
       if (event.detail?.fragment) {
         editLabel(this, field, event.detail.fragment);
       }
-      const navigation = state.columnDemo?.navigation;
+      const navigation = state.computedTables?.get(tableId(field))?.navigation;
       if (part === 'computed-label' && navigation) {
         if (event.type === 'click') {
           navigation.edit(field);

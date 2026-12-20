@@ -5,5 +5,5 @@
   if (!localStorage.getItem('solid-apps.webId')) {
     localStorage.setItem('solid-apps.webId', new URL('demo-reader.ttl#me', location.href).href)
   }
-  location.replace('/notebook/#' + new URLSearchParams({resource:new URL('weekend-columns.ttl',location.href).href}))
+  location.replace('/notebook/#' + new URLSearchParams({resource:new URL('weekend-columns.ttl?revision=13',location.href).href}))
 </script>
