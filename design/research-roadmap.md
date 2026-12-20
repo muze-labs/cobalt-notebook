@@ -1768,6 +1768,7 @@ an authored table.
 
 #### Inspect a calculated cell
 
+[Accepted 20 December 2026](../.spiral/evidence/ACC-20261220-THNM9-3.md) ·
 [Decisions from the calculated column trial](../.spiral/designs/DES-20261220-THNM9-2.md).
 The weekend demo supports following an amount to a paid count and
 the original sale. The remaining question is how to carry these
