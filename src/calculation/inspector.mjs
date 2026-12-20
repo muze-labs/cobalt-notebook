@@ -1,6 +1,6 @@
 import {
-  clearColumnSelection, presentColumn, exampleButton, markReturnCell
-} from '../tables/column-demo.mjs';
+  clearColumnSelection, presentColumn, exampleButton, explanationLinks, markReturnCell
+} from '../tables/computed.mjs';
 import { inspectorTools, updateInspectorTools } from '../tables/toolbar.mjs';
 import { tableItem } from '../tables/context.mjs';
 import { grid } from '../tables/view.mjs';
@@ -214,7 +214,9 @@ export const solidCobaltInspector = {
       const fromCaller = element.closest('.solid-cobalt-caller');
       const parent = fromCaller ? view.previous : view.current;
       const reverse = element.closest('.solid-cobalt-readers');
-      const links = reverse ? parent?.callers : parent?.links;
+      const explanation = element.closest('.solid-cobalt-explanations');
+      const links = explanation ? parent?.explanations
+        : reverse ? parent?.callers : parent?.links;
       const link = links?.find(item => item.path === path);
       if (!link) {
         return;
@@ -230,8 +232,8 @@ export const solidCobaltInspector = {
       // A sibling choice replaces the detail, even if the same name
       // appears in the trail. A row example is also a different view
       // from its column definition. The trail still returns to it.
-      const demo = this.runtime.columnDemo;
-      const columnList = demo?.columns && parent.id === demo.definition;
+      const columnList = [...(this.runtime.computedTables?.values() ?? [])]
+        .some(table => table.columns && parent.id === table.definition);
       const switchingInput = !reverse && (fromCaller || columnList);
       if (earlier >= 0 && !switchingInput) {
         view.steps.length = earlier + 1;
@@ -730,18 +732,17 @@ export const solidCobaltInspector = {
         const names = new Set(inputs.map(input => input.path));
         current.links = [...inputs, ...current.links.filter(link => !names.has(link.path))];
       }
-      const demo = state.columnDemo;
-      const columns = demo?.columns;
-      if (columns && !columns[0].copied && current.id === columns[0].id) {
-        const source = demo.sales;
-        current.links.push({ id: source.definition ?? source.id, path: source.value.name });
-      }
+      const tables = [...(state.computedTables?.values() ?? [])];
+      const isColumn = (table, id) => table.columns?.some(fn => !fn.copied && fn.id === id);
       for (const link of [...current.links, ...(panes.at(-2)?.links ?? [])]) {
-        if (columns?.some(fn => !fn.copied && fn.id === link.id)) {
-          link.use = 'Column calculation · Paying visitors';
+        const owner = tables.find(table => isColumn(table, link.id));
+        const source = tables.find(table =>
+          (table.input.definition ?? table.input.id) === link.id);
+        if (owner) {
+          link.use = 'Column calculation · ' + owner.title;
         }
-        else if (columns && link.id === (demo.sales.definition ?? demo.sales.id)) {
-          link.use = 'Source table · Ticket sales';
+        else if (source) {
+          link.use = 'Source table · ' + source.sourceTitle;
         }
       }
       view.steps.length = panes.length;
@@ -771,10 +772,15 @@ export const solidCobaltInspector = {
           id, text, attributes: { 'aria-label': 'Passage ' + (index + 1) + '. ' + text }
         }));
       const prior = example ? undefined : panes.at(-2);
+      current.explanations = explanationLinks(this, example);
+      if (prior) {
+        prior.explanations = explanationLinks(this, view.steps.at(-2)?.column);
+      }
       view.previous = prior;
       const previous = prior ? [{
         text: prior.text,
         context: { 'aria-label': current.reading ? 'Previous definition' : 'Calling definition' },
+        explanations: this.api.dependencyRows(prior.explanations, current),
         links: current.reading ? [] : this.api.dependencyRows(prior.links, current),
         callers: current.reading ? this.api.dependencyRows(prior.callers, current) : [],
         passages: current.reading ? passageRows(prior) : [],
@@ -786,9 +792,9 @@ export const solidCobaltInspector = {
       this.actions.solidCobaltToolbar(null, current);
       row.id = id;
       row.name = path;
-      const column = columns?.some(fn => !fn.copied && fn.id === id);
+      const column = tables.find(table => isColumn(table, id));
       row.origin = { hidden: linked || column ? null : '' };
-      row.detail = column ? 'Column calculation · All rows in Paying visitors'
+      row.detail = column ? 'Column calculation · All rows in ' + column.title
         : current.detail;
       this.actions.solidCobaltSourceLink(current);
       row.outcome = outcome;
@@ -849,6 +855,7 @@ export const solidCobaltInspector = {
       }
       // Leave focused buttons mounted across unrelated edits and runs.
       const lists = {
+        explanations: this.api.dependencyRows(current.explanations),
         links: this.api.dependencyRows(current.links),
         callers: this.api.dependencyRows(current.callers),
         passages: passageRows(current)

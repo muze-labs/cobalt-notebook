@@ -58,6 +58,21 @@
     cn:identity <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> ;
     cn:key "visits"^^xsd:string ;
     cn:position "1"^^xsd:integer .
+<urn:uuid:07064f44-e0fb-4b98-ab38-d88e69561339> dcterms:creator <https://organiser.example/profile#me> ;
+    cn:block <urn:uuid:56a7cbaa-ef4f-43ce-9112-0cf7b05aeb8b> ;
+    cn:block <urn:uuid:6169c63e-9b4e-4130-a8cf-3f9bde8e1ff5> ;
+    cn:block <urn:uuid:89c217a8-5f87-4629-b191-fedac7ffc0e4> ;
+    cn:block <urn:uuid:8ab95a4f-ffc8-46d2-8f6d-6b074c0839b8> ;
+    cn:block <urn:uuid:a98bc65b-371a-42a8-8e41-4fb5603d07b5> ;
+    cn:block <urn:uuid:ad3f374c-8f9a-42ee-8b89-83785a86d4df> ;
+    cn:block <urn:uuid:b8376ff4-f404-4779-ae32-1dc3aa9cf33c> ;
+    cn:block <urn:uuid:b98e3c3e-c9fe-4401-b7f8-aa7fec85a06e> ;
+    cn:block <urn:uuid:c3db0898-80ff-4198-bc21-1541a5979bff> ;
+    cn:block <urn:uuid:d8ebf171-c4e8-4b51-b615-3d9563a74596> ;
+    cn:block <urn:uuid:dc8ee6cf-314b-4fc5-8896-c6ad19e07b4c> ;
+    cn:description "Keep presentation choices in the report"^^xsd:string ;
+    cn:parent <urn:uuid:d3d4861b-e023-4470-a730-4fa17b23cad8> ;
+    cn:sequence "13"^^xsd:integer .
 <urn:uuid:072fcf2d-4dba-435b-aefe-b512eb352383> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Visits include free seats. Prices are in euros."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
@@ -335,6 +350,11 @@
     cn:identity <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> ;
     cn:key "day"^^xsd:string ;
     cn:position "0"^^xsd:integer .
+<urn:uuid:3aa86ddd-4414-4d1d-87f6-8186f64089ea> cn:instance <urn:uuid:6b86de24-197b-48f7-9f87-3965287d01dd> ;
+    cn:offset "19"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:1b4d6c19-73c7-46ab-bc46-ab6cc220ab8c> .
 <urn:uuid:3da0af7c-3fd6-4e03-b930-182f3e6e85ce> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Choose Enable calculations from the … menu beside breakdown. Review the rules and choose Run. What would one more guest cost us? Change Saturday’s free count from 12 to 13."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
@@ -389,6 +409,11 @@
     <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "5"^^xsd:double ;
     <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
     <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:dfc0ecbe-4e18-435b-96f3-a698735e6434> .
+<urn:uuid:460e794f-8a43-4f30-a771-1c1fe3c290ef> rdf:value "return $.byNight.flatMap((night, resultRow) =>\u000a  night.steps.map(step => ({...step, resultRow})))"^^xsd:string ;
+    cn:identity <urn:uuid:366ea7e9-0597-4460-aea3-5f9f1fb138bf> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "cellSteps"^^xsd:string .
 <urn:uuid:46cb721a-3ec8-490b-861d-7d9dfb9d47fc> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "All visitors count at the door. Prices are in euros."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
@@ -502,12 +527,24 @@
     cn:identity <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> ;
     cn:key "visits"^^xsd:string ;
     cn:position "1"^^xsd:integer .
+<urn:uuid:56a7cbaa-ef4f-43ce-9112-0cf7b05aeb8b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The €540 weekend"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:57a82bee-7e66-42ba-b7e8-867f955585bd> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "2"^^xsd:integer .
 <urn:uuid:579eee2c-d9c1-4cb0-8da1-ea0b12314440> cn:identity <urn:uuid:752ae7bc-5238-4482-9404-e6756e5fea78> ;
     cn:position "1"^^xsd:integer ;
     <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "5"^^xsd:double ;
     <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
     <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> "12"^^xsd:double ;
     <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:b593eb07-2a03-44b9-90d3-ce8e0c4ece7e> .
+<urn:uuid:588cdd5f-0bde-42c7-9a36-8d8585e49a40> rdf:value "return [\u000a  {field: \"price\", prefix: \"€\"},\u000a  {field: \"amount\", prefix: \"€\"},\u000a  {condition: \"valid\", issues: \"checks\"}\u000a]"^^xsd:string ;
+    cn:identity <urn:uuid:af2af4b6-c313-4a08-8d88-a4c2d5158efd> ;
+    cn:kind cn:calculation ;
+    cn:position "4"^^xsd:integer ;
+    cn:resultName "payingVisitorsView"^^xsd:string .
 <urn:uuid:5890ad4d-a8a5-4685-9f34-25b97aeecb84> rdf:value "const rows = $.breakdown\u000aif (!rows.length) return \"No visits recorded\"\u000aconst gap = rows.find(r => typeof r.amount !== \"number\")\u000aif (gap) return (gap.day || \"Unnamed day\") + \" · \" + gap.amount\u000aconst cents = rows.reduce((sum, r) => sum + Math.round(100 * r.amount), 0)\u000areturn \"€\" + (cents / 100).toFixed(2)"^^xsd:string ;
     cn:identity <urn:uuid:1b4d6c19-73c7-46ab-bc46-ab6cc220ab8c> ;
     cn:kind cn:calculation ;
@@ -591,12 +628,23 @@
     cn:position "8"^^xsd:integer ;
     cn:row <urn:uuid:0479080a-5098-463c-82f8-9549ce0d861a> ;
     cn:row <urn:uuid:8cebac26-546e-41bb-8232-c41548f94be5> .
+<urn:uuid:6169c63e-9b4e-4130-a8cf-3f9bde8e1ff5> rdf:value "return $.byNight.map(night => night.values)"^^xsd:string ;
+    cn:identity <urn:uuid:c0449fd2-74b4-4580-a4bd-724313c19cf1> ;
+    cn:kind cn:calculation ;
+    cn:position "8"^^xsd:integer ;
+    cn:resultName "payingVisitors"^^xsd:string ;
+    cn:view "table"^^xsd:string .
 <urn:uuid:633a7061-3c5b-497d-8ae4-f84abbdfa246> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "HARBOUR FILM CLUB   /   BOX OFFICE"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
     cn:identity <urn:uuid:80e320fc-d194-488c-a06f-09425aed082d> ;
     cn:kind cn:prose ;
     cn:paragraph "caption"^^xsd:string ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:634afda6-97a9-4eb9-9df1-3f2e95d884f2> cn:cellType "number"^^xsd:string ;
+    cn:heading <urn:uuid:8e5adcb1-1518-4539-bbcd-f14af1b4d13b> ;
+    cn:identity <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> ;
+    cn:key "free"^^xsd:string ;
     cn:position "1"^^xsd:integer .
 <urn:uuid:63828403-356c-4224-a427-0a2f40d89c5a> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "We planned to sell 60 tickets each night. At €5 on Friday and €4 on Saturday, that meant €300 + €240 = €540."^^xsd:string ;
@@ -673,6 +721,9 @@
     <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
     <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> "12"^^xsd:double ;
     <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:34d4d9a5-f8f4-4a43-a2de-8caf558c1878> .
+<urn:uuid:6aa6707f-d3c6-46a5-a89a-51d6e4e5a55d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "day"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:6aba97d7-9760-461d-892b-4429bd3be68f> rdf:value "return \"€\" + $.breakdown.reduce((sum, r) => sum + r.amount, 0)"^^xsd:string ;
     cn:identity <urn:uuid:1b4d6c19-73c7-46ab-bc46-ab6cc220ab8c> ;
     cn:kind cn:calculation ;
@@ -683,12 +734,21 @@
     cn:kind cn:calculation ;
     cn:position "2"^^xsd:integer ;
     cn:resultName "checks"^^xsd:string .
+<urn:uuid:6bf18418-6b3e-40de-bd9e-431666c853fd> cn:identity <urn:uuid:752ae7bc-5238-4482-9404-e6756e5fea78> ;
+    cn:position "1"^^xsd:integer ;
+    <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "5"^^xsd:double ;
+    <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
+    <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> "12"^^xsd:double ;
+    <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:c12e5689-7cb7-4bdf-bf39-07316776c206> .
 <urn:uuid:6d8d39e6-3746-485a-a13c-6c9d0ab97e37> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value ""^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
     cn:identity <urn:uuid:db5e430c-fa65-4c72-ab90-ce40539ceb9f> ;
     cn:kind cn:title ;
     cn:position "0"^^xsd:integer .
+<urn:uuid:6dcfb87b-350b-45ed-aa30-03ec1deb6c00> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "price"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:6e85dff5-4e88-46f8-a839-16da2cbaf22a> cn:cellType "number"^^xsd:string ;
     cn:heading <urn:uuid:db6ce318-5ede-4c6f-9fdd-c50f5c8f8861> ;
     cn:identity <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> ;
@@ -731,15 +791,29 @@
     cn:kind cn:calculation ;
     cn:position "0"^^xsd:integer ;
     cn:resultName "weekend"^^xsd:string .
+<urn:uuid:75c14a7e-1f7a-4c6b-b987-69b8cd05964b> cn:cellType "text"^^xsd:string ;
+    cn:heading <urn:uuid:6aa6707f-d3c6-46a5-a89a-51d6e4e5a55d> ;
+    cn:identity <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> ;
+    cn:key "day"^^xsd:string ;
+    cn:position "0"^^xsd:integer .
 <urn:uuid:762738dc-a8eb-436a-9345-71b5dd1688b3> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "We planned to sell 60 tickets each night. At €5 on Friday and €4 on Saturday, that meant €300 + €240 = €540."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
     cn:identity <urn:uuid:117f5734-0c5f-4fc0-a275-ba851c78c18e> ;
     cn:kind cn:prose ;
     cn:position "4"^^xsd:integer .
+<urn:uuid:76f34d1b-8527-431e-8bff-bb5344af99b7> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "visits"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:7708fb40-e5f5-423a-b47a-2d66c4dda40e> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "free"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:7724e031-a4db-43bd-96ce-74531bb19432> cn:identity <urn:uuid:22147cb6-b333-4a04-a9bc-7b0ddd15df8c> ;
+    cn:position "0"^^xsd:integer ;
+    <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "5"^^xsd:double ;
+    <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
+    <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> "0"^^xsd:double ;
+    <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:858a0a73-7461-4b68-a792-7a7c7d2dcafb> .
 <urn:uuid:775e8b9a-88c0-4296-85bc-1e870af3b3cb> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "The €540 weekend"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
@@ -774,6 +848,11 @@
 <urn:uuid:7b5f70bb-123b-45c1-acc8-baf845bfb8b2> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Friday"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:7bfbcdd4-ce5c-4b8b-bb2b-0ce4712d1ff5> rdf:value "const checks = $.checks\u000aconst index = checks.findIndex(Boolean)\u000aif (index >= 0) {\u000a  const day = String($.sales[index].day) || \"Unnamed day\"\u000a  return day + \" · \" + checks[index] + \" · sales[\" + index + \"]\"\u000a}\u000aconst rows = $.payingVisitors\u000aif (!rows.length) return \"No visits recorded\"\u000aconst cents = rows.reduce((sum, r) => sum + Math.round(100 * r.amount), 0)\u000areturn \"€\" + (cents / 100).toFixed(2)"^^xsd:string ;
+    cn:identity <urn:uuid:1b4d6c19-73c7-46ab-bc46-ab6cc220ab8c> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "weekend"^^xsd:string .
 <urn:uuid:7c31f4a4-54ea-4c55-b6ad-15dedebc9acb> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "visits"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
@@ -846,6 +925,9 @@
 <urn:uuid:8567ae7c-c0dd-443c-8121-6b9d724f2c6b> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "visits"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:858a0a73-7461-4b68-a792-7a7c7d2dcafb> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Friday"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:858b30bc-cda5-4478-99c4-2728c6ef3bf1> rdf:value "return $.sales.map(r => ({day: String(r.day), paid: r.visits, amount: r.visits * r.price}))"^^xsd:string ;
     cn:identity <urn:uuid:c0449fd2-74b4-4580-a4bd-724313c19cf1> ;
     cn:kind cn:calculation ;
@@ -886,6 +968,15 @@
     cn:position "10"^^xsd:integer ;
     cn:resultName "breakdown"^^xsd:string ;
     cn:view "table"^^xsd:string .
+<urn:uuid:89b0b2cf-b9b3-4e0d-a241-8fe28ece531d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Visits include free seats. Prices are in euros."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:89c217a8-5f87-4629-b191-fedac7ffc0e4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can twelve guests come for free? Friday brought in €300. On Saturday, 48 paying visitors at €5 brought in another €240."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b0328408-1541-437c-a88f-d67d64a48672> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
 <urn:uuid:89e87648-38c9-4b83-8e07-8010b743d0ac> cn:cellType "number"^^xsd:string ;
     cn:heading <urn:uuid:2c571285-3fed-4474-b643-523854c5f567> ;
     cn:identity <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> ;
@@ -896,6 +987,17 @@
     cn:order "0"^^xsd:integer ;
     cn:position "0"^^xsd:integer ;
     cn:result <urn:uuid:1b4d6c19-73c7-46ab-bc46-ab6cc220ab8c> .
+<urn:uuid:8ab95a4f-ffc8-46d2-8f6d-6b074c0839b8> cn:caption <urn:uuid:89b0b2cf-b9b3-4e0d-a241-8fe28ece531d> ;
+    cn:column <urn:uuid:634afda6-97a9-4eb9-9df1-3f2e95d884f2> ;
+    cn:column <urn:uuid:75c14a7e-1f7a-4c6b-b987-69b8cd05964b> ;
+    cn:column <urn:uuid:96f6b67a-3bc4-407e-85ce-f4becacd1c27> ;
+    cn:column <urn:uuid:c1d975f9-3b2d-4756-8552-294d60c5ec2e> ;
+    cn:identity <urn:uuid:d77e9149-7f05-4676-8ddd-23994ed3e3dc> ;
+    cn:kind cn:table ;
+    cn:name "sales"^^xsd:string ;
+    cn:position "5"^^xsd:integer ;
+    cn:row <urn:uuid:6bf18418-6b3e-40de-bd9e-431666c853fd> ;
+    cn:row <urn:uuid:7724e031-a4db-43bd-96ce-74531bb19432> .
 <urn:uuid:8b1721a3-72c1-4a19-aa3e-0ef08d79b390> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Clear the free count. A blank means we’re still waiting for the door list. Enter 0 only when everyone paid. Undo to return to the original figures."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
@@ -960,6 +1062,9 @@
     cn:identity <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> ;
     cn:key "day"^^xsd:string ;
     cn:position "0"^^xsd:integer .
+<urn:uuid:8e5adcb1-1518-4539-bbcd-f14af1b4d13b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "free"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:8f22ee39-d6b2-4bbb-ae72-209f05028466> cn:identity <urn:uuid:752ae7bc-5238-4482-9404-e6756e5fea78> ;
     cn:position "1"^^xsd:integer ;
     <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "4"^^xsd:double ;
@@ -981,6 +1086,11 @@
     cn:heading <urn:uuid:34f0cd59-1b06-49f1-be27-290afd5d654e> ;
     cn:identity <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> ;
     cn:key "free"^^xsd:string ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:96f6b67a-3bc4-407e-85ce-f4becacd1c27> cn:cellType "number"^^xsd:string ;
+    cn:heading <urn:uuid:76f34d1b-8527-431e-8bff-bb5344af99b7> ;
+    cn:identity <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> ;
+    cn:key "visits"^^xsd:string ;
     cn:position "2"^^xsd:integer .
 <urn:uuid:971ba57e-0b07-4f04-9f62-64bbe9e3662d> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "On Saturday we charged €5. Only 48 people paid, but 48 × €5 is still €240. The extra euro from each paying guest covered all twelve seats."^^xsd:string ;
@@ -1070,6 +1180,18 @@
 <urn:uuid:a678e217-9f10-416f-819a-cf452dcc6895> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "price"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:a913af50-b7a3-483f-b583-07a57c702a0d> rdf:value "return $.sales.map(({visits, free, price}) => {\u000a  if (visits === null) return \"missing visits\"\u000a  if (!Number.isInteger(visits) || visits < 0) {\u000a    return \"visits \" + visits + \" · enter a whole number ≥ 0\"\u000a  }\u000a  if (free === null) return \"missing free count\"\u000a  if (!Number.isInteger(free)) return free + \" free · use whole numbers\"\u000a  if (free < 0 || free > visits) {\u000a    const range = visits === 0 ? \"0\" : \"0–\" + visits\u000a    return free + \" free · \" + visits + \" visits · use \" + range\u000a  }\u000a  if (price === null) return \"missing price\"\u000a  if (!Number.isFinite(price) || price < 0) {\u000a    return \"price \" + price + \" · enter a number ≥ 0\"\u000a  }\u000a  return \"\"\u000a})"^^xsd:string ;
+    cn:identity <urn:uuid:af66dd09-4ccb-420d-be64-71239abd0273> ;
+    cn:kind cn:calculation ;
+    cn:position "2"^^xsd:integer ;
+    cn:resultName "checks"^^xsd:string .
+<urn:uuid:a98bc65b-371a-42a8-8e41-4fb5603d07b5> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ticket sales"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:eedf32ec-bad9-4d02-8022-552e316b84e3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
 <urn:uuid:aa96b296-f4f2-4c1e-8097-62cfa9ecf703> rdf:value "const checks = $.checks\u000areturn $.sales.map((row, index) => {\u000a  const day = String(row.day) || \"Unnamed day\"\u000a  if (checks[index]) return {day, paid: null, amount: checks[index]}\u000a  const paid = row.visits - row.free\u000a  return {day, paid, amount: Math.round(paid * row.price * 100) / 100}\u000a})"^^xsd:string ;
     cn:identity <urn:uuid:74ec2af1-b0b1-4b4d-b03d-32a8259d449d> ;
     cn:kind cn:calculation ;
@@ -1090,6 +1212,13 @@
     cn:kind cn:heading ;
     cn:level "1"^^xsd:integer ;
     cn:position "2"^^xsd:integer .
+<urn:uuid:ad3f374c-8f9a-42ee-8b89-83785a86d4df> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Change Saturday’s free count or add Sunday to Ticket sales. What happens to the receipts?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fa464dcf-4187-439a-b254-45a7e0053b8c> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "10"^^xsd:integer .
 <urn:uuid:ad9d80c8-a089-46a4-aac1-3f922e93de8a> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "free"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
@@ -1171,12 +1300,25 @@
 <urn:uuid:b782ff4f-9b28-4b37-b00b-ec0c8e95fa18> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "day"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:b8376ff4-f404-4779-ae32-1dc3aa9cf33c> rdf:value "Weekend receipts   ￼"^^xsd:string ;
+    cn:annotation <urn:uuid:3aa86ddd-4414-4d1d-87f6-8186f64089ea> ;
+    cn:identity <urn:uuid:f6dba286-c6f3-4c5a-ab99-afbc064d59c4> ;
+    cn:kind cn:prose ;
+    cn:paragraph "p-Takings"^^xsd:string ;
+    cn:position "9"^^xsd:integer .
 <urn:uuid:b8b56a24-a03a-4fff-a219-8d96d4700e49> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Can we give away twelve seats on Saturday and still meet our box office target?"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
     cn:identity <urn:uuid:45a2e5a7-e0dc-4089-81ef-a6803a259ef7> ;
     cn:kind cn:prose ;
     cn:position "2"^^xsd:integer .
+<urn:uuid:b98e3c3e-c9fe-4401-b7f8-aa7fec85a06e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Paying visitors"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ff63f9bc-408d-4e44-bb46-40ba7f5b63a6> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
 <urn:uuid:bc430bc1-e871-4542-9eb6-8db87b1665d4> rdf:value "const sales = $.sales\u000aconst checks = $.checks\u000a// One row per sale. Read day directly from the sales table.\u000aconst columns = {\u000a  day: sale => String(sale.day),\u000a  paid: sale => sale.visits - sale.free,\u000a  amount: (sale, row) => Math.round(row.paid * sale.price * 100) / 100\u000a}\u000a\u000a// Keep each source position before any change in result order.\u000areturn sales.map((sale, sourceRow) => {\u000a  const values = {}\u000a  const steps = []\u000a  for (const [key, formula] of Object.entries(columns)) {\u000a    const inputs = new Set()\u000a    function track(name, record) {\u000a      return new Proxy(record, {\u000a        get(target, field) {\u000a          inputs.add(name + \".\" + field)\u000a          return target[field]\u000a        }\u000a      })\u000a    }\u000a    const issue = checks[sourceRow]\u000a    if (issue && key !== \"day\") {\u000a      values[key] = key === \"amount\" ? issue : null\u000a      continue\u000a    }\u000a    values[key] = formula(track(\"sales\", sale), track(\"row\", values))\u000a    const rule = String(formula).split(\"=> \")[1]\u000a    let worked = rule\u000a    for (const input of inputs) {\u000a      const [name, field] = input.split(\".\")\u000a      const data = name === \"sales\" ? sale : values\u000a      const variable = name === \"sales\" ? \"sale\" : \"row\"\u000a      const currency = field === \"price\" ? \"€\" : \"\"\u000a      worked = worked.replaceAll(variable + \".\" + field, () => currency + data[field])\u000a    }\u000a    if (rule === \"String(sale.day)\") {\u000a      worked = \"sales.day → \" + values.day\u000a    }\u000a    else {\u000a      if (rule.startsWith(\"Math.round(\") && rule.endsWith(\" * 100) / 100\")) {\u000a        worked = worked.slice(11, -\" * 100) / 100\".length)\u000a      }\u000a      worked = worked.replace(\" * \", \" × \").replace(\" - \", \" − \")\u000a      worked += \" = \" + (key === \"amount\" ? \"€\" : \"\") + values[key]\u000a    }\u000a    steps.push({sourceRow, key, rule, worked, inputs: [...inputs].join(\" \")})\u000a  }\u000a  return {values, steps}\u000a})"^^xsd:string ;
     cn:identity <urn:uuid:74ec2af1-b0b1-4b4d-b03d-32a8259d449d> ;
     cn:kind cn:calculation ;
@@ -1212,6 +1354,9 @@
     cn:kind cn:prose ;
     cn:paragraph "caption"^^xsd:string ;
     cn:position "1"^^xsd:integer .
+<urn:uuid:c12e5689-7cb7-4bdf-bf39-07316776c206> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Saturday"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:c13ba7e6-7049-4774-a134-7a6fa7f6dd5b> cn:identity <urn:uuid:22147cb6-b333-4a04-a9bc-7b0ddd15df8c> ;
     cn:position "0"^^xsd:integer ;
     <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> "5"^^xsd:double ;
@@ -1224,6 +1369,11 @@
     <urn:uuid:90c5da3b-1969-4c5c-91a2-f9dcc484877d> "60"^^xsd:double ;
     <urn:uuid:b1b0d7a8-fd07-4ac4-b7b1-6bb44b868e00> "0"^^xsd:double ;
     <urn:uuid:d73a6cb2-44f3-4f7d-850a-8cea472525e6> <urn:uuid:9c263d37-703a-4780-a7a3-7273ebe970a8> .
+<urn:uuid:c1d975f9-3b2d-4756-8552-294d60c5ec2e> cn:cellType "number"^^xsd:string ;
+    cn:heading <urn:uuid:6dcfb87b-350b-45ed-aa30-03ec1deb6c00> ;
+    cn:identity <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> ;
+    cn:key "price"^^xsd:string ;
+    cn:position "3"^^xsd:integer .
 <urn:uuid:c302a699-63a4-42cd-ace0-29c7c4489fb9> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "At the door"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
@@ -1241,6 +1391,12 @@
 <urn:uuid:c34fa1b9-4f94-48af-992c-813fd6ab2cbd> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "price"^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:c3db0898-80ff-4198-bc21-1541a5979bff> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Select a day, paid count or amount to see where it comes from."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b15d302d-845d-461b-a396-cc572ab6089e> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
 <urn:uuid:c3f3f900-e99a-4027-863c-29ddae1f0f38> dcterms:creator <https://organiser.example/profile#me> ;
     cn:block <urn:uuid:35b89e6c-e144-4db3-b93d-665ec3c2270b> ;
     cn:block <urn:uuid:7d3d69d4-9f99-49d4-af5b-2dfbe40bcb39> ;
@@ -1392,6 +1548,18 @@
     cn:kind cn:heading ;
     cn:level "2"^^xsd:integer ;
     cn:position "6"^^xsd:integer .
+<urn:uuid:d8ebf171-c4e8-4b51-b615-3d9563a74596> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The €540 weekend"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:db5e430c-fa65-4c72-ab90-ce40539ceb9f> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:460e794f-8a43-4f30-a771-1c1fe3c290ef> ;
+    cn:retained <urn:uuid:588cdd5f-0bde-42c7-9a36-8d8585e49a40> ;
+    cn:retained <urn:uuid:7bfbcdd4-ce5c-4b8b-bb2b-0ce4712d1ff5> ;
+    cn:retained <urn:uuid:a913af50-b7a3-483f-b583-07a57c702a0d> ;
+    cn:retained <urn:uuid:f8cba304-56c3-46df-888c-63883c6f033f> ;
+    cn:stylesheet ".heading { font-family: Georgia; font-size: 24pt; margin-bottom: 8pt; } .subheading { font-family: system-ui; font-size: 14pt; } .quote { font-family: Georgia; font-size: 14pt; } .p-Takings { font-family: system-ui; font-size: 14pt; font-weight: bold; }"^^xsd:string .
 <urn:uuid:d917044b-cb81-4f83-934c-215483a0ffa2> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "Can twelve guests come for free? Friday brought in €300. On Saturday, 48 paying visitors at €5 brought in another €240."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
@@ -1408,7 +1576,8 @@
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
 <urn:uuid:db87615c-e0a0-4d1e-96ce-b813650044b1> dcterms:creator <https://organiser.example/profile#me> ;
     a cn:Notebook ;
-    cn:current <urn:uuid:d3d4861b-e023-4470-a730-4fa17b23cad8> ;
+    cn:current <urn:uuid:07064f44-e0fb-4b98-ab38-d88e69561339> ;
+    cn:revision <urn:uuid:07064f44-e0fb-4b98-ab38-d88e69561339> ;
     cn:revision <urn:uuid:1b8991a3-d304-47e2-ac99-21b2c4477350> ;
     cn:revision <urn:uuid:4cb3c012-9f41-4ed7-8c5d-3c4581a06874> ;
     cn:revision <urn:uuid:510d93e6-6737-4361-963e-cc2e2eac5d06> ;
@@ -1436,6 +1605,13 @@
     cn:kind cn:prose ;
     cn:paragraph "caption"^^xsd:string ;
     cn:position "10"^^xsd:integer .
+<urn:uuid:dc8ee6cf-314b-4fc5-8896-c6ad19e07b4c> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "HARBOUR FILM CLUB   /   BOX OFFICE"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:80e320fc-d194-488c-a06f-09425aed082d> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "1"^^xsd:integer .
 <urn:uuid:dcd9934e-eff3-4175-a4c4-fae9071c015c> cn:cellType "number"^^xsd:string ;
     cn:heading <urn:uuid:50b391f8-73ec-490f-ab6a-cc80f9cff5a9> ;
     cn:identity <urn:uuid:464b1df4-1ea1-4238-b973-2ee5dd3cea83> ;
@@ -1563,6 +1739,11 @@
     cn:kind cn:title ;
     cn:position "0"^^xsd:integer ;
     cn:retained <urn:uuid:6a015a8b-b9fd-45a7-8719-c36e8453b446> .
+<urn:uuid:f8cba304-56c3-46df-888c-63883c6f033f> rdf:value "const sales = $.sales\u000aconst checks = $.checks\u000a// One row per sale. Read day directly from the sales table.\u000aconst columns = {\u000a  day: sale => String(sale.day),\u000a  paid: sale => sale.visits - sale.free,\u000a  amount: (sale, row) => Math.round(row.paid * sale.price * 100) / 100\u000a}\u000a\u000a// Keep each source position before any change in result order.\u000areturn sales.map((sale, sourceRow) => {\u000a  const values = {}\u000a  const steps = []\u000a  for (const [key, formula] of Object.entries(columns)) {\u000a    const inputs = new Set()\u000a    function track(name, record) {\u000a      return new Proxy(record, {\u000a        get(target, field) {\u000a          inputs.add(name + \".\" + field)\u000a          return target[field]\u000a        }\u000a      })\u000a    }\u000a    const issue = checks[sourceRow]\u000a    if (issue && key !== \"day\") {\u000a      values[key] = key === \"amount\" ? issue : null\u000a      continue\u000a    }\u000a    values[key] = formula(track(\"sales\", sale), track(\"row\", values))\u000a    const rule = String(formula).split(\"=> \")[1]\u000a    let worked = rule\u000a    for (const input of inputs) {\u000a      const [name, field] = input.split(\".\")\u000a      const data = name === \"sales\" ? sale : values\u000a      const variable = name === \"sales\" ? \"sale\" : \"row\"\u000a      const currency = field === \"price\" ? \"€\" : \"\"\u000a      worked = worked.replaceAll(variable + \".\" + field, () => currency + data[field])\u000a    }\u000a    if (rule === \"String(sale.day)\") {\u000a      worked = \"sales.day → \" + values.day\u000a    }\u000a    else {\u000a      if (rule.startsWith(\"Math.round(\") && rule.endsWith(\" * 100) / 100\")) {\u000a        worked = worked.slice(11, -\" * 100) / 100\".length)\u000a      }\u000a      worked = worked.replace(\" * \", \" × \").replace(\" - \", \" − \")\u000a      worked += \" = \" + (key === \"amount\" ? \"€\" : \"\") + values[key]\u000a    }\u000a    steps.push({sourceRow, key, rule, worked, inputs: [...inputs].join(\" \")})\u000a  }\u000a  return {values, steps}\u000a})"^^xsd:string ;
+    cn:identity <urn:uuid:74ec2af1-b0b1-4b4d-b03d-32a8259d449d> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "byNight"^^xsd:string .
 <urn:uuid:fa88c8ef-837b-433b-909a-896bb5396057> a <https://vocab.muze.nl/cobalt#Fragment> ;
     rdf:value "All visitors count at the door. Prices are in euros."^^xsd:string ;
     <https://vocab.muze.nl/cobalt#annotations> rdf:nil .

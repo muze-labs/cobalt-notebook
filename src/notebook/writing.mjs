@@ -592,6 +592,15 @@ export const solidCobaltWriting = {
       if (row.dataset.kind === 'table' && event.type === 'touchstart') {
         return;
       }
+      // Leaving a source table can collapse its empty caption under
+      // the pointer. Let inspectStep move focus once the click arrives.
+      if ((event.type === 'touchstart' || event.type === 'mousedown') &&
+          element.closest('[data-computed] td[data-step]')) {
+        if (event.type === 'mousedown') {
+          event.preventDefault();
+        }
+        return;
+      }
       if (['focusin', 'mousedown', 'touchstart'].includes(event.type)) {
         state.softBreak = null;
         this.actions.solidCobaltActive(id);
@@ -726,9 +735,9 @@ export const solidCobaltWriting = {
       const key = event.key;
       const view = (itemId, preview) => {
         const editor = state.editors.get(itemId);
-        const demo = state.columnDemo;
-        if (demo?.navigation && demo.result.id === itemId) {
-          return demo.navigation;
+        const computed = state.computedTables?.get(itemId);
+        if (computed?.navigation) {
+          return computed.navigation;
         }
         if (editor.navigation) {
           return editor.navigation;

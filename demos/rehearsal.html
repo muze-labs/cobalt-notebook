@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="UTF-8">
+<title>The rehearsal plan</title>
+<script>
+  if (!localStorage.getItem('solid-apps.webId')) {
+    localStorage.setItem('solid-apps.webId', new URL('demo-reader.ttl#me', location.href).href)
+  }
+  location.replace('/notebook/#' + new URLSearchParams({resource:new URL('rehearsal.ttl?revision=2',location.href).href}))
+</script>

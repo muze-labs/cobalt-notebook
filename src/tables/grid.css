@@ -511,11 +511,20 @@
       outline: 2px dashed var(--solid-cobalt-blue);
       outline-offset: -3px;
     }
-    .solid-cobalt-grid[data-sales] table :is(td, th):not(:first-child) {
+    .solid-cobalt-grid[data-input-table] table :is(td, th):not(:first-child) {
       min-inline-size: 3rem;
     }
     .solid-cobalt-grid[data-columns] :is(th, td) {
       min-inline-size: 3rem;
+    }
+    /* Wider reports scroll inside the table instead of splitting
+       headings and row labels into individual letters. */
+    .solid-cobalt-grid:is([data-input-table], [data-columns]) .solid-cobalt-column {
+      overflow-wrap: break-word;
+    }
+    .solid-cobalt-grid[data-input-table] table tr:has(:nth-child(5 of th, td)) > :nth-child(2 of th, td),
+    .solid-cobalt-grid[data-columns] tr:has(:nth-child(4 of th, td)) > :is(th, td):first-of-type {
+      min-inline-size: 6rem;
     }
     .solid-cobalt-run-columns:not([hidden]) {
       display: inline-flex;

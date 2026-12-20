@@ -48,6 +48,7 @@ question it, try an experiment and keep what mattered. Then give the same
 facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
+[From a household budget to a scientific paper](#from-a-household-budget-to-a-scientific-paper) ·
 [One notebook, one resource](#one-notebook-one-resource) ·
 [Workbench follow-ups](#workbench-follow-ups-after-cycle-160) ·
 [Borrowing and provenance](#explore-and-prune-the-provenance-chain) ·
@@ -62,6 +63,31 @@ make without asking us to change Notebook?
 [Public views](#5-publish-a-form-from-a-private-document) ·
 [How we decide](#how-we-decide) ·
 [Research trail](#research-trail)
+
+## From a household budget to a scientific paper
+
+**Aspirational goal · 20 December 2026.** A household budget, a weekend
+ticket report and an executable scientific paper should feel like the
+same kind of document. Can Notebook support mathematics as ambitious as
+a Mathematica notebook while keeping it easy to ask
+[where Saturday’s €240 came from](#inspect-a-calculated-cell)?
+
+Imagine reading a paper that gives the kinetic energy of a moving body
+as 1,000 J. Select the result to see the typeset equation *E* = ½*mv*²
+and the substitution of 80 kg and 5 m/s. Follow *v* to the measurement
+that supplied it. Try doubling the speed in a private copy. The energy
+rises to 4,000 J, the graph updates and the published paper stays intact.
+
+Let authors choose how to write an expression, how to evaluate it and
+how to explain it to readers. A formula, a worked derivation and a graph
+could be views of one calculation. Could specialists publish reusable
+notebooks for mathematical notation, symbolic algebra and plotting
+that readers can inspect and adapt in turn?
+
+This is a long-term ambition. The choice of notation, rendering tools
+and computation engines remains open. See the
+[language research question](#can-a-language-live-entirely-in-a-linked-notebook)
+for the comparison to make once several demos are working.
 
 ## Muze Knowledge Centre
 
@@ -494,7 +520,10 @@ in each one and trace what it takes to make it.
 Compare the two table trials with ordinary tables. Which exceptions
 can disappear if selection, editing and inspection follow the same
 rules? Review the weekend-specific query recognition and source links
-before choosing a common design. Decide the scope together after CYC404.
+before choosing a common design. The [rehearsal trial](../.spiral/cycles/CYC-20261220-THNM9-4.md)
+tests whether the same host can explain unrelated reports. Compare the
+cost of recognising author code with the earlier explicit step records
+before choosing a longer-term contract.
 
 Revisit the [decision to carry technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md).
 As we build each demo, note where a task stalled, what workaround it
@@ -524,6 +553,45 @@ Record the strongest examples and recommend what to keep, remove,
 simplify, share or reconsider with Auke. Check the alternatives against
 the same author tasks, including offline use and keyboard access. Use
 the findings to choose follow-up work.
+
+#### Can a language live entirely in a linked notebook?
+
+**Research direction agreed 20 December 2026.** First build several
+working demos or templates in different problem domains. The
+[proposed demos](independent-design-review.md#three-demos-in-order)
+include ticket receipts, a quotation and a curriculum review. Keep
+examples of rules their authors found hard to express or explain.
+Use those examples to choose a language experiment during the
+[architecture review](#architecture-review-after-the-working-demo).
+
+Take inspiration from the STEPS work on small languages for particular
+problems. Could a domain expert express a rule in familiar terms and
+still let a reader inspect how it works? For example, where would an
+author say when to round a monetary amount, or what counts as meeting
+a learning objective?
+
+Compare the same change in ordinary JavaScript with an
+[authored explanation](../demos/README.md#edit-how-the-calculation-is-explained),
+a composable library like JAQT and a small custom notation. Keep the
+choice of interpretation or compilation open. Record the time, code,
+new concepts and debugging each approach costs the language author.
+Can a document author read the rule, correct a mistake and explain
+the result? How much work does the next rule take?
+
+Try keeping the notation, evaluation, diagnostics and explanation
+together in a separate notebook. Link to it from a template, then
+extend one rule in another notebook without editing the original.
+Can both versions coexist? Can readers follow an expression back to
+the exact definitions used, including offline? Record every change
+needed in Notebook itself and what remains readable if the language
+is unavailable. Use that evidence to decide where a language earns
+its cost.
+
+As part of this comparison, [consider a **Language** pivot](../.spiral/sources/SRC-20261220-THNM9-5.md#inspector-labels)
+in Inspector. Could authors browse reusable operations and their
+explainers together? How would they identify an ordinary function as
+an operation? Keep **Explanation** on the cell so a reader can reach
+its analyser directly. **Uses** and **Used by** describe dependencies.
 
 ### Explore and prune the provenance chain
 
@@ -1791,6 +1859,13 @@ that only supplies result values, open the producing calculation and
 identify what is known. Never infer a source from matching numbers or
 display position. Compare with entering formulas
 directly in cells before introducing another calculation system.
+
+The [editable analyser trial](../demos/README.md#edit-how-the-calculation-is-explained)
+passes the expression, column results and observed names to a local
+function. Can a reader distinguish an authored explanation from evidence
+of the exact reads of one invocation? Try branch-dependent calculations
+before extending the trial to arbitrary expressions. Compare the cost of
+carrying a local copy with linking to a reviewed, versioned notebook.
 
 #### How much checking does a calculation need?
 
