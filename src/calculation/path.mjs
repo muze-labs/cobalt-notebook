@@ -21,16 +21,13 @@ export function remember(view, panes) {
   }
 }
 
-// Folding follows the reader's first visits. Layout follows dependencies
-// between the visible definitions, including links not clicked directly.
-export function arrange(visits, resolved = new Map()) {
-  const visible = new Map();
-  for (const visit of visits) {
-    const parent = visible.get(visit.parent);
-    if (visit.parent && (!parent || parent.closed)) {
-      continue;
+// Use the full graph for ordering, even when some steps are folded.
+export function arrange(view, resolved) {
+  const graph = new Map();
+  for (const visit of view.visits.values()) {
+    if (!resolved || resolved.has(visit.id)) {
+      graph.set(visit.id, { ...visit, rails: [], inputs: new Set(), callers: new Set() });
     }
-    visible.set(visit.id, { ...visit, rails: [], inputs: new Set(), callers: new Set() });
   }
 
   function connect(caller, input) {
@@ -39,24 +36,55 @@ export function arrange(visits, resolved = new Map()) {
       input.callers.add(caller);
     }
   }
-  for (const row of visible.values()) {
-    for (const link of resolved.get(row.id)?.links ?? []) {
-      connect(row, destination(visible, link));
+  for (const row of graph.values()) {
+    for (const link of resolved?.get(row.id)?.links ?? []) {
+      connect(row, destination(graph, link));
     }
   }
   // An explanation or a recorded example may have no source-code link.
-  const name = row => resolved.get(row.id)?.path ?? row.id;
-  const byName = [...visible.values()].sort((a, b) => name(a).localeCompare(name(b)));
+  const name = row => resolved?.get(row.id)?.path ?? row.id;
+  const byName = [...graph.values()].sort((a, b) =>
+    name(a).localeCompare(name(b)) || a.id.localeCompare(b.id));
   for (const row of byName) {
-    const parent = visible.get(row.parent);
+    const parent = graph.get(row.parent);
     if (parent) {
       connect(row.reverse ? row : parent, row.reverse ? parent : row);
     }
   }
 
-  const rows = orderSteps(byName);
+  // Back references in a cycle are links, never parents for folding.
+  const ordered = orderSteps(byName);
+  view.parents = new Map(ordered.map(row => [row.id, []]));
+  for (const row of ordered) {
+    for (const input of row.inputs) {
+      if (input.position > row.position) {
+        view.parents.get(input.id).push(row.id);
+      }
+    }
+  }
+
+  const visible = visibleSteps(view);
+  const rows = ordered.filter(row => visible.has(row.id));
+  for (const [i, row] of rows.entries()) {
+    row.position = i;
+    if (row.closed) {
+      row.inputs.clear();
+    }
+  }
   drawTracks(rows);
   return rows.map(({ inputs, callers, ...row }) => row);
+}
+
+// A second expanded caller keeps a shared input and its branch open.
+function visibleSteps(view) {
+  const visible = new Set();
+  for (const [id, parents] of view.parents) {
+    const open = parent => visible.has(parent) && !view.visits.get(parent).closed;
+    if (!parents.length || parents.some(open)) {
+      visible.add(id);
+    }
+  }
+  return visible;
 }
 
 // Put a shared input after all its callers. Prefer the order of the
@@ -115,8 +143,6 @@ function drawTracks(rows) {
   }
 }
 
-// A fold belongs to the first visit, even when the branch grows
-// upwards through Used by. Preserve nested folds when reopening it.
 export function chooseStep(view, visit, action) {
   if (action === 'start') {
     const { id, column, path } = visit.steps.at(-1);
@@ -126,19 +152,22 @@ export function chooseStep(view, visit, action) {
   }
   if (action === 'fold') {
     visit.closed = !visit.closed;
-    let selected = view.visits.get(key(view.current));
-    while (selected && selected !== visit) {
-      selected = view.visits.get(selected.parent);
-    }
-    if (!selected) {
+    if (visibleSteps(view).has(key(view.current))) {
       return;
     }
   }
   else {
-    let ancestor = visit;
-    while (ancestor) {
-      ancestor.closed = false;
-      ancestor = view.visits.get(ancestor.parent);
+    visit.closed = false;
+    // A reference can point into a folded branch. Reveal just one route.
+    const visible = visibleSteps(view);
+    let id = visit.id;
+    while (!visible.has(id)) {
+      const parents = view.parents.get(id);
+      if (!parents?.length) {
+        break;
+      }
+      id = parents.find(parent => visible.has(parent)) ?? parents[0];
+      view.visits.get(id).closed = false;
     }
   }
   view.steps = visit.steps.slice();
@@ -165,7 +194,7 @@ function readPath(app, panes, previous) {
       }
     }
   }
-  const rows = arrange(visits.filter(visit => resolved.has(visit.id)), resolved);
+  const rows = arrange(inspector, resolved);
   inspector.routes = rows.map(row => inspector.visits.get(row.id));
   return rows.map((row, i) => {
     const { id, parent, steps, reverse, explanation, rails, closed } = row;

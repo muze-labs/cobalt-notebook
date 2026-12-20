@@ -82,8 +82,8 @@ try {
   assert.equal((await names()).length, 6);
   await button('Close payingVisitors').tap();
   await button('Open payingVisitors').waitFor();
-  assert.deepEqual(await names(), ['payingVisitors', amount]);
-  await usedBy('payingVisitors').tap();
+  assert.deepEqual(await names(), ['weekend', 'payingVisitors']);
+  await button('Open payingVisitors').tap();
   await button('Close issue').waitFor();
   await button('Start here at Friday · amount').tap();
   await current(amount);
@@ -126,10 +126,14 @@ try {
       assert(rail.x + rail.width < body.x);
     }
   }
+  await button('amount uses Friday · paid').press('Enter');
+  await current('Friday · paid');
   await button('Close Friday · amount').press('Enter');
   const reopen = button('Open Friday · amount');
   await reopen.and(page.locator(':focus')).waitFor();
-  assert.deepEqual(await names(), [amount]);
+  assert.deepEqual(await names(), ['payingVisitors', amount, 'Friday · paid']);
+  await current('Friday · paid');
+  assert.match(await active.getByRole('textbox').inputValue(), /sale.visits - sale.free/);
   await reopen.press('Enter');
   await button('Close Friday · paid').waitFor();
   await button('amount uses Friday · paid').press('Enter');
