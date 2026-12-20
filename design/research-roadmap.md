@@ -587,6 +587,15 @@ needed in Notebook itself and what remains readable if the language
 is unavailable. Use that evidence to decide where a language earns
 its cost.
 
+**Edit a notebook-defined language.** Give a notebook that defines a
+language a way to supply syntax highlighting and syntax checking for
+that same revision. Try it in both the editor and Inspector. Can the
+author spot a missing closing bracket, jump to the right character
+and correct it without running the calculation? Include incomplete
+expressions, expected token spans and error locations in the language
+tests. Check that the source stays readable when the language is
+unavailable or the reader has not enabled its code.
+
 **Test the definitions a notebook provides.** When a notebook supplies
 a language, type, operation, rule, explanation or view, include runnable
 test cases with that revision. Give each case inputs and an independently
