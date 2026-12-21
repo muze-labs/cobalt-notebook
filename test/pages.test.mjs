@@ -47,3 +47,19 @@ test('continuous flow is the default, explicit paper survives a stylesheet edit'
     { width: 148, height: 210, margin: 12 });
   assert.throws(() => readStyles('@page { size: auto landscape }'), /pages:/);
 });
+
+test('only explicit running fields produce counters in print and on screen', async () => {
+  const { runningText } = await import('../src/pages/counters.mjs');
+  const page = readStyles('@page { size: A4 portrait }')['@page'];
+  const title = { footer: 'Page {page} of {pages}' };
+  assert.equal(runningText(title, 'footer', 2, 4), title.footer);
+  assert.doesNotMatch(printRule(page, title), /counter\(/);
+  title.footerFields = true;
+  title.headerFields = true;
+  title.header = 'Literal {{page}} </style> " counter(evil)';
+  assert.equal(runningText(title, 'footer', 2, 4), 'Page 2 of 4');
+  assert.equal(runningText(title, 'header', 2, 4), 'Literal {page} </style> " counter(evil)');
+  const css = printRule(page, title);
+  assert.match(css, /counter\(page\).*counter\(pages\)/);
+  assert.doesNotMatch(css, /evil|<|>/);
+});

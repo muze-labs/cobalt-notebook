@@ -92,7 +92,18 @@ export function withoutWorking(source, book) {
       fields.push(...Object.keys(layout).map(key => cn + key));
     }
     if (kind === cn + 'title') {
-      fields.push(cn + 'retained');
+      fields.push(cn + 'retained', cn + 'pageDesign');
+      for (const key of ['headerCell', 'footerCell']) {
+        fields.push(cn + key);
+        for (const cell of graph.values(item, cn + key)) {
+          const content = graph.one(cell, cn + 'content', 'iri');
+          if (content) {
+            ownText(content);
+          }
+          own(cell, ['position', 'weight', 'alignment', 'text', 'content', 'pageFields']
+            .map(name => cn + name));
+        }
+      }
       for (const node of graph.values(item, cn + 'retained')) {
         const type = graph.one(node, cn + 'kind', 'iri', true).id;
         if (type === cn + 'table') {

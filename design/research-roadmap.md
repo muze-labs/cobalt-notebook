@@ -20,9 +20,7 @@ now gives the same result whichever route the reader took.
 
 **[Cycle 400 accepted](../.spiral/evidence/ACC-20261221-8K23W-410.md)**.
 We removed the decorative calculation marker. The wider
-[print review](#which-parts-of-the-page-belong-to-the-author) and
-[direct changes to Document settings](#change-document-settings-directly-and-undo-them)
-remain proposals.
+[print review](#which-parts-of-the-page-belong-to-the-author) remains open.
 
 **[Cycle 414 accepted](../.spiral/evidence/ACC-20261221-8K23W-419.md) · [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt).**
 [The missing branch](../demos/README.md#the-missing-branch) records a
@@ -30,9 +28,11 @@ change of mind in four revisions. A direct caller reproduced a prose
 edit and also overwrote newer work with a stale request.
 [How can a caller tell whether an edit still applies?](#how-can-a-caller-tell-whether-an-edit-still-applies)
 
-**Proposed next experiment.** [A quotation I can question](independent-design-review.md#three-demos-in-order).
-Can a reader try a different rate while keeping the original offer
-identifiable? Compare with the curriculum review before generalising.
+**[Cycle 422 accepted](../.spiral/evidence/ACC-20261221-8K23W-450.md) · [A quotation I can question](independent-design-review.md#three-demos-in-order).**
+The [workshop quotation](../demos/README.md#workshop-quotation) lets a
+reader try a different rate in a private copy and keep the original offer.
+The client letter can adopt a newer template design without changing its
+wording or fee. Compare with the curriculum review before generalising.
 
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
@@ -334,6 +334,19 @@ tools with those conventions on a phone and desktop. Define when each
 surface applies and how it handles selection, overflow and keyboard access.
 Prefer existing shared components. Document any unmet need before adding
 a custom control, and check whether other apps share it.
+
+[Try a single contextual toolbar](../.spiral/sources/SRC-20261221-8K23W-447.md)
+for paragraphs and running text. Check that opening a group leaves the
+main row still and that docking follows the writer between contexts.
+Then explore how a notebook-defined view could contribute command groups
+while the editor manages placement, focus and dismissal.
+
+**[Try a Block subtoolbar](../.spiral/sources/SRC-20261221-8K23W-449.md).**
+The **Block** button in the text toolbar opens a dialog. Try opening a
+second row like **Text** and **Align**. Check block type, heading level,
+indentation, style and starting a block on a new page. Keep the selection
+and main row in place, both floating and docked. If the dialog stays,
+fix its styling to match the shared Workbench dialogs.
 
 **[Review the Insert value chooser](../.spiral/sources/SRC-20261219-8K23W-375.md).**
 Try finding a named table among many values on a phone and by keyboard.
@@ -672,6 +685,34 @@ ZIP byte for byte? Keep running notebook calculations a separate choice.
   the two approaches using binary images and text containing a literal
   `</script>`. Check that no archive bytes appear as page content.
 
+#### Every new notebook starts from a template
+
+[Decision, 21 December](../.spiral/sources/SRC-20261221-8K23W-421.md).
+The Cobalt Notebook editor ships with the basic template. A blank
+page is what that template gives the writer. Try opening **New notebook**
+directly into that page offline, with no template chooser in the way.
+
+Let the template guide the writing and define the design choices
+available in Document settings. Keep viewing preferences such as fitting
+the page to the screen with the reader. A notebook author should
+eventually be able to supply a specialised editor without requiring a
+new release of Cobalt Notebook.
+
+[One notebook supplies the template](../.spiral/sources/SRC-20261221-8K23W-427.md).
+A template may have its own template. Show the writer just the immediate
+one. Choose a format in the letter and open the template in a separate
+tab to change its designs. Keep other linked libraries separate.
+
+[Pin the chosen revision by default](../.spiral/sources/SRC-20261221-8K23W-428.md).
+When a later revision is available, offer it in Document settings.
+Let the writer review the change or keep the current design. Reopening
+an old quotation should reproduce the original design offline.
+
+Use successive demos to discover what authors need from blocks, views,
+sidebars and code libraries. Test whether a sidebar can be an ordinary
+view displayed beside the document. Record each change to the editor
+that the template author could not yet make independently.
+
 #### From a blank page to a working notebook
 
 [Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-258.md).
@@ -686,6 +727,10 @@ Possible examples include the following.
 - **A project quotation.** Start with a letter to a client. Name the
   hours and rate, calculate the fee and lay out a printable quotation.
   Let the reader change the estimate and see the new total in the letter.
+  Start the quotation template on the basic blank page and retain its
+  design history. Then try writing a client letter from that template.
+  Can the template offer A4 and Letter with matching margins and
+  letterhead placement? Check the printed offer in both formats.
 - **An event report.** Start with the organiser’s question about sales.
   Bring in [ticket records](#data-driven-notebooks), explain the rule for
   complimentary tickets and let the reader compare days in the report.
@@ -1338,6 +1383,13 @@ article actually contains.
 ### Typesetting a live notebook
 
 [Maintainer direction, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-244.md).
+[Keep digital, interactive and responsive formats first](../.spiral/sources/SRC-20261221-8K23W-434.md).
+Start the next template example with a useful interaction in continuous
+flow on a phone. Try the same content on a wider screen and with a
+keyboard. Keep reading order, named values and actions independent
+of a particular page or viewport. Page-specific features belong to an
+optional view of that content.
+
 [The aim is a native digital document](../.spiral/sources/SRC-20261219-8K23W-318.md).
 Design for reading, editing, exploring and running it on screen first.
 Support print with a legible representation of the same content. A
@@ -1584,11 +1636,17 @@ to the separate commercial study.
 #### Change document settings directly and undo them
 
 [Auke prefers the interaction used in other sidebars](../.spiral/sources/SRC-20261221-8K23W-409.md).
-Try removing Apply and Cancel from Document settings. Show each valid
-change immediately. Closing the sidebar keeps the edits. Use the same
-Undo and Redo as writing in the document.
+[CYC422 introduced direct changes](../.spiral/sources/SRC-20261221-8K23W-429.md).
+Each valid change in Document settings now takes effect immediately. Closing the
+sidebar keeps the edits. Undo and Redo work as they do in the document.
 
-Change the paper size, adjust a margin and return to writing. Can the
+With the [basic template](#every-new-notebook-starts-from-a-template),
+try changing the paper size and adjusting a margin independently.
+With the quotation template, try undoing a format change together with
+all the layout changes it implies. Avoid a second paper size control
+that can contradict the template.
+
+Return to the basic template. Can the
 writer undo just the margin, then the paper size, and redo both with
 the sidebar closed? Group typing or dragging into one meaningful change.
 Keep incomplete input local to its field and explain invalid values.
@@ -1615,6 +1673,60 @@ where space permits. Can someone discover and operate the same controls
 on a narrow phone, by keyboard and with a screen reader? Check that a
 reader can still distinguish authored links and warnings on paper.
 Compare the results in the [print study](#compare-the-editor-pdf-and-paper).
+
+#### Let a template describe the flow of pages
+
+[Page flow proposal](../.spiral/sources/SRC-20261221-8K23W-434.md).
+For a template that offers paged output, try **cover → left → right →
+close**. Repeat the left and right pair while the body continues.
+Allow optional section openers. Explore which side follows an opener,
+when to leave a page blank, and whether a cover or close counts towards
+the displayed total. Test a short document, several sections and
+reflow after an edit. Define the sequence in the template. Preserve
+the same logical sections and interactive content in a responsive
+view with no fixed pages or blank spacers. Defer implementation until
+a concrete example needs it.
+
+#### Edit the header and footer on the page
+
+[Auke’s proposal](../.spiral/sources/SRC-20261221-8K23W-430.md) ·
+[Feasibility check](../.spiral/evidence/EVD-20261221-8K23W-425.md#running-text-feasibility) ·
+[Inline editing trial](../demos/README.md#add-page-counters)
+
+[The template defines the view](../.spiral/sources/SRC-20261221-8K23W-437.md).
+Use [Flexbox](../.spiral/sources/SRC-20261221-8K23W-438.md) as the first
+example. A template author can compose a row, set each cell’s share
+of the width and align its contents. Keep the text on one line and
+[show an ellipsis](../.spiral/sources/SRC-20261221-8K23W-439.md)
+when it runs out of space. Keep the full source available. Test an
+entirely different division without changing the app. Explore how the
+same authored layout can be reused by an interactive view.
+
+Use [Cobalt in each cell](../.spiral/sources/SRC-20261221-8K23W-445.md)
+and [outline the cells while editing](../.spiral/sources/SRC-20261221-8K23W-446.md).
+Keep the same text selection and formatting commands as body prose.
+Open a single inline editor in the template from the margin of
+any page, including an empty one, or from a keyboard command in Page
+setup. Keep focus when the page reflows. Show the result on every page.
+Keep the linked letter on its chosen revision. Undo a typing group.
+Confirm the editor and its controls stay out of print.
+
+Use the [floating toolbar and Insert value](../.spiral/sources/SRC-20261221-8K23W-441.md)
+in the template. Offer **Page number** and **Page count** as
+[layout fields](../.spiral/sources/SRC-20261221-8K23W-444.md).
+Resolve each placement after layout. Reserve calculation notation for
+names available in Inspector and to scripts.
+Keep fields distinct from literal words and preserve older notebooks.
+Compare a two-page template on screen and in the PDF after inserting a
+page.
+
+Review [Auke’s forthcoming design](../.spiral/evidence/ACC-20261221-8K23W-450.md)
+for page numbers and current section titles before extending the fields.
+Which heading should appear when
+the page starts mid-section and a new section begins halfway down?
+Test a continuation page, multiple levels and a heading pushed to
+the next page by its following paragraph. Check printed breaks before
+promising the same heading in the editor and on paper.
 
 #### Compare the editor, PDF and paper
 
@@ -3083,6 +3195,24 @@ with repeated calls across the boundary.
 verify that refusing access works? Ask an independent contributor to add
 a third language without changing Cobalt. Record which primitives they
 needed and where isolation or delay got in the way.
+
+#### Names for linked notebooks
+
+[Decision, 21 December](../.spiral/sources/SRC-20261221-8K23W-426.md).
+Use `$` for the current notebook and a dollar-prefixed alias for a
+linked notebook. In `$Math.round($.rate)`, the rate is local and the
+rounding function comes from the linked notebook. A local `$.Math`
+and JavaScript’s built-in `Math` can coexist with that alias.
+
+For complete JavaScript modules, support imports from declared
+dependencies. Try `import { round } from '$Math'`. Keep the readable
+alias separate from identity, location, revision policy and permissions.
+Test matching interfaces for local and linked members within their grants.
+
+Today existing notebooks use `$.Math.round()`. Preserve the meaning
+of saved code and earlier revisions. Test migration, completion,
+Inspector navigation and collisions with JavaScript bindings before
+changing the evaluator. Do not silently reinterpret a local property.
 
 #### Importing capabilities from other notebooks
 

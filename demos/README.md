@@ -29,7 +29,7 @@ leaving them editable. The link opens the whole source table.
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
 Set `TRIAL` to the directory printed by the preparation script. Run
-these commands from the Notebook repository to serve all five examples
+these commands from the Notebook repository to serve all six examples
 on the same origin. If a trial is already running on port 4174, stop
 that server before starting another one.
 
@@ -44,14 +44,109 @@ echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-r
 [Calculated columns](http://127.0.0.1:4174/columns.html) ·
 [Column functions](http://127.0.0.1:4174/computed.html) ·
 [Rehearsal plan](http://127.0.0.1:4174/rehearsal.html) ·
-[The missing branch](http://127.0.0.1:4174/decision.html)
+[The missing branch](http://127.0.0.1:4174/decision.html) ·
+[Workshop quotation](http://127.0.0.1:4174/quotation.html)
 
 For the [original weekend report](http://127.0.0.1:4174/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4174%2Fweekend.ttl),
 select the local public WebID `http://127.0.0.1:4174/demo-reader.ttl#me`
-in Account first. The four shortcuts select that reader if no account
+in Account first. The five shortcuts select that reader if no account
 is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
+
+## Workshop quotation
+
+[Studio Kade’s template](quotation.ttl) started with a blank notebook.
+Its six kept revisions take you from a fixed estimate to two formats
+for the same letter. The studio, client and offer are fictional.
+
+1. Open **History**. On revision 6 choose **Use as template**.
+   The new tab holds a separate letter pinned to that design revision.
+   Change the title, client and date there.
+2. Select **[fee]** in the letter. Review the calculation in Inspector
+   and choose **Run**. Confirm the review if prompted. Twelve hours at
+   €95 gives €1140. First use needs the calculation runtime. Check the
+   displayed amount before printing.
+3. Choose **More → Document settings**. Try **Letter** instead of **A4**.
+   Try Undo and Redo. Each design brings its own margins and typography.
+   Fit to the screen is a local choice. Try **Print or save PDF** with
+   browser headers and footers off and the matching paper.
+4. Keep the offer in History. Borrow that revision and try €80 in the
+   sentence about additional work. Both rates should change and the
+   fee should become €960. Check the offer in the other tab.
+5. In the offered notebook write “Our original offer was €1140.” as
+   plain text. Correct either rate. Which amount stays fixed?
+
+### Try a template update
+
+1. In the letter choose **More → Document settings → Open template**.
+   In the new tab open **More → Document settings → Edit template designs**.
+2. Switch A4 to landscape. The template changes immediately. Close
+   settings or press Escape. The letter still uses revision 6.
+3. In the template choose **History → Keep revision**. Return to the
+   letter and choose **Update template** in Document settings. Your
+   paper size stays selected if available. One **Undo** restores the
+   previous design and revision together. Check the client’s text.
+
+Updates require a unique local copy of the template with the pinned
+revision in its current history. The saved design works without it.
+**Borrow** copies the existing letter and any pin it already has.
+It creates no new template link.
+In either notebook, expand **History → Origin** to see the source and
+revision and compare with a matching local copy.
+
+### Make a template
+
+To make another template, use **New notebook**. Write and style a page,
+then open **Document settings → Page setup → Template formats**.
+Choose a paper size and **Keep this design**. From then on, selecting
+a new size adds a design based on the current one. Selecting an existing
+size opens its saved design. Leave the desired starting format selected.
+Keep a revision so others can choose **Use as template**.
+
+To change A4 to landscape, select A4, choose **Edit template designs**
+and set **Orientation** to **Landscape**. Letter keeps its orientation.
+**Clear designs** restores the ordinary controls. All formats share the
+header, footer, numbering and names for custom styles.
+
+### Add page counters
+
+In the template, tap the top or bottom margin of any page. Keyboard
+users can also choose **Page setup → Edit header** or **Edit footer**.
+All header and footer cells have outlines while you edit. Select
+some text in the active cell and choose **Text** for bold, italic,
+underline or a link. Ctrl+Space reaches the rich text toolbar.
+Formatting applies to every page, including the resolved numbers.
+
+The floating toolbar points to the caret. Try selecting text backwards
+or moving to the end of a right-aligned cell near the edge of the screen.
+
+Press Tab to reach **Text**, **Align**, **Values** and **Cell**.
+Use the arrow keys to move between groups. Each group opens a second
+row while the first stays in place. Choose **Dock** to keep the toolbar
+beside the notebook commands or **Float** to bring it back to the text.
+The same toolbar follows you into the body, where the available commands
+change. On a phone, swipe a row to reveal more commands.
+
+For a left-aligned title with a page number on the right, type the
+title and choose **Cell → Add cell**. In the new cell, choose **Shrink**
+twice, then **Align → Align right** and **Values → Insert → Page number**.
+The title now gets three quarters of the row. Use **Cell → Grow** to
+give the selected cell more room. Each cell has its own alignment.
+Choose **Cell → Remove cell** to remove the current one. Undo restores
+its text and placement.
+The template stores the whole row. A long label ends in an ellipsis
+when space runs out. Select it to edit the complete text.
+
+For “Page 1 of 2”, type “Page ”, insert **Page number**, type “ of ” and
+insert **Page count**. While editing you see the fields as `{page}`
+and `{pages}`. Press Enter or Escape in the cell to finish editing.
+The floating toolbar also has **Close**. Changes apply immediately. Existing bottom-right page numbers remain editable as a separate
+cell. Keep a revision and choose **Update template** in a linked letter.
+
+In the letter itself, use **Insert value** in a paragraph to include
+either page value. The number follows the paragraph when pages reflow.
+These are layout values. Calculations have no single current page.
 
 ## The missing branch
 
@@ -278,9 +373,11 @@ There is no general JavaScript trace.
 ## Check the examples
 
 With the [local server](#run-locally) running and Chrome installed,
-run these commands from the Notebook repository.
+run these commands from the Notebook repository. The quotation check
+uses pdfinfo and pdftotext and prints the path to its temporary files.
 
 ```sh
+node test/quotation-browser.mjs http://127.0.0.1:4174/quotation.html
 node test/rehearsal-browser.mjs http://127.0.0.1:4174/rehearsal.html
 node test/analyser-browser.mjs http://127.0.0.1:4174/rehearsal.html
 node test/code-path-browser.mjs http://127.0.0.1:4174/computed.html

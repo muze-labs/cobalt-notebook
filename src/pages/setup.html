@@ -1,10 +1,10 @@
 <aside class="solid-cobalt-setup" aria-label="Document settings" hidden
   data-simply-field="solidCobaltStylePanel" data-simply-transform="attributes"
   data-simply-attributes="hidden">
-  <form class="solid-pivot" data-solid-pivot-ready data-simply-command="solidCobaltApplyLayout">
+  <form class="solid-pivot" data-solid-pivot-ready>
     <header class="solid-dialog-header">
       <h2 class="swb-dialog-title">Document settings</h2>
-      <button type="button" class="solid-command" data-simply-command="solidCobaltCancelLayout">Cancel</button>
+      <button type="button" class="solid-command" data-simply-command="solidCobaltDismissLayout" aria-label="Close document settings">Close</button>
     </header>
     <div class="solid-pivot-headers" role="tablist" aria-label="Document settings"
       data-solid-cobalt-drag-scroll data-simply-list="solidCobaltLayoutTabs">
@@ -29,7 +29,7 @@
         <div data-simply-field="solidCobaltExampleType" data-simply-transform="attributes"
           data-simply-attributes="style"><span data-simply-field="solidCobaltExampleText"
           data-simply-transform="escape_html"></span></div>
-        <small>Apply, then choose this style in Block settings.</small>
+        <small>Choose this style in Block settings.</small>
       </div>
       <details>
         <summary>New style from this style</summary>
@@ -96,11 +96,30 @@
             <input required class="solid-control" name="margin" type="number" min="10" max="40" step=".01">
           </label>
           <label class="solid-choice"><input type="checkbox" name="fit" checked>Fit page width</label>
-          <label class="solid-choice"><input type="checkbox" name="numbered">Page numbers</label>
+          <label class="solid-choice" data-simply-field="solidCobaltNumberOption"
+            data-simply-transform="attributes" data-simply-attributes="hidden">
+            <input type="checkbox" name="numbered">Page numbers</label>
         </div>
-        <label class="solid-label">Header<input class="solid-control" name="header" maxlength="80"></label>
-        <label class="solid-label">Footer<input class="solid-control" name="footer" maxlength="80"></label>
+        <div class="solid-cobalt-fields">
+          <button type="button" class="solid-command" data-simply-command="solidCobaltEditMargin"
+            data-side="header">Edit header</button>
+          <button type="button" class="solid-command" data-simply-command="solidCobaltEditMargin"
+            data-side="footer">Edit footer</button>
+        </div>
       </div>
+      <details data-solid-cobalt-formats>
+        <summary>Template formats</summary>
+        <p class="solid-cobalt-meta">Keep the first design to start a template. Then choosing a paper
+          size opens its design or adds a new one. Changes save as you edit.</p>
+        <button type="button" class="solid-command"
+          data-simply-field="solidCobaltKeepDesign" data-simply-transform="attributes"
+          data-simply-attributes="hidden" data-simply-command="solidCobaltKeepFormat">Keep this design</button>
+        <button type="button" class="solid-command"
+          data-simply-field="solidCobaltRemoveDesigns" data-simply-transform="attributes"
+          data-simply-attributes="hidden" data-simply-command="solidCobaltClearFormats">Clear designs</button>
+        <p role="status" data-simply-field="solidCobaltFormatSummary"
+          data-simply-transform="escape_html"></p>
+      </details>
       <p class="solid-cobalt-meta">Print includes the document body. Turn off browser headers and footers to keep the web address off the page.</p>
     </div>
     <div class="solid-pivot-panel" role="tabpanel" hidden
@@ -115,9 +134,48 @@
           Set @page size to auto for continuous editing.
           Use .p-Name for paragraphs and .h-Name for headings. Omitted properties use the defaults.</p>
     </div>
+    <div class="solid-pivot-panel" role="tabpanel" hidden
+      id="solid-cobalt-layout-Formats" aria-labelledby="solid-cobalt-pivot-Formats"
+      data-simply-field="solidCobaltLayoutFormats" data-simply-transform="attributes"
+      data-simply-attributes="hidden">
+      <div hidden data-simply-field="solidCobaltTemplateInfo"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <strong data-simply-field="solidCobaltTemplateName"
+          data-simply-transform="escape_html"></strong>
+        <a class="solid-command" hidden target="_blank" rel="noopener"
+          data-simply-field="solidCobaltTemplateAddress" data-simply-transform="attributes"
+          data-simply-attributes="hidden href title aria-description">
+          Open template
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+            <use href="../assets/feather-icons.svg#external-link"></use>
+          </svg>
+        </a>
+        <p role="status" class="solid-cobalt-meta"
+          data-simply-field="solidCobaltTemplateStatus" data-simply-transform="escape_html"></p>
+        <button type="button" class="solid-command" hidden
+          data-simply-field="solidCobaltTemplateUpdate"
+          data-simply-transform="attributes" data-simply-attributes="hidden"
+          data-simply-command="solidCobaltUpdateTemplate">Update template</button>
+      </div>
+      <label class="solid-label">Template format
+        <select class="solid-control" name="format" data-simply-list="solidCobaltFormats">
+          <template><option data-simply-field="text" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <p class="solid-cobalt-meta">Each format sets the paper, margins and typography together.</p>
+      <label class="solid-choice"><input type="checkbox" name="fitFormat">Fit sheet to screen</label>
+      <button type="button" class="solid-command"
+        data-simply-field="solidCobaltDesignTools" data-simply-transform="attributes"
+        data-simply-attributes="hidden" data-simply-command="solidCobaltEditFormats">Edit template designs</button>
+    </div>
     <footer class="solid-dialog-footer">
       <p role="alert" data-simply-field="solidCobaltStyleError" data-simply-transform="escape_html"></p>
-      <button class="solid-command" type="submit">Apply</button>
+      <button type="button" class="solid-command" data-simply-command="solidCobaltUndo"
+        data-simply-field="solidCobaltUndoState" data-simply-transform="attributes"
+        data-simply-attributes="disabled">Undo</button>
+      <button type="button" class="solid-command" data-simply-command="solidCobaltRedo"
+        data-simply-field="solidCobaltRedoState" data-simply-transform="attributes"
+        data-simply-attributes="disabled">Redo</button>
     </footer>
   </form>
 </aside>

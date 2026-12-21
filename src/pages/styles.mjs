@@ -1,3 +1,4 @@
+import { runningText } from './counters.mjs';
 import { validLevels } from '../blocks/sections.mjs';
 
 const headings = ['heading', 'subheading', 'h3', 'h4', 'h5', 'h6'];
@@ -170,9 +171,16 @@ function quoted(text = '') {
 }
 
 export function printRule(page, title) {
+  // A template can have more cells than CSS page margin boxes.
+  // Reserve the entire sheet for its own rows and measured breaks.
+  if (page.size !== 'auto' && (title.headerCells || title.footerCells)) {
+    return '@page { size: ' + page.size + '; margin: 0; }';
+  }
+  const content = side => runningText(title, side,
+    ' counter(page) ', ' counter(pages) ', quoted);
   return '@page { ' + declarations(page) +
-    ' @top-left { font: 9pt sans-serif; content: ' + quoted(title.header) + '; }' +
-    ' @bottom-left { font: 9pt sans-serif; content: ' + quoted(title.footer) + '; }' +
+    ' @top-left { font: 9pt sans-serif; content: ' + content('header') + '; }' +
+    ' @bottom-left { font: 9pt sans-serif; content: ' + content('footer') + '; }' +
     ' @bottom-right { font: 9pt sans-serif; content: ' +
     (title.numbered ? 'counter(page)' : 'none') + '; } }';
 }

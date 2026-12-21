@@ -127,9 +127,26 @@ function headingChange(before, after) {
   return 'Heading ' + direction + ' from ' + before.level + ' to ' + after.level;
 }
 
+function describeLayout(previous, title) {
+  if (title?.templateRevision !== previous?.templateRevision) {
+    return { label: 'Template updated', excerpt: title.header ?? '' };
+  }
+  if (title && ['stylesheet', 'header', 'footer',
+      'headerFields', 'footerFields', 'headerCells', 'footerCells', 'numbered', 'formats'].some(key =>
+      !sameValue(title[key], previous?.[key]))) {
+    return { label: 'Typography and pages', excerpt: title.header ?? '' };
+  }
+}
+
 function describe(timeline, step, kept) {
   if (step.part) {
     const previous = timeline.valueAt(step.parent, step.part);
+    if (step.value.kind === 'title') {
+      const layout = describeLayout(previous, step.value);
+      if (layout) {
+        return layout;
+      }
+    }
     const definition = describeDefinitions([previous], [step.value], () => {
       const doc = timeline.stateAt(step.id);
       return doc.order.map(key => doc[key]);
@@ -177,9 +194,9 @@ function describe(timeline, step, kept) {
     const prior = before.order.map(key => before[key]);
     const current = step.document.order.map(key => step.document[key]);
     const title = current[0];
-    if (title && ['stylesheet', 'header', 'footer', 'numbered'].some(key =>
-        title[key] !== prior[0]?.[key])) {
-      return { label: 'Typography and pages', excerpt: title.header ?? '' };
+    const layout = describeLayout(prior[0], title);
+    if (layout) {
+      return layout;
     }
     // Removing a parent can also promote its children. Describe the
     // removed heading before looking for a surviving level change.
@@ -307,6 +324,7 @@ export function describeSteps(timeline, reference, revisions, colours, base) {
       landmark: Boolean(active || kept || fork || !children || step.id === entries[0].id),
       description: kept ? revision.description : '',
       revision: kept ? step.revision : '',
+      templateAction: { hidden: kept && revision.hasDesigns ? null : '' },
       tools: { hidden: kept ? null : '', title: kept ? revision.author : null,
         'data-revision': kept ? step.revision : null },
       selection: { id: editId, 'aria-current': active ? 'step' : null,

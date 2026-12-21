@@ -1,3 +1,7 @@
+import { resultBinding } from '../calculation/values.mjs';
+import { runningContent } from './running-text.mjs';
+import { marginCells, pageField } from './counters.mjs';
+import { positionMargin } from './margins.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import {
   styleName, readStyles, editorDeclarations, paperSize, printRule
@@ -5,22 +9,50 @@ import {
 
 const pixelsPerMm = 96 / 25.4;
 
-function paperStyle(paper, writing, state) {
-  // Start at the fitted width, even on the first frame of a preview.
+function paperStyle(paper, writing, state, sheets) {
+  // Start at the fitted width, even on the first frame after a change.
   // The reader can also choose full size without changing the saved page.
-  const fit = state.layoutEdit?.fit ?? state.fitPaper ?? true;
+  const fit = state.fitPaper ?? true;
   const fullWidth = paper.width * pixelsPerMm;
   const zoom = fit && writing?.clientWidth
     ? Math.min(1, writing.clientWidth / fullWidth) : 1;
+  // Keep the entire scroll range while SimplyFlow replaces the old
+  // sheets. The body alone may occupy only a few lines of the last one.
+  const height = sheets.at(-1)?.bottom;
   return '--solid-paper-width:' + paper.width + 'mm;--solid-paper-margin:' +
-    paper.margin + 'mm;--solid-paper-zoom:' + zoom;
+    paper.margin + 'mm;--solid-paper-zoom:' + zoom +
+    (height ? ';min-height:' + height + 'px' : '');
+}
+
+function showPageValues(app, numbers, total) {
+  const values = {};
+  for (const [index, item] of app.runtime.items.entries()) {
+    if (!isPassage(item.kind)) {
+      continue;
+    }
+    for (const { tag } of item.value.annotations) {
+      const result = resultBinding(tag);
+      const field = pageField(result?.id);
+      if (field) {
+        const number = result.id === 'pageNr' ? numbers[index - 1] : total;
+        const text = String(number ?? '—');
+        const label = field.name + ' · ' + (number ?? 'No paged view');
+        values['r' + result.instance] = {
+          'data-result': text, title: label, 'aria-label': label, role: 'img'
+        };
+      }
+    }
+  }
+  if (!app.api.sameValue(app.data.solidCobaltPageValues, values)) {
+    app.data.solidCobaltPageValues = values;
+  }
 }
 
 // The editor remains one ordered list. Paper is a background, so a change
 // in pagination never moves an editor node or resets the user's selection.
 export function present(app) {
   const { items } = app.runtime;
-  const title = app.runtime.layoutEdit?.preview ?? items[0];
+  const title = items[0];
   const rules = readStyles(title.stylesheet);
   const typeset = title.stylesheet || items.some(item => item.paragraph || item.level);
   const page = rules['@page'];
@@ -31,11 +63,15 @@ export function present(app) {
   app.data.solidCobaltPaper = {
     'data-typeset': typeset ? '' : null,
     'data-pages': paper ? '' : null,
-    style: paper ? paperStyle(paper, writing, app.runtime) : null
+    'data-running-view': paper && (title.headerCells || title.footerCells) ? '' : null,
+    style: paper ? paperStyle(paper, writing, app.runtime, app.data.solidCobaltSheets)
+      : null
   };
-  // During a preview keep the old sheets and gaps until the new
+  // During reflow keep the old sheets and gaps until the new
   // measurements arrive. Collapsing them would scroll page two away.
   if (!paper) {
+    app.actions.solidCobaltEndMargin();
+    showPageValues(app, []);
     app.data.solidCobaltSheets = [];
   }
   for (const [index, row] of app.data.solidCobaltBody.entries()) {
@@ -58,13 +94,49 @@ export function present(app) {
   }
 }
 
+function fillMargins(title, pages) {
+  for (const [index, sheet] of pages.entries()) {
+    for (const side of ['header', 'footer']) {
+      sheet[side] = marginCells(title, side).map((cell, column) => {
+        const { text, html } = runningContent(cell, index + 1, pages.length);
+        const part = column ? ' cell ' + (column + 1) : '';
+        const label = 'Edit ' + side + part + ' on page ' + (index + 1);
+        return {
+          html,
+          control: {
+            style: 'flex:' + cell.weight + ' 1 0%;text-align:' + cell.align,
+            'data-index': String(index), 'data-column': String(column),
+            disabled: title.templateTarget ? '' : null,
+            tabindex: index ? '-1' : null,
+            'aria-label': title.templateTarget ? text : label,
+            'aria-description': title.templateTarget ? null : text,
+            title: title.templateTarget ? null : label
+          }
+        };
+      });
+    }
+  }
+}
+
+// Running lines occupy reserved space. Editing one cannot change the
+// body breaks. Update the cells in the same binding pass so an immediate
+// Escape returns focus to the new cell, even after removing a column.
+export function refreshMargins(app, title) {
+  const page = readStyles(title.stylesheet)['@page'];
+  app.data.solidCobaltPrintRule = printRule(page, title);
+  app.data.solidCobaltPaper['data-running-view'] =
+    title.headerCells || title.footerCells ? '' : null;
+  fillMargins(title, app.data.solidCobaltSheets);
+  positionMargin(app, app.data.solidCobaltSheets);
+}
+
 export function paginate(app) {
   const state = app.runtime;
   state.pageObserver?.disconnect();
   if (!state.items || state.mounting) {
     return;
   }
-  const title = state.layoutEdit?.preview ?? state.items[0];
+  const title = state.items[0];
   const page = paperSize(readStyles(title.stylesheet)['@page']);
   if (!page) {
     return;
@@ -81,14 +153,16 @@ export function paginate(app) {
     const usable = page.height * pixelsPerMm - 2 * margin;
     const heights = blocks.map(block => parseFloat(getComputedStyle(block).height));
     const pages = [];
+    const numbers = [];
     let top = 0;
     let used = 0;
     function finishPage() {
       const height = Math.max(used, usable) + 2 * margin;
       pages.push({
-        box: { style: 'top:' + top + 'px;height:' + height + 'px' },
-        header: title.header ?? '', footer: title.footer ?? '',
-        number: title.numbered ? String(pages.length + 1) : ''
+        box: { style: 'top:' + top + 'px;height:' + height + 'px;' +
+          '--solid-print-top:' + pages.length * page.height + 'mm;' +
+          '--solid-print-height:' + page.height + 'mm' },
+        top, bottom: top + height
       });
       top += height + 24;
     }
@@ -111,12 +185,19 @@ export function paginate(app) {
       // line by dropping the trailing paragraph spacing.
       attrs['data-page-start'] = gap ? '' : null;
       attrs.style = gap ? 'margin-top:' + gap + 'px' : null;
+      numbers.push(pages.length + 1);
       used += heights[index];
     }
     finishPage();
-    app.data.solidCobaltSheets = pages;
-    app.data.solidCobaltPaper.style = paperStyle(page, writing, state) +
-      ';min-height:' + (top - 24) + 'px';
+    fillMargins(state.items[0], pages);
+    showPageValues(app, numbers, pages.length);
+    positionMargin(app, pages);
+    // Resize notifications can describe the same layout. Keep focused
+    // margin controls mounted when nothing has moved.
+    if (!app.api.sameValue(app.data.solidCobaltSheets, pages)) {
+      app.data.solidCobaltSheets = pages;
+    }
+    app.data.solidCobaltPaper.style = paperStyle(page, writing, state, pages);
   });
   state.pageObserver = observer;
   for (const block of blocks) {

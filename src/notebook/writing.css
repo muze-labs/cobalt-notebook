@@ -32,8 +32,15 @@
     color: var(--solid-cobalt-blue);
     visibility: hidden;
   }
-  .solid-cobalt-blocks > li:is([data-active], :focus-within, :hover) > .solid-cobalt-add {
+  .solid-cobalt-blocks > li:focus-within > .solid-cobalt-add,
+  .solid-cobalt-sheet:has(#solid-cobalt-insert:popover-open)
+    .solid-cobalt-blocks > li[data-active] > .solid-cobalt-add {
     visibility: visible;
+  }
+  @media (hover: hover) {
+    .solid-cobalt-blocks > li:hover > .solid-cobalt-add {
+      visibility: visible;
+    }
   }
   .solid-cobalt-blocks > li[data-active]:not([data-kind="calculation"])::before {
     content: "";

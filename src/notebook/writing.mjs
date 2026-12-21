@@ -1,3 +1,5 @@
+import { marginId } from '../pages/margins.mjs';
+import { readFragmentFromClipboard } from '@muze-labs/cobalt-rich-text-note';
 import { insertMenu, choices } from '../blocks/insert-menu.mjs';
 import { tablePosition } from '../tables/placement.mjs';
 import { freshTable, nextTableName } from '../tables/data.mjs';
@@ -210,6 +212,11 @@ export const solidCobaltWriting = {
     },
     muzeSolidNotebookSelection() {
       this.api.richSelection.call(this);
+      if (this.runtime.active === marginId && this.runtime.marginEdit) {
+        const edit = this.runtime.marginEdit;
+        edit.range = edit.text.getSelection() ?? edit.range;
+        return;
+      }
       // Both ends of the character have the same x coordinate. When
       // the caret is at its start, put the figure after that caret.
       const selection = this.container.ownerDocument.getSelection();
@@ -256,6 +263,7 @@ export const solidCobaltWriting = {
       this.actions.muzeSolidNotebookInitializeTools();
     },
     solidCobaltClear() {
+      this.actions.solidCobaltEndMargin();
       const state = this.runtime;
       state.controller.clearSelection();
       state.pageObserver?.disconnect();
@@ -299,6 +307,7 @@ export const solidCobaltWriting = {
       }));
     },
     solidCobaltReset() {
+      this.actions.solidCobaltEndMargin();
       const state = this.runtime;
       state.layoutEdit = null;
       state.blockEdit = null;
@@ -367,7 +376,7 @@ export const solidCobaltWriting = {
       // Mount in the same mutation turn that the final row becomes ready.
       // Waiting for unrelated bindings can lose typing immediately after Enter.
       const items = state.items;
-      const rows = [...this.container.querySelectorAll('[data-block-id]')];
+      const rows = [...this.container.querySelectorAll('[data-block-id][data-kind]')];
       if (rows.length !== items.length || rows.some((row, i) =>
         row.dataset.blockId !== items[i].id ||
         row.dataset.kind !== (state.modules.get(items[i].kind)
@@ -557,10 +566,72 @@ export const solidCobaltWriting = {
         return;
       }
       const element = event.target;
-      if (event.type === 'keydown' && event.key === 'Escape' &&
-          element.closest?.('.solid-cobalt-setup') && this.container.contains(element)) {
-        event.preventDefault();
-        this.commands.call('solidCobaltCancelLayout', element);
+      if (event.type === 'keydown' && !event.isComposing &&
+          (element.closest?.('.solid-cobalt-setup, .solid-cobalt-margin-editor') ||
+            (state.active === marginId && element.closest?.('.muze-solid-notebook-block-tools'))) &&
+          this.container.contains(element)) {
+        const margin = state.marginEdit && !element.closest('.solid-cobalt-setup');
+        if (margin && event.key === 'Tab') {
+          if (!event.shiftKey && element.matches('.solid-cobalt-cell-text')) {
+            event.preventDefault();
+            this.container.querySelector('[aria-controls=solid-cobalt-text-tools]').focus();
+            return;
+          }
+          if (event.shiftKey && element.matches('[aria-controls=solid-cobalt-text-tools]')) {
+            event.preventDefault();
+            this.container.querySelector('.solid-cobalt-cell-text')
+              .focus({ preventScroll: true });
+            return;
+          }
+        }
+        if (event.key === 'Escape' || (margin && event.key === 'Enter' &&
+            element.matches('.solid-cobalt-cell-text'))) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.commands.call(margin ? 'solidCobaltFinishMargin' :
+            'solidCobaltDismissLayout', element);
+          return;
+        }
+        // Keep native Undo available for unfinished input.
+        const key = event.key.toLowerCase();
+        if ((event.ctrlKey || event.metaKey) && !event.altKey &&
+            ['z', 'y'].includes(key) && element.name !== 'newStyle' &&
+            !this.data.solidCobaltStyleError) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const redo = event.shiftKey || key === 'y';
+          this.actions.solidCobaltTravel(redo ? 'redo' : 'undo');
+          return;
+        }
+      }
+      if (element.closest?.('.solid-cobalt-margin-editor')) {
+        if (event.type === 'beforeinput' &&
+            ['insertParagraph', 'insertLineBreak'].includes(event.inputType)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.commands.call('solidCobaltFinishMargin', element);
+          return;
+        }
+        // Cobalt owns single-fragment editing here. The body controller
+        // must never join a running line to the adjacent paragraph.
+        if (event.type === 'paste' && event.clipboardData) {
+          try {
+            this.api.validateFragment(readFragmentFromClipboard(event.clipboardData));
+          }
+          catch (error) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            state.host.notify(error.message);
+          }
+        }
+        if (event.type === 'keydown' && (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === 'k' && !event.isComposing) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (state.range?.end > state.range?.start) {
+            this.commands.call('muzeSolidNotebookEditLink', element);
+          }
+        }
         return;
       }
       if (this.container.contains(element) &&
@@ -1019,10 +1090,15 @@ export const solidCobaltWriting = {
       const side = method === 'undo' ? 'before' : 'after';
       // A single-block edit knows its block and records just the offsets.
       // Structural edits also identify the blocks on either side.
-      const target = step.part ?? step.caret?.[side];
+      // Layout lives on the title, but changing it should leave the
+      // writer at the paragraph whose style they were adjusting.
+      const layout = method !== 'reopen' && step.part === items[0].id &&
+        this.api.sameValue(items[0].value, state.items[0].value);
+      const active = state.active === marginId ? state.marginEdit.previous : state.active;
+      const target = layout ? active : step.part ?? step.caret?.[side];
       const item = items.find(row => row.id === target) ?? items.at(-1);
       const position = step.part ? step.caret?.[side] : step.caret?.[side + 'Offset'];
-      const offset = position ?? item.value.text.length;
+      const offset = (layout ? state.range?.end : position) ?? item.value.text.length;
       const sidebar = state.panel === 'history';
       const reopen = method === 'reopen';
       if (reopen) {
@@ -1049,6 +1125,10 @@ export const solidCobaltWriting = {
       const state = this.runtime;
       if (!state.documents || state.mounting || state.busy || state.structuring ||
           (event.type === 'input' && !event.target.matches('textarea.solid-cobalt-source'))) {
+        return;
+      }
+      if (event.target.matches('.solid-cobalt-cell-text')) {
+        this.actions.solidCobaltWriteMargin(event.detail.fragment);
         return;
       }
       if (event.target.closest('[data-table-id], [data-computed] [data-part]')) {

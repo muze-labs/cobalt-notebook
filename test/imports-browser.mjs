@@ -87,7 +87,9 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await source.getByRole('button', { name: 'Collapse function bar' }).waitFor();
   assert.equal(await body.inputValue(), code);
   await source.screenshot({path: root + '/../function.png'});
-  await source.locator('li[data-active] > .solid-cobalt-add').tap();
+  // The dialog has closed. Return to the function to reveal its handle.
+  await body.tap();
+  await source.locator('li:focus-within > .solid-cobalt-add').tap();
   await source.getByRole('button', { name: 'Calculation', exact: true }).tap();
   await nameField.fill('example');
   await nameField.press('Enter');

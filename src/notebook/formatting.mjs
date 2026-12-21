@@ -1,5 +1,42 @@
+import { marginId } from '../pages/margins.mjs';
 import { tableToolbar, tableToolState } from '../tables/toolbar.mjs';
 import { muzeSolidNotebookBlockTools as host } from '../block-tools.mjs';
+
+const groups = ['Text', 'Align', 'Values', 'Cell', 'Table', 'Type'];
+const writingGroups = ['Text', 'Values'];
+const runningGroups = ['Text', 'Align', 'Values', 'Cell'];
+
+function caretBox(editor, fallback) {
+  const field = editor.element;
+  const selection = field.ownerDocument.getSelection();
+  if (selection?.rangeCount && field.contains(selection.focusNode)) {
+    // The focus end can precede the anchor. Measure a separate range so
+    // opening the toolbar leaves the actual selection untouched.
+    const caret = field.ownerDocument.createRange();
+    caret.setStart(selection.focusNode, selection.focusOffset);
+    caret.collapse(true);
+    const rect = caret.getBoundingClientRect();
+    if (rect.height) {
+      return rect;
+    }
+  }
+  return fallback;
+}
+
+function toolbarTarget(editor, fallback, running) {
+  const caret = caretBox(editor, fallback);
+  if (!caret.height && !caret.width) {
+    // An empty editable can have no range box.
+    const box = editor.element.getBoundingClientRect();
+    const align = getComputedStyle(editor.element).textAlign;
+    const inset = align === 'center' ? box.width / 2 : align === 'right' ? box.width : 0;
+    return { x: box.left + inset, line: box };
+  }
+  // Keep the entire running line clear, even on a scaled page.
+  const line = running ? editor.element.getBoundingClientRect() : caret;
+  const x = Math.max(line.left, Math.min(caret.left + caret.width / 2, line.right));
+  return { x, line };
+}
 
 // Keep the host's selection and docking lifecycle. Both layouts use
 // Notebook's grouped controls, including Block and the heading buttons.
@@ -23,6 +60,12 @@ export const solidCobaltFormatting = {
   commands: {
     ...host.commands,
     solidCobaltToggleTools(button, group) {
+      // Pointer presses preserve editor selection. If keyboard focus is
+      // inside the outgoing group, hiding it would also dismiss the bar.
+      const toolbar = button.closest('.muze-solid-notebook-block-tools');
+      if (toolbar.querySelector('.solid-cobalt-tool-row[role=group]:focus-within')) {
+        button.focus({ preventScroll: true });
+      }
       this.actions.solidCobaltShowTools(
         this.runtime.openTools === group ? null : group);
     }
@@ -101,7 +144,7 @@ export const solidCobaltFormatting = {
     },
     solidCobaltShowTools(group) {
       this.runtime.openTools = group;
-      for (const name of ['Text', 'Values', 'Table', 'Type']) {
+      for (const name of groups) {
         const open = name === group;
         this.data['solidCobalt' + name + 'Toggle'] = {
           ...this.data['solidCobalt' + name + 'Toggle'],
@@ -111,20 +154,46 @@ export const solidCobaltFormatting = {
       }
     },
     solidToolbarPlacement(toolbar, anchor) {
-      // An empty paragraph can give the browser a range with no box.
-      // A regular collapsed caret still has height, so keep its position.
-      if (!anchor.width && !anchor.height) {
-        const editor = this.runtime.editors.get(this.runtime.active);
-        anchor = editor.element.getBoundingClientRect();
+      const state = this.runtime;
+      const editor = state.editors.get(state.active);
+      const { x, line } = toolbarTarget(editor, anchor, state.active === marginId);
+      // Reserve space for a second row before opening a group. Keep the
+      // main row next to the selection and expand away from it.
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? innerHeight);
+      const dock = toolbar.closest('nav').getBoundingClientRect();
+      const available = Math.min(bottom, dock.top) - line.bottom;
+      const above = available < 2 * toolbar.offsetHeight + 16 &&
+        line.top - top > available;
+      state.toolsAbove = above;
+
+      // The shared placement action takes a preferred left edge and
+      // reserves 8px at each viewport edge. Move the marker by the
+      // distance the bar had to shift, keeping its 14px base on the bar.
+      const width = toolbar.getBoundingClientRect().width;
+      const start = viewport?.offsetLeft ?? 0;
+      const end = start + (viewport?.width ?? innerWidth);
+      const left = Math.max(start + 8, Math.min(x - width / 2, end - width - 8));
+      const arrow = Math.max(7, Math.min(x - left, width - 7));
+      const placement = this.api.placeToolbar(toolbar, {
+        left, top: Math.min(line.top, dock.top), bottom: above ? bottom : line.bottom
+      });
+      return placement + '--solid-arrow-x:' + arrow + 'px;';
+    },
+    muzeSolidNotebookDismissTools() {
+      if (this.runtime.active === marginId) {
+        return this.commands.call('solidCobaltFinishMargin');
       }
-      return this.api.placeToolbar(toolbar, anchor);
+      return host.actions.muzeSolidNotebookDismissTools.call(this);
     },
     muzeSolidNotebookPositionTools() {
       const state = this.runtime;
       if (!state.toolsDocked || !state.toolsContext) {
         this.api.positionBlockTools.call(this);
         this.data.solidCobaltToolbar = {
-          ...this.data.muzeSolidNotebookBlockToolbar, 'data-docked': null
+          ...this.data.muzeSolidNotebookBlockToolbar, 'data-docked': null,
+          'data-solid-side': state.toolsAbove ? 'above' : null
         };
         return;
       }
@@ -132,13 +201,14 @@ export const solidCobaltFormatting = {
       // Binding that transient inert state would drop keyboard focus.
       this.data.solidCobaltToolbar = {
         ...this.data.muzeSolidNotebookBlockToolbar,
-        'data-docked': '', style: 'visibility:visible;',
+        'data-solid-side': null, 'data-docked': '', style: 'visibility:visible;',
         inert: null, 'aria-hidden': null
       };
       if (state.toolsFocusRequested) {
         state.toolsFocusRequested = false;
         this.binding.whenIdle().then(() => {
-          this.container.querySelector('[data-docked] button:enabled:not([hidden])')?.focus();
+          const root = this.container.querySelector('.muze-solid-notebook-block-tools');
+          root.querySelector('button:enabled:not([hidden])')?.focus();
         });
       }
     },
@@ -154,6 +224,10 @@ export const solidCobaltFormatting = {
       state.tableSelection = selection;
       if (changed) {
         state.toolsRequested = state.active + '\ntable';
+      }
+      const running = state.active === marginId && state.marginEdit;
+      if (running) {
+        state.toolsRequested = marginId + '\n' + running.text.getType();
       }
       this.api.refreshBlockTools.call(this);
       if (table) {
@@ -172,8 +246,12 @@ export const solidCobaltFormatting = {
         if (state.toolsDocked) {
           state.host.view.data.muzeSolidUiAppTools = state.documentTools;
         }
-        for (const name of ['Text', 'Values', 'Table']) {
-          const show = name === 'Table' ? table : !table;
+        const visible = table ? ['Table'] : running ? runningGroups : writingGroups;
+        for (const name of groups) {
+          if (name === 'Type') {
+            continue;
+          }
+          const show = visible.includes(name);
           this.data['solidCobalt' + name + 'Toggle'] = {
             hidden: show ? null : '', disabled: show ? null : '',
             'aria-expanded': 'false'
@@ -205,7 +283,9 @@ export const solidCobaltFormatting = {
             (type ? typeTools : tableTools).push(row);
           }
           else if (Object.hasOwn(valueLabels, row.id)) {
-            values.push({ ...row, label: valueLabels[row.id] });
+            if (!running || row.id === 'InsertValue') {
+              values.push({ ...row, label: valueLabels[row.id] });
+            }
           }
           else {
             text.push(row);

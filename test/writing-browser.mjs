@@ -45,9 +45,10 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
     const bar = await floating.boundingBox();
     assert(Math.abs(bar.y - empty.y - empty.height - 8) < 2,
       'Toolbar below empty paragraph ' + JSON.stringify({ empty, bar }));
-    if (width === 1100) {
-      assert(Math.abs(bar.x - empty.x) < 2, 'Aligned with the empty paragraph');
-    }
+    const arrow = await floating.evaluate(node =>
+      parseFloat(getComputedStyle(node, '::before').left) + 7);
+    assert(Math.abs(bar.x + arrow - empty.x) < 2, 'Points to the empty paragraph');
+    assert(Math.abs(bar.x - Math.max(8, empty.x - bar.width / 2)) < 2);
     await key('Escape');
     await focus();
   }
@@ -143,8 +144,8 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   const longLabels = await page.addStyleTag({ content:
     '#solid-cobalt-values-tools button { min-inline-size: 90px; }'
   });
-  const expanded = await checkRows('Inline values', 'Values');
-  assert(expanded.width >= 270);
+  await checkRows('Inline values', 'Values');
+  assert(await values.evaluate(row => row.scrollWidth >= 270));
   await longLabels.evaluate(style => style.remove());
   assert(await button('Inspect number').isDisabled());
   await moveFocus('ArrowLeft', 'Insert value');

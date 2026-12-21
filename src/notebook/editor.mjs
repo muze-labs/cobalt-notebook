@@ -134,6 +134,7 @@ export const solidCobaltEditor = {
       return this.actions.solidCobaltRun(docs => docs.branch(id), 'Continuing…');
     },
     async solidCobaltBorrow(element, id) {
+      const asTemplate = element.hasAttribute('data-solid-cobalt-template');
       // Reserve the tab while the user gesture is still active.
       const tab = window.open('', '_blank');
       if (!tab) {
@@ -143,7 +144,7 @@ export const solidCobaltEditor = {
       tab.opener = null;
       const opened = await this.actions.solidCobaltRun(async docs => {
         const copy = await new this.api.Books(docs.owner).open({ start: false });
-        await docs.borrow(id, copy);
+        await docs.borrow(id, copy, asTemplate);
         if (tab.closed) {
           this.runtime.host.notify('The borrowed notebook is in Local copies.');
           return;
@@ -153,7 +154,9 @@ export const solidCobaltEditor = {
           webid: docs.owner, draft: copy.id
         }));
       }, 'Opening a copy in a new tab…', {
-        historyFocus: '[data-revision="' + CSS.escape(id) + '"] [data-simply-command=solidCobaltBorrow]'
+        historyFocus: '[data-revision="' + CSS.escape(id) + '"] ' +
+          (asTemplate ? '[data-solid-cobalt-template]' :
+            '[data-solid-cobalt-borrow]')
       });
       if (!opened && !tab.closed) {
         tab.close();
@@ -216,11 +219,11 @@ export const solidCobaltEditor = {
     },
     solidCobaltDragScroll(event) {
       const row = event.currentTarget;
-      if (event.pointerType !== 'mouse') {
+      if (event.pointerType !== 'mouse' || row.scrollWidth <= row.clientWidth) {
         return;
       }
       if (event.type === 'pointerdown') {
-        if (event.button !== 0 || row.scrollWidth <= row.clientWidth) {
+        if (event.button !== 0) {
           return;
         }
         event.target.setPointerCapture(event.pointerId);
@@ -417,6 +420,7 @@ export const solidCobaltEditor = {
       this.data.solidCobaltCopies = [];
       this.runtime.historyList.state.data = [];
       this.data.solidCobaltLinks = [];
+      this.data.solidCobaltOrigin = [];
       if (!owner) {
         return;
       }
@@ -647,6 +651,7 @@ export const solidCobaltEditor = {
         steps.push(...path.reverse());
       }
       this.runtime.revisionIndex = new Map(steps.map((step, i) => [step.id, {
+        hasDesigns: Boolean(step.blocks?.[0].formats),
         number: i + 1, parent: step.parent, author: step.author,
         description: step.description ?? '',
         excerpt: this.api.plainText(step.blocks ?? step.markdown).trim().slice(0, 100)
@@ -663,29 +668,35 @@ export const solidCobaltEditor = {
     },
     solidCobaltProjectLinks(copies) {
       const { book, parent } = this.runtime.documents;
-      const links = [...(book?.revisions.get(parent)?.links ?? [])];
-      if (book?.source) {
-        links.unshift(book.source);
-      }
+      const links = book?.revisions.get(parent)?.links ?? [];
       this.runtime.choices = new Map();
-      this.data.solidCobaltLinks = links.map(link => {
+      const project = link => {
         const choices = [];
         for (const copy of copies) {
           if (copy.notebook === link.target) {
             const key = crypto.randomUUID();
             this.runtime.choices.set(key, { link, id: copy.id });
-            choices.push({ id: key, label: copy.title + ' · ' +
-              (copy.url || 'Local copy') + ' · ' + copy.shortId });
+            const label = link === book.source
+              ? 'Compare with ' + copy.title + ' · ' + copy.shortId
+              : copy.title + ' · ' + (copy.url || 'Local copy') + ' · ' + copy.shortId;
+            choices.push({ id: key, label });
           }
         }
-        const kind = link === book.source ? 'Origin'
-          : link.at ? 'Citation' : 'Live link';
+        if (link === book.source) {
+          return {
+            notebook: link.target, revision: link.at, choices,
+            hint: choices.length ? '' : 'Open a matching copy to compare.'
+          };
+        }
+        const kind = link.at ? 'Citation' : 'Live link';
         return {
           label: kind + (choices.length ? '' : ' · Open a matching copy'),
           address: link.target + (link.at ? ' · ' + link.at : ''),
           choices
         };
-      });
+      };
+      this.data.solidCobaltLinks = links.map(project);
+      this.data.solidCobaltOrigin = book?.source ? [project(book.source)] : [];
     },
     cleanup() {
       this.actions.solidCobaltCancelTimer();

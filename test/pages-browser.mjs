@@ -22,8 +22,8 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
     await more('Document settings');
     await dialog.waitFor();
   };
-  const apply = async () => {
-    await button('Apply').press('Enter');
+  const closeSettings = async () => {
+    await button('Close document settings').press('Enter');
     await dialog.waitFor({ state: 'hidden' });
     await prose().first().waitFor();
     await waitForDraft();
@@ -69,8 +69,28 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   assert.equal(await paper.inputValue(), 'auto');
   assert.equal(await pages.count(), 0);
   assert(!await label('Margins (mm)').isVisible());
+  const title = () => page.evaluate(() => solidCobaltApp.runtime.items[0]);
+  const continuousTitle = await title();
   await paper.selectOption('A5');
   await pages.first().waitFor();
+  const originalPaper = await title();
+  const margin = label('Margins (mm)');
+  await margin.fill('5');
+  await dialog.getByRole('alert').filter({ hasText: /./ }).first().waitFor();
+  assert.deepEqual(await title(), originalPaper);
+  await margin.fill('17');
+  assert.match((await title()).stylesheet, /margin: 17mm/);
+  await margin.press('Control+z');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(await title(), originalPaper);
+  await more('Undo');
+  assert.deepEqual(await title(), continuousTitle);
+  await more('Redo');
+  await more('Redo');
+  assert.match((await title()).stylesheet, /margin: 17mm/);
+  await setup();
+  await dialog.getByRole('tab', { name: 'Page setup' }).click();
+  const beforeFit = await page.evaluate(() => solidCobaltApp.runtime.timeline.data.current);
   await page.waitForFunction(() => {
     const sheet = document.querySelector('.solid-cobalt-sheet');
     return sheet.getBoundingClientRect().width <= sheet.parentElement.clientWidth + 1;
@@ -84,6 +104,8 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.waitForFunction(() =>
     document.querySelector('.solid-cobalt-paper').getBoundingClientRect().width > 550);
   await label('Fit page width').check();
+  assert.equal(await page.evaluate(() => solidCobaltApp.runtime.timeline.data.current),
+    beforeFit);
   await label('Orientation').selectOption('landscape');
   await page.waitForFunction(() => {
     const page = document.querySelector('.solid-cobalt-paper');
@@ -91,12 +113,57 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   });
   await label('Orientation').selectOption('portrait');
   await label('Margins (mm)').fill('15');
-  await label('Header').fill('Studio West');
-  await label('Footer').fill('Quotation 021');
   await label('Page numbers').check();
-  await checkWidth();
-  await pages.first().getByText('Studio West').waitFor();
   await shot('phone-setup');
+  await button('Edit header').press('Enter');
+  const header = page.getByLabel('Header · All pages');
+  const footer = page.getByLabel('Footer · All pages');
+  await header.fill('Studio West');
+  await header.press('Enter');
+  await button('Edit header').and(page.locator(':focus')).waitFor();
+  await closeSettings();
+  const geometry = () => page.evaluate(() => {
+    const draft = document.querySelector('.solid-cobalt-draft');
+    const body = draft.querySelector('.solid-cobalt-blocks').getBoundingClientRect();
+    return [draft.scrollTop, body.x, body.y, body.width, body.height];
+  });
+  const firstFooter = button('Edit footer on page 1');
+  await firstFooter.waitFor();
+  const phone = await geometry();
+  const footerBox = await firstFooter.boundingBox();
+  await firstFooter.tap();
+  await footer.fill('Quotation 021 · Page  of ');
+  assert(Math.abs((await footer.boundingBox()).y - footerBox.y) < 1);
+  assert.equal(await page.locator('.solid-cobalt-add:visible').count(), 0);
+  await button('Dock block toolbar').tap();
+  await button('Float block toolbar').waitFor();
+  assert.deepEqual(await geometry(), phone);
+  await button('Float block toolbar').tap();
+  await button('Dock block toolbar').waitFor();
+  await footer.press('End');
+  for (let i = 0; i < 4; i++) {
+    await footer.press('ArrowLeft');
+  }
+  await button('Values').tap();
+  await button('Insert value').tap();
+  await page.getByText('Page number', { exact: true }).tap();
+  await footer.and(page.locator(':focus')).waitFor();
+  assert.equal(await footer.textContent(), 'Quotation 021 · Page {page} of ');
+  await footer.press('End');
+  await button('Values').tap();
+  await button('Insert value').tap();
+  await page.getByText('Page count', { exact: true }).tap();
+  await footer.and(page.locator(':focus')).waitFor();
+  await pages.first().getByText('Quotation 021 · Page 1 of 1', { exact: true }).waitFor();
+  assert.deepEqual(await geometry(), phone);
+  assert.equal(await page.locator('.solid-cobalt-writing .muze-solid-notebook-block-tools').count(), 0);
+  await checkWidth();
+  await shot('phone-footer');
+  await button('Close block toolbar').tap();
+  await firstFooter.and(page.locator(':focus')).waitFor();
+  assert.deepEqual(await geometry(), phone);
+  await pages.first().getByText('Studio West').waitFor();
+  await setup();
   await dialog.getByRole('tab', { name: 'CSS' }).click();
   const source = label('Document CSS');
   const sheet = await source.inputValue();
@@ -106,7 +173,7 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.waitForFunction(() =>
     document.querySelector('.solid-cobalt-setup [name=font-size]').value === '26');
   assert.equal(await label('Size (pt)').inputValue(), '26');
-  await apply();
+  await closeSettings();
   await page.waitForFunction(() =>
     document.querySelector('.solid-cobalt-prose').style.fontSize === '26pt');
   await checkWidth();
@@ -157,14 +224,24 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await pages.nth(1).waitFor();
   assert.equal(await pages.count(), 2);
   await shot('quotation');
-  await setup();
-  await dialog.getByRole('tab', { name: 'Page setup' }).click();
-  await label('Header').fill('Live preview');
-  await pages.nth(1).getByText('Live preview').waitFor();
+  await pages.nth(1).getByText('Quotation 021 · Page 2 of 2').waitFor();
+  const secondHeader = button('Edit header on page 2');
+  await secondHeader.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  const desktop = await geometry();
+  await secondHeader.press('Enter');
+  await header.and(page.locator(':focus')).waitFor();
+  await header.selectText();
+  await header.pressSequentially('Live preview');
+  await pages.first().getByText('Live preview').waitFor();
   await shot('page-preview');
-  await label('Header').press('Escape');
-  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(await geometry(), desktop);
+  await header.press('Escape');
+  await secondHeader.and(page.locator(':focus')).waitFor();
+  assert.deepEqual(await geometry(), desktop);
+  await pages.nth(1).getByText('Live preview').waitFor();
+  await more('Undo');
   await pages.nth(1).getByText('Studio West').waitFor();
+  await page.keyboard.press('Escape');
   const print = async name => {
     const path = resolve(root, '../' + name + '.pdf');
     await page.pdf({ path, preferCSSPageSize: true });
@@ -178,16 +255,93 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
     assert.doesNotMatch(text, /Private project|Save to Pod|localhost|127\.0\.0\.1/);
     return text.split('\f').filter(part => part.trim());
   };
+  await secondHeader.tap();
+  await header.and(page.locator(':focus')).waitFor();
+  await button('Align').waitFor();
+  await header.press('Tab');
+  await button('Text').and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('ArrowRight');
+  await button('Align').and(page.locator(':focus')).waitFor();
+  await page.keyboard.press('ArrowDown');
+  await button('Align left').and(page.locator(':focus')).waitFor();
+  await button('Cell').tap();
+  await button('Cell').and(page.locator(':focus')).waitFor();
+  await button('Add cell').waitFor();
+  await button('Add cell').press('Enter');
+  await button('Edit header cell 2 on page 2').waitFor();
+  await header.and(page.locator(':focus')).waitFor();
+  await header.fill('Middle');
+  await pages.first().getByText('Middle').waitFor();
+  await button('Align').tap();
+  await button('Align center').tap();
+  await button('Cell').tap();
+  await button('Add cell').tap();
+  await button('Align').tap();
+  await button('Align right').tap();
+  await button('Values').tap();
+  await button('Insert value').tap();
+  await page.getByText('Page number', { exact: true }).tap();
+  await header.and(page.locator(':focus')).waitFor();
+  await button('Cell').tap();
+  await button('Add cell').tap();
+  await header.fill('Fourth');
+  await pages.first().getByText('Fourth').waitFor();
+  await button('Remove cell').tap();
+  await header.press('Escape');
+  await button('Edit header cell 3 on page 2').and(page.locator(':focus')).waitFor();
+  await pages.nth(1).getByText('Middle').waitFor();
+  await button('Edit footer on page 2').evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await button('Edit footer on page 2').tap();
+  await footer.waitFor();
+  await footer.and(page.locator(':focus')).waitFor();
+  const outlined = () => page.locator('.solid-cobalt-running').evaluateAll(cells =>
+    cells.every(cell => getComputedStyle(cell).outlineStyle !== 'none'));
+  assert(await outlined());
+  await footer.press('Control+a');
+  await button('Text').tap();
+  await button('Bold').tap();
+  await footer.locator('strong').waitFor();
+  await pages.nth(1).locator('[data-side=footer] strong').waitFor();
+  assert(await outlined());
   const output = await print('quotation');
+  await footer.press('Escape');
+  await button('Bold').waitFor({ state: 'hidden' });
+  await button('Edit footer on page 2').and(page.locator(':focus')).waitFor();
+  assert(!await outlined());
+  await more('Undo');
+  await pages.first().locator('[data-side=footer] strong').waitFor({ state: 'detached' });
+  await more('Redo');
+  await pages.first().locator('[data-side=footer] strong').waitFor();
+  await more('Undo');
+  await pages.first().locator('[data-side=footer] strong').waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
   assert.equal(output.length, 2);
   assert.match(output[0], /Project quotation/);
+  const words = execFileSync('pdftotext',
+    ['-bbox', resolve(root, '../quotation.pdf'), '-'], { encoding: 'utf8' });
+  const word = name => words.split('\n').find(line => line.endsWith('>' + name + '</word>'));
+  const y = (name, edge) => Number(word(name).match(new RegExp(edge + '="([0-9.]+)"'))[1]);
+  assert(y('Studio', 'yMax') < y('Project', 'yMin'), 'Header clears the first heading');
   assert.doesNotMatch(output[0], /Terms/);
   assert.match(output[1], /Terms/);
   for (const [index, sheet] of output.entries()) {
-    assert.match(sheet, /Studio West/);
+    assert.match(sheet, /Studio West +Middle +[12]/);
+    assert(sheet.includes('Page ' + (index + 1) + ' of 2'));
+    assert.doesNotMatch(sheet, /Page count|All pages|\{page/);
     assert(sheet.trim().endsWith(String(index + 1)));
   }
   assert.match(await page.title(), /Private project/);
+
+  // The same layout value can have two different answers at once.
+  const pageNumber = (block, number) => prose().nth(block)
+    .locator('[data-solid-cobalt-result="pageNr"][data-result="' + number + '"]');
+  for (const [index, number] of [[1, 1], [4, 2]]) {
+    await prose().nth(index).evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await prose().nth(index).press('End');
+    await insert('Insert value');
+    await page.getByText('Page number', { exact: true }).tap();
+    await pageNumber(index, number).waitFor();
+  }
 
   // Reflow while editing should not detach the active editor.
   await prose().nth(2).press('Control+End');
@@ -196,13 +350,22 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await pages.nth(2).waitFor();
   assert(await prose().nth(2).evaluate(el => el === document.activeElement));
   await page.locator('li[data-page-start]').nth(1).waitFor();
+  await pageNumber(1, 1).waitFor();
+  await pageNumber(4, 3).waitFor();
   const flow = await print('reflow');
   assert.equal(flow.length, 3);
+  assert.match(flow[2], /Page 3 of 3/);
+  await pages.nth(2).getByText('Quotation 021 · Page 3 of 3').waitFor();
   assert.match(flow[1], /Design and delivery/);
   assert.match(flow[2], /Terms/);
   await more('Undo');
   await pages.nth(2).waitFor({ state: 'detached' });
   assert.equal(await prose().nth(2).innerText(), estimate);
+  await pageNumber(4, 2).waitFor();
+  await more('Undo');
+  await pageNumber(4, 2).waitFor({ state: 'detached' });
+  await more('Undo');
+  await pageNumber(1, 1).waitFor({ state: 'detached' });
   if (await page.locator('#solid-cobalt-more:popover-open').count()) {
     await page.keyboard.press('Escape');
   }
@@ -212,7 +375,9 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await paper.selectOption('auto');
   await pages.first().waitFor({ state: 'detached' });
   assert.equal(await page.locator('[data-page-start]').count(), 0);
-  await apply();
+  assert.equal(await button('Edit footer').count(), 0);
+  assert.equal(await button('Edit header').count(), 0);
+  await closeSettings();
   await more('Undo');
   await pages.nth(1).waitFor();
   await waitForDraft();
@@ -220,20 +385,21 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.reload();
   await prose().nth(4).waitFor();
   await pages.nth(1).waitFor();
+  await pages.nth(1).getByText('Quotation 021 · Page 2 of 2').waitFor();
   assert.equal(await prose().first().innerText(), 'Project quotation');
   assert.equal(await prose().first().evaluate(el => el.style.fontSize), '26pt');
+  assert.equal((await title()).headerCells[2].text, '{page}');
   await more('Undo');
-  await page.locator('[data-page-break]').waitFor({ state: 'detached' });
+  assert.equal((await title()).headerCells[3].text, 'Fourth');
   await more('Redo');
-  await page.locator('[data-page-break]').waitFor();
+  assert.equal((await title()).headerCells.length, 3);
   await setup();
   if (!await source.isVisible()) {
     await dialog.getByRole('tab', { name: 'CSS' }).click();
   }
   await source.fill('.body { background: url(https://example.invalid/); }');
-  await button('Apply').click();
   await dialog.getByText(/Check body/).waitFor();
-  await button('Cancel').click();
+  await button('Close document settings').click();
   await dialog.waitFor({ state: 'hidden' });
   await button('History').tap();
   const history = page.getByRole('complementary', { name: 'History' });
@@ -268,14 +434,14 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await setup();
   await dialog.getByRole('tab', { name: 'Page setup' }).click();
   await paper.selectOption('auto');
-  await apply();
+  await closeSettings();
   await pages.first().waitFor({ state: 'detached' });
 
   assert.deepEqual(await appearance(), continuousTheme);
   await page.emulateMedia({ colorScheme: 'light' });
   assert.equal((await appearance()).scheme, 'light');
 
-  // The actual page remains editable during a preview.
+  // The page remains editable alongside the settings.
   await prose().first().tap();
   await setup();
   const typography = dialog.getByRole('tab', { name: 'Typography' });
@@ -302,10 +468,10 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await shot('desktop-preview');
   await prose().first().press('Control+End');
   await page.keyboard.insertText(' revised');
-  await button('Cancel').click();
+  await button('Close document settings').click();
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(await prose().first().innerText(), 'Project quotation revised');
-  assert.equal(await prose().first().evaluate(el => el.style.fontSize), '26pt');
+  assert.equal(await prose().first().evaluate(el => el.style.fontSize), '33pt');
 
   await setup();
   await dialog.getByText('New style from this style').click();
@@ -314,7 +480,7 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.waitForFunction(() =>
     document.querySelector('.solid-cobalt-setup select').value.includes('Display'));
   await label('Size (pt)').fill('31');
-  await apply();
+  await closeSettings();
   await prose().first().press('Control+Space');
   await button('Text').press('ArrowRight');
   await button('Values').press('ArrowRight');
@@ -363,7 +529,7 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await dialog.getByRole('tab', { name: 'Page setup' }).click();
   await paper.selectOption('A4');
   await pages.first().waitFor();
-  await apply();
+  await closeSettings();
   const codeIcon = calculation.locator('use[href$="#code"]');
   assert.equal(await codeIcon.count(), 0);
   // Focus can scroll the page. Measure the name relative to the sheet.

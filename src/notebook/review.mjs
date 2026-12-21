@@ -1,3 +1,5 @@
+import { render } from '@muze-labs/cobalt-rich-text-note';
+import { cellFragment } from '../pages/running-text.mjs';
 import { comparisonFigures } from '../calculation/records.mjs';
 import { solidConfirm } from '@muze-labs/solid-design';
 import { planCompaction, planBranchRemoval } from '../history/compact.mjs';
@@ -211,9 +213,16 @@ export const solidCobaltReview = {
       const blocks = this.api.differences(items, reference.items);
       const byId = new Map(blocks.map(change => [change.id, change]));
       const definitions = this.api.definitionChanges(reference.items, items);
+      const cells = (name, row) => (row ?? []).map((cell, index) =>
+        [name, index + 1, cell.align, cell.weight,
+          cell.fields ? 'Fields' : 'Text', render(cellFragment(cell))].join(' · '));
       const layout = title => [
-        'Header · ' + (title.header ?? ''), 'Footer · ' + (title.footer ?? ''),
-        'Page numbers · ' + (title.numbered ? 'on' : 'off'), title.stylesheet
+        ...cells('Header', title.headerCells), ...cells('Footer', title.footerCells),
+        (title.headerFields ? 'Header fields' : 'Header') + ' · ' + (title.header ?? ''),
+        (title.footerFields ? 'Footer fields' : 'Footer') + ' · ' + (title.footer ?? ''),
+        'Page numbers · ' + (title.numbered ? 'on' : 'off'), title.stylesheet,
+        ...(title.formats ?? []),
+        ...(title.templateTarget ? [title.templateTarget, title.templateRevision] : [])
       ].join('\n');
       const old = layout(reference.items[0]);
       const current = layout(items[0]);

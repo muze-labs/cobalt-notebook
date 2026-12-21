@@ -1,3 +1,4 @@
+import { checkFormats } from '../pages/formats.mjs';
 import { validLayout } from '../pages/styles.mjs';
 import { readLayout, writeLayout } from '../pages/storage.mjs';
 import { readRetained, writeRetained } from '../calculation/storage.mjs';
@@ -21,7 +22,15 @@ export function asBlocks(draft) {
   if (Array.isArray(draft)) {
     return draft;
   }
-  return [block('title'), draft ? block('markdown', draft) : block('prose')];
+  if (draft) {
+    return [block('title'), block('markdown', draft)];
+  }
+  return basicTemplate();
+}
+
+// The built-in template needs no network and creates fresh block IDs.
+function basicTemplate() {
+  return [block('title'), block('prose')];
 }
 
 export function plainText(draft) {
@@ -167,6 +176,9 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
   }
   if (!blocks.length) {
     throw new Error('blocks: Missing title.');
+  }
+  if (blocks[0]?.formats) {
+    checkFormats(blocks[0].formats, blocks);
   }
   if (!singleChange && !validLayout(blocks)) {
     throw new Error('blocks: Invalid heading level or missing style.');

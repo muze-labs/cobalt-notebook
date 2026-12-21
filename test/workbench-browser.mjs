@@ -1276,10 +1276,9 @@ async function exerciseEditor() {
   page = await next;
   page.setDefaultTimeout(7500);
   page.on('pageerror', error => errors.push(error.message));
-  await page.getByText('Origin', { exact: true }).waitFor();
+  await checkOrigin(page);
   assert.equal(await page.evaluate(() => window.opener), null);
   assert.match(page.url(), /draft=urn/);
-  // Origin can render before the borrowed Markdown editor has mounted.
   await page.waitForFunction(() =>
     document.querySelector('[data-kind=markdown] textarea')?.value === 'First <b>draft</b>');
   assert.equal(await editor().inputValue(), 'First <b>draft</b>');
@@ -1824,6 +1823,19 @@ async function exerciseCompact() {
   console.log('Compact confirmation, cancel, offline reload and both branches passed');
 }
 
+async function checkOrigin(tab) {
+  await tab.getByLabel('Notebook title', { exact: true }).waitFor();
+  const draft = tab.locator('.solid-cobalt-draft');
+  assert.equal(await draft.getByText('Origin', { exact: true }).count(), 0);
+  await tab.getByRole('button', { name: 'History', exact: true }).tap();
+  const history = tab.getByRole('complementary', { name: 'History' });
+  await history.getByText('Origin', { exact: true }).press('Enter');
+  const source = await tab.evaluate(() => solidCobaltApp.runtime.documents.book.source);
+  await history.getByText(source.target, { exact: true }).waitFor();
+  await history.getByText(source.at, { exact: true }).waitFor();
+  await history.getByRole('button', { name: 'Close history' }).tap();
+}
+
 async function exerciseBorrowTabs() {
   await open();
   await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -1860,7 +1872,7 @@ async function exerciseBorrowTabs() {
   await first.getByRole('button', { name: 'Borrow' }).press('Enter');
   const copy = await opened;
   copy.setDefaultTimeout(7500);
-  await copy.getByText('Origin', { exact: true }).waitFor();
+  await checkOrigin(copy);
   assert.equal(await copy.locator('.solid-cobalt-prose').innerText(), 'First wording');
   assert.equal(await button('Borrow').count(), 3);
   await button('Close history').tap();
@@ -1895,7 +1907,7 @@ async function exerciseBorrowTabs() {
     .getByRole('button', { name: 'Borrow' }).tap();
   page = await next;
   page.setDefaultTimeout(7500);
-  await page.getByText('Origin', { exact: true }).waitFor();
+  await checkOrigin(page);
   await original.close();
   await copy.close();
   await page.reload();
