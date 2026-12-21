@@ -351,6 +351,9 @@ export class Books extends DocumentSession {
       this.timeline.current().revision = this.parent;
     }
     await this.persist();
+    // Other tabs can check their pinned design once per kept revision,
+    // without reading this notebook on every keystroke.
+    this.onShelfChange?.({ type: 'kept', copy: this.id });
   }
 
   async checkpoint(working, { link, description } = {}) {
@@ -505,8 +508,9 @@ export class Books extends DocumentSession {
     }
   }
 
-  async borrow(id, destination = this) {
-    const source = await deriveNotebook(this.source, id, this.owner, blockFormat);
+  async borrow(id, destination = this, asTemplate = false) {
+    const source = await deriveNotebook(this.source, id, this.owner,
+      blockFormat, asTemplate);
     await destination.start(source);
     this.index = destination.index;
   }

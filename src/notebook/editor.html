@@ -282,6 +282,21 @@
               Only show revisions
             </label>
             <div class="solid-side-content">
+              <div data-simply-list="solidCobaltOrigin">
+                <template><details class="solid-cobalt-origin">
+                  <summary>Origin</summary>
+                  <p>Notebook<br><span data-simply-field="notebook"
+                    data-simply-transform="escape_html"></span></p>
+                  <p>Revision<br><span data-simply-field="revision"
+                    data-simply-transform="escape_html"></span></p>
+                  <span data-simply-field="hint" data-simply-transform="escape_html"></span>
+                  <div data-simply-list="choices">
+                    <template><button class="solid-command"
+                      data-simply-command="solidCobaltFollow" data-simply-value=":value.id"
+                      data-simply-field="label" data-simply-transform="escape_html"></button></template>
+                  </div>
+                </details></template>
+              </div>
               <p class="solid-cobalt-meta">Select a step to reopen it. It stays
                 on this device until you edit, keep or save it.</p>
               <div class="solid-cobalt-key solid-cobalt-meta" aria-hidden="true">
@@ -333,7 +348,14 @@
                     data-simply-attributes="hidden title data-revision" hidden>
                     <button class="solid-command" data-simply-command="solidCobaltBranch"
                       data-simply-value=":value.revision">Continue</button>
-                    <button class="solid-command" data-simply-command="solidCobaltBorrow"
+                    <button class="solid-command" hidden data-solid-cobalt-template
+                      data-simply-field="templateAction" data-simply-transform="attributes"
+                      data-simply-attributes="hidden" data-simply-command="solidCobaltBorrow"
+                      data-simply-value=":value.revision"
+                      aria-description="Create a notebook linked to this design in a new tab">
+                      Use as template
+                    </button>
+                    <button data-solid-cobalt-borrow class="solid-command" data-simply-command="solidCobaltBorrow"
                       data-simply-value=":value.revision"
                       title="Open a separate notebook in a new tab"
                       aria-description="Opens an independent local copy in a new tab">

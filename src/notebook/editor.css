@@ -205,9 +205,21 @@
      visibility belong to the existing selection controller. */
   .muze-solid-notebook-block-tools.solid-floating-bar {
     opacity: 1;
-    overflow: auto;
+    overflow: visible;
     gap: 0;
     padding: 0;
+  }
+  /* Only the main row participates in floating placement. */
+  .muze-solid-notebook-block-tools:not([data-docked]) >
+    .solid-cobalt-tool-row[role="group"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    box-shadow: 0 2px 4px #0002;
+  }
+  .muze-solid-notebook-block-tools[data-solid-side="above"] >
+    .solid-cobalt-tool-row[role="group"] {
+    inset-block: auto 100%;
   }
   @media (max-width: 26rem) {
     .solid-cobalt-level-label {
@@ -246,7 +258,7 @@
       border-block-end: 3px solid Highlight;
     }
   }
-  .muze-solid-notebook-block-tools .solid-command {
+  .solid-cobalt-tool-row .solid-command {
     flex: none;
     white-space: nowrap;
     padding-inline: .35rem;
@@ -434,7 +446,7 @@
     /* Both rows size one column. The upper row floats above the bar
        without adding to its height. */
     display: grid;
-    grid-template-columns: fit-content(100%);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0 auto;
     position: relative;
     flex: 1;
@@ -469,7 +481,7 @@
     --solid-cobalt-clearance: var(--solid-cobalt-handle-width, 0px);
     grid-area: 1 / 1;
     align-self: end;
-    inline-size: max-content;
+    inline-size: 100%;
     min-inline-size: 100%;
     max-inline-size: calc(100vw - 2 * var(--solid-cobalt-clearance));
     /* The dock fills the remaining bar. Shift only the overflow back

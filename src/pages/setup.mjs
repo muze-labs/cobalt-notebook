@@ -1,14 +1,24 @@
+import { marginCommands, marginActions, marginEvents } from './margins.mjs';
+import { templateActions, templateCommands } from './template.mjs';
+import { checkFormats, pageFormat, rememberFormat } from './formats.mjs';
 import template from './setup.html?template' with { type: 'text' };
 import css from './pages.css' with { type: 'text' };
 import { blockCommands, blockOptions } from './block.mjs';
 import { declarations, styleName, styleOptions, customStyle, readStyles, writeStyles } from './styles.mjs';
-import { present, paginate } from './paper.mjs';
+import { present, paginate, refreshMargins } from './paper.mjs';
 
 const layoutTabs = [
   { id: 'Typography', label: 'Typography' },
   { id: 'Page', label: 'Page setup' },
   { id: 'CSS', label: 'CSS' }
 ];
+
+const formatTabs = [{ id: 'Formats', label: 'Template' }];
+
+function formatSummary(sheets) {
+  return sheets.length ? 'Formats · ' + sheets.map(pageFormat).join(', ')
+    : 'No saved formats';
+}
 
 const options = ['font-family', 'font-size', 'line-height', 'margin-bottom',
   'text-align', 'color'];
@@ -34,9 +44,10 @@ function editRule(form, target, rules) {
   const fields = form.elements;
   const rule = rules[styleOptions(rules)[fields.paragraph.selectedIndex].name];
   const key = target.name;
+  const value = target.type === 'number' ? String(target.valueAsNumber) : target.value;
   if (options.includes(key)) {
     const points = key === 'font-size' || key === 'margin-bottom';
-    rule[key] = target.value + (points ? 'pt' : '');
+    rule[key] = value + (points ? 'pt' : '');
   }
   if (key === 'bold') {
     rule['font-weight'] = fields.bold.checked ? 'bold' : 'normal';
@@ -48,7 +59,7 @@ function editRule(form, target, rules) {
   const size = paper === 'auto' ? paper : paper + ' ' + fields.orientation.value;
   rules['@page'].size = size;
   if (target === fields.margin) {
-    rules['@page'].margin = fields.margin.value + 'mm';
+    rules['@page'].margin = value + 'mm';
   }
 }
 
@@ -57,6 +68,14 @@ export const solidCobaltPages = {
   styles: { 'solid-cobalt-pages': css },
   api: { showRule, editRule, readStyles, writeStyles, present, paginate },
   events: {
+    ...marginEvents,
+    solidCobaltTemplateFocus: {
+      subscribe(notify) {
+        window.addEventListener('focus', notify);
+        return () => window.removeEventListener('focus', notify);
+      },
+      action: 'solidCobaltCheckTemplate'
+    },
     solidCobaltPrinting: {
       subscribe(notify) {
         window.addEventListener('beforeprint', notify);
@@ -68,6 +87,12 @@ export const solidCobaltPages = {
       },
       action: 'solidCobaltPrintTitle'
     },
+    solidCobaltEndStyleInput: {
+      target() {
+        return this.container;
+      },
+      type: 'focusout', action: 'solidCobaltEndStyleInput'
+    },
     solidCobaltStyleEdit: {
       target() {
         return this.container;
@@ -77,11 +102,14 @@ export const solidCobaltPages = {
   },
   commands: {
     ...blockCommands,
+    ...marginCommands,
+    ...templateCommands,
     async solidCobaltSetup() {
       const state = this.runtime;
       if (!state.items || state.mounting || state.busy) {
         return;
       }
+      this.actions.solidCobaltEndMargin();
       this.actions.solidCobaltHideComparison();
       this.actions.solidCobaltClearInspector();
       this.actions.solidCobaltPanel(null);
@@ -91,12 +119,29 @@ export const solidCobaltPages = {
         const title = state.items[0];
         const item = state.items.find(row => row.id === state.active);
         const rules = this.api.readStyles(title.stylesheet);
-        state.layoutEdit = { rules, fit: state.fitPaper ?? true };
+        const formats = title.formats ?? [];
+        state.layoutEdit = { rules, formats };
+        this.actions.solidCobaltShowFormats(formats);
+        const linked = Boolean(title.templateTarget);
+        this.data.solidCobaltDesignTools = { hidden: linked ? '' : null };
+        this.data.solidCobaltTemplateInfo = { hidden: linked ? null : '' };
+        this.data.solidCobaltTemplateAddress = { hidden: '', href: null };
+        this.data.solidCobaltTemplateUpdate = { hidden: '' };
+        if (linked) {
+          state.layoutEdit.link = {
+            target: title.templateTarget, at: title.templateRevision
+          };
+          this.data.solidCobaltTemplateName = 'Saved template';
+          this.data.solidCobaltTemplateStatus = 'Checking local revisions…';
+          this.actions.solidCobaltCheckTemplate();
+        }
+        await this.actions.solidCobaltFormatChoices(formats);
         form.reset();
-        fields.fit.checked = state.layoutEdit.fit;
-        fields.header.value = title.header ?? '';
-        fields.footer.value = title.footer ?? '';
+        fields.fit.checked = state.fitPaper ?? true;
+        fields.fitFormat.checked = state.fitPaper ?? true;
+        form.querySelector('[data-solid-cobalt-formats]').open = false;
         fields.numbered.checked = Boolean(title.numbered);
+        this.data.solidCobaltNumberOption = { hidden: title.footerCells ? '' : null };
         fields.css.value = this.api.writeStyles(rules);
         fields.newStyle.closest('details').open = false;
         this.data.solidCobaltStyleError = '';
@@ -104,9 +149,39 @@ export const solidCobaltPages = {
         this.data.solidCobaltStylePanel = { hidden: null };
         await this.actions.solidCobaltStyleChoices(form, styleName(item));
       }
-      await this.actions.solidCobaltShowLayoutTab('Typography');
+      const index = state.layoutEdit.formats.indexOf(state.items[0].stylesheet);
+      await this.actions.solidCobaltShowLayoutTab(index < 0 ? 'Typography' : 'Formats');
+      fields.format.selectedIndex = index;
       form.querySelector('[aria-selected=true]').focus();
       state.editors.get(state.active)?.element.scrollIntoView({ block: 'nearest' });
+    },
+    async solidCobaltEditFormats(button) {
+      if (this.runtime.layoutEdit?.link) {
+        return;
+      }
+      await this.actions.solidCobaltShowLayoutTab('Page');
+      button.form.elements.paper.focus();
+    },
+    solidCobaltKeepFormat(button) {
+      const draft = this.runtime.layoutEdit;
+      if (draft.formats.length || this.data.solidCobaltStyleError ||
+          !button.form.reportValidity()) {
+        return;
+      }
+      if (draft.rules['@page'].size === 'auto') {
+        this.data.solidCobaltFormatSummary = 'Choose a paper size first.';
+        button.form.elements.paper.focus();
+        return;
+      }
+      const sheet = this.runtime.items[0].stylesheet;
+      this.actions.solidCobaltChangeLayout(button.form, button, sheet, [sheet]);
+      button.closest('details').querySelector('summary').focus();
+    },
+    solidCobaltClearFormats(button) {
+      this.data.solidCobaltStyleError = '';
+      this.actions.solidCobaltChangeLayout(button.form, button,
+        this.runtime.items[0].stylesheet, []);
+      button.closest('details').querySelector('summary').focus();
     },
     solidCobaltLayoutTab(button, id) {
       return this.actions.solidCobaltShowLayoutTab(id);
@@ -129,63 +204,43 @@ export const solidCobaltPages = {
       }
       this.data.solidCobaltNameError = '';
       draft.rules[name] = { ...draft.rules[parent.name] };
+      // Every format must support the paragraph styles the writer can use.
+      draft.formats = draft.formats.map(sheet => {
+        const rules = this.api.readStyles(sheet);
+        rules[name] = { ...rules[parent.name] };
+        return this.api.writeStyles(rules);
+      }).sort();
       fields.css.value = this.api.writeStyles(draft.rules);
       fields.newStyle.value = '';
       fields.newStyle.closest('details').open = false;
       fields.paragraph.focus();
-      this.actions.solidCobaltPreviewStyle(form);
+      this.actions.solidCobaltChangeLayout(form, button);
       return this.actions.solidCobaltStyleChoices(form, name);
     },
-    solidCobaltCancelLayout() {
+    solidCobaltDismissLayout() {
       const state = this.runtime;
       this.actions.solidCobaltCloseLayout();
       this.actions.solidCobaltPlace(state.active, state.range?.end ?? 0);
-    },
-    async solidCobaltApplyLayout(form) {
-      const state = this.runtime;
-      if (!state.layoutEdit || !state.items || state.mounting || state.busy || state.composing) {
-        return;
-      }
-      if (this.data.solidCobaltStyleError) {
-        await this.actions.solidCobaltShowLayoutTab('CSS');
-        form.elements.css.focus();
-        return;
-      }
-      const items = state.items.slice();
-      const preview = state.layoutEdit.preview;
-      if (preview) {
-        const missing = items.find(row => row.paragraph &&
-          !Object.hasOwn(state.layoutEdit.rules, row.paragraph));
-        if (missing) {
-          this.data.solidCobaltStyleError = 'Style .' + missing.paragraph + ' is still in use.';
-          await this.actions.solidCobaltShowLayoutTab('CSS');
-          return;
-        }
-        items[0] = { ...items[0] };
-        for (const key of ['stylesheet', 'header', 'footer', 'numbered']) {
-          if (preview[key]) {
-            items[0][key] = preview[key];
-          }
-          else if (items[0][key]) {
-            delete items[0][key];
-          }
-        }
-      }
-      state.fitPaper = state.layoutEdit.fit;
-      this.actions.solidCobaltCloseLayout();
-      const offset = state.range?.end ?? 0;
-      if (!this.api.sameValue(items, state.items)) {
-        this.actions.solidCobaltStructure(items, state.active, offset, offset);
-      }
-      else {
-        this.actions.solidCobaltPlace(state.active, offset);
-      }
     },
     solidCobaltPrint() {
       window.print();
     }
   },
   actions: {
+    ...templateActions,
+    ...marginActions,
+    solidCobaltShowFormats(formats) {
+      this.data.solidCobaltFormatSummary = formatSummary(formats);
+      this.data.solidCobaltKeepDesign = { hidden: formats.length ? '' : null };
+      this.data.solidCobaltRemoveDesigns = { hidden: formats.length ? null : '' };
+    },
+    async solidCobaltFormatChoices(formats) {
+      const choices = formats.map(sheet => ({ text: pageFormat(sheet) }));
+      if (!this.api.sameValue(choices, this.data.solidCobaltFormats)) {
+        this.data.solidCobaltFormats = choices;
+        await this.binding.whenIdle();
+      }
+    },
     solidCobaltPrintTitle(event) {
       // Chrome also copies document.title into PDF metadata.
       this.runtime.printing = event.type === 'beforeprint';
@@ -204,8 +259,12 @@ export const solidCobaltPages = {
         invalid.reportValidity();
         return;
       }
-      if (!this.data.solidCobaltLayoutTabs?.length) {
-        this.data.solidCobaltLayoutTabs = layoutTabs.map(({ id, label }) => ({
+      const tabs = selected === 'Formats' ? formatTabs : layoutTabs;
+      if (this.data.solidCobaltLayoutTabs.length !== tabs.length) {
+        for (const tab of this.data.solidCobaltLayoutTabs) {
+          this.data['solidCobaltLayout' + tab.id] = { hidden: '' };
+        }
+        this.data.solidCobaltLayoutTabs = tabs.map(({ id, label }) => ({
           id, label, attributes: {
             id: 'solid-cobalt-pivot-' + id, 'aria-controls': 'solid-cobalt-layout-' + id
           }
@@ -255,47 +314,75 @@ export const solidCobaltPages = {
         this.data.solidCobaltExampleType = { style: declarations(rules[choice.name]) };
       }
     },
+    solidCobaltEndStyleInput(event) {
+      const draft = this.runtime.layoutEdit;
+      if (draft && draft.group === event.target) {
+        draft.group = null;
+        this.runtime.timeline.finish();
+      }
+    },
     solidCobaltStyleEdit(event) {
       const target = event.target;
       const form = target.form;
       if (target.name === 'level' && form?.closest('.solid-cobalt-block-settings')) {
         return this.actions.solidCobaltBlockOptions(form);
       }
-      if (!form?.closest('.solid-cobalt-setup') || !target.validity.valid ||
-          target.name === 'newStyle') {
+      const state = this.runtime;
+      const draft = state.layoutEdit;
+      if (!draft || !form?.closest('.solid-cobalt-setup') ||
+          target.name === 'newStyle' || state.busy || state.mounting) {
         return;
       }
-      const draft = this.runtime.layoutEdit;
       const fields = form.elements;
-      if (target === fields.fit) {
-        draft.fit = target.checked;
+      if (target === fields.fit || target === fields.fitFormat) {
+        state.fitPaper = target.checked;
+        fields.fitFormat.checked = state.fitPaper;
+        fields.fit.checked = state.fitPaper;
         this.actions.solidCobaltRefreshPaper();
         return;
       }
-      if (target === fields.paper && !fields.margin.validity.valid) {
-        fields.margin.value = parseFloat(draft.rules['@page'].margin);
+      if (!target.validity.valid) {
+        this.data.solidCobaltStyleError = target.validationMessage;
+        return;
       }
+      if (target === fields.paragraph) {
+        this.data.solidCobaltStyleError = '';
+        this.api.showRule(form, draft.rules);
+        this.actions.solidCobaltShowExample(form);
+        return;
+      }
+      const selected = styleOptions(draft.rules)[fields.paragraph.selectedIndex];
+      let sheet;
       try {
-        if (target === fields.css) {
-          const selected = styleOptions(draft.rules)[fields.paragraph.selectedIndex];
-          const rules = this.api.readStyles(target.value);
-          for (const item of this.runtime.items) {
+        if (target === fields.format) {
+          sheet = draft.formats[target.selectedIndex];
+        }
+        if (target === fields.paper && draft.formats.length) {
+          // Revisit a saved size without overwriting it with the old margins.
+          if (target.value === 'auto') {
+            this.api.showRule(form, draft.rules);
+            throw new Error('pages: Clear designs before choosing Continuous.');
+          }
+          const size = target.value === 'letter' ? 'Letter' : target.value;
+          sheet = draft.formats.find(value => pageFormat(value) === size);
+        }
+        if (target === fields.css || sheet) {
+          const rules = this.api.readStyles(sheet ?? target.value);
+          for (const item of state.items) {
             if (item.paragraph && !Object.hasOwn(rules, item.paragraph)) {
               throw new Error('pages: Style .' + item.paragraph + ' is still in use.');
             }
           }
+          if (draft.formats.length && !sheet) {
+            const css = this.api.writeStyles(rules);
+            checkFormats(rememberFormat(draft.formats, css), [{ stylesheet: css }]);
+          }
           draft.rules = rules;
           this.actions.solidCobaltStyleChoices(form, selected?.name);
-        }
-        else if (target === fields.paragraph || this.data.solidCobaltStyleError) {
-          this.api.showRule(form, draft.rules);
-          this.actions.solidCobaltShowExample(form);
-          return;
         }
         else {
           this.api.editRule(form, target, draft.rules);
           this.actions.solidCobaltPaperControls(form);
-          fields.css.value = this.api.writeStyles(draft.rules);
           this.actions.solidCobaltShowExample(form);
         }
       }
@@ -303,20 +390,80 @@ export const solidCobaltPages = {
         this.data.solidCobaltStyleError = error.message;
         return;
       }
+      if (target !== fields.css) {
+        fields.css.value = sheet ?? this.api.writeStyles(draft.rules);
+      }
       this.data.solidCobaltStyleError = '';
-      this.actions.solidCobaltPreviewStyle(form);
+      this.actions.solidCobaltChangeLayout(form, target, sheet);
     },
-    solidCobaltPreviewStyle(form) {
-      const draft = this.runtime.layoutEdit;
+    solidCobaltChangeLayout(form, target, sheet, formats) {
+      const state = this.runtime;
+      const draft = state.layoutEdit;
       const fields = form.elements;
-      const original = this.runtime.items[0].stylesheet;
-      const unchanged = this.api.sameValue(draft.rules, this.api.readStyles(original));
-      draft.preview = {
-        stylesheet: unchanged ? original : this.api.writeStyles(draft.rules),
-        header: fields.header.value, footer: fields.footer.value,
-        numbered: fields.numbered.checked
+      const original = state.items[0];
+      const title = { ...original };
+      const previous = this.api.readStyles(original.stylesheet);
+      const unchanged = this.api.sameValue(draft.rules, previous);
+      const css = sheet ?? (unchanged ? original.stylesheet :
+        this.api.writeStyles(draft.rules));
+      const layout = {
+        stylesheet: css, numbered: !original.footerCells && fields.numbered.checked
       };
-      this.actions.solidCobaltRefreshPaper();
+      if (draft.running) {
+        layout.numbered = draft.running.numbered;
+        for (const key of ['header', 'footer', 'headerFields', 'footerFields',
+            'headerCells', 'footerCells']) {
+          layout[key] = draft.running[key];
+        }
+        delete draft.running;
+      }
+      for (const [key, value] of Object.entries(layout)) {
+        if (value) {
+          title[key] = value;
+        }
+        else {
+          delete title[key];
+        }
+      }
+      if (formats === undefined) {
+        formats = draft.formats;
+        if (formats.length && !formats.includes(css)) {
+          formats = rememberFormat(formats, css);
+        }
+      }
+      if (formats.length) {
+        title.formats = formats;
+      }
+      else {
+        delete title.formats;
+      }
+      if (draft.link) {
+        title.templateRevision = draft.link.at;
+      }
+      draft.formats = formats;
+      this.actions.solidCobaltShowFormats(formats);
+      const continuous = target.matches('textarea, input:not([type=checkbox])');
+      this.actions.solidCobaltRecordLayout(title, continuous && draft.group === target);
+      draft.group = continuous ? target : null;
+    },
+    solidCobaltRecordLayout(title, combine, marginOnly = false) {
+      const state = this.runtime;
+      if (this.api.sameValue(title, state.items[0])) {
+        return;
+      }
+      // Only the title carries layout. Leave the editors mounted so that
+      // typing in a field keeps its caret and uses one normal history group.
+      state.timeline.record(title.id, title, combine);
+      state.typedAt = undefined;
+      state.items[0] = title;
+      if (marginOnly) {
+        refreshMargins(this, title);
+      }
+      else {
+        this.actions.solidCobaltRefreshPaper();
+      }
+      this.actions.solidCobaltUndoState();
+      this.actions.solidCobaltStore();
     },
     solidCobaltCloseLayout() {
       this.runtime.layoutEdit = null;

@@ -1,3 +1,4 @@
+import { isPageValue } from '../pages/counters.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import { binding, resultBinding, resultMarker, resultTag } from './values.mjs';
 
@@ -5,13 +6,17 @@ import { binding, resultBinding, resultMarker, resultTag } from './values.mjs';
 // live references separate so those editors receive the visible text.
 const format = 'application/x-muze-cobalt-results+json';
 
-function copyPassage(fragment, inline) {
+function copyPassage(fragment, inline, pages) {
   const { text } = fragment;
   const annotations = [];
   const results = [];
+  const figures = new Map();
   for (const mark of fragment.annotations) {
     const result = resultBinding(mark.tag);
     if (result) {
+      const value = isPageValue(result.id) ? pages['r' + result.instance]
+        : inline['r' + result.id];
+      figures.set(mark.range[0], value?.['data-result'] ?? '');
       results.push({ offset: mark.range[0], id: result.id });
     }
     else if (!binding(mark.tag)) {
@@ -20,8 +25,6 @@ function copyPassage(fragment, inline) {
   }
   // An editable number in a wider selection contributes its digits.
   // Never send a definition, a command or the formula to the clipboard.
-  const figures = new Map(results.map(({ offset, id }) =>
-    [offset, inline['r' + id]?.['data-result'] ?? '']));
   const plain = text.replaceAll(resultMarker, (marker, offset) =>
     figures.get(offset) ?? marker);
   return { plain, passage: { text, annotations, results } };
@@ -39,7 +42,7 @@ export function pastePassages(payload, entries, api) {
           seen.has(offset) || typeof id !== 'string') {
         throw new Error('clipboard: Invalid result position.');
       }
-      if (!available.has('urn:uuid:' + id)) {
+      if (!isPageValue(id) && !available.has('urn:uuid:' + id)) {
         return;
       }
       seen.add(offset);
@@ -106,7 +109,8 @@ export function resultClipboard(event, point) {
     data.annotations.some(mark => resultBinding(mark.tag)))) {
     return false;
   }
-  const rows = fragments.map(({ data }) => copyPassage(data, this.data.solidCobaltInline));
+  const rows = fragments.map(({ data }) => copyPassage(
+    data, this.data.solidCobaltInline, this.data.solidCobaltPageValues));
   clipboard.setData('text/plain', rows.map(row => row.plain).join('\n'));
   clipboard.setData(format, JSON.stringify({
     copy: documents.id, passages: rows.map(row => row.passage)

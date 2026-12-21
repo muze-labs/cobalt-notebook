@@ -1,3 +1,4 @@
+import { pageValues, pageField } from '../pages/counters.mjs';
 import { replaceTable } from '../tables/context.mjs';
 import { tableValue } from '../tables/data.mjs';
 import { tableToolbar } from '../tables/toolbar.mjs';
@@ -119,12 +120,17 @@ export const solidCobaltCalculations = {
     },
     async solidCobaltInsertValue() {
       const state = this.runtime;
-      const field = this.api.insertionPoint(state, state.range);
-      if (!field) {
+      const margin = state.marginEdit?.text === state.editors.get(state.active)
+        ? state.marginEdit : null;
+      if (margin) {
+        margin.range = margin.text.getSelection() ?? margin.range;
+      }
+      const field = margin ? null : this.api.insertionPoint(state, state.range);
+      if (!margin && !field) {
         state.host.notify('Place the cursor in text, outside a named number.');
         return;
       }
-      const entries = this.api.insertable(state.items, { tables: true });
+      const entries = margin ? [] : this.api.insertable(state.items, { tables: true });
       const choices = entries.map(({ id, kind, value }) => ({
         id, name: value.name, description: kind === 'number'
           ? 'Number · ' + (value.text || 'Empty')
@@ -134,8 +140,11 @@ export const solidCobaltCalculations = {
             (value.rows.length === 1 ? ' row' : ' rows')
           : kind === 'import' ? 'Linked value' : 'Calculation result'
       }));
+      if (margin || this.data.solidCobaltPaper['data-pages'] === '') {
+        choices.push(...pageValues);
+      }
       state.insertion?.model.destroy();
-      state.insertion = { field, items: state.items, original: field.item.value,
+      state.insertion = { field, margin, items: state.items, original: field?.item.value,
         model: this.api.valueChoices(choices) };
       this.actions.solidCobaltFilterChoices('');
       const dialog = this.container.querySelector('.solid-cobalt-insert-value');
@@ -145,7 +154,7 @@ export const solidCobaltCalculations = {
     },
     async solidCobaltChooseValue(element, id) {
       const state = this.runtime;
-      const { items, field, original, model } = state.insertion;
+      const { items, field, margin, original, model } = state.insertion;
       const dialog = element.closest('dialog');
       const name = dialog.querySelector('input').value.trim();
       const choices = model.view.current;
@@ -153,7 +162,9 @@ export const solidCobaltCalculations = {
         const exact = choices.find(row => row.name === name);
         id = exact?.id ?? (name && choices.length === 1 ? choices[0].id : null);
       }
-      const entry = this.api.insertable(items, { tables: true }).find(row => row.id === id);
+      const page = pageField(id);
+      const entry = page ?? this.api.insertable(items, { tables: true })
+        .find(row => row.id === id);
       if (!entry || !choices.some(row => row.id === id)) {
         this.data.solidCobaltInsertError = choices.length > 1
           ? 'Choose a match or keep typing.' : 'Choose a name from this notebook.';
@@ -164,8 +175,14 @@ export const solidCobaltCalculations = {
         return;
       }
       await this.actions.solidCloseDialog(dialog);
-      if (state.items !== items || field.item.value !== original || state.busy ||
+      if (state.items !== items || field?.item.value !== original || state.busy ||
           state.documents?.owner !== state.host.selectedWebId) {
+        return;
+      }
+      if (margin) {
+        if (state.marginEdit === margin && page) {
+          this.actions.solidCobaltInsertCounter(page.token);
+        }
         return;
       }
       if (entry.kind === 'table') {
@@ -451,11 +468,16 @@ export const solidCobaltCalculations = {
       }
     },
     muzeSolidNotebookRichTextToolState(tool, editor, range) {
+      if (this.runtime.marginEdit?.text === editor && tool.id === 'EditLink') {
+        return { disabled: range?.end > range?.start ? null : '' };
+      }
       if (tool.id === 'InspectNumber') {
         return { disabled: this.api.numberAt(this.runtime, range) ? null : '' };
       }
       if (tool.id === 'InsertValue') {
-        return { disabled: this.api.insertionPoint(this.runtime, range) ? null : '' };
+        const margin = this.runtime.marginEdit?.text === editor;
+        const allowed = margin || this.api.insertionPoint(this.runtime, range);
+        return { disabled: allowed ? null : '' };
       }
       if (tool.id === 'NameValue') {
         return { disabled: this.api.selectedNumber(this.runtime, range) ? null : '' };
@@ -529,6 +551,13 @@ export const solidCobaltCalculations = {
       }
     },
     solidCobaltSourceChanged(event) {
+      if (event.data?.type === 'kept') {
+        const layout = this.runtime.layoutEdit;
+        if (layout?.link && (!layout.copy || event.data.copy === layout.copy)) {
+          return this.actions.solidCobaltCheckTemplate();
+        }
+        return;
+      }
       if (event.data?.type === 'review') {
         return this.actions.solidCobaltReceiveChanges(event.data);
       }

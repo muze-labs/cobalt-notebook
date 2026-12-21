@@ -1,18 +1,41 @@
 <div class="solid-cobalt-writing">
   <style media="print" data-simply-field="solidCobaltPrintRule"></style>
   <div class="solid-cobalt-sheet" data-simply-field="solidCobaltPaper"
-    data-simply-transform="attributes" data-simply-attributes="style data-typeset data-pages">
-    <div aria-hidden="true" data-simply-list="solidCobaltSheets">
+    data-simply-transform="attributes" data-simply-attributes="style data-typeset data-pages data-running-view">
+    <div data-simply-list="solidCobaltSheets">
       <template>
         <div class="solid-cobalt-paper" data-simply-field="box"
           data-simply-transform="attributes" data-simply-attributes="style">
-          <div data-simply-field="header" data-simply-transform="escape_html"></div>
-          <div class="solid-cobalt-foot">
-            <span data-simply-field="footer" data-simply-transform="escape_html"></span>
-            <span data-simply-field="number" data-simply-transform="escape_html"></span>
+          <div class="solid-cobalt-running-row" data-simply-list="header">
+            <template>
+              <button type="button" class="solid-cobalt-running" data-side="header"
+                data-simply-command="solidCobaltEditMargin" data-simply-field="control"
+                data-simply-transform="attributes"
+                data-simply-attributes="style data-index data-column disabled tabindex aria-label aria-description title">
+                <span inert data-simply-field="html"></span>
+              </button>
+            </template>
+          </div>
+          <div class="solid-cobalt-running-row" data-simply-list="footer">
+            <template>
+              <button type="button" class="solid-cobalt-running" data-side="footer"
+                data-simply-command="solidCobaltEditMargin" data-simply-field="control"
+                data-simply-transform="attributes"
+                data-simply-attributes="style data-index data-column disabled tabindex aria-label aria-description title">
+                <span inert data-simply-field="html"></span>
+              </button>
+            </template>
           </div>
         </div>
       </template>
+    </div>
+    <div hidden class="solid-cobalt-margin-editor" data-simply-field="solidCobaltMargin"
+      data-simply-transform="attributes" data-simply-attributes="hidden style data-side">
+      <div class="muze-solid-notebook-editor solid-cobalt-cell-text"
+        role="textbox" aria-multiline="false" spellcheck="true"
+        data-block-id="solid-cobalt-running-text"
+        data-simply-field="solidCobaltMarginLabel" data-simply-transform="attributes"
+        data-simply-attributes="aria-label"></div>
     </div>
     <button class="solid-tool solid-cobalt-empty" popovertarget="solid-cobalt-insert"
       aria-label="Insert block" title="Insert block">+ Add a block</button>

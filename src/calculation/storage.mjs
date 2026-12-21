@@ -1,3 +1,4 @@
+import { isPageValue } from '../pages/counters.mjs';
 import { table, readText, writeText } from '../tables/storage.mjs';
 import {
   named, literal, rdf, xsd
@@ -87,7 +88,8 @@ export function writeProse(graph, item, value) {
       graph.set(node, cn + 'offset', integer(positions.get(mark)));
     }
     if (result) {
-      graph.set(node, cn + 'result', named('urn:uuid:' + result.id));
+      const prefix = isPageValue(result.id) ? cn : 'urn:uuid:';
+      graph.set(node, cn + 'result', named(prefix + result.id));
     }
     else if (field) {
       graph.set(node, cn + 'identity', named('urn:uuid:' + field.id));
@@ -123,7 +125,8 @@ export function readProse(graph, item) {
     const copy = instance && identity(instance).slice(9);
     check(!(id && result));
     if (id || result) {
-      const tag = result ? resultTag(identity(result).slice(9), copy)
+      const page = result?.startsWith(cn) && result.slice(cn.length);
+      const tag = result ? resultTag(isPageValue(page) ? page : identity(result).slice(9), copy)
         : valueTag(identity(id).slice(9), graph.one(node, cn + 'name', 'string', true).value, copy);
       const raw = result ? resultMarker : graph.one(node, rdf + 'value', 'string', true).value;
       annotations[index] = { range: [], tag, order };

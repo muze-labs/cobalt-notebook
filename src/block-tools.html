@@ -3,7 +3,7 @@
   role="group"
   data-simply-field="solidCobaltToolbar"
   data-simply-transform="attributes"
-  data-simply-attributes="style aria-label aria-hidden inert data-docked data-muze-solid-notebook-tool-block"
+  data-simply-attributes="style aria-label aria-hidden inert data-solid-side data-docked data-muze-solid-notebook-tool-block"
 >
   <div class="solid-command-bar solid-cobalt-tool-row" data-solid-cobalt-drag-scroll>
     <button type="button" class="solid-command" aria-controls="solid-cobalt-table-tools"
@@ -46,6 +46,16 @@
       </svg>
       Text
     </button>
+    <button type="button" hidden class="solid-command" aria-controls="solid-cobalt-align-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockAlign"
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Align"
+      data-simply-field="solidCobaltAlignToggle" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled aria-expanded">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#align-center"></use>
+      </svg>
+      Align
+    </button>
     <button type="button" class="solid-command" aria-controls="solid-cobalt-values-tools"
       data-muze-solid-action="muzeSolidNotebookBlockValues"
       data-simply-command="solidCobaltToggleTools" data-simply-value="Values"
@@ -55,6 +65,16 @@
         <use href="../assets/feather-icons.svg#hash"></use>
       </svg>
       Values
+    </button>
+    <button type="button" hidden class="solid-command" aria-controls="solid-cobalt-cell-tools"
+      data-muze-solid-action="muzeSolidNotebookBlockCell"
+      data-simply-command="solidCobaltToggleTools" data-simply-value="Cell"
+      data-simply-field="solidCobaltCellToggle" data-simply-transform="attributes"
+      data-simply-attributes="hidden disabled aria-expanded">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#grid"></use>
+      </svg>
+      Cell
     </button>
     <button type="button" class="solid-command" data-simply-command="solidCobaltBlock"
       data-simply-field="solidCobaltBlockMenu" data-simply-transform="attributes"
@@ -121,5 +141,80 @@
     <div style="display: contents" data-simply-list="solidCobaltTableTools">
       {{include:./notebook/tool-button.html}}
     </div>
+  </div>
+  <div id="solid-cobalt-align-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Cell alignment" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltAlignGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <button type="button" class="solid-command" aria-label="Align left" title="Align left"
+      data-muze-solid-action="muzeSolidNotebookBlockAlign"
+      data-simply-command="solidCobaltAlignCell" data-align="left"
+      data-simply-field="solidCobaltMarginLeft" data-simply-transform="attributes"
+      data-simply-attributes="aria-pressed">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#align-left"></use>
+      </svg>
+    </button>
+    <button type="button" class="solid-command" aria-label="Align center" title="Align center"
+      data-muze-solid-action="muzeSolidNotebookBlockAlign"
+      data-simply-command="solidCobaltAlignCell" data-align="center"
+      data-simply-field="solidCobaltMarginCenter" data-simply-transform="attributes"
+      data-simply-attributes="aria-pressed">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#align-center"></use>
+      </svg>
+    </button>
+    <button type="button" class="solid-command" aria-label="Align right" title="Align right"
+      data-muze-solid-action="muzeSolidNotebookBlockAlign"
+      data-simply-command="solidCobaltAlignCell" data-align="right"
+      data-simply-field="solidCobaltMarginRight" data-simply-transform="attributes"
+      data-simply-attributes="aria-pressed">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#align-right"></use>
+      </svg>
+    </button>
+  </div>
+  <div id="solid-cobalt-cell-tools" class="solid-command-bar solid-cobalt-tool-row"
+    role="group" aria-label="Cell layout" hidden data-solid-cobalt-drag-scroll
+    data-simply-field="solidCobaltCellGroup" data-simply-transform="attributes"
+    data-simply-attributes="hidden">
+    <button type="button" class="solid-command"
+      data-muze-solid-action="muzeSolidNotebookBlockCell"
+      data-simply-command="solidCobaltAddCell">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#plus"></use>
+      </svg>
+      Add cell
+    </button>
+    <button type="button" class="solid-command"
+      data-muze-solid-action="muzeSolidNotebookBlockCell"
+      data-simply-command="solidCobaltResizeCell" data-step="1"
+      data-simply-field="solidCobaltMarginGrow" data-simply-transform="attributes"
+      data-simply-attributes="disabled">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#maximize-2"></use>
+      </svg>
+      Grow
+    </button>
+    <button type="button" class="solid-command"
+      data-muze-solid-action="muzeSolidNotebookBlockCell"
+      data-simply-command="solidCobaltResizeCell" data-step="-1"
+      data-simply-field="solidCobaltMarginShrink" data-simply-transform="attributes"
+      data-simply-attributes="disabled">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#minimize-2"></use>
+      </svg>
+      Shrink
+    </button>
+    <button type="button" class="solid-command"
+      data-simply-field="solidCobaltMarginRemove" data-simply-transform="attributes"
+      data-simply-attributes="disabled"
+      data-muze-solid-action="muzeSolidNotebookBlockCell"
+      data-simply-command="solidCobaltRemoveCell">
+      <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+        <use href="../assets/feather-icons.svg#trash-2"></use>
+      </svg>
+      Remove cell
+    </button>
   </div>
 </div>

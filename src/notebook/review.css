@@ -1,4 +1,14 @@
 @layer component {
+  .solid-cobalt-origin summary {
+    cursor: pointer;
+    padding-block: .7rem;
+    min-block-size: var(--solid-target);
+  }
+  .solid-cobalt-origin .solid-command {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
   .solid-cobalt-filter {
     padding-inline: 1rem;
     min-block-size: var(--solid-target);

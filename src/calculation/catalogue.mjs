@@ -1,3 +1,4 @@
+import { isPageValue } from '../pages/counters.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import { sameValue } from '../history/edits.mjs';
 import { binding, valueTag, resultBinding, resultTag, resultMarker } from './values.mjs';
@@ -137,7 +138,7 @@ export function insertValue(items, field, entry, edit) {
   const number = entry.kind === 'number';
   const text = number ? entry.value.text : resultMarker;
   const instance = crypto.randomUUID();
-  const id = entry.id.slice(9);
+  const id = isPageValue(entry.id) ? entry.id : entry.id.slice(9);
   const tag = number ? valueTag(id, entry.value.name, instance) : resultTag(id, instance);
   // Preserve formatting covering the selection, including an exact match.
   const formats = value.annotations.filter(mark => !binding(mark.tag) &&

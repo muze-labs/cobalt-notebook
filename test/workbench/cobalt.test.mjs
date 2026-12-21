@@ -1580,8 +1580,11 @@ test('page styles survive replacing a working leaf, borrowing and offline recove
   const draft = structuredClone(writer.draft);
   draft[0].stylesheet = '@page { size: A5 landscape; margin: 15mm; }' +
     '.h-Terms { color: #334455 } .p-Lead { font-size: 15pt }';
+  draft[0].formats = [draft[0].stylesheet,
+    draft[0].stylesheet.replace('A5 landscape', 'letter portrait')];
   draft[0].header = 'Quotation "A" & B';
-  draft[0].footer = 'Valid for 14 days';
+  draft[0].footer = 'Page {page} of {pages}';
+  draft[0].footerFields = true;
   draft[0].numbered = true;
   draft[1].value.text = 'Terms';
   draft[1].kind = 'heading';
@@ -1607,6 +1610,36 @@ test('page styles survive replacing a working leaf, borrowing and offline recove
   await reader.borrow(reader.parent);
   assert.deepEqual(reader.draft, updated);
   assert.deepEqual((await new Books(owner, store).open()).draft, updated);
+});
+
+test('a four-cell template survives checkpoints, borrowing and reload', async () => {
+  const { session } = pod();
+  const writer = await new Books(owner, device()).open();
+  const draft = structuredClone(writer.draft);
+  draft[0].stylesheet = '@page { size: A5 portrait; margin: 15mm; }';
+  draft[0].formats = [draft[0].stylesheet];
+  draft[0].headerCells = [
+    { text: 'Book '.repeat(30), weight: 5, align: 'left', fields: false },
+    { text: '', weight: 1, align: 'left', fields: false },
+    { text: 'Section', weight: 2, align: 'center', fields: false,
+      annotations: [{ range: [0, 7], tag: '<strong>', order: 1 }] },
+    { text: '{page}', weight: 1, align: 'right', fields: true }
+  ];
+  await writer.edit(draft);
+  await writer.syncDraft(session, url);
+  const updated = structuredClone(draft);
+  updated[0].headerCells[1].text = 'Volume';
+  await writer.edit(updated);
+  await writer.syncDraft(session);
+  await writer.keep();
+  await writer.syncDraft(session);
+  const store = device();
+  const reader = await new Books(owner, store).open();
+  await reader.load(session, url);
+  assert.deepEqual(reader.draft, updated);
+  await reader.borrow(reader.parent, undefined, true);
+  assert.deepEqual((await new Books(owner, store).open()).draft[0].headerCells,
+    updated[0].headerCells);
 });
 
 test('different page edits on two devices preserve both drafts', async () => {
@@ -1829,4 +1862,137 @@ test('computed headings and captions survive checkpoint replacement', async () =
   const fresh = await new Books(owner, device()).open();
   await fresh.start(books.source);
   assert.deepEqual(fresh.draft, next);
+});
+
+test('the offline basic template gives each writer fresh blocks', async () => {
+  const writer = await new Books(owner, device()).open();
+  const original = writer.draft;
+  await writer.start();
+  assert.deepEqual(writer.draft.map(item => item.kind), ['title', 'prose']);
+  for (const [index, item] of writer.draft.entries()) {
+    assert.equal(item.value.text, '');
+    assert.notEqual(item.id, original[index].id);
+  }
+});
+
+test('reject invalid designs even when the displayed format is safe', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const writer = await new Books(owner, device()).open();
+  await writer.keep();
+  const graph = new StateGraph(writer.source);
+  const cn = 'urn:muze:cobalt:trial:';
+  const title = graph.quads.find(quad => quad.object.id === cn + 'title').subject;
+  const key = cn + 'pageDesign';
+  graph.add(title, key, named('https://example.org/format'));
+  assert.throws(() => openNotebook(graph.write(), blockFormat), /page design/);
+  const { literal } = await import('@muze-labs/solid-app-data/state-rdf.mjs');
+  graph.set(title, key, literal('@page { size: A4 portrait } .body { color: url(x) }'));
+  assert.throws(() => openNotebook(graph.write(), blockFormat), /Check body/);
+});
+
+test('one template pin survives borrowing, local recovery and a missing source', async () => {
+  const { localSource } = await import('../apps/notebook/src/calculation/records.mjs');
+  const storage = device();
+  const designer = await new Books(owner, storage).open();
+  const sheet = '@page { size: A4 portrait; margin: 20mm }';
+  const draft = structuredClone(designer.draft);
+  draft[0].stylesheet = sheet;
+  draft[0].formats = [sheet];
+  await designer.edit(draft);
+  await designer.keep();
+  const link = { target: designer.book.id, at: designer.parent };
+  const writer = await new Books(owner, storage).open();
+  await designer.borrow(link.at, writer, true);
+  assert.equal(designer.draft[0].templateTarget, undefined);
+  assert.equal(writer.draft[0].templateTarget, link.target);
+  assert.equal(writer.draft[0].templateRevision, link.at);
+  const client = writer.book.id;
+  await writer.borrow(writer.parent);
+  const reader = await new Books(owner, storage).open();
+  assert.equal(reader.book.source.target, client);
+  assert.equal(reader.draft[0].templateTarget, link.target);
+  assert.equal(reader.draft[0].templateRevision, link.at);
+  assert.equal((await localSource(reader, link)).copy.id, designer.id);
+  const isolated = await new Books(owner, device()).open();
+  await isolated.start(reader.source);
+  await assert.rejects(localSource(isolated, link), /local copy/);
+  assert.deepEqual(isolated.draft, reader.draft);
+  await reader.start(designer.source);
+  await assert.rejects(localSource(writer, link), /Several copies/);
+});
+
+test('template updates follow kept descendants and skip working leaves and siblings', async () => {
+  const { newerDesign } = await import('../apps/notebook/src/pages/template.mjs');
+  const designer = await new Books(owner, device()).open();
+  await designer.keep();
+  const opening = designer.parent;
+  await designer.keep({ description: 'First design' });
+  const first = designer.parent;
+  await designer.keep({ description: 'Second design' });
+  const second = designer.parent;
+  assert.equal(newerDesign(designer.book, opening).id, second);
+  assert.equal(newerDesign(designer.book, second), undefined);
+  const changed = structuredClone(designer.draft);
+  changed[1].value.text = 'Pending';
+  await designer.edit(changed);
+  await designer.checkpoint(true);
+  assert.equal(newerDesign(designer.book, first).id, second);
+  assert.equal(newerDesign(designer.book, second), undefined);
+  await designer.keep();
+  await designer.branch(opening);
+  await designer.keep({ description: 'Another design' });
+  assert.equal(newerDesign(designer.book, first), undefined);
+});
+
+test('page references survive reload beside an ordinary value of the same name', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const title = block('title', 'Page references');
+  title.stylesheet = '@page { size: A5 portrait; margin: 15mm; }';
+  const prose = block('prose', '7 ' + resultMarker + ' / ' + resultMarker);
+  prose.value.annotations.push(
+    { range: [0, 1], tag: valueTag(crypto.randomUUID(), 'pageNr'), order: 0 },
+    { range: [2, 3], tag: resultTag('pageNr', crypto.randomUUID()), order: 1 },
+    { range: [6, 7], tag: resultTag('pagesTotal', crypto.randomUUID()), order: 2 }
+  );
+  const blocks = [title, prose];
+  const source = await createNotebook({ author: owner, blocks }, blockFormat);
+  assert.deepEqual(openNotebook(source, blockFormat).current.blocks, blocks);
+  assert.throws(() => resultTag('unknown', crypto.randomUUID()), /Invalid result/);
+});
+
+import { runningContent } from '../apps/notebook/src/pages/running-text.mjs';
+
+test('running fields remap formatting and escape literal markup on each page', () => {
+  const cell = {
+    text: '<i> {page} of {pages} {{page}}', fields: true,
+    annotations: [
+      { range: [4, 10], tag: '<strong>', order: 1 },
+      { range: [11, 13], tag: '<em>', order: 2 },
+      { range: [14, 21], tag: '<u>', order: 3 }
+    ]
+  };
+  assert.equal(runningContent(cell, 9, 123).html,
+    '&lt;i&gt; <strong>9</strong> <em>of</em> <u>123</u> {page}');
+  assert.equal(runningContent(cell, 10, 123).html,
+    '&lt;i&gt; <strong>10</strong> <em>of</em> <u>123</u> {page}');
+  assert.equal(runningContent({ ...cell, fields: false }, 9, 123).text, cell.text);
+});
+
+test('older label cells stay literal and conflicting content fails closed', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { literal } = await import('@muze-labs/solid-app-data/state-rdf.mjs');
+  const title = block('title', 'Running text');
+  title.stylesheet = '@page { size: A5 portrait; margin: 15mm; }';
+  title.footerCells = [{ align: 'left', weight: 1, text: '{page}', fields: false }];
+  const blocks = [title, block('prose', 'Welcome')];
+  const source = await createNotebook({ author: owner, blocks }, blockFormat);
+  const graph = new StateGraph(source);
+  const cn = 'urn:muze:cobalt:trial:';
+  const cell = graph.quads.find(quad => quad.predicate.id === cn + 'footerCell').object;
+  graph.set(cell, cn + 'text', literal('{page}'));
+  assert.throws(() => openNotebook(graph.write(), blockFormat), /running text source/);
+  graph.set(cell, cn + 'content', undefined);
+  const restored = openNotebook(graph.write(), blockFormat).current.blocks;
+  assert.deepEqual(restored, blocks);
+  assert.equal(runningContent(restored[0].footerCells[0], 1, 2).text, '{page}');
 });

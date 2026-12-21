@@ -74,7 +74,7 @@ export function sourceCopy(entries, link) {
 
 // Read only from this account's shelf. Never execute another book or
 // follow its links. A computed value needs a matching local receipt.
-export async function sourceVersion(docs, link, approvedCopy) {
+export async function localSource(docs, link, approvedCopy) {
   const shelf = docs.localShelf();
   const entries = await shelf.refreshIndex();
   const copy = sourceCopy(entries, link);
@@ -90,6 +90,11 @@ export async function sourceVersion(docs, link, approvedCopy) {
   if (link.at && step.id === book.working) {
     throw new Error('Choose a kept revision.');
   }
+  return { copy, book, step, draft, parent };
+}
+
+export async function sourceVersion(docs, link, approvedCopy) {
+  const { copy, step, draft, parent } = await localSource(docs, link, approvedCopy);
   const items = link.at ? step.blocks : draft;
   const revision = link.at || 'Live draft from ' + parent;
   return { items: Array.isArray(items) ? items : [], copy,

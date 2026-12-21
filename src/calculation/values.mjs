@@ -1,3 +1,4 @@
+import { isPageValue, pageField } from '../pages/counters.mjs';
 import { validId } from '../notebook/identity.mjs';
 
 // The visible result precedes a zero-width character with the paragraph's
@@ -23,18 +24,21 @@ export function binding(tag) {
 // Keep the editor's one-character offsets independent of the displayed
 // number. SimplyFlow binds the current result outside the editable text.
 export function resultTag(id, instance) {
-  if (!validId(id) || !validId(instance)) {
+  if ((!validId(id) && !isPageValue(id)) || !validId(instance)) {
     throw new Error('values: Invalid result reference.');
   }
+  // Page values vary by placement, even within a single notebook.
+  const path = isPageValue(id) ? 'solidCobaltPageValues.r' + instance
+    : 'solidCobaltInline.r' + id;
   return '<span data-solid-cobalt-result="' + id + '" data-solid-cobalt-instance="' +
-    instance + '" role="img" data-simply-field="solidCobaltInline.r' + id +
+    instance + '" role="img" data-simply-field="' + path +
     '" data-simply-transform="attributes" ' +
     'data-simply-attributes="data-result aria-label title data-caret-before ' +
     'role tabindex data-simply-command data-inspected">';
 }
 
 export function resultBinding(tag) {
-  const match = /^<span data-solid-cobalt-result="([a-f0-9-]{36})" data-solid-cobalt-instance="([a-f0-9-]{36})"/.exec(tag);
+  const match = /^<span data-solid-cobalt-result="([a-f0-9-]{36}|pageNr|pagesTotal)" data-solid-cobalt-instance="([a-f0-9-]{36})"/.exec(tag);
   if (!match) {
     return;
   }
@@ -94,6 +98,9 @@ export function referenceText(value, names, start = 0, end = value.text.length) 
       return marker;
     }
     const result = resultBinding(mark.tag);
+    if (isPageValue(result.id)) {
+      return '[' + pageField(result.id).name + ']';
+    }
     return '[' + (names.get('urn:uuid:' + result.id) ?? 'Missing calculation') + ']';
   });
 }

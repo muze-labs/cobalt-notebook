@@ -272,12 +272,20 @@ export function createNotebook(content, format) {
   return start(content.author, content, [], format);
 }
 
-export function deriveNotebook(text, at, founder, format) {
+export function deriveNotebook(text, at, founder, format, asTemplate = false) {
   const notebook = openNotebook(text, format);
   const chosen = notebook.revisions.get(at);
   check(chosen, 'Starting revision unavailable.');
   // A borrowed notebook starts a new history with its own descriptions.
   const { author, blocks, markdown, links } = chosen;
+  if (asTemplate) {
+    const title = blocks?.[0];
+    check(at !== notebook.working && title?.formats?.includes(title.stylesheet),
+      'Choose a kept revision with a saved design.');
+    // Only the new opening revision gains this pin. A normal Borrow
+    // preserves the writer's existing template, even through several copies.
+    blocks[0] = { ...title, templateTarget: notebook.id, templateRevision: at };
+  }
   const provenance = [{ target: notebook.id, at, author }, ...notebook.provenance];
   return start(founder, { author, blocks, markdown, links }, provenance, format);
 }
