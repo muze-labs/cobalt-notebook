@@ -12,7 +12,7 @@ when a count is missing. Adding Sunday worked. Following an individual
 amount back to its [calculation and inputs](#inspect-a-calculated-cell)
 remains open.
 
-**[Cycle 414](../.spiral/cycles/CYC-20261221-8K23W-414.md) · [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt).**
+**[Cycle 414 accepted](../.spiral/evidence/ACC-20261221-8K23W-419.md) · [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt).**
 [The missing branch](../demos/README.md#the-missing-branch) records a
 change of mind in four revisions. A direct caller reproduced a prose
 edit and also overwrote newer work with a stale request.
