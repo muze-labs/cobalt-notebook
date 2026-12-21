@@ -956,6 +956,41 @@ selected session alone as an explicit alternative. Can a reader tell
 what the printout covers without access to the interactive document?
 Check that printing leaves the selection, edits and layout intact.
 
+#### Change document settings directly and undo them
+
+[Auke prefers the interaction used in other sidebars](../.spiral/sources/SRC-20261221-8K23W-409.md).
+Try removing Apply and Cancel from Document settings. Show each valid
+change immediately. Closing the sidebar keeps the edits. Use the same
+Undo and Redo as writing in the document.
+
+Change the paper size, adjust a margin and return to writing. Can the
+writer undo just the margin, then the paper size, and redo both with
+the sidebar closed? Group typing or dragging into one meaningful change.
+Keep incomplete input local to its field and explain invalid values.
+Distinguish changes to the shared document from local viewing choices
+such as fitting the page to the screen. Check what syncs before Undo.
+
+#### Which parts of the page belong to the author?
+
+[Auke’s review of the calculation marker](../.spiral/sources/SRC-20261221-8K23W-408.md)
+raises a wider question. Can a reader inspect a figure without changing
+what the author chose to put on paper? Editing controls should take up
+no space in the document and should never appear in print or PDF.
+
+Try the same quotation three ways. Show just the fee in a sentence,
+include the equation below it, then include the function as an explanation.
+For each version, open Inspector, fold and reopen the function, select a
+value and focus the insertion button. Compare line breaks, page breaks
+and printed content before and after each action. Only a deliberate change
+to the document should change what the recipient receives.
+
+Review block controls, table tools, fold arrows, highlights and inline
+value cues in continuous and paged views. Try a gutter outside the paper
+where space permits. Can someone discover and operate the same controls
+on a narrow phone, by keyboard and with a screen reader? Check that a
+reader can still distinguish authored links and warnings on paper.
+Compare the results in the [print study](#compare-the-editor-pdf-and-paper).
+
 #### Compare the editor, PDF and paper
 
 [Print review, 19 December](../.spiral/sources/SRC-20261219-8K23W-323.md) ·

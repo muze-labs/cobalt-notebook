@@ -418,9 +418,6 @@
   .solid-cobalt-blocks > li:has(> [data-columns]) > .solid-cobalt-markdown,
   .solid-cobalt-blocks > li:has(> .solid-cobalt-run-columns:not([hidden]))
     > .solid-cobalt-markdown,
-  .solid-cobalt-blocks > li:has(> .solid-cobalt-run-columns:not([hidden]))
-    > .solid-cobalt-code-mark,
-  .solid-cobalt-blocks > li:has(> [data-columns]) > .solid-cobalt-code-mark,
   .solid-cobalt-grid[data-columns]:not([data-computed]) caption {
     display: none;
   }

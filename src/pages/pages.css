@@ -215,7 +215,7 @@
       > :not(:has(.solid-cobalt-writing), .solid-cobalt-writing),
     body:has(.solid-cobalt-editing:not([hidden])) > :not(:has(.solid-cobalt-writing)),
     .solid-cobalt-paper, .solid-cobalt-add, .solid-cobalt-empty,
-    .solid-cobalt-code-mark, .solid-cobalt-modes, .solid-cobalt-rule-head,
+    .solid-cobalt-modes, .solid-cobalt-rule-head,
     .solid-cobalt-sheet .solid-command, .solid-cobalt-sheet .solid-cobalt-mirror {
       display: none !important;
     }

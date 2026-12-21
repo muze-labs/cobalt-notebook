@@ -349,5 +349,40 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await button('Outdent').click();
   await applyBlock();
   await details(2).waitFor();
+  // Focusing a calculation reveals insertion without moving the name.
+  await prose().last().focus();
+  await insert('Calculation');
+  const field = page.getByRole('dialog').getByLabel('Name', { exact: true });
+  await field.fill('quotationTotal');
+  await field.press('Enter');
+  const calculation = page.locator('li[data-kind="calculation"]');
+  const name = calculation.locator('.solid-cobalt-rule-name');
+  await name.waitFor();
+  await prose().first().focus();
+  await setup();
+  await dialog.getByRole('tab', { name: 'Page setup' }).click();
+  await paper.selectOption('A4');
+  await pages.first().waitFor();
+  await apply();
+  const codeIcon = calculation.locator('use[href$="#code"]');
+  assert.equal(await codeIcon.count(), 0);
+  // Focus can scroll the page. Measure the name relative to the sheet.
+  const position = () => name.evaluate(element => {
+    const sheet = element.closest('.solid-cobalt-sheet').getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    return { x: box.x - sheet.x, y: box.y - sheet.y };
+  });
+  const before = await position();
+  await button('Collapse calculation quotationTotal').focus();
+  const insertBelow = calculation.getByRole('button', {
+    name: 'Insert block below'
+  });
+  await insertBelow.waitFor();
+  const plus = await insertBelow.boundingBox();
+  const text = await name.boundingBox();
+  assert(plus.x + plus.width <= text.x + 1, 'Insertion clears the name');
+  const after = await position();
+  assert(Math.abs(after.x - before.x) < 1 && Math.abs(after.y - before.y) < 1,
+    `Calculation moved from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
   console.log('Typography and pages passed');
 }
