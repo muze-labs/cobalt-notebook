@@ -1720,10 +1720,11 @@ Keep fields distinct from literal words and preserve older notebooks.
 Compare a two-page template on screen and in the PDF after inserting a
 page.
 
-Review [Auke’s forthcoming design](../.spiral/evidence/ACC-20261221-8K23W-450.md)
-for page numbers and current section titles before extending the fields.
-Which heading should appear when
-the page starts mid-section and a new section begins halfway down?
+[A running footer](cobalt-placement-context.md#a-running-footer) is one
+possible use of [placement context](#could-a-notebook-read-itself).
+Try a page that starts mid-section and changes section halfway down.
+Would a reader expect the header to name the first section on the page
+and the footer to name the last?
 Test a continuation page, multiple levels and a heading pushed to
 the next page by its following paragraph. Check printed breaks before
 promising the same heading in the editor and on paper.
@@ -2086,6 +2087,25 @@ dependency from the same caller and review linked changes there.
 A writer editing both notebooks can follow changes for this session.
 The [editor comparison](cobalt-code-editor-review.md) records the
 choice of editing controls.
+
+#### Could a notebook read itself?
+
+[A notebook that can read itself](cobalt-placement-context.md) is a
+research proposal. The API names and order of experiments are open.
+Could the quotation template explain where a rate appears, which figures
+it could affect and which calculations actually read it?
+
+Try two ideas separately. A read-only view of the authored notebook
+(`document`) could supply the facts for a contents table or a report on
+[uses of a definition](#where-is-this-definition-used). A function could
+receive its position (`here`) to number repeated tables or supply a
+[running title](cobalt-placement-context.md#which-section-is-current).
+Can the same definition serve several placements without changing the
+meaning of an ordinary shared calculation?
+
+Compare the [array and jaqt versions of the contents table](cobalt-placement-context.md#the-smallest-useful-model).
+Try two headings with identical titles. Move one and check that each
+entry still points to the right block.
 
 #### Where is this definition used?
 
