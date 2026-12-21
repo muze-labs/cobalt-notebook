@@ -52,16 +52,12 @@ return document.blocks
     }))
 ```
 
-The same contents table can be written with jaqt. Here `_` keeps the heading’s level under its original name. The other two columns give the text and block ID names that describe their roles in the table.
+The same contents table can be written with jaqt. Here `_` keeps the heading’s level under its original name. The selectors `_.text` and `_.id` copy those fields into the title and target columns.
 
 ```js
 return from(document.blocks)
-    .where(block => block.kind === "heading")
-    .select({
-        title: block => block.text,
-        level: _,
-        target: block => block.id
-    })
+    .where({ kind: 'heading' })
+    .select({ title: _.text, level: _, target: _.id })
 ```
 
 A template could use the same blocks to find outstanding TODOs or count words per chapter. A contents view could turn the target IDs into navigation commands. Navigation remains an editor action.
@@ -117,24 +113,20 @@ Try a function called `readersOf`. It returns a small table of direct readers, w
 
 ```js
 function(definitionId) {
-    const readers = new Set(document.dependencies
-        .filter(edge => edge.toId === definitionId)
-        .map(edge => edge.fromId))
+    const readers = from(document.dependencies)
+        .where({ toId: definitionId })
+        .select(_.fromId)
 
-    return document.definitions
-        .filter(item => readers.has(item.id))
-        .map(item => ({
-            name: item.name,
-            kind: item.kind,
-            target: item.id
-        }))
+    return from(document.definitions)
+        .where({ id: readers })
+        .select({ name: _, kind: _, target: _.id })
 }
 ```
 
-A second calculation in the same notebook can call it.
+The array in `where({ id: readers })` matches any of the reader IDs. Each matching definition appears once, in catalogue order. A second calculation in the same notebook can call it.
 
 ```js
-const rates = document.definitions.filter(item => item.name === "rate")
+const rates = from(document.definitions).where({ name: 'rate' })
 if (rates.length !== 1) throw new Error("Choose one rate definition.")
 return $.readersOf(rates[0].id)
 ```
@@ -165,8 +157,10 @@ For example, number each table placement in reading order. Place this function a
 
 ```js
 function(here) {
-    const tables = document.placements.filter(p => p.role === "table")
-    const index = tables.findIndex(p => p.blockId === here.blockId)
+    const tables = from(document.placements)
+        .where({ role: 'table' })
+        .select(_.blockId)
+    const index = tables.indexOf(here.blockId)
     return index < 0 ? "" : "Table " + (index + 1)
 }
 ```

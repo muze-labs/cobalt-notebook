@@ -21,11 +21,7 @@ try {
     .evaluateAll(cells => cells.map(field => field.getAttribute('aria-label')));
 
   await page.goto(process.argv[2] ?? 'http://127.0.0.1:4193/computed.html');
-  await button('Enable calculations').tap();
   const inspector = page.locator('.solid-cobalt-inspector');
-  await inspector.getByText('paid', { exact: true }).first().waitFor();
-  await inspector.locator('[data-simply-command=solidCobaltToggleRun]:visible').tap();
-  await button('Close inspector').tap();
   const heading = key => result.getByRole('textbox', { name: 'Heading for ' + key });
   const day = result.getByRole('button', { name: /Inspect rows from Ticket sales/ });
   const uses = inspector.getByRole('group', { name: 'Uses', exact: true });

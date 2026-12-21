@@ -36,6 +36,9 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await name('total');
   const code = page.getByLabel('JavaScript calculation', {exact: true});
   await code.fill('return $.cost(2)');
+  await page.locator('[data-kind=calculation] output').getByText('300').waitFor();
+  await button('More options for total').tap();
+  await button('Stop calculations').tap();
   for (const word of ['Estimate', 'Invoice']) {
     await prose().focus();
     await page.keyboard.press('Control+End');

@@ -19,11 +19,7 @@ try {
     .evaluateAll(cells => cells.map(field => field.getAttribute('aria-label')));
 
   await page.goto(process.argv[2] ?? 'http://127.0.0.1:4196/rehearsal.html');
-  await button('Enable calculations').tap();
   const inspector = page.locator('.solid-cobalt-inspector');
-  await inspector.getByText('remaining', { exact: true }).first().waitFor();
-  await inspector.locator('[data-simply-command=solidCobaltToggleRun]:visible').tap();
-  await button('Close inspector').tap();
   const code = name => inspector.getByRole('textbox', { name: 'Code for ' + name });
   const close = button('Close inspector');
   const equation = text => detail.getByRole('paragraph').filter({ hasText: text }).waitFor();

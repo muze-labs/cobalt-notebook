@@ -250,8 +250,6 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.getByLabel('JavaScript calculation', { exact: true })
     .fill('return $.quotation.filter(item => item === $.saturday && item.hours > 20)');
   const menu = button('More options for large');
-  await menu.tap();
-  await button('Enable calculations').tap();
   await page.locator('output:visible').getByText('[object Object]').waitFor();
   await menu.tap();
   await button('Show as table').tap();

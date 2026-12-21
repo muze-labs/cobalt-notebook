@@ -951,6 +951,7 @@ test('a late or failed local lookup cannot keep or replace a new figure', async 
   const id = items[2].id;
   const data = { solidCobaltBody: [], solidCobaltValues: [] };
   const runtime = { documents, items, host: { selectedWebId: owner } };
+  await execution(runtime.documents).save(false);
   const session = calculationSession({ runtime, data });
   const result = () => data.solidCobaltInline['r' + id.slice(9)]['data-result'];
   await recordResults(store, documents.id, planFor(items), [{ id, number: 1000 }]);
@@ -1135,12 +1136,12 @@ test('function review follows identity, keeps approved code and never exports a 
   const storeDecision = decision(consumer, link);
   const initial = await review.inspect(link, await storeDecision.read(), provider.id);
   await storeDecision.save({ ...initial, scope: 'own' });
-  assert.equal(await execution(consumer).enabled(), false);
+  assert.equal(await execution(consumer).mode(), 'auto');
   await execution(consumer).save(true);
-  assert.equal(await execution(consumer).enabled(), true);
-  assert.equal(await execution(provider).enabled(), false);
+  assert.equal(await execution(consumer).mode(), 'run');
+  assert.equal(await execution(provider).mode(), 'auto');
   await execution(consumer).save(false);
-  assert.equal(await execution(consumer).enabled(), false);
+  assert.equal(await execution(consumer).mode(), 'stop');
   const pin = { ...link, at: provider.parent };
   const pinned = { ...initial, active: true, link: pin };
   await decision(consumer, pin).save({ ...initial, scope: 'own' });
@@ -1244,6 +1245,7 @@ test('recorded text survives reload, stays local, and can supply a linked figure
   const plan = planFor(items);
   const data = { solidCobaltBody: [], solidCobaltValues: [] };
   const runtime = { documents: provider, items, host: { selectedWebId: owner } };
+  await execution(runtime.documents).save(false);
   const session = calculationSession({ runtime, data });
   for (const text of ['10,100', '<b>literal</b> & "quotes"', '', 'Off', 'false']) {
     await recordResults(store, provider.id, plan, [{ id, text }]);
@@ -1405,15 +1407,15 @@ test('one decision enables the report and two sources or changes none', async ()
   finally {
     report.store = store;
   }
-  assert.equal(await execution(report).enabled(), false);
+  assert.equal(await execution(report).mode(), 'auto');
   assert.equal((await first.read()).scope, undefined);
   assert.equal((await second.read()).scope, undefined);
   await allow(current);
-  assert.equal(await execution(report).enabled(), true);
+  assert.equal(await execution(report).mode(), 'run');
   assert.equal((await first.read()).scope, 'own');
   assert.equal((await second.read()).scope, 'own');
   for (const { book } of sources) {
-    assert.equal(await execution(book).enabled(), false);
+    assert.equal(await execution(book).mode(), 'auto');
   }
   await first.save({ ...await first.read(), scope: 'caller' });
   await allow(await review());
@@ -1552,7 +1554,7 @@ test('standalone text and booleans survive Turtle, fresh load and approved reads
     const expected = source.kind === 'boolean' ? raw === 'true' : raw;
     assert.equal(plan.approved.get(member.id)[member.role], expected);
   }
-  assert.equal(await execution(provider).enabled(), false);
+  assert.equal(await execution(provider).mode(), 'auto');
 });
 
 test('boolean declarations accept both RDF spellings and reject ambiguous input', () => {
@@ -1995,4 +1997,18 @@ test('older label cells stay literal and conflicting content fails closed', asyn
   const restored = openNotebook(graph.write(), blockFormat).current.blocks;
   assert.deepEqual(restored, blocks);
   assert.equal(runningContent(restored[0].footerCells[0], 1, 2).text, '{page}');
+});
+
+test('draft reads cannot publish or restore calculation receipts', async () => {
+  function store() {
+    assert.fail('Document results must never reach receipt storage');
+  }
+  const rules = [
+    { id: 'urn:direct', name: 'first', text: 'return document.blocks[0].text' },
+    { id: 'urn:indirect', name: 'copy', text: 'return $.first' }
+  ];
+  const plan = { inputs: [], rules, documentData: '{"blocks":[{"text":"private"}]}' };
+  const outputs = rules.map(({ id }) => ({ id, text: 'private' }));
+  await recordResults(store, 'local', plan, outputs);
+  assert.equal((await recorded(store, 'local', plan)).size, 0);
 });

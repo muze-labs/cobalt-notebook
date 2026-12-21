@@ -221,8 +221,6 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   await key('Control+z');
   await checkText(original);
 
-  await button('More options for total').tap();
-  await button('Enable calculations').tap();
   await page.locator('[data-result="300"]').nth(1).waitFor();
   // Shift+End used to cut the last figure without highlighting it.
   // Check each caret position in "Due " and just before the figure.

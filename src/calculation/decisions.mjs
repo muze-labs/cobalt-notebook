@@ -42,9 +42,13 @@ function writeDecision(graph, source, { scope, copy, code }) {
 export function execution(docs) {
   const store = docs.store('calculations:' + docs.id);
   return {
-    async enabled() {
+    async mode() {
       const graph = new StateGraph(await store.load());
-      return graph.one(root, ns + 'run', 'string')?.value === 'yes';
+      const choice = graph.one(root, ns + 'run', 'string');
+      if (!choice) {
+        return 'auto';
+      }
+      return choice.value === 'yes' ? 'run' : 'stop';
     },
     async save(enabled, approvals = [], current = () => true) {
       const graph = new StateGraph(await store.load());

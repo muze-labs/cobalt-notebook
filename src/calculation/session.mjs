@@ -1,4 +1,5 @@
 import { showComputedTables, releaseLabels } from '../tables/computed.mjs';
+import { documentView } from './reflection.mjs';
 import { execution } from './decisions.mjs';
 import { permissions } from './permissions.mjs';
 import { updateResultView } from '../tables/view.mjs';
@@ -30,9 +31,11 @@ export function calculationSession(app) {
   const grants = new Map();
   const access = permissions(docs);
   const preference = execution(docs);
-  let restore = true;
+  let mode;
   const proposals = new Map();
-  const privateRun = () => grants.size || access.grants.size;
+  let analyseDocument;
+  const linkedRun = () => grants.size || access.grants.size;
+
   const decisions = new Map();
   let worker;
   let ready = false;
@@ -40,6 +43,7 @@ export function calculationSession(app) {
   let latest;
   let program;
   let inputs;
+  let previousDocument;
   let timeout;
   let pendingStatus;
   let display;
@@ -55,9 +59,9 @@ export function calculationSession(app) {
     clearTimeout(pendingStatus);
     pendingStatus = undefined;
     // A new paragraph remounts page rows even if every input is
-    // unchanged. Only ordinary figures may outlast a real input edit.
-    const reusable = !privateRun() && !outputs.some(row => row?.changes?.length);
-    display = { message, outputs, reusable };
+    // unchanged. Keep local figures during edits within one permission scope.
+    const reusable = !linkedRun() && !outputs.some(row => row?.changes?.length);
+    display = { message, outputs, reusable, reflecting: Boolean(plan.documentData) };
     present(plan, message, outputs);
   }
 
@@ -110,10 +114,12 @@ export function calculationSession(app) {
       let outcome = result?.error?.replace(/^(engine|execute|plan): /, '') ?? message;
       const value = result?.recorded ?? result?.number ?? result?.text;
       const hasValue = value !== undefined;
+      const count = result?.table?.cells.length;
+      const summary = count === undefined ? value : count + (count === 1 ? ' row' : ' rows');
       if (hasValue) {
         const prefix = result.recorded !== undefined ? 'Recorded · ' : message;
-        outcome = prefix + value;
-        figures.set(rule.id, { value, recorded: result.recorded !== undefined });
+        outcome = prefix + summary;
+        figures.set(rule.id, { value: summary, recorded: result.recorded !== undefined });
       }
       else if (result?.noResult) {
         outcome = 'No result';
@@ -174,8 +180,7 @@ export function calculationSession(app) {
         updateResultView(row, rule.name, selected, result, state.items);
         let shown = figure;
         if (selected && result?.table) {
-          const count = result.table.cells.length;
-          shown = count + (count === 1 ? ' row' : ' rows');
+          shown = summary;
           figureLabel = rule.name + ' · ' + shown + ' · Read only';
         }
         else if (selected && hasValue) {
@@ -211,6 +216,9 @@ export function calculationSession(app) {
     pendingStatus = undefined;
     display = undefined;
     finishProgress();
+    analyseDocument = null;
+    previousDocument = undefined;
+    latest = null;
     worker?.terminate();
     worker = null;
     ready = false;
@@ -222,6 +230,9 @@ export function calculationSession(app) {
   }
 
   function failed(message) {
+    // Don't retry a broken runtime on every keystroke. The user can
+    // restart manually, or try again on the next open.
+    mode = 'stop';
     terminate();
     paint(planFor(state.items), message);
   }
@@ -231,6 +242,29 @@ export function calculationSession(app) {
       clearTimeout(timeout);
       timeout = setTimeout(() => failed('Stopped. Check for slow calculations.'), 3000);
       worker.postMessage(latest);
+    }
+  }
+
+  // Only an actual read needs a snapshot. Discard the first pass before
+  // showing or recording anything, then rerun the same local program.
+  async function supplyDocument(ticket) {
+    let analyse = state.analyse;
+    if (!analyse) {
+      loading = true;
+      state.host.notify('Loading document analysis…', { progress: true });
+      try {
+        analyse = (await app.api.loadSyntax()).analyse;
+      }
+      catch {
+        if (current(ticket)) {
+          failed('Document analysis unavailable. Reconnect and enable again.');
+        }
+        return;
+      }
+    }
+    if (current(ticket)) {
+      analyseDocument = analyse;
+      await refresh();
     }
   }
 
@@ -271,8 +305,11 @@ export function calculationSession(app) {
         return;
       }
       const { plan } = latest;
+      if (data.outputs.some(result => result?.needsDocument)) {
+        return supplyDocument(data.version);
+      }
       paint(plan, 'Result · ', data.outputs);
-      if (plan.rules.length && !privateRun()) {
+      if (plan.rules.length && !linkedRun() && !plan.documentData) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
           docs.onShelfChange?.(copy);
         }).catch(() => {
@@ -293,18 +330,25 @@ export function calculationSession(app) {
       access.stopFollowing();
     }
     const code = JSON.stringify([plan.rules, hidden, links]);
-    // Typing beside a result leaves the plan intact. Keep the displayed
-    // value and any in-flight work, including a pending offline lookup.
+    // A changed program may no longer use the document.
+    if (reopen || code !== program || plan.members.length) {
+      analyseDocument = null;
+    }
+    if (analyseDocument && worker) {
+      plan.documentData = JSON.stringify(documentView(state.items, analyseDocument));
+    }
     const nextInputs = JSON.stringify([plan.inputs, plan.members]);
-    if (!reopen && (ifChanged || rebuild) && code === program && nextInputs === inputs) {
+    const changed = nextInputs !== inputs || previousDocument !== plan.documentData;
+    if (!reopen && (ifChanged || rebuild) && code === program && !changed) {
       if (rebuild && display) {
         plan.approved = inspection.approved;
         present(plan, display.message, display.outputs);
       }
       return;
     }
-    const localEdit = !reopen && code === program && nextInputs !== inputs &&
-      !privateRun();
+    const localEdit = !reopen && code === program && changed &&
+      !linkedRun() && display?.reflecting === Boolean(plan.documentData);
+    previousDocument = plan.documentData;
     inputs = nextInputs;
     // Older read(name, source) permissions belong to the exact rule.
     // Notebook decisions are restored separately from local storage.
@@ -317,23 +361,28 @@ export function calculationSession(app) {
     const ticket = ++version;
     proposals.clear();
     latest = null;
-    if (restore) {
+    if (!mode) {
       paint(plan, 'Checking…');
-      const enabled = await preference.enabled().catch(() => false);
+      const saved = await preference.mode().catch(() => 'stop');
       if (!current(ticket)) {
         return;
       }
-      restore = false;
-      if (enabled && !worker) {
-        start();
-        if (!worker) {
-          return;
-        }
+      mode = saved;
+    }
+    // A fresh copy can evaluate its own calculations. Adding a link
+    // ends automatic execution until the user reviews the linked run.
+    const automatic = mode === 'auto' && !plan.members.length &&
+      !plan.rules.some(rule => rule.link) && plan.rules.some(rule => !rule.isFunction);
+    const enabled = mode === 'run' || automatic;
+    if (enabled && !worker) {
+      start();
+      if (!worker) {
+        return;
       }
-      else if (!enabled && worker) {
-        terminate();
-        return refresh();
-      }
+    }
+    else if (!enabled && worker) {
+      terminate();
+      return refresh();
     }
     if (links.length) {
       paint(plan, 'Checking…');
@@ -423,13 +472,13 @@ export function calculationSession(app) {
     },
     running: () => Boolean(worker),
     resume() {
-      restore = true;
+      mode = undefined;
       state.channel?.postMessage({ type: 'execution', copy });
       return refresh();
     },
     async toggle() {
-      restore = false;
       const enable = !worker;
+      mode = enable ? 'run' : 'stop';
       if (worker) {
         terminate();
       }
@@ -469,7 +518,7 @@ export function calculationSession(app) {
         id = id.copy;
       }
       if (id?.type === 'execution' && id.copy === copy) {
-        restore = true;
+        mode = undefined;
         refresh();
       }
       else if (id?.type === 'linked' && id.copy === copy) {

@@ -77,18 +77,6 @@ async function closeSettings() {
   await ready();
 }
 
-async function run() {
-  await page.locator('[data-solid-cobalt-result]').tap();
-  await button('Run calculations').tap();
-  const review = page.getByText('Review the code', { exact: false }).first();
-  await review.or(page.locator('[data-result="1140"]')).first().waitFor();
-  if (await review.isVisible()) {
-    await button('Run calculations').tap();
-  }
-  await page.locator('[data-result="1140"]').waitFor();
-  await button('Close inspector').tap();
-}
-
 async function changeRate(index, replacement, expected) {
   const marker = rates().nth(index);
   const paragraph = index === 1 ? prose('We expect') : prose('Additional work');
@@ -427,7 +415,7 @@ try {
   expected[0].templateRevision = original.head;
   assert.deepEqual(copy.items, expected);
   await prose('Prepared for').fill('Prepared for River Club · 21 December 2026');
-  await run();
+  await page.locator('[data-result="1140"]').waitFor();
   await page.context().setOffline(true);
   const draft = page.locator('.solid-cobalt-draft');
   assert.equal(await draft.locator('.solid-cobalt-row').count(), 0);
@@ -444,6 +432,10 @@ try {
   await compare.waitFor();
   assert(await history.evaluate(el => el.scrollWidth <= el.clientWidth));
   await compare.press('Enter');
+  // A local fee can run without loading the optional syntax module.
+  // This is the first code inspection and we are already offline.
+  await page.getByText(/Syntax help unavailable/).waitFor();
+  await button('Dismiss notification').tap();
   await button('Close comparison').tap();
   await ready();
   console.log('Origin stays in History and opens the source comparison offline');
@@ -475,7 +467,7 @@ try {
   await borrow();
   const privateCopy = page;
   assert.equal((await current()).origin[0].at, offered.head);
-  await run();
+  await page.locator('[data-result="1140"]').waitFor();
   await changeRate(2, '80', '960');
   await keep('Private trial at €80');
   await save('trial');

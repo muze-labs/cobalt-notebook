@@ -24,8 +24,6 @@ export async function trial({ page, button, insert, waitForDraft }) {
   const code = page.getByLabel('JavaScript calculation', { exact: true });
   await code.fill('return [{task: "Write"}]');
   const menu = button('More options for constant');
-  await menu.tap();
-  await button('Enable calculations').tap();
   const output = page.locator('output:visible');
   await output.getByText('[object Object]').waitFor();
   await menu.tap();

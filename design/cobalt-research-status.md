@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-21 December 2026 · [Snapshot f6cca73][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+21 December 2026 · [Snapshot 2deaf76][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 33 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 34 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -16,16 +16,18 @@ Questions link to designs. Numbers link to all 33 Spiral cycle records. Answers 
 | [Can a table in a document also supply data for calculations?][table] | **Yes.** JavaScript reads rows by index or name. Several views share edits. Hiding a view preserves the data. | Editor | [329][c329] |
 | [Can the working document double as a printed quotation?][print] | **Partial.** The [workshop quotation][quotation] printed on A4 and Letter in Chromium. A two-page PDF kept the formatted header, footer and page numbers. Other browsers and physical printers need checking. | Editor + demo | [306][c306], [400][c400], [422][c422] |
 | [Can I update the design without rewriting the letter?][template] | **Yes.** The client letter kept its chosen template revision until the writer chose to update it. The new design left the wording and fee intact. Undo restored the previous design offline. | Editor + demo | [422][c422] |
+| [Does a report work as soon as I open it?][startup] | **Yes for local calculations.** In Chrome the weekend opened at €540. Stop survived an offline reload. Mixed notebooks still wait for review. | Editor + demos | [452][c452] |
 
 ## Understanding a result
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
+| [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. Placement and template execution remain open. | Editor + demo | [452][c452] |
 | [Can I see what a result uses and what uses it?][uses] | **Yes.** Inspector separates references in code from observed reads. It can miss names built at runtime. | Editor, redesigned | [284][c284], [THNM9-9][c9], [THNM9-14][c14] |
 | [Is a correct total enough to check a report?][review] | **No.** Different assumptions give the same €540. A blank guest count can also produce a plausible €600. The demo explicitly checks for missing counts and withholds the total. | Demo | [385][c385], [391][c391] |
 | [Can I follow this €240 to its source cells?][columns] | **Yes.** Follow 48 × €5 back to 60 visits − 12 guests. Editing the shared column rule changes every row. | Editor + demo | [404][c404] |
 | [Can another report explain its figures the same way?][explain] | **Partial.** A [rehearsal plan][rehearsal] supplies its own explanation. Rows must stay in order. A custom explanation can misstate which code ran for one cell. | Editor + two demos | [THNM9-4][c4] |
-| [Can I reuse another notebook’s function and review changes?][functions] | **Yes.** One function can use either notebook’s rate. [Reviewing code][approval], granting access to local values and accepting edits are separate choices. | Editor | [221][c221], [295][c295] |
+| [Can I reuse another notebook’s function and review changes?][functions] | **Yes.** One function can use either notebook’s rate. [Reviewing code][approval], granting access to local values and accepting edits are separate choices today. The [decision on explicit calls][explicit] would remove the execution and caller prompts. | Editor | [221][c221], [295][c295] |
 
 ## Remembering and sharing work
 
@@ -57,11 +59,16 @@ Questions link to designs. Numbers link to all 33 Spiral cycle records. Answers 
 - **Dropped** — [Filtering invalid sales][invalid] hid the row that needed fixing. The report keeps the row visible and withholds the total. [404][c404]
 - **Dropped** — Moving the decorative calculation marker into the margin failed to fix alignment, so it was removed. The insertion and keyboard controls remain. [400][c400]
 - **Changed** — Edits in [Document settings][settings] take effect immediately. Undo and Redo work as they do in the body. The template’s header and footer use the same formatting toolbar as prose. [422][c422]
+- **Dropped** — The separate document access prompt disappeared. Local calculations can read the open draft when they run. The reports cannot save changes. [452][c452]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/f6cca730f60a067f3c16a4579096c16039d3bf5f
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/2deaf768ddf7eaa8493b98206997a0e42fb9973a
 [map]: research-roadmap.md
+[reflect]: research-roadmap.md#could-a-notebook-read-itself
+[harbour]: ../demos/README.md#harbour-voices
+[startup]: research-roadmap.md#should-local-calculations-run-when-a-notebook-opens
+[explicit]: research-roadmap.md#what-does-an-explicit-linked-call-authorize
 [trail]: research-roadmap.md#research-trail
 [examples]: ../demos/README.md#run-locally
 [weekend]: ../demos/README.md
@@ -145,3 +152,4 @@ Questions link to designs. Numbers link to all 33 Spiral cycle records. Answers 
 [c9]: ../.spiral/cycles/CYC-20261220-THNM9-9.md
 [c414]: ../.spiral/cycles/CYC-20261221-8K23W-414.md
 [c422]: ../.spiral/cycles/CYC-20261221-8K23W-422.md
+[c452]: ../.spiral/cycles/CYC-20261221-8K23W-452.md

@@ -5,15 +5,15 @@ Workbench trial. It contains synthetic figures and eleven kept revisions.
 The attribution uses a fictional organiser. No access to other notebooks
 is required.
 
-Read the offer to the youth club with calculations off. Why did raising
+Read the offer to the youth club. Why did raising
 the ticket price by one euro cover all twelve guests? Open **History**
 to compare the estimate in revision 3 with the mistake in revision 4
 and the correction in revision 5. The later blank-count mistake and
 its repair are revisions 6 and 7.
 
-In the last revision, choose **… → Enable calculations** beside
-**breakdown**. Review the calculations in Inspector, choose **Run**
-and close Inspector. The first run needs the interpreter to be available.
+In the last revision, the local calculations start automatically.
+The first run needs the interpreter to be available. Use **Inspect → Stop**
+to pause and **Run** to restart. The stop choice survives a reload.
 Change Saturday's **free** count to 13. Look for 47 paid admissions,
 €235 on Saturday and €535 overall. Clear the count. The missing-count
 message should replace the amount. Try zero, then Undo. The historical
@@ -29,7 +29,7 @@ leaving them editable. The link opens the whole source table.
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
 Set `TRIAL` to the directory printed by the preparation script. Run
-these commands from the Notebook repository to serve all six examples
+these commands from the Notebook repository to serve all seven examples
 on the same origin. If a trial is already running on port 4174, stop
 that server before starting another one.
 
@@ -45,14 +45,57 @@ echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-r
 [Column functions](http://127.0.0.1:4174/computed.html) ·
 [Rehearsal plan](http://127.0.0.1:4174/rehearsal.html) ·
 [The missing branch](http://127.0.0.1:4174/decision.html) ·
-[Workshop quotation](http://127.0.0.1:4174/quotation.html)
+[Workshop quotation](http://127.0.0.1:4174/quotation.html) ·
+[Harbour voices](http://127.0.0.1:4174/reflection.html)
 
 For the [original weekend report](http://127.0.0.1:4174/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4174%2Fweekend.ttl),
 select the local public WebID `http://127.0.0.1:4174/demo-reader.ttl#me`
-in Account first. The five shortcuts select that reader if no account
+in Account first. The six shortcuts select that reader if no account
 is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
+
+## Harbour voices
+
+[Open the quotation](http://127.0.0.1:4174/reflection.html) or use the
+[native file](reflection.ttl). The tour and its author are fictional.
+The contents, rate report and function catalogue appear automatically.
+First use needs the interpreter and syntax tools. **Inspect → Stop**
+clears the reports. Reload to check that the choice sticks, then use
+**Run** and review the hidden rules to resume.
+
+Rename **Estimate**. Its new title appears in the contents and the
+report under **Check the offer**. Read the report from left to right.
+The function **fee** reads **rate**. Both **quote** and **audio**
+call **fee**. The two passages show the same **quote**. With no
+interviews, select that €380 figure and follow **Uses**. The code
+mentions **audio**, but this run skipped it. Replace the zero
+with 1. Both figures become €570 and the trace now includes **audio**.
+Under **Functions**, find **functionsIn** in its own catalogue.
+
+Place the caret in **Interviews** and press **Alt+Shift+Right**.
+Its level changes from 2 to 3. Check the extra indent in the contents
+and press **Alt+Shift+Left** to move it back. The calculation adds
+four spaces per level below the first. The headings themselves keep
+their original text.
+
+Compare the three revisions in **History**. The first uses callbacks.
+The second uses jaqt field selectors. The third adds a local function
+to indent the section label. For the plain version with a target ID
+to distinguish identical headings, try the calculation below.
+The report updates as you edit its code.
+
+```js
+return from(document.blocks)
+  .where({ kind: 'heading' })
+  .select({ section: _.text, level: _, target: _.id })
+```
+
+Local code can read authored body text and definition metadata together.
+The snapshot excludes the working title, code bodies, editor markup
+and generated figures. The report uses possible references. It flags some
+unresolved names, dynamic reads and broken code, and can still miss uses.
+Only Inspector has the trace of what ran. See the [trial boundary](../.spiral/implementations/IMP-20261221-8K23W-454.md).
 
 ## Workshop quotation
 
@@ -63,9 +106,8 @@ for the same letter. The studio, client and offer are fictional.
 1. Open **History**. On revision 6 choose **Use as template**.
    The new tab holds a separate letter pinned to that design revision.
    Change the title, client and date there.
-2. Select **[fee]** in the letter. Review the calculation in Inspector
-   and choose **Run**. Confirm the review if prompted. Twelve hours at
-   €95 gives €1140. First use needs the calculation runtime. Check the
+2. Select **€1140** in the letter. Follow the calculation in Inspector
+   from twelve hours at €95 to the result. First use needs the calculation runtime. Check the
    displayed amount before printing.
 3. Choose **More → Document settings**. Try **Letter** instead of **A4**.
    Try Undo and Redo. Each design brings its own margins and typography.
@@ -170,8 +212,7 @@ before reusing any calls.
 
 [Open the second notebook](weekend-columns.ttl) in the column demo
 build. This experiment adds an interactive view for this example.
-The original file remains independent. Choose **Enable calculations**,
-read the rules, choose **Run** and close Inspector.
+The original file remains independent. Check the €540 total on opening.
 
 1. Select Saturday under **Paying visitors**. Follow the day back to
    **Ticket sales**. Edit the source day to see the label follow.
@@ -204,9 +245,8 @@ extra controls. The usual worker projection limits apply, including
 
 ## The weekend with separate column functions
 
-[Open the third demo](http://127.0.0.1:4174/computed.html) and choose
-**Enable calculations**. Review the code, choose **Run** and close
-Inspector. Try the following with [the computed table](weekend-computed.ttl).
+[Open the third demo](http://127.0.0.1:4174/computed.html) and check
+the €540 total. Try the following with [the computed table](weekend-computed.ttl).
 
 1. Focus **day**, then tap **ƒx** or press Tab and Enter to inspect
    `payingVisitors`. Follow **sales** in **Uses** to the source table.
@@ -287,8 +327,7 @@ starts a fresh path. These choices leave the notebook unchanged.
 ## The rehearsal plan
 
 [Open the rehearsal plan](http://127.0.0.1:4174/rehearsal.html).
-Choose **Enable calculations**, review the code, choose **Run** and
-close Inspector. This [notebook](rehearsal.ttl) uses the same table
+This [notebook](rehearsal.ttl) uses the same table
 and Inspector as the weekend report.
 
 1. Choose **12** under **minutes** for Scales, then Chords. Scales

@@ -1,17 +1,18 @@
 import { isPassage } from '../blocks/sections.mjs';
 import { binding, resultBinding, resultMarker } from './values.mjs';
 
-// Keep only the names for unchanged code, indexed by the draft value
+// Cache possible references for unchanged code, indexed by the draft value
 // or approved source object. Dropping access also drops the cache key.
 const parsed = new WeakMap();
-function namesIn(source, fn, analyse) {
+export function referencesIn(source, fn, analyse) {
   const prior = parsed.get(source);
   if (prior?.text === source.text && prior.fn === fn) {
-    return prior.names;
+    return prior.references;
   }
-  const { names } = analyse(source.text, fn);
-  parsed.set(source, { text: source.text, fn, names });
-  return names;
+  const { names, problem, dynamic } = analyse(source.text, fn);
+  const references = { names, problem, dynamic };
+  parsed.set(source, { text: source.text, fn, references });
+  return references;
 }
 
 // Index direct callers by the name they read. A function can run as
@@ -78,7 +79,7 @@ export function callersByName(entries, inspection, analyse) {
     code.set(path, caller);
     const scope = path.slice(0, path.lastIndexOf('.') + 1);
     if (analyse) {
-      for (const name of namesIn(source, fn, analyse)) {
+      for (const name of referencesIn(source, fn, analyse).names) {
         add(scope + name, caller, false);
       }
     }

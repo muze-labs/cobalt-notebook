@@ -91,6 +91,9 @@ export function execute(rule, context) {
   }
 
   function write(path, op, value) {
+    if (context.readOnly) {
+      throw new Error('execute: Runs that read the document cannot propose changes.');
+    }
     assigned = true;
     const entry = names.get(path);
     if (entry === null || aliases.has(path) || (path.includes('.') && entry?.kind !== 'import')) {
@@ -155,7 +158,8 @@ export function execute(rule, context) {
           }
           return get(scope + name);
         };
-        return evaluate(engine, fn.text, localRead, accessFor(scope), args);
+        return evaluate(engine, fn.text, localRead, accessFor(scope), args,
+          context.readDocument);
       }
       finally {
         stack.delete(path);
@@ -170,7 +174,8 @@ export function execute(rule, context) {
     }
     return value;
   }
-  const value = evaluate(engine, rule.text, directRead, accessFor(''));
+  const value = evaluate(engine, rule.text, directRead, accessFor(''),
+    undefined, context.readDocument);
   if (!changes.size && value === undefined) {
     return assigned ? { unchanged: true } : { noResult: true };
   }

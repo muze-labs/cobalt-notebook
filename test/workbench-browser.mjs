@@ -27,6 +27,7 @@ const notebookWrites = [];
 const markdownPath = '/assets/notebook/blocks/markdown.min.js';
 let downloads = 0;
 let runtimeDownloads = 0;
+let runtimeOnline = true;
 let damageModule = false;
 let untrustedRequests = 0;
 const server = createServer(async (request, response) => {
@@ -37,7 +38,7 @@ const server = createServer(async (request, response) => {
     untrustedRequests++;
   }
   if (/\/(calculate\.js|emscripten-module\.wasm)$/.test(pathname)) {
-    if (!online) {
+    if (!online || !runtimeOnline) {
       response.writeHead(503).end();
       return;
     }
@@ -2255,7 +2256,8 @@ try {
     await open(Boolean(process.env.MEASURE));
     const { trial } = await import('./reactive-browser.mjs');
     await trial({ page, button, prose, insert, keep, checkWidth, waitForDraft,
-      root, setOnline: value => { online = value; }, downloads: () => runtimeDownloads });
+      root, setRuntimeOnline: value => { runtimeOnline = value; },
+      downloads: () => runtimeDownloads });
     assert.deepEqual(errors, []);
   }
   else if (process.env.BORROW) {

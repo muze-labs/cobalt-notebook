@@ -1,0 +1,27 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261221-8K23W-454 a sd:Implementation ;
+    dcterms:identifier "IMP-20261221-8K23W-454" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261221-8K23W-454.md" ;
+    dcterms:references project:SRC-20261221-8K23W-453, project:SRC-20261221-8K23W-457, project:SRC-20261221-8K23W-458, project:SRC-20261221-8K23W-459, project:SRC-20261221-8K23W-460, project:SRC-20261221-8K23W-461 ;
+    dcterms:isPartOf project:CYC-20261221-8K23W-452 ;
+    sd:implementationLocation "src/calculation/decisions.mjs", "src/calculation/reflection.mjs", "src/calculation/engine.mjs", "src/calculation/execute.mjs", "src/calculation/list.mjs", "src/calculation/records.mjs", "src/calculation/session.mjs", "src/calculation/syntax.mjs", "src/calculation/uses.mjs", "src/calculation/dialogs.html", "demos/reflection.ttl", "demos/reflection.html", "test/reflection.test.mjs", "test/reflection-browser.mjs", "test/analyser-browser.mjs",
+        "test/code-path-browser.mjs",
+        "test/columns-browser.mjs",
+        "test/computed-browser.mjs",
+        "test/definitions-browser.mjs",
+        "test/flicker-browser.mjs",
+        "test/inspector-browser.mjs",
+        "test/pages-browser.mjs",
+        "test/quotation-browser.mjs",
+        "test/reactive-browser.mjs",
+        "test/rehearsal-browser.mjs",
+        "test/tables-browser.mjs",
+        "test/uses-browser.mjs",
+        "test/values-browser.mjs",
+        "test/workbench-browser.mjs",
+        "test/workbench/cobalt.test.mjs",
+        "test/writing-browser.mjs" ;
+    sd:status sd:Active .
