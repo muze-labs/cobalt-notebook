@@ -44,7 +44,7 @@ verify which version they used, what changed and which terms applied?
 How can the people who maintain that method earn a living while readers
 keep their copies and choose their own editor?
 
-[Research roadmap](design/research-roadmap.md) · [MIT License](LICENSE)
+[Research status](design/cobalt-research-status.md) · [Research roadmap](design/research-roadmap.md) · [MIT License](LICENSE)
 
 ## Try a Cobalt notebook in Solid Workbench
 

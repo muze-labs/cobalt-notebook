@@ -18,6 +18,16 @@ and raise it with Auke before continuing. Distinguish proposals from
 agreed constraints. Auke can revise earlier decisions. If there is no
 issue, proceed without an extra confirmation.
 
+## Research status
+
+[After each cycle](.spiral/sources/SRC-20261221-8K23W-451.md), update the
+[research status](design/cobalt-research-status.md) as part of closing
+the cycle, before integration. Link its record, update the date, snapshot
+and cycle count, and revise the answers affected by the evidence. Note
+what changed or disappeared and which questions remain open. Distinguish
+automated trials from independent reader findings. Check the links and
+verify that every cycle is represented.
+
 ## Accepted cycles
 
 [Standing maintainer authorization](.spiral/sources/SRC-20261212-8K23W-9.md)
