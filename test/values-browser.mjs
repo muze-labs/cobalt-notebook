@@ -34,8 +34,6 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await dialog.getByLabel('Value name').fill('total');
   await button('Insert').press('Enter');
   await inline.waitFor();
-  await button('More options for total').tap();
-  await button('Enable calculations').tap();
   await result.getByText('ready', { exact: true }).waitFor();
   await show('return false', 'false');
   await show('return null', 'null');

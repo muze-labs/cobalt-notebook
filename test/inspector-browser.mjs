@@ -87,6 +87,8 @@ export async function trial({ page, button, prose, insert, checkWidth,
     assert(detail.x > prior.x && detail.x - prior.x <= 18);
     await checkWidth();
   }
+  // Inspect syntax and possible reads while execution is stopped.
+  await actions.getByRole('button', { name: 'Stop calculations' }).tap();
   await checkEditor(code);
   await code.fill('return $.');
   await panel.locator('[data-issue]').waitFor({ state: 'attached' });

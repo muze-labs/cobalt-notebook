@@ -33,7 +33,7 @@ function callFunction(vm, source, values) {
 }
 
 // Keep conversion and all guest code inside the bounded runtime.
-export function evaluate(engine, body, read, access, values) {
+export function evaluate(engine, body, read, access, values, readDocument) {
   if (body.length > 16000) {
     throw new Error('Shorten the calculation to 16,000 characters.');
   }
@@ -124,6 +124,33 @@ export function evaluate(engine, body, read, access, values) {
         field.dispose();
       }
     }
+    if (readDocument) {
+      // Parse once on first use in this isolated context. A helper can
+      // sort its own copy without changing the caller's or the draft.
+      const snapshot = vm.newFunction('snapshot', () => {
+        try {
+          return vm.newString(readDocument());
+        }
+        catch (error) {
+          failure = error;
+          return vm.throw('Document unavailable.');
+        }
+      });
+      try {
+        const install = vm.unwrapResult(vm.evalCode(`(snapshot => {
+          const parse = JSON.parse;
+          let view;
+          Object.defineProperty(globalThis, "document", {
+            get() { return view ??= parse(snapshot()); }
+          });
+        })`));
+        install.consume(fn => vm.unwrapResult(
+          vm.callFunction(fn, vm.undefined, snapshot)).dispose());
+      }
+      finally {
+        snapshot.dispose();
+      }
+    }
     const result = values === undefined
       ? vm.evalCode('(function () { "use strict";\n' + body + '\n})()')
       : callFunction(vm, body, values);
@@ -157,7 +184,11 @@ export function evaluate(engine, body, read, access, values) {
   }
 }
 
-function graph(engine, inputs, rules, external, members, approved) {
+function graph(engine, inputs, rules, external, members, approved, snapshot) {
+  const view = signal({ current: snapshot });
+  const readOnly = Boolean(snapshot);
+  const localOnly = !members.length && !rules.some(rule => rule.link) &&
+    !external.size && !approved.size;
   const failed = Symbol('failed');
   const imported = new Map();
   const names = new Map();
@@ -275,7 +306,20 @@ function graph(engine, inputs, rules, external, members, approved) {
         reads.add(name + ' = ' + displayText(value));
         return value;
       }
+      function readDocument() {
+        const data = view.current;
+        if (!data) {
+          if (!localOnly) {
+            throw new Error('engine: Document reads require local code only.');
+          }
+          output.needsDocument = true;
+          throw new Error('engine: Document snapshot required.');
+        }
+        reads.add('document');
+        return data;
+      }
       const { value, ...details } = execute(rule, {
+        readDocument, readOnly,
         engine, evaluate, read, reads, names, members, imported, trace: output.trace
       });
       Object.assign(output, details);
@@ -318,8 +362,9 @@ function graph(engine, inputs, rules, external, members, approved) {
   }
   return {
     outputs,
-    update(next, granted, resolved) {
+    update(next, granted, resolved, documentData) {
       batch(() => {
+        view.current = documentData;
         for (const input of next) {
           const signal = inputsByName.get(input.name);
           const value = inputValue(input);
@@ -351,25 +396,30 @@ export function calculations(engine) {
   let active;
   let previous;
   return ({ inputs, rules, external = new Map(), members = [],
-    approved = new Map() }) => {
+    approved = new Map(), documentData }) => {
+    // Refuse to mix a local snapshot with any external receiver.
+    if (documentData && (members.length || approved.size || external.size ||
+        rules.some(rule => rule.link))) {
+      throw new Error('engine: Document reads require local code only.');
+    }
     if (inputs.length > 1000 || rules.length > 64) {
       throw new Error('Too many values or calculations.');
     }
     // A grant change discards every previous result, including indirect reads.
     const structure = JSON.stringify([
       inputs.map(input => [input.name, input.type, input.error]),
-      rules, [...external.keys()], members,
+      rules, [...external.keys()], members, Boolean(documentData),
       [...approved].map(([id, value]) => [id, value.isFunction, value.text, value.allowCaller])
     ]);
     // A circular read was deliberately never subscribed. Retry after edits.
     const circular = active && [...active.outputs.values()].some(output =>
       output.error?.includes('Circular reference'));
     if (active && previous === structure && !circular) {
-      active.update(inputs, external, approved);
+      active.update(inputs, external, approved, documentData);
     }
     else {
       active?.close();
-      active = graph(engine, inputs, rules, external, members, approved);
+      active = graph(engine, inputs, rules, external, members, approved, documentData);
       previous = structure;
     }
     const outputs = rules.map(rule => active.outputs.get(rule.id));

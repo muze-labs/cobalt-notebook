@@ -34,6 +34,10 @@ reader try a different rate in a private copy and keep the original offer.
 The client letter can adopt a newer template design without changing its
 wording or fee. Compare with the curriculum review before generalising.
 
+**[Cycle 452 in review](../.spiral/cycles/CYC-20261221-8K23W-452.md) · [Could a notebook read itself?](#could-a-notebook-read-itself)**
+[Harbour voices](../demos/README.md#harbour-voices) builds a contents
+table, follows a rate to two passages and lists its own functions.
+
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
 choose what the demos should test. Defer broad refactoring, including
@@ -318,7 +322,7 @@ Try creating an inline calculation, reopening it from the sentence,
 following a dependency and returning to the list and the same sentence.
 Check how much room the side panel leaves for reading and writing code
 and how expanded code blocks fit the page. Can a reader inspect linked
-code without accidentally approving it? Compare the two proposals for
+code without accidentally approving it? Check the main toolbar placement for
 [repeated Undo and Redo](#can-i-undo-several-changes-without-reopening-the-menu)
 against the space and touch targets available on the phone command bar.
 
@@ -2107,6 +2111,20 @@ Compare the [array and jaqt versions of the contents table](cobalt-placement-con
 Try two headings with identical titles. Move one and check that each
 entry still points to the right block.
 
+[Try the first experiment](../demos/README.md#harbour-voices).
+The [trial](../.spiral/evidence/EVD-20261221-8K23W-455.md) reads one
+local draft. [Reading the current document is implicit](../.spiral/sources/SRC-20261221-8K23W-460.md)
+when its code runs. When a document explicitly names a template, code
+from the pinned template rendering that document should read it in the
+same way. This gives no access to other documents using that template.
+The current update path transfers layout only. Keep ordinary links,
+source reads and disclosure separate.
+Can a template expose its own views and styles as definitions that a
+writer can inspect and alter? Try header and footer cells and page
+flow alongside a responsive design. Keep the distinction between the
+template’s definitions, the document using them and the placement of
+each part. The names and boundaries remain open.
+
 #### Where is this definition used?
 
 [Cycle 284 accepted, 17 December 2026](../.spiral/evidence/ACC-20261217-8K23W-288.md).
@@ -2371,8 +2389,11 @@ existing Inspector pivots can provide this navigation.
 
 #### Should local calculations run when a notebook opens?
 
-[Proposed for a future cycle](../.spiral/sources/SRC-20261220-THNM9-1.md#automatic-calculations-in-a-future-cycle).
-Try opening the weekend report on a new device. Can the reader see
+[Proposed after the computed table trial](../.spiral/sources/SRC-20261220-THNM9-1.md#automatic-calculations-in-a-future-cycle)
+and [moved into cycle 452](../.spiral/sources/SRC-20261221-8K23W-461.md).
+The [trial](../.spiral/cycles/CYC-20261221-8K23W-452.md) starts local
+calculations automatically, including reads of the open draft.
+Mixed runs still need review. Try opening the weekend report on a new device. Can the reader see
 €540 immediately and edit a sale without first choosing **Run**?
 Limit automatic execution to sandboxed calculations on the notebook’s
 own data. Keep inspection independent and preserve an explicit **Stop**
@@ -2580,6 +2601,16 @@ of one calculation. Never enable execution by changing presentation.
 When no result is available, make the next step clear.
 
 #### Inspect an object
+
+[Standalone proposal](cobalt-inspecting-linked-values.md) ·
+[Maintainer request](../.spiral/sources/SRC-20261221-8K23W-462.md).
+Can a reader tell when the customer and payer refer to the same
+organisation? Compare two records with identical names to two paths
+to one record. Follow the link back to the quotation and find the
+amount due. Try a read-only offline explorer alongside the supplied
+source, with JavaScript, JSON and JSONTag fixtures. Keep opening a
+value inert. Decide on integration with Inspector, linked data and
+template reflection separately after the trial.
 
 [During the €540 weekend demo](../.spiral/sources/SRC-20261219-8K23W-394.md).
 Can the reader follow the weekend total to the actual data behind it?
@@ -3456,8 +3487,10 @@ in the opening and closing prose.
 #### Can I undo several changes without reopening the menu?
 
 [Maintainer feedback, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-252.md).
-Compare keeping **More** open after **Undo** and **Redo** with placing
-both commands on the main toolbar. Edit a sentence, a formula and a
+[Promote Undo and Redo to the main toolbar](../.spiral/sources/SRC-20261221-8K23W-456.md).
+Keep one pair available across editing contexts so each sidebar and
+floating toolbar can use the document’s history without duplicating
+the controls. Edit a sentence, a formula and a
 number in the inspector. Undo three times, redo twice and continue
 typing. Can the writer see the effects and keep their place without
 reopening the menu? Test touch on a narrow phone and keyboard navigation,

@@ -1,0 +1,590 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:01a491dc-ccfc-4661-b3fe-bd75889b28d2> rdf:value "return $.reportFor(\"rate\")"^^xsd:string ;
+    cn:identity <urn:uuid:fe19499b-a87d-4afe-80f2-7219e60b0539> ;
+    cn:kind cn:calculation ;
+    cn:position "12"^^xsd:integer ;
+    cn:resultName "rateReport"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:0355b7bb-3ecf-41d9-a244-78e15ac1e4a7> rdf:value "Add ￼ interviews to the walk. Change the count to 1 to include the first recording."^^xsd:string ;
+    cn:annotation <urn:uuid:58847315-7703-4a33-9cba-458cf4887409> ;
+    cn:identity <urn:uuid:d9e2b892-51d1-494d-9104-e7c73bcc52fd> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:03763d27-d72e-479f-a0cb-8383d2b6f5f2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8516819a-3a51-40d7-8ecb-933d33ef72be> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:31599e04-a89f-4e70-b74a-36b99cf4dae0> ;
+    cn:retained <urn:uuid:3ab0ebee-4c88-4273-9d2e-c83c8abc9890> ;
+    cn:retained <urn:uuid:46260bd1-87a7-4b95-8152-a62cc408df81> ;
+    cn:retained <urn:uuid:88dde938-9c88-4d00-8e19-4c80907286f9> ;
+    cn:retained <urn:uuid:c08db8a2-307d-443c-8636-fd706736aed2> ;
+    cn:retained <urn:uuid:c5d23a2a-ec67-43eb-a6e9-7ff1963ea5ea> .
+<urn:uuid:04d2a74c-c757-4eed-acb5-f8f0f1fff542> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8516819a-3a51-40d7-8ecb-933d33ef72be> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:391a0c28-d24b-4c27-a7db-0886b5b309c9> ;
+    cn:retained <urn:uuid:48c7e8b3-98a3-4c9c-bcb3-3dd1c3f04c64> ;
+    cn:retained <urn:uuid:78f2d3e0-b373-4c8a-b6e5-7f303b4ba2cc> ;
+    cn:retained <urn:uuid:93bf9a40-bae6-43ba-b528-32da570371c3> ;
+    cn:retained <urn:uuid:c7da1adb-1183-473f-a3ca-5e7905518b6f> ;
+    cn:retained <urn:uuid:d15a511f-6c37-43c3-a8c8-125977759f1b> .
+<urn:uuid:07f37038-c327-4b9b-90b9-3836657307f7> rdf:value "We charge €￼ per hour. The harbour walk takes ￼ hours. Each recorded interview adds two hours."^^xsd:string ;
+    cn:annotation <urn:uuid:6b6ac8bc-6177-47d1-9617-97dbe1b33590> ;
+    cn:annotation <urn:uuid:a5294c62-f722-42d9-8b6b-911daeffa1bf> ;
+    cn:identity <urn:uuid:0eff3918-21a1-4b06-b65c-95e98fd3de8c> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:09ae1cd5-8247-47aa-9c58-63fae2ee8e44> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Estimate"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d1d5270a-d849-4871-902f-2e19af3d5e0f> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:0d449524-979b-472f-aef5-05ce48126c28> rdf:value "return $.functionsIn()"^^xsd:string ;
+    cn:identity <urn:uuid:ea67e6ea-1233-498b-a811-753ecb9a634b> ;
+    cn:kind cn:calculation ;
+    cn:position "16"^^xsd:integer ;
+    cn:resultName "catalogue"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:1559af7f-8ec7-441e-a20c-1cad89d18f82> cn:instance <urn:uuid:2226e28d-1e12-4a16-a7ee-08a505aaa3f3> ;
+    cn:offset "17"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:16b33d22-f556-4fcd-8674-5976f247f6f7> cn:instance <urn:uuid:f43be824-faec-41b9-b3df-edff7f405bf6> ;
+    cn:offset "30"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:185fd22a-0873-4f6f-85fe-8ff76f6c662f> rdf:value "Total including recordings · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:16b33d22-f556-4fcd-8674-5976f247f6f7> ;
+    cn:identity <urn:uuid:d347268f-6f84-4235-8604-fe2aa9bf2871> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:19414543-3daa-4607-a6ec-3408663c80ef> rdf:value "0"^^xsd:string ;
+    cn:identity <urn:uuid:250e0a0c-2567-44c9-87cd-87cb54ba616a> ;
+    cn:name "interviews"^^xsd:string ;
+    cn:offset "4"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:234a5321-619e-42ff-9b5d-a2df3c28d52f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8516819a-3a51-40d7-8ecb-933d33ef72be> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:2f63ccc0-13f1-40a9-b16d-260d65c6bd53> ;
+    cn:retained <urn:uuid:7131c6d4-bcf9-4244-a91b-27180a8ee0b0> ;
+    cn:retained <urn:uuid:7eea4eae-0567-4842-bbe2-13fea34e5e6b> ;
+    cn:retained <urn:uuid:93611502-d8de-4c0f-af9f-85d3ba3a3cc5> ;
+    cn:retained <urn:uuid:d3362cc1-16ba-4c9c-851c-0f0513a1541b> ;
+    cn:retained <urn:uuid:f767c25b-cd9f-4f17-b071-80a0fb1dcae7> .
+<urn:uuid:24cee9ba-fe15-47d6-97e7-81555ad28d37> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:01a491dc-ccfc-4661-b3fe-bd75889b28d2> ;
+    cn:block <urn:uuid:04d2a74c-c757-4eed-acb5-f8f0f1fff542> ;
+    cn:block <urn:uuid:185fd22a-0873-4f6f-85fe-8ff76f6c662f> ;
+    cn:block <urn:uuid:314116ff-02d0-45dc-af70-250bc1568cb4> ;
+    cn:block <urn:uuid:3fe0459f-196f-4741-b2f9-436158f81a61> ;
+    cn:block <urn:uuid:588e2521-8623-45b0-b1cd-2f224ae07749> ;
+    cn:block <urn:uuid:6df61b9b-851f-4695-bd54-021b4c5668ba> ;
+    cn:block <urn:uuid:6f4c2c0f-ec24-4f07-94f5-d7a16f358a83> ;
+    cn:block <urn:uuid:812bceab-5010-4f55-b1e2-2b4f36d17c0b> ;
+    cn:block <urn:uuid:882c240e-4d5b-4fae-bf09-26e5dc28484b> ;
+    cn:block <urn:uuid:911541ad-24dc-4368-bba1-fe8f4c832653> ;
+    cn:block <urn:uuid:ad1502e5-dafe-4536-a3f4-02b366a7c7a1> ;
+    cn:block <urn:uuid:bb5f73bd-4bab-4778-823d-502d69289fbc> ;
+    cn:block <urn:uuid:bf17255b-bca1-4756-99b1-0186b6fb0a8d> ;
+    cn:block <urn:uuid:c21b92ae-0a17-46a9-bf2e-fa29884d275d> ;
+    cn:block <urn:uuid:c68b3545-bb03-4a1f-86c0-7dba4bd50a2d> ;
+    cn:block <urn:uuid:ff309521-733a-446f-a637-de6d2f94ae5b> ;
+    cn:description "Simplify the jaqt queries"^^xsd:string ;
+    cn:parent <urn:uuid:55a8f9e9-099d-45d6-a995-f79157480706> ;
+    cn:sequence "2"^^xsd:integer .
+<urn:uuid:24deca48-cc8b-4cf0-873a-a2e9c0a5b0b3> rdf:value "We charge €￼ per hour. The harbour walk takes ￼ hours. Each recorded interview adds two hours."^^xsd:string ;
+    cn:annotation <urn:uuid:324b8b10-b91a-48aa-9f72-33e200d46f15> ;
+    cn:annotation <urn:uuid:e2b6f137-6fa6-4c38-ab39-2ea25af207b2> ;
+    cn:identity <urn:uuid:0eff3918-21a1-4b06-b65c-95e98fd3de8c> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:25c4bbf6-2e54-4908-95d8-963a9483065a> rdf:value "return $.functionsIn()"^^xsd:string ;
+    cn:identity <urn:uuid:ea67e6ea-1233-498b-a811-753ecb9a634b> ;
+    cn:kind cn:calculation ;
+    cn:position "16"^^xsd:integer ;
+    cn:resultName "catalogue"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:2781a9b9-3dfc-4738-9f56-5a7e01f84259> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A walking tour and optional interviews for the Harbour Trust. Which parts of this offer depend on our hourly rate?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:32758261-31b1-4f56-b2bb-84b7e0f13acc> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:29409d23-8006-49b6-bb7e-6513ba481c2c> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "With zero interviews, quote skips the audio fee. The possible connection still appears above. Inspect quote to see what it used this time."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:61a974e0-4771-4002-9698-ce9227b1ed9c> ;
+    cn:kind cn:prose ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:2a198e6e-81f7-4e83-8c7c-15b6977030f0> rdf:value "Add ￼ interviews to the walk. Change the count to 1 to include the first recording."^^xsd:string ;
+    cn:annotation <urn:uuid:19414543-3daa-4607-a6ec-3408663c80ef> ;
+    cn:identity <urn:uuid:d9e2b892-51d1-494d-9104-e7c73bcc52fd> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:2f63ccc0-13f1-40a9-b16d-260d65c6bd53> rdf:value "return $.fee($.hours) + ($.interviews ? $.audio : 0)"^^xsd:string ;
+    cn:identity <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "quote"^^xsd:string .
+<urn:uuid:314116ff-02d0-45dc-af70-250bc1568cb4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "With zero interviews, quote skips the audio fee. The possible connection still appears above. Inspect quote to see what it used this time."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:61a974e0-4771-4002-9698-ce9227b1ed9c> ;
+    cn:kind cn:prose ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:31599e04-a89f-4e70-b74a-36b99cf4dae0> rdf:value "function(target) {\u000a  const { blocks, placements } = document\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of document.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = document.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
+    cn:kind cn:calculation ;
+    cn:position "4"^^xsd:integer ;
+    cn:resultName "reportFor"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:324b8b10-b91a-48aa-9f72-33e200d46f15> rdf:value "95"^^xsd:string ;
+    cn:identity <urn:uuid:2618a713-b858-4e4f-955c-e07f7efdc7ea> ;
+    cn:name "rate"^^xsd:string ;
+    cn:offset "11"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:391a0c28-d24b-4c27-a7db-0886b5b309c9> rdf:value "function(target) {\u000a  const { blocks, placements } = document\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of document.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = document.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
+    cn:kind cn:calculation ;
+    cn:position "4"^^xsd:integer ;
+    cn:resultName "reportFor"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:396fd8b2-046b-499d-8f19-cb564161aa53> cn:instance <urn:uuid:f43be824-faec-41b9-b3df-edff7f405bf6> ;
+    cn:offset "30"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:3ab0ebee-4c88-4273-9d2e-c83c8abc9890> rdf:value "return $.fee($.hours) + ($.interviews ? $.audio : 0)"^^xsd:string ;
+    cn:identity <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "quote"^^xsd:string .
+<urn:uuid:3b819839-e139-4b93-9636-ff4442d33843> rdf:value "Total including recordings · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:396fd8b2-046b-499d-8f19-cb564161aa53> ;
+    cn:identity <urn:uuid:d347268f-6f84-4235-8604-fe2aa9bf2871> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:3bd90169-3923-4ebc-87a9-759b25575320> rdf:value "return from(document.blocks)\u000a  .where(block => block.kind === \"heading\")\u000a  .select({ section: block => block.text, level: _ })"^^xsd:string ;
+    cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "contents"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:3ece7e9e-fa7f-4803-9af8-a15b003bd951> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The catalogue includes the function that builds it. Open Functions in Inspector to read its code."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6d10e6ac-1ac8-4665-bb6c-dca6f24f7acf> ;
+    cn:kind cn:prose ;
+    cn:position "15"^^xsd:integer .
+<urn:uuid:3fe0459f-196f-4741-b2f9-436158f81a61> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Interviews"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fe769627-bc5a-451d-90af-86b14591ac72> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:42c48219-6a7c-4885-99bd-2144e43344f2> rdf:value "4"^^xsd:string ;
+    cn:identity <urn:uuid:edac537f-61f9-42af-800c-8fe040a64230> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "46"^^xsd:integer ;
+    cn:order "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:4417630c-dd97-4a2c-9338-8c313a98adf8> cn:instance <urn:uuid:2226e28d-1e12-4a16-a7ee-08a505aaa3f3> ;
+    cn:offset "17"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:46260bd1-87a7-4b95-8152-a62cc408df81> rdf:value "function(hours) {\u000a  return hours * $.rate\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0ee1ecfe-b564-4556-bca3-372005f63074> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "fee"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:48c7e8b3-98a3-4c9c-bcb3-3dd1c3f04c64> rdf:value "function(hours) {\u000a  return hours * $.rate\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0ee1ecfe-b564-4556-bca3-372005f63074> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "fee"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:49428d5e-535c-4329-ae9a-abb16e420772> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8a0e0be6-d3c3-4d2e-92af-72ac8f8b2a3c> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:55a8f9e9-099d-45d6-a995-f79157480706> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:0355b7bb-3ecf-41d9-a244-78e15ac1e4a7> ;
+    cn:block <urn:uuid:03763d27-d72e-479f-a0cb-8383d2b6f5f2> ;
+    cn:block <urn:uuid:09ae1cd5-8247-47aa-9c58-63fae2ee8e44> ;
+    cn:block <urn:uuid:0d449524-979b-472f-aef5-05ce48126c28> ;
+    cn:block <urn:uuid:24deca48-cc8b-4cf0-873a-a2e9c0a5b0b3> ;
+    cn:block <urn:uuid:3bd90169-3923-4ebc-87a9-759b25575320> ;
+    cn:block <urn:uuid:3ece7e9e-fa7f-4803-9af8-a15b003bd951> ;
+    cn:block <urn:uuid:49428d5e-535c-4329-ae9a-abb16e420772> ;
+    cn:block <urn:uuid:637bf0bf-e8e1-469c-850e-a4f5d12fcecd> ;
+    cn:block <urn:uuid:64181f9b-5369-464b-b575-97c033578f23> ;
+    cn:block <urn:uuid:7dcdc1a9-40ac-451e-a71b-f136e280acd2> ;
+    cn:block <urn:uuid:80ebb97f-7751-45f6-9b3b-e32ba689732f> ;
+    cn:block <urn:uuid:b71f94ec-6f7b-4a76-a4dc-1e99ccafb18d> ;
+    cn:block <urn:uuid:b7696353-b925-497f-94f7-d453f59ad905> ;
+    cn:block <urn:uuid:c6b27d41-fbfa-463e-bc6a-50d0a22ada07> ;
+    cn:block <urn:uuid:e52c618c-2a12-41a4-9f34-f3b684efbdbb> ;
+    cn:block <urn:uuid:e8f2e8d3-9ef4-4d5a-9b31-f56d292db1a8> ;
+    cn:description "Check a walking tour quotation"^^xsd:string ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:58847315-7703-4a33-9cba-458cf4887409> rdf:value "0"^^xsd:string ;
+    cn:identity <urn:uuid:250e0a0c-2567-44c9-87cd-87cb54ba616a> ;
+    cn:name "interviews"^^xsd:string ;
+    cn:offset "4"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:588e2521-8623-45b0-b1cd-2f224ae07749> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Check the offer"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e3701396-70bd-49e6-9c8a-a7e222f84c7b> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:59bfd9d6-6013-4e87-8401-ead538858340> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Check the offer"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e3701396-70bd-49e6-9c8a-a7e222f84c7b> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:5de1ec00-b58d-4844-afbf-0f090da4cbae> cn:instance <urn:uuid:f43be824-faec-41b9-b3df-edff7f405bf6> ;
+    cn:offset "30"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:637bf0bf-e8e1-469c-850e-a4f5d12fcecd> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Functions"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6cc5279f-7d1c-4075-a672-07a340d3b802> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:64181f9b-5369-464b-b575-97c033578f23> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Check the offer"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e3701396-70bd-49e6-9c8a-a7e222f84c7b> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:6b6ac8bc-6177-47d1-9617-97dbe1b33590> rdf:value "95"^^xsd:string ;
+    cn:identity <urn:uuid:2618a713-b858-4e4f-955c-e07f7efdc7ea> ;
+    cn:name "rate"^^xsd:string ;
+    cn:offset "11"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:6df61b9b-851f-4695-bd54-021b4c5668ba> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The catalogue includes the function that builds it. Open Functions in Inspector to read its code."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6d10e6ac-1ac8-4665-bb6c-dca6f24f7acf> ;
+    cn:kind cn:prose ;
+    cn:position "15"^^xsd:integer .
+<urn:uuid:6f4c2c0f-ec24-4f07-94f5-d7a16f358a83> rdf:value "Estimated fee · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:1559af7f-8ec7-441e-a20c-1cad89d18f82> ;
+    cn:identity <urn:uuid:dba7dd03-a336-41bf-a629-04d50b9e4b1b> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:70b721e7-e9d1-4353-898d-6e0799dccb26> rdf:value "0"^^xsd:string ;
+    cn:identity <urn:uuid:250e0a0c-2567-44c9-87cd-87cb54ba616a> ;
+    cn:name "interviews"^^xsd:string ;
+    cn:offset "4"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:7131c6d4-bcf9-4244-a91b-27180a8ee0b0> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
+    cn:kind cn:calculation ;
+    cn:position "5"^^xsd:integer ;
+    cn:resultName "functionsIn"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:78f2d3e0-b373-4c8a-b6e5-7f303b4ba2cc> rdf:value "function(name) {\u000a  const { definitions, dependencies } = document\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where({ toId: target })\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "readersOf"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:7bf08775-b486-44d9-8014-fc1fe9fd559f> dcterms:creator <https://studio.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:f4c4dfc4-4cb9-4572-94b4-8d5b22437f16> ;
+    cn:revision <urn:uuid:24cee9ba-fe15-47d6-97e7-81555ad28d37> ;
+    cn:revision <urn:uuid:55a8f9e9-099d-45d6-a995-f79157480706> ;
+    cn:revision <urn:uuid:f4c4dfc4-4cb9-4572-94b4-8d5b22437f16> .
+<urn:uuid:7c793eba-9594-4585-ae9e-5359a6dd52d8> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Functions"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6cc5279f-7d1c-4075-a672-07a340d3b802> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:7dcdc1a9-40ac-451e-a71b-f136e280acd2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A walking tour and optional interviews for the Harbour Trust. Which parts of this offer depend on our hourly rate?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:32758261-31b1-4f56-b2bb-84b7e0f13acc> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:7eea4eae-0567-4842-bbe2-13fea34e5e6b> rdf:value "return $.fee(2 * $.interviews)"^^xsd:string ;
+    cn:identity <urn:uuid:36e118d0-5cf4-4ce6-b50d-360eec45970e> ;
+    cn:kind cn:calculation ;
+    cn:position "2"^^xsd:integer ;
+    cn:resultName "audio"^^xsd:string .
+<urn:uuid:80ebb97f-7751-45f6-9b3b-e32ba689732f> rdf:value "Total including recordings · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:5de1ec00-b58d-4844-afbf-0f090da4cbae> ;
+    cn:identity <urn:uuid:d347268f-6f84-4235-8604-fe2aa9bf2871> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:812bceab-5010-4f55-b1e2-2b4f36d17c0b> rdf:value "Add ￼ interviews to the walk. Change the count to 1 to include the first recording."^^xsd:string ;
+    cn:annotation <urn:uuid:70b721e7-e9d1-4353-898d-6e0799dccb26> ;
+    cn:identity <urn:uuid:d9e2b892-51d1-494d-9104-e7c73bcc52fd> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:882c240e-4d5b-4fae-bf09-26e5dc28484b> rdf:value "return $.functionsIn()"^^xsd:string ;
+    cn:identity <urn:uuid:ea67e6ea-1233-498b-a811-753ecb9a634b> ;
+    cn:kind cn:calculation ;
+    cn:position "16"^^xsd:integer ;
+    cn:resultName "catalogue"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:88dde938-9c88-4d00-8e19-4c80907286f9> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where(item => item.kind === \"function\")\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
+    cn:kind cn:calculation ;
+    cn:position "5"^^xsd:integer ;
+    cn:resultName "functionsIn"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:911541ad-24dc-4368-bba1-fe8f4c832653> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A walking tour and optional interviews for the Harbour Trust. Which parts of this offer depend on our hourly rate?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:32758261-31b1-4f56-b2bb-84b7e0f13acc> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:93611502-d8de-4c0f-af9f-85d3ba3a3cc5> rdf:value "function(name) {\u000a  const { blocks, placements, definitions, dependencies } = document\u000a  const matches = from(definitions).where({ name })\u000a  if (matches.length !== 1) throw Error('Choose one name')\u000a\u000a  const section = new Map()\u000a  let heading = 'Opening'\u000a  for (const block of blocks) {\u000a    if (block.kind === 'heading') heading = block.text\u000a    section.set(block.id, heading)\u000a  }\u000a\u000a  const rows = []\u000a  const seen = new Set()\u000a  function follow(item) {\u000a    if (seen.has(item.id)) return\u000a    seen.add(item.id)\u000a    for (const reader of $.readersOf(item.id)) {\u000a      const sections = from(placements)\u000a        .where({ definitionId: reader.id, role: 'result' })\u000a        .select(place => section.get(place.blockId))\u000a      rows.push({ reader: reader.name, reads: item.name,\u000a        shown: sections.join(', ') || '—' })\u000a      follow(reader)\u000a    }\u000a  }\u000a  follow(matches[0])\u000a\u000a  for (const edge of dependencies) {\u000a    if (edge.status === 'resolved') continue\u000a    const [owner] = from(definitions).where({ id: edge.fromId })\u000a    rows.push({ reader: owner.name, reads: edge.name || '?',\u000a      shown: 'Check code · ' + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
+    cn:kind cn:calculation ;
+    cn:position "4"^^xsd:integer ;
+    cn:resultName "reportFor"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:93bf9a40-bae6-43ba-b528-32da570371c3> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
+    cn:kind cn:calculation ;
+    cn:position "5"^^xsd:integer ;
+    cn:resultName "functionsIn"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:94abf34b-356a-415d-b6e4-25a2e5574e77> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Interviews"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fe769627-bc5a-451d-90af-86b14591ac72> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:959a3a53-ed95-48ab-af1f-f27cc4851bdd> rdf:value "95"^^xsd:string ;
+    cn:identity <urn:uuid:2618a713-b858-4e4f-955c-e07f7efdc7ea> ;
+    cn:name "rate"^^xsd:string ;
+    cn:offset "11"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:9fa47ef7-8890-4692-9ffd-8e00ca6fa8a6> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The catalogue includes the function that builds it. Open Functions in Inspector to read its code."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6d10e6ac-1ac8-4665-bb6c-dca6f24f7acf> ;
+    cn:kind cn:prose ;
+    cn:position "15"^^xsd:integer .
+<urn:uuid:a45cab48-90e7-4a2b-acfc-820349011ef6> rdf:value "function indent({ level, text }) {\u000a  return '    '.repeat(level - 1) + text\u000a}\u000a\u000areturn from(document.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: indent, level: _ })"^^xsd:string ;
+    cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "contents"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:a5294c62-f722-42d9-8b6b-911daeffa1bf> rdf:value "4"^^xsd:string ;
+    cn:identity <urn:uuid:edac537f-61f9-42af-800c-8fe040a64230> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "46"^^xsd:integer ;
+    cn:order "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:a9a4984a-b1e1-4a77-a1b3-2083b64aa3fd> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8a0e0be6-d3c3-4d2e-92af-72ac8f8b2a3c> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:ad1502e5-dafe-4536-a3f4-02b366a7c7a1> rdf:value "return from(document.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: _.text, level: _ })"^^xsd:string ;
+    cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "contents"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:afc90cbb-3e04-4ef0-8f71-8274f26a83f5> rdf:value "return $.reportFor(\"rate\")"^^xsd:string ;
+    cn:identity <urn:uuid:fe19499b-a87d-4afe-80f2-7219e60b0539> ;
+    cn:kind cn:calculation ;
+    cn:position "12"^^xsd:integer ;
+    cn:resultName "rateReport"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:b71f94ec-6f7b-4a76-a4dc-1e99ccafb18d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Interviews"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fe769627-bc5a-451d-90af-86b14591ac72> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:b7696353-b925-497f-94f7-d453f59ad905> rdf:value "Estimated fee · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:d4fc7754-fe1a-4348-b67a-12c15a6dbe07> ;
+    cn:identity <urn:uuid:dba7dd03-a336-41bf-a629-04d50b9e4b1b> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:bb5f73bd-4bab-4778-823d-502d69289fbc> rdf:value "We charge €￼ per hour. The harbour walk takes ￼ hours. Each recorded interview adds two hours."^^xsd:string ;
+    cn:annotation <urn:uuid:42c48219-6a7c-4885-99bd-2144e43344f2> ;
+    cn:annotation <urn:uuid:959a3a53-ed95-48ab-af1f-f27cc4851bdd> ;
+    cn:identity <urn:uuid:0eff3918-21a1-4b06-b65c-95e98fd3de8c> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:bf17255b-bca1-4756-99b1-0186b6fb0a8d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Functions"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6cc5279f-7d1c-4075-a672-07a340d3b802> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:c08db8a2-307d-443c-8636-fd706736aed2> rdf:value "function(name) {\u000a  const { definitions, dependencies } = document\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where(edge => edge.toId === target)\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "readersOf"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:c1145ca6-b17a-4024-9265-45c3edebd7cd> rdf:value "Estimated fee · €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:4417630c-dd97-4a2c-9338-8c313a98adf8> ;
+    cn:identity <urn:uuid:dba7dd03-a336-41bf-a629-04d50b9e4b1b> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:c21b92ae-0a17-46a9-bf2e-fa29884d275d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Estimate"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d1d5270a-d849-4871-902f-2e19af3d5e0f> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:c5d23a2a-ec67-43eb-a6e9-7ff1963ea5ea> rdf:value "return $.fee(2 * $.interviews)"^^xsd:string ;
+    cn:identity <urn:uuid:36e118d0-5cf4-4ce6-b50d-360eec45970e> ;
+    cn:kind cn:calculation ;
+    cn:position "2"^^xsd:integer ;
+    cn:resultName "audio"^^xsd:string .
+<urn:uuid:c68b3545-bb03-4a1f-86c0-7dba4bd50a2d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Which rules could use the rate, directly or through another rule? The last column shows where the reader’s result appears."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:0de80fa2-f4c2-4bdf-b818-2730d6f16e4f> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:c6b27d41-fbfa-463e-bc6a-50d0a22ada07> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "With zero interviews, quote skips the audio fee. The possible connection still appears above. Inspect quote to see what it used this time."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:61a974e0-4771-4002-9698-ce9227b1ed9c> ;
+    cn:kind cn:prose ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:c7da1adb-1183-473f-a3ca-5e7905518b6f> rdf:value "return $.fee($.hours) + ($.interviews ? $.audio : 0)"^^xsd:string ;
+    cn:identity <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "quote"^^xsd:string .
+<urn:uuid:d15a511f-6c37-43c3-a8c8-125977759f1b> rdf:value "return $.fee(2 * $.interviews)"^^xsd:string ;
+    cn:identity <urn:uuid:36e118d0-5cf4-4ce6-b50d-360eec45970e> ;
+    cn:kind cn:calculation ;
+    cn:position "2"^^xsd:integer ;
+    cn:resultName "audio"^^xsd:string .
+<urn:uuid:d3362cc1-16ba-4c9c-851c-0f0513a1541b> rdf:value "function(definitionId) {\u000a  const readers = from(document.dependencies)\u000a    .where({ toId: definitionId })\u000a    .select(_.fromId)\u000a\u000a  return from(document.definitions).where({ id: readers })\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
+    cn:kind cn:calculation ;
+    cn:position "3"^^xsd:integer ;
+    cn:resultName "readersOf"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:d42016fa-10d1-4ec6-b374-2aa89fbab225> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Estimate"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d1d5270a-d849-4871-902f-2e19af3d5e0f> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:d4fc7754-fe1a-4348-b67a-12c15a6dbe07> cn:instance <urn:uuid:2226e28d-1e12-4a16-a7ee-08a505aaa3f3> ;
+    cn:offset "17"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:b7844df9-0f8b-4b4f-8754-d0d255ec39e3> .
+<urn:uuid:e2b6f137-6fa6-4c38-ab39-2ea25af207b2> rdf:value "4"^^xsd:string ;
+    cn:identity <urn:uuid:edac537f-61f9-42af-800c-8fe040a64230> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "46"^^xsd:integer ;
+    cn:order "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:e52c618c-2a12-41a4-9f34-f3b684efbdbb> rdf:value "return $.reportFor(\"rate\")"^^xsd:string ;
+    cn:identity <urn:uuid:fe19499b-a87d-4afe-80f2-7219e60b0539> ;
+    cn:kind cn:calculation ;
+    cn:position "12"^^xsd:integer ;
+    cn:resultName "rateReport"^^xsd:string ;
+    cn:view "table"^^xsd:string .
+<urn:uuid:e8f2e8d3-9ef4-4d5a-9b31-f56d292db1a8> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Which rules could use the rate, directly or through another rule? The last column shows where the reader’s result appears."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:0de80fa2-f4c2-4bdf-b818-2730d6f16e4f> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:f4c4dfc4-4cb9-4572-94b4-8d5b22437f16> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:07f37038-c327-4b9b-90b9-3836657307f7> ;
+    cn:block <urn:uuid:234a5321-619e-42ff-9b5d-a2df3c28d52f> ;
+    cn:block <urn:uuid:25c4bbf6-2e54-4908-95d8-963a9483065a> ;
+    cn:block <urn:uuid:2781a9b9-3dfc-4738-9f56-5a7e01f84259> ;
+    cn:block <urn:uuid:29409d23-8006-49b6-bb7e-6513ba481c2c> ;
+    cn:block <urn:uuid:2a198e6e-81f7-4e83-8c7c-15b6977030f0> ;
+    cn:block <urn:uuid:3b819839-e139-4b93-9636-ff4442d33843> ;
+    cn:block <urn:uuid:59bfd9d6-6013-4e87-8401-ead538858340> ;
+    cn:block <urn:uuid:7c793eba-9594-4585-ae9e-5359a6dd52d8> ;
+    cn:block <urn:uuid:94abf34b-356a-415d-b6e4-25a2e5574e77> ;
+    cn:block <urn:uuid:9fa47ef7-8890-4692-9ffd-8e00ca6fa8a6> ;
+    cn:block <urn:uuid:a45cab48-90e7-4a2b-acfc-820349011ef6> ;
+    cn:block <urn:uuid:a9a4984a-b1e1-4a77-a1b3-2083b64aa3fd> ;
+    cn:block <urn:uuid:afc90cbb-3e04-4ef0-8f71-8274f26a83f5> ;
+    cn:block <urn:uuid:c1145ca6-b17a-4024-9265-45c3edebd7cd> ;
+    cn:block <urn:uuid:d42016fa-10d1-4ec6-b374-2aa89fbab225> ;
+    cn:block <urn:uuid:f619ed15-71fa-400a-a7bd-347242547b38> ;
+    cn:description "Indent the contents and follow readers by identity"^^xsd:string ;
+    cn:parent <urn:uuid:24cee9ba-fe15-47d6-97e7-81555ad28d37> ;
+    cn:sequence "3"^^xsd:integer .
+<urn:uuid:f619ed15-71fa-400a-a7bd-347242547b38> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Which rules could use the rate, directly or through another rule? The last column shows where the reader’s result appears."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:0de80fa2-f4c2-4bdf-b818-2730d6f16e4f> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:f767c25b-cd9f-4f17-b071-80a0fb1dcae7> rdf:value "function(hours) {\u000a  return hours * $.rate\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:0ee1ecfe-b564-4556-bca3-372005f63074> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "fee"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:ff309521-733a-446f-a637-de6d2f94ae5b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8a0e0be6-d3c3-4d2e-92af-72ac8f8b2a3c> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .

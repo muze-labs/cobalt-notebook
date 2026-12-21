@@ -21,6 +21,7 @@ export function analyse(text, fn = false) {
     references.push({ name, from: node.from - start, to: node.to - start });
   }
   let offset;
+  let dynamic = false;
   tree.iterate({
     enter(node) {
       if (node.type.isError && offset === undefined) {
@@ -37,12 +38,18 @@ export function analyse(text, fn = false) {
         if (match && node.node.parent.name !== 'MemberExpression') {
           reference(node, match[1]);
         }
+        else if (!match && (path.startsWith('$[') || path.startsWith('$.'))) {
+          dynamic = true;
+        }
       }
       if (node.name === 'CallExpression') {
         const literal = /^read\s*\(\s*(['"])([a-z_]\w*)\1\s*\)$/i
           .exec(source.slice(node.from, node.to));
         if (literal) {
           reference(node, literal[2]);
+        }
+        else if (/^read\s*\(/.test(source.slice(node.from, node.to))) {
+          dynamic = true;
         }
       }
     }
@@ -82,7 +89,10 @@ export function analyse(text, fn = false) {
   }
   // Keep the native field readable if the source would require a very
   // large number of bound spans.
-  return { names, references, tokens: tokens.length <= 800 ? tokens : [], problem, offset };
+  return {
+    names, references, dynamic, problem, offset,
+    tokens: tokens.length <= 800 ? tokens : []
+  };
 }
 
 // A linked function uses the receiver it was called on. For example,

@@ -35,9 +35,6 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await name('total');
   const formula = '// <b>Hours</b>\nreturn 2 * $.rate';
   await code.fill(formula);
-  await button('Run calculations').tap();
-  await panel.getByText(/Review the code/).waitFor();
-  await button('Run calculations').tap();
   await page.locator('[data-result="300"]').waitFor();
   await close();
   await marker.tap();
@@ -187,8 +184,6 @@ export async function standalone({ page, button, prose, insert, checkWidth,
   await naming.getByLabel('Name', { exact: true }).fill('total');
   await button('Use name').press('Enter');
   await page.getByLabel('JavaScript calculation', { exact: true }).fill('return 2 * $.rate');
-  await button('More options for total').tap();
-  await button('Enable calculations').tap();
   await page.locator('[data-kind=calculation] output').getByText('30', { exact: true }).waitFor();
   assert.equal((await prose().innerText()).trim(), '');
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -290,8 +285,6 @@ export async function types({ page, button, prose, insert, checkWidth,
   await button('Use name').press('Enter');
   await page.getByLabel('JavaScript calculation', { exact: true })
     .fill('return $.paid === false && typeof $.ticket === "string" ? $.ticket : "wrong"');
-  await button('More options for receipt').tap();
-  await button('Enable calculations').tap();
   await page.locator('[data-kind=calculation] output')
     .getByText('0012', { exact: true }).waitFor();
   console.log('Typed values, inline references, offline reload, edits, undo and JS types passed');

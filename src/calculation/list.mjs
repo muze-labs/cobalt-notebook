@@ -270,7 +270,8 @@ export const solidCobaltValueList = {
       };
       const count = tab === 'Notebooks' ? notebooks.length : rows.length;
       this.data.solidCobaltValuesHelp = inspector.review
-        ? 'Review the code before enabling all calculations, including hidden ones.'
+        ? 'Review the code before enabling all calculations, including hidden ones. ' +
+          'Local calculations can read the draft.'
         : count ? '' : empty[tab];
     },
     async solidCobaltShowEntry(element, id, repeat) {

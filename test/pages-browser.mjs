@@ -424,9 +424,6 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await button('Use name').press('Enter');
   const code = page.getByRole('textbox', { name: 'Code for total' });
   await code.fill('return 56 * 100');
-  await button('Run calculations').tap();
-  await page.getByText('Review the code', { exact: false }).first().waitFor();
-  await button('Run calculations').tap();
   await page.locator('[data-result="5600"]').waitFor();
   const live = await print('live-quotation');
   assert.match(live[0], /5600/);

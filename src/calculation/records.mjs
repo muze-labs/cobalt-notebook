@@ -24,7 +24,7 @@ export async function fingerprint(fields) {
 
 export async function recordResults(store, copy, plan, outputs) {
   // Even a seemingly unrelated rule can read an imported result indirectly.
-  if (plan.external?.size || plan.approved?.size) {
+  if (plan.documentData || plan.external?.size || plan.approved?.size) {
     return;
   }
   const graph = new StateGraph();
@@ -41,6 +41,9 @@ export async function recordResults(store, copy, plan, outputs) {
 }
 
 export async function recorded(store, copy, plan) {
+  if (plan.documentData) {
+    return new Map();
+  }
   const key = await keyFor(copy, plan);
   const graph = new StateGraph(await store(key).load());
   const results = new Map();

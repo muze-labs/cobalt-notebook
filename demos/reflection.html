@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="UTF-8">
+<title>Harbour voices · Cobalt Notebook</title>
+<script>
+  if (!localStorage.getItem('solid-apps.webId')) {
+    const reader = new URL('demo-reader.ttl#me', location.href);
+    localStorage.setItem('solid-apps.webId', reader.href);
+  }
+  const resource = new URL('reflection.ttl', location.href);
+  location.replace('/notebook/#' + new URLSearchParams({ resource }));
+</script>

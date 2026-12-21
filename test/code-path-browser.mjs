@@ -16,11 +16,7 @@ try {
   const detail = page.locator('.solid-cobalt-inspector .solid-cobalt-step');
 
   await page.goto(process.argv[2] ?? 'http://127.0.0.1:4196/computed.html');
-  await button('Enable calculations').tap();
   const inspector = page.locator('.solid-cobalt-inspector');
-  await inspector.getByText('paid', { exact: true }).first().waitFor();
-  await inspector.locator('[data-simply-command=solidCobaltToggleRun]:visible').tap();
-  await button('Close inspector').tap();
   const path = inspector.locator('.solid-cobalt-path');
   const head = path.locator('.solid-cobalt-path-head');
   const names = () => head.locator('strong').allTextContents();

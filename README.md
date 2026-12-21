@@ -259,9 +259,9 @@ can read all three types. Proposed assignments still edit numbers only.
 1. Type “We charge 150 per hour. Two hours cost ”. Select **150**,
    choose **Values → Name** and call it `rate`.
 2. At the end of the sentence choose **Inspect → Inline calculation** and
-   call it `total`. Enter `return 2 * $.rate` in the inspector. Use
-   **Run** in the bottom toolbar and review the notebook's code if
-   prompted. **Stop** pauses calculations throughout the notebook.
+   call it `total`. Enter `return 2 * $.rate` in the inspector.
+   Local calculations run automatically. **Stop** pauses calculations
+   throughout the notebook.
 3. Close the inspector. The sentence ends in **300**. Tap the result or
    focus it and press Enter. Follow **rate**, change it to **125** and
    see the total change to **250**. Use **Undo** to restore both values.
@@ -341,8 +341,7 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
 2. Choose **+ → Calculation**, name it `monthlyRevenue` and enter
    `return read("hours") * 100`. Add another calculation called
    `annualRevenue` with `return read("monthlyRevenue") * 12`.
-3. Check the code, then choose **⋯ → Enable calculations** beside a
-   result. This starts every rule in this notebook. Change 10 to 12.
+3. Check the results. Change 10 to 12.
    Look for 1,200 per month and 14,400 per year. Try Undo and Compare.
    A **Recorded** result comes from an earlier local run with matching
    code and inputs.
@@ -350,9 +349,9 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
    The tooltip, accessible label and list identify recorded results.
    **⋯ → Stop calculations** stops all rules. History, Undo and Redo
    leave this switch alone. Notebook remembers your choice for this
-   copy and account on this device. A new copy starts with execution
-   off. The first run needs a connection to
-   download the interpreter. Once cached, it also works offline.
+   copy and account on this device. Use **Run** in Inspector to resume.
+   The first run needs a connection to download the interpreter.
+   Once cached, it also works offline.
 4. Write “Annual total is amount.” Select **amount** and choose
    **Values → Insert** on the floating toolbar. Type `annualRevenue` and
    press Enter, or choose it from the list. At a cursor in a paragraph,
@@ -365,8 +364,18 @@ See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
 Included calculations and functions open for editing, also after
 reload. Select the name to fold or reopen one block. Choose **⋯**
 beside the result to see inputs, rename the calculation or manage
-links. If code is folded or hidden, **Enable calculations** first
-shows the code for review. Choose **Run** in the inspector to start.
+links. When resuming with folded or hidden code, **Enable calculations**
+shows the code for review. Choose **Run** in the inspector to resume.
+
+A fresh notebook with only local calculations runs them in the sandbox
+as soon as you open it or add a calculation, including hidden rules.
+Local code can read the draft through `document`. Try the
+[Harbour voices contents table](demos/README.md#harbour-voices).
+A run that reads the draft keeps results in memory and cannot propose
+edits. Applying other proposed edits still needs your approval.
+A notebook with linked calculations or imported members needs an
+explicit start and the existing access decisions. Document reads are
+unavailable in those mixed runs.
 
 Choose a definition under **More → Show all calculations**. Open
 **More** in the inspector. Use **Go to block** to find it or **Show again**

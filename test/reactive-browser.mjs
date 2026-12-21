@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function trial({ page, button, prose, insert, keep, checkWidth,
-  waitForDraft, root, setOnline, downloads }) {
+  waitForDraft, root, setRuntimeOnline, downloads }) {
   const code = page.getByLabel('JavaScript calculation', { exact: true });
   const more = page.getByRole('button', { name: /^More options for / });
   const menu = page.locator('.solid-cobalt-options:popover-open');
@@ -54,6 +54,9 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await marker.waitFor();
   assert.equal(await marker.innerText(), '10');
   const identity = await marker.getAttribute('data-solid-cobalt-value');
+  // The first automatic attempt has no available interpreter.
+  assert.equal(downloads(), 0);
+  setRuntimeOnline(false);
   await insert('Calculation');
   await name('monthlyRevenue');
   await code.fill('return read("hours") * 100');
@@ -61,7 +64,6 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await name('annualRevenue');
   await code.last().fill('return read("monthlyRevenue") * 12');
   await waitForDraft();
-  setOnline(false);
   await page.context().setOffline(true);
   await page.reload();
   await code.first().waitFor();
@@ -74,9 +76,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   assert.equal(await code.first().inputValue(), 'return read("hours") * 100');
   assert.equal(downloads(), 0);
   assert.equal(await marker.getAttribute('data-solid-cobalt-value'), identity);
-  await option('Enable calculations');
   await page.getByText(/Runtime unavailable/).first().waitFor();
-  setOnline(true);
+  setRuntimeOnline(true);
   await page.context().setOffline(false);
   const started = performance.now();
   await option('Enable calculations');
@@ -278,7 +279,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await option('Stop calculations');
   await recordedResult('14400');
   await waitForDraft();
-  setOnline(false);
+  setRuntimeOnline(false);
   await page.context().setOffline(true);
   await page.reload();
   await recordedResult('14400');
@@ -381,7 +382,7 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   await button('Close comparison').tap();
   await code.first().waitFor();
   await more.first().waitFor();
-  setOnline(true);
+  setRuntimeOnline(true);
   await page.context().setOffline(false);
   await option('Enable calculations');
   await result('14400');
