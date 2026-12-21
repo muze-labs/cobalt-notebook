@@ -60,6 +60,11 @@ two appearances of one table and uses the pinned template’s footer
 function with the guide’s customer, section and page. Compare the
 continuous revision with the two-page version.
 
+**Cycle 474 in review · [Try this](#try-this-in-a-contextual-console)**
+[Compare the rate and hours reports](cobalt-conversation-review.md#how-far-does-the-existing-notebook-take-us)
+without editing the offer. Can a reader find the trial and tell which
+answer will survive closing it?
+
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
 choose what the demos should test. Defer broad refactoring, including
@@ -161,6 +166,11 @@ a sentence about ticket prices to a working budget and a registration
 form. Let them stop, go back or borrow someone else’s solution at any
 point. Watch where a small request suddenly requires a programmer.
 
+[EuroPARC’s Buttons](cobalt-conversation-review.md#let-people-start-from-something-they-can-change)
+suggests a way to test this with two people. Give a colleague a useful
+control. Can they change its label, then its default, then its behaviour?
+Record the first change for which they need the original author.
+
 ### Try this in a contextual console
 
 In [Harbour voices](../demos/README.md#harbour-voices), a reader has
@@ -175,6 +185,12 @@ Explore a **Try this** action in Inspector. Open with the expression
 [see how the function works](#where-is-this-definition-used)?
 Try a misspelt name and recover without losing the working example.
 
+Borrow [JupyterLab’s recall of past evaluations and Wolfram’s editable
+handoff from chat to code](cobalt-conversation-review.md#let-the-reader-move-between-conversation-and-code).
+Return to the *Hours* call after trying *Rate*. Change it and run again.
+Can the reader distinguish the earlier answer from the new one if the
+notebook has changed?
+
 Compare this with [borrowing a private copy](independent-design-review.md#3-let-readers-try-something-without-editing-the-shared-source).
 Can the reader compare the answers more easily? When is a separate
 copy still useful? Check that dismissing it leaves the draft, history and synced
@@ -186,6 +202,34 @@ and a snapshot of the relevant inputs. Opening Inspector must respect
 Stop. Trying an expression must leave permissions unchanged and keep
 proposed edits separate from applying them.
 
+### Could the conversation itself be a notebook?
+
+[Design proposal](cobalt-conversation-notebook.md) ·
+[Earlier research and products](cobalt-conversation-review.md) ·
+[Discussion](../.spiral/sources/SRC-20261221-8K23W-478.md)
+
+The [private comparison](cobalt-conversation-review.md#how-far-does-the-existing-notebook-take-us)
+works. Auke questioned how someone unfamiliar with a console would
+find their next step. Try opening a temporary notebook beside the offer
+with the selected call and its answer. Can someone ask a question,
+edit a proposed control and continue from their own edit? Compare
+working alone, asking an AI and inviting a colleague.
+
+[Why Johnny Can’t Prompt](cobalt-conversation-review.md#let-people-start-from-something-they-can-change)
+raises a similar question about an empty chat box. Offer one working
+example people can change without composing a prompt. Then borrow
+[Data Formulator 2’s threads and AI Chains’ editable intermediate results](cobalt-conversation-review.md#make-the-point-of-departure-visible).
+Let the reader change *Rate* to *Hours*, rename the prompt and ask for
+a diagram. Which version did the assistant see? Does the diagram use
+*Hours* and preserve the reader’s wording?
+
+Use the [interactive function](#interactive-functions) below as a test.
+Can the reader keep the tool without taking the conversation along,
+or keep just the reasoning behind a change? Show separately what an
+assistant would receive and what a future reader would receive.
+The sidebar, console and document could offer different views of the
+same work. Test that idea against the simpler selector first.
+
 ### Interactive functions
 
 Can the reader turn the working call into a control a colleague can
@@ -193,6 +237,13 @@ use without typing code? Try a labelled choice of *Rate* or *Hours*
 and a **Show report** button. Let the author choose the prompt, argument,
 default and where to show the answer. Keep `reportFor` callable from
 ordinary code. Change the function once and check both uses.
+
+[DynaVis and Livebook Smart Cells](cobalt-conversation-review.md#turn-a-repeated-question-into-a-control)
+suggest two experiments. Let a repeated question become a reusable
+control, then show the code behind it. The [tested jaqt query](cobalt-conversation-review.md#how-far-does-the-existing-notebook-take-us)
+finds rate, hours and interviews. Ask whether the reader means numbers
+mentioned in the rules or numbers read on this run. Try editing the call
+beyond what the selector can express. Can the writer keep the edit?
 
 Compare a generated control with a [view the author can edit](#can-a-notebook-make-an-interface-for-the-question-at-hand).
 Can they change the wording, put two results side by side and eventually
@@ -208,6 +259,11 @@ will change? Compare with the [same action requested by an AI](#develop-cobalt-w
 Keep discovery separate from permission to act. Can a reader start
 with [Help for that control](#could-help-be-a-cobalt-notebook) and
 follow a worked example to the relevant definition?
+
+Compare the [Workbench assistant example](cobalt-conversation-review.md#work-we-can-reuse)
+with the [two stale calls](../.spiral/evidence/EVD-20261221-8K23W-417.md#two-stale-calls).
+Show which inputs would reach the assistant. Switch drafts after preview
+and before delivery. Can the receiving action detect the change?
 
 Try recording the actions that made a report, changing one argument
 and replaying them in a private copy. Preview the targets and effects.
@@ -2083,6 +2139,13 @@ decision and a user-chosen default. Check that the discussion can continue
 after a refusal and can end without a calculation. Keep accepting a proposed
 rule separate from allowing a read.
 
+In the [pair trial](../.spiral/evidence/EVD-20261212-8K23W-14.md),
+the writer had already decided that a pair meant two. The first brief
+lost that decision. The revised brief could include it while keeping
+the reason private. In a [follow-up discussion](#could-the-conversation-itself-be-a-notebook),
+try 161 visitors with 20 free places. Does the assistant ask how to
+charge for the last unpaired visitor before offering a tool?
+
 **Can an interpretation itself become an explicitly identified input?**
 The [maintainer's review](../.spiral/sources/SRC-20261212-N7ZGG-6.md)
 revisited the two actual AI exchanges. A clarification question exposed
@@ -2607,8 +2670,14 @@ tokens, cold download and time to the first useful interaction.
 and behaviour, then keep it in a revision. Edit the budget around it and
 check that the view, its focus and unfinished input survive. If a later
 trial streams a view progressively, preserve that same identity and input
-as more of the view arrives. Let a second organiser borrow the view and
-adapt it to their own budget, without AI or access to the first budget.
+as more of the view arrives. Borrow a test from [interactive answers in
+ChatGPT](cobalt-conversation-review.md#turn-a-repeated-question-into-a-control).
+Move the attendance slider while a graph is arriving. Check that the
+slider keeps its value and focus and the graph uses the chosen count.
+
+Repeat the [earlier proposal to lend someone a comparison](cobalt-compositions.md)
+with this tool. Let a second organiser borrow the view and adapt it to
+their own budget, without AI or access to the first budget.
 Explore whether the same view can become a [published calculator](#5-publish-a-form-from-a-private-document)
 or part of a [SimplyFlow web app](#can-a-notebook-become-a-simplyflow-web-app).
 
@@ -3107,6 +3176,11 @@ what is being kept, turn that off and resume after a reload. At **Make
 this a revision**, offer an explicit choice alongside the optional
 description. Try keeping no conversation, selected exchanges or the
 whole discussion. Show what will survive compaction before it happens.
+
+Compare this with the [temporary notebook](cobalt-conversation-notebook.md#the-boundaries-matter),
+whose proposed default is to discard on close. After a reload, ask
+the writer what they expected to recover locally, which exchange belongs in
+the revision and what a recipient of the document should see.
 
 For the budget, keep the exchange establishing that 20 visitors enter
 free. Leave out an unrelated exchange. After compaction, can the writer
@@ -4063,6 +4137,14 @@ without losing or replaying a contribution.
 
 #### Can a conversation explain a revision?
 
+Compare a note on a passage with [keeping an exchange from a working
+experiment](cobalt-conversation-notebook.md#what-should-survive).
+Can the reader recover which version each person or assistant saw?
+In the [bird count trial](../.spiral/evidence/EVD-20261213-8K23W-68.md)
+a question about 13 led to the correction to 12. Releasing both steps
+left a readable message. Repeat with an edited calculation and an
+assistant’s answer. Can the reader tell when the source is missing?
+
 The maintainer [accepted the private trial](../.spiral/evidence/ACC-20261213-8K23W-72.md).
 [Try it on the bird count](../README.md#why-did-the-count-change).
 A writer can follow a question back to its original passage and forward
@@ -4340,6 +4422,12 @@ presentation. Show everything that would be delivered, including constants
 and dependencies. Treat any rule or value sent to the browser as public.
 Try withholding the printing cost. If the result would reveal it by
 subtraction, ask for a visitor-supplied cost or leave that result out.
+
+[Embark and Claude’s artifact sharing](cobalt-conversation-review.md#keep-a-useful-result-without-exposing-the-investigation)
+suggest testing what stays with a tool. Keep the explanation for the 20
+free places. Leave an unrelated attachment and a private discussion in the
+author’s working material. Can a recipient use the calculator and explain
+its rule without receiving either?
 
 Open the preview in a fresh browser profile with no access to the private
 document. Inspect the delivered files and network requests for private
