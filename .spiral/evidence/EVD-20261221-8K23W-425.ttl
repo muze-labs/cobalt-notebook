@@ -7,4 +7,6 @@ project:EVD-20261221-8K23W-425 a sd:VerificationEvidence ;
     sd:repositoryPath ".spiral/evidence/EVD-20261221-8K23W-425.md" ;
     dcterms:isPartOf project:CYC-20261221-8K23W-422 ;
     dcterms:references project:IMP-20261221-8K23W-424, project:SRC-20261221-8K23W-432 ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261221-8K23W-424 ;
+        sd:gitCommit "7f1be1be3d6375a42a17f8b31658e5fb30d3e57a" ] ;
     sd:status sd:Active .
