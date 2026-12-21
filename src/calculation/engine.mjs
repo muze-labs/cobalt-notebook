@@ -1,3 +1,4 @@
+import { placementResults } from './placements.mjs';
 import { sameValue } from '../history/edits.mjs';
 import { tableResult } from './table-result.mjs';
 import { signal, effect, destroy, batch, raw } from '@muze-labs/simplyflow/state';
@@ -242,6 +243,59 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
     return raw(results.get(rule.id).current);
   }
 
+  function reader(rule, reads, local) {
+    return function read(name, source) {
+      if (source !== undefined) {
+        const link = rule?.link;
+        if (!link || link.name !== name || !source ||
+            ![link.alias, link.target, link.location].includes(source)) {
+          throw new Error('Choose ⋯ → Read from another notebook to request this value.');
+        }
+        const allowed = imports.get(rule.id).current;
+        if (allowed === undefined) {
+          throw new Error('External value unavailable. Check access and source.');
+        }
+        reads.add(source + ' / ' + name);
+        return allowed;
+      }
+      local.add(name);
+      const item = names.get(name);
+      if (!item) {
+        throw new Error((item === null ? 'Ambiguous name ' : 'Missing value ') +
+          name + '. Check the declarations in this notebook.');
+      }
+      if (item.isFunction || item.kind) {
+        throw new Error('engine: Use $ to access this name.');
+      }
+      if (item.error) {
+        throw new Error(item.error);
+      }
+      if (rule && item.id) {
+        if (reaches(item.id, rule.id)) {
+          throw new Error('Circular reference to ' + name + '.');
+        }
+        dependencies.get(rule.id).add(item.id);
+      }
+      const value = item.id ? resultFor(item) : inputsByName.get(name).current;
+      if (value === failed) {
+        const dependency = outputs.get(item.id);
+        const error = new Error('Check ' + name + '. ' + dependency?.error);
+        error.reviewLinks = dependency?.reviewLinks;
+        throw error;
+      }
+      if (item.type === 'row') {
+        if (names.get(value.source)?.type !== 'table') {
+          throw new Error('Check the table for ' + name + '.');
+        }
+        const table = read(value.source);
+        reads.add(name + ' = ' + value.text);
+        return { records: table.records, index: value.index, text: value.text };
+      }
+      reads.add(name + ' = ' + displayText(value));
+      return value;
+    };
+  }
+
   function run(rule) {
     const reads = new Set();
     const local = new Set();
@@ -256,56 +310,7 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
       if (!names.get(rule.name)) {
         throw new Error('More than one value named ' + rule.name + '.');
       }
-      function read(name, source) {
-        if (source !== undefined) {
-          const link = rule.link;
-          if (!link || link.name !== name || !source ||
-              ![link.alias, link.target, link.location].includes(source)) {
-            throw new Error('Choose ⋯ → Read from another notebook to request this value.');
-          }
-          const allowed = imports.get(rule.id).current;
-          if (allowed === undefined) {
-            throw new Error('External value unavailable. Check access and source.');
-          }
-          reads.add(source + ' / ' + name);
-          return allowed;
-        }
-        local.add(name);
-        const item = names.get(name);
-        if (!item) {
-          throw new Error((item === null ? 'Ambiguous name ' : 'Missing value ') +
-            name + '. Check the declarations in this notebook.');
-        }
-        if (item.isFunction || item.kind) {
-          throw new Error('engine: Use $ to access this name.');
-        }
-        if (item.error) {
-          throw new Error(item.error);
-        }
-        if (item.id) {
-          if (reaches(item.id, rule.id)) {
-            throw new Error('Circular reference to ' + name + '.');
-          }
-          dependencies.get(rule.id).add(item.id);
-        }
-        const value = item.id ? resultFor(item) : inputsByName.get(name).current;
-        if (value === failed) {
-          const dependency = outputs.get(item.id);
-          const error = new Error('Check ' + name + '. ' + dependency?.error);
-          error.reviewLinks = dependency?.reviewLinks;
-          throw error;
-        }
-        if (item.type === 'row') {
-          if (names.get(value.source)?.type !== 'table') {
-            throw new Error('Check the table for ' + name + '.');
-          }
-          const table = read(value.source);
-          reads.add(name + ' = ' + value.text);
-          return { records: table.records, index: value.index, text: value.text };
-        }
-        reads.add(name + ' = ' + displayText(value));
-        return value;
-      }
+      const read = reader(rule, reads, local);
       function readDocument() {
         const data = view.current;
         if (!data) {
@@ -362,6 +367,13 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
   }
   return {
     outputs,
+    place(batch) {
+      if (!localOnly) {
+        throw new Error('engine: Placements need a local document.');
+      }
+      const read = reader(null, new Set(), new Set());
+      return placementResults({ engine, evaluate, names, read }, batch);
+    },
     update(next, granted, resolved, documentData) {
       batch(() => {
         view.current = documentData;
@@ -395,8 +407,12 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
 export function calculations(engine) {
   let active;
   let previous;
-  return ({ inputs, rules, external = new Map(), members = [],
-    approved = new Map(), documentData }) => {
+  return plan => {
+    if (plan.placements) {
+      return active.place(plan.placements);
+    }
+    const { inputs, rules, external = new Map(), members = [],
+      approved = new Map(), documentData } = plan;
     // Refuse to mix a local snapshot with any external receiver.
     if (documentData && (members.length || approved.size || external.size ||
         rules.some(rule => rule.link))) {

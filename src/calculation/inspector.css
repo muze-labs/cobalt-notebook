@@ -462,6 +462,8 @@
     block-size: 1em;
   }
   .solid-cobalt-outcome:not(:empty) {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
     padding-block: .7rem;
     font-variant-numeric: tabular-nums;
   }

@@ -1,3 +1,4 @@
+import { marginFunctions } from './placement.mjs';
 import { pageFormat } from './formats.mjs';
 import { localSource } from '../calculation/records.mjs';
 
@@ -32,6 +33,11 @@ export const templateActions = {
       documents === this.runtime.documents && documents.owner === host.selectedWebId &&
       layoutEdit.request === request;
     const data = this.data;
+    const design = this.runtime.items[0];
+    const functions = new Set([design.tableLabel, ...marginFunctions(design, 'header'),
+      ...marginFunctions(design, 'footer')].filter(Boolean));
+    data.solidCobaltTemplateFunctions = functions.size
+      ? 'Edit in the template’s Inspector · ' + [...functions].join(', ') : '';
     let source;
     try {
       source = await localSource(documents, link);
@@ -40,7 +46,8 @@ export const templateActions = {
       if (current()) {
         data.solidCobaltTemplateAddress = { hidden: '', href: null };
         data.solidCobaltTemplateStatus =
-          'No unique local copy with this revision. The saved design still works.';
+          'No unique local copy with this revision. The saved layout still works.' +
+          (functions.size ? ' Template functions need the original revision.' : '');
         data.solidCobaltTemplateUpdate = { hidden: '' };
         layoutEdit.candidate = null;
       }
@@ -90,8 +97,8 @@ export const templateCommands = {
         'This design is missing a style used here · ' + missing.paragraph;
       return;
     }
-    // Only the layout travels. Never replace the client's blocks, named
-    // values, calculations or permissions with the template's current ones.
+    // Change the pin and layout together. Placement functions resolve at
+    // that pin. The client's body, values and local definitions stay intact.
     draft.request = null;
     draft.candidate = null;
     draft.link.at = next.id;

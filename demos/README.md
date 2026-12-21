@@ -29,7 +29,7 @@ leaving them editable. The link opens the whole source table.
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
 Set `TRIAL` to the directory printed by the preparation script. Run
-these commands from the Notebook repository to serve all seven examples
+these commands from the Notebook repository to serve all eight examples
 on the same origin. If a trial is already running on port 4174, stop
 that server before starting another one.
 
@@ -46,14 +46,78 @@ echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-r
 [Rehearsal plan](http://127.0.0.1:4174/rehearsal.html) ·
 [The missing branch](http://127.0.0.1:4174/decision.html) ·
 [Workshop quotation](http://127.0.0.1:4174/quotation.html) ·
-[Harbour voices](http://127.0.0.1:4174/reflection.html)
+[Harbour voices](http://127.0.0.1:4174/reflection.html) ·
+[Field guide](http://127.0.0.1:4174/placement.html)
 
 For the [original weekend report](http://127.0.0.1:4174/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4174%2Fweekend.ttl),
 select the local public WebID `http://127.0.0.1:4174/demo-reader.ttl#me`
-in Account first. The six shortcuts select that reader if no account
+in Account first. The seven shortcuts select that reader if no account
 is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
+
+## Harbour voices field guide
+
+[Open the guide](http://127.0.0.1:4174/placement.html) or use the
+[native notebook](placement.ttl). This is a separate example from the
+[quotation](#harbour-voices). The first revision uses continuous view.
+The second adds a paper design and keeps the same listening stops.
+
+1. Find **Table 1** and **Table 2**. Change one stop in either table.
+   The other shows the edit. The numbers follow the two positions.
+   In **Inspect → Functions → tableLabel**, see how a jaqt query finds
+   the current block in the list of table placements. Choose **Table 2 ·
+   stops** under **Used by** to go to that occurrence, even with
+   calculations stopped.
+2. On page two, the header reads *Field notes* and the footer says
+   *Harbour Trust · Delivery · 2 of 2*. Rename *Delivery* to *Shipping*.
+   Only the footer changes. Undo the edit.
+3. In **History**, choose **Use as template** on the second revision.
+   In the new guide, open the underlined customer name and change it.
+   The template function uses this guide’s customer and section names.
+4. Choose **More → Document settings → Open template**. In the template
+   tab choose **Inspect → Functions → footer**. Replace `" of "` with
+   `" / "` and check the preview below the function. Keep a revision.
+5. The guide still uses the original footer. Choose **Update template**
+   in its Document settings. Check the new separator, the customer you
+   chose and both table numbers. Try Undo and Redo, then print to PDF.
+
+### Use a function for each occurrence
+
+Create a function in the template. The argument name is yours to choose.
+
+```js
+function(here) {
+  return [$.customer, here.sectionTitle, here.pageNr + " of " + here.pageCount]
+    .filter(Boolean).join(" · ")
+}
+```
+
+In a header or footer choose **Values → Insert value** and the function.
+While editing, `{=footer}` calls the function named `footer`. You can
+also insert **Current section**, **Page number** and **Page count**
+without running JavaScript. The header uses the first body block on
+the page. The footer uses the last. A heading starts a section at any
+level. Before the first heading the title is empty.
+
+For tables, select a function under **Document settings → Page setup →
+Table label function**. In a saved design choose **Edit template designs**
+first. The function gets `blockId`, `definitionId`, `sectionId` and `role`
+for each authored table. The built-in table view puts its result below
+the table, before any caption you write. The template controls the label
+text. An [editable table view](../design/research-roadmap.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
+remains a research question.
+Page coordinates are available only in the margins. These functions
+return short text and cannot propose edits.
+
+The linked guide needs a unique local copy of its pinned template.
+Placement calls need no extra approval. The template supplies the
+functions and the open guide supplies the data. A local copy of a
+function in the guide can still serve ordinary calculations. Edit the
+template to change the running labels. If you rename a function, select
+the new name in the design too. When code is stopped or missing, labels
+show the function name in brackets. Use the app’s print command for a
+warning before printing with missing labels.
 
 ## Harbour voices
 

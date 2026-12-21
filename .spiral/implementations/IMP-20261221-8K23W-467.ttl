@@ -1,0 +1,37 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261221-8K23W-467 a sd:Implementation ;
+    dcterms:identifier "IMP-20261221-8K23W-467" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261221-8K23W-467.md" ;
+    dcterms:isPartOf project:CYC-20261221-8K23W-465 ;
+    dcterms:references project:SRC-20261221-8K23W-466, project:SRC-20261221-8K23W-469, project:SRC-20261221-8K23W-464 ;
+    sd:implementationLocation "demos/placement.html",
+        "demos/placement.ttl",
+        "src/calculation/engine.mjs",
+        "src/calculation/execute.mjs",
+        "src/calculation/inspector.css",
+        "src/calculation/inspector.mjs",
+        "src/calculation/label-session.mjs",
+        "src/calculation/placements.mjs",
+        "src/calculation/session.mjs",
+        "src/calculation/tools.mjs",
+        "src/calculation/trail.mjs",
+        "src/calculation/worker.mjs",
+        "src/history/map.mjs",
+        "src/index.mjs",
+        "src/notebook/review.mjs",
+        "src/pages/margins.mjs",
+        "src/pages/paper.mjs",
+        "src/pages/placement.mjs",
+        "src/pages/running-text.mjs",
+        "src/pages/setup.html",
+        "src/pages/setup.mjs",
+        "src/pages/storage.mjs",
+        "src/pages/template.mjs",
+        "src/tables/grid.css",
+        "test/placement-browser.mjs",
+        "test/placement.test.mjs",
+        "test/workbench/cobalt.test.mjs" ;
+    sd:status sd:Active .

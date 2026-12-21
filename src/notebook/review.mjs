@@ -217,6 +217,7 @@ export const solidCobaltReview = {
         [name, index + 1, cell.align, cell.weight,
           cell.fields ? 'Fields' : 'Text', render(cellFragment(cell))].join(' · '));
       const layout = title => [
+        ...(title.tableLabel ? ['Table label · ' + title.tableLabel] : []),
         ...cells('Header', title.headerCells), ...cells('Footer', title.footerCells),
         (title.headerFields ? 'Header fields' : 'Header') + ' · ' + (title.header ?? ''),
         (title.footerFields ? 'Footer fields' : 'Footer') + ' · ' + (title.footer ?? ''),

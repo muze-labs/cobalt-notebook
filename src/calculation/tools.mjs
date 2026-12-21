@@ -1,3 +1,4 @@
+import { needsPlacements } from '../pages/placement.mjs';
 import { pageValues, pageField } from '../pages/counters.mjs';
 import { replaceTable } from '../tables/context.mjs';
 import { tableValue } from '../tables/data.mjs';
@@ -143,6 +144,17 @@ export const solidCobaltCalculations = {
       if (margin || this.data.solidCobaltPaper['data-pages'] === '') {
         choices.push(...pageValues);
       }
+      if (margin) {
+        choices.push({ id: 'section', name: 'Current section',
+          description: 'Heading at this edge of the page', token: '{section}' });
+        for (const rule of planFor(state.items).rules) {
+          if (rule.isFunction && validName(rule.name)) {
+            choices.push({ id: rule.id, name: rule.name,
+              description: 'Function · ' + rule.name + '(here)',
+              token: '{=' + rule.name + '}' });
+          }
+        }
+      }
       state.insertion?.model.destroy();
       state.insertion = { field, margin, items: state.items, original: field?.item.value,
         model: this.api.valueChoices(choices) };
@@ -162,7 +174,7 @@ export const solidCobaltCalculations = {
         const exact = choices.find(row => row.name === name);
         id = exact?.id ?? (name && choices.length === 1 ? choices[0].id : null);
       }
-      const page = pageField(id);
+      const page = margin ? choices.find(row => row.id === id) : pageField(id);
       const entry = page ?? this.api.insertable(items, { tables: true })
         .find(row => row.id === id);
       if (!entry || !choices.some(row => row.id === id)) {
@@ -586,10 +598,16 @@ export const solidCobaltCalculations = {
       const state = this.runtime;
       const plan = this.api.planFor(state.items);
       const hasMarkers = plan.inputs.some(input => input.type);
-      if (!state.calculations && (plan.rules.length || plan.members.length || hasMarkers)) {
+      if (!state.calculations && (plan.rules.length || plan.members.length ||
+          hasMarkers || needsPlacements(state.items))) {
         state.calculations = this.api.calculationSession(this);
       }
-      state.calculations?.refresh(options);
+      if (state.calculations) {
+        state.calculations.refresh(options);
+      }
+      else {
+        this.actions.solidCobaltLabels();
+      }
       this.actions.solidCobaltColour();
       this.actions.solidCobaltInspectRefresh();
     }

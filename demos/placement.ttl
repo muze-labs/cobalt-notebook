@@ -1,0 +1,388 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:03286dcc-d010-467d-95c1-6181e2d3c79e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Harbour voices field guide"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:footerCell <urn:uuid:265777b4-16f8-440b-b78a-a8385e689355> ;
+    cn:headerCell <urn:uuid:e8f037b0-97c1-4da7-b478-6e6bb2e5e3ed> ;
+    cn:identity <urn:uuid:e3e589a9-19a3-4e7d-886e-80784ff2d0ef> ;
+    cn:kind cn:title ;
+    cn:pageDesign "@page {\u000a  size: A4 portrait;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: Georgia;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: serif;\u000a  font-size: 24pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #174a6d;\u000a  text-align: start;\u000a  margin-bottom: 16pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: serif;\u000a  font-size: 16pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #174a6d;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: sans-serif;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #475569;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}"^^xsd:string ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:75fd940b-9a50-4191-af2a-62e523186038> ;
+    cn:retained <urn:uuid:bc4d4159-11c6-4ca2-b910-739d63322cdc> ;
+    cn:retained <urn:uuid:ec0f158a-b774-4233-bb0d-eab02de1e6d0> ;
+    cn:stylesheet "@page {\u000a  size: A4 portrait;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: Georgia;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: serif;\u000a  font-size: 24pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #174a6d;\u000a  text-align: start;\u000a  margin-bottom: 16pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: serif;\u000a  font-size: 16pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #174a6d;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: sans-serif;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #475569;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}"^^xsd:string ;
+    cn:tableLabel "tableLabel"^^xsd:string .
+<urn:uuid:09a6bbea-2f06-4cac-866c-b91faf4239ec> dcterms:creator <https://studio.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:e9df6c92-d329-436f-bb61-b8a4c13cf84c> ;
+    cn:revision <urn:uuid:31011860-6734-4665-839c-74486a215ff8> ;
+    cn:revision <urn:uuid:e9df6c92-d329-436f-bb61-b8a4c13cf84c> .
+<urn:uuid:13d08917-54da-442f-a174-660edcc001f6> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Harbour voices field guide"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e3e589a9-19a3-4e7d-886e-80784ff2d0ef> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:417cda75-d81a-463a-805f-2e1ffd59d419> ;
+    cn:retained <urn:uuid:98e4ae72-eb61-4088-af4e-df313028ddec> ;
+    cn:tableLabel "tableLabel"^^xsd:string .
+<urn:uuid:150ebd79-f77f-431a-a3c8-bf731a9ee64a> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Allow half an hour for listening, plus time to walk between stops. One person records while the other notes the time and place."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6d192d19-218b-466b-8302-7b9b2833e400> ;
+    cn:kind cn:prose ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:182307c4-6cb9-4e70-ad0a-b38812050de2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Delivery"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02eb7782-6483-4b41-9e2f-5a74883af84b> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:184baa8d-924f-4780-a17f-a9ff56bb59fa> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Send the trust a short mix and a transcript. Leave out any voice that the speaker has not agreed to share."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:55cc70a2-8ee9-4b60-909d-605c2f5e6906> ;
+    cn:kind cn:prose ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:18b18573-6fe2-494b-8ce5-88a6d1d35763> rdf:value "A listening walk for the ￼. Take this guide to the waterfront and bring back three sounds that tell the story of a working harbour."^^xsd:string ;
+    cn:annotation <urn:uuid:aaa142d8-1aee-4833-a29f-08512fc2196e> ;
+    cn:identity <urn:uuid:53de91ae-ea68-4990-86b9-c5455ecaf04e> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:1b87ca92-b5e3-4012-aa10-010887557378> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Play the recordings in reverse order. Can the group identify each place before the guide reveals it? Use the same timings to plan the discussion."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:56441141-894f-48ae-8c59-1f9899529a53> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:1c03c94a-3629-4288-886a-52cc440e0bd5> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Fish market"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:1ff50543-2dcf-4964-a7f8-b80652ea3650> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Send the trust a short mix and a transcript. Leave out any voice that the speaker has not agreed to share."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:55cc70a2-8ee9-4b60-909d-605c2f5e6906> ;
+    cn:kind cn:prose ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:213afd28-a607-432a-b6c4-7e972abb98da> cn:cellType "number"^^xsd:string ;
+    cn:heading <urn:uuid:ab9008d5-4458-4cc9-b255-38b5459c9154> ;
+    cn:identity <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> ;
+    cn:key "Minutes"^^xsd:string ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:2225a83e-17cf-4c97-91a0-ab559ab9db33> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The walk"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5e479127-c65a-489f-9655-cdfe488ac61d> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:2499ed00-c145-4a46-91f2-486cfb35f388> cn:caption <urn:uuid:6065f3a5-08e6-43b7-ae00-7708688ef1b8> ;
+    cn:column <urn:uuid:8e0fa6bd-1c7b-41c2-8732-ae0aae5c9a89> ;
+    cn:column <urn:uuid:a2d956d9-4154-40ec-bcc3-1940f6e0036b> ;
+    cn:identity <urn:uuid:0915073c-d71e-459b-8b73-8319d61e0a65> ;
+    cn:kind cn:table ;
+    cn:name "stops"^^xsd:string ;
+    cn:position "5"^^xsd:integer ;
+    cn:row <urn:uuid:91b6c910-868e-4cf7-80f6-cb702598670e> ;
+    cn:row <urn:uuid:ad694cf9-d329-4e49-aec2-0ac0086012bd> ;
+    cn:row <urn:uuid:ea471a62-f252-4ea0-ae04-aa2b6c8f5362> .
+<urn:uuid:265777b4-16f8-440b-b78a-a8385e689355> cn:alignment "right"^^xsd:string ;
+    cn:content <urn:uuid:6a529f8d-837e-4f8e-b0b0-60e16168e077> ;
+    cn:pageFields "true"^^xsd:boolean ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:26ea5c28-af51-4eb6-98b0-c676383a6dde> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:40edd81a-9dbf-4787-a749-1f48bf092c54> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:29a60460-db03-4824-81e9-15ac3aaed742> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Old slipway"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:2d3a681b-bf8c-41eb-885e-510f7f450815> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Place"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:2d7d9d13-909e-4b4d-af79-536a9a506a73> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Place"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:31011860-6734-4665-839c-74486a215ff8> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:13d08917-54da-442f-a174-660edcc001f6> ;
+    cn:block <urn:uuid:150ebd79-f77f-431a-a3c8-bf731a9ee64a> ;
+    cn:block <urn:uuid:182307c4-6cb9-4e70-ad0a-b38812050de2> ;
+    cn:block <urn:uuid:1b87ca92-b5e3-4012-aa10-010887557378> ;
+    cn:block <urn:uuid:1ff50543-2dcf-4964-a7f8-b80652ea3650> ;
+    cn:block <urn:uuid:26ea5c28-af51-4eb6-98b0-c676383a6dde> ;
+    cn:block <urn:uuid:3e9fb83a-696f-4216-bcb1-18426224af57> ;
+    cn:block <urn:uuid:4c4abe17-0702-485e-a7fa-513e7db3f04f> ;
+    cn:block <urn:uuid:504f45d5-2b16-4102-a7fe-9f8641d65a27> ;
+    cn:block <urn:uuid:5711a3ef-0b21-4a9e-9b9a-6c977db3be10> ;
+    cn:block <urn:uuid:65acba4f-831a-4b13-b879-cb5ead497865> ;
+    cn:block <urn:uuid:92afae82-5f12-46c8-b5fa-3837d3108b96> ;
+    cn:block <urn:uuid:96608488-ccfa-4f7c-8f39-11b6784d62a5> ;
+    cn:block <urn:uuid:c1f9d74b-7cd0-4506-b959-cbce37a5fa08> ;
+    cn:block <urn:uuid:f0f57878-b5f0-45a6-a404-c2e28de19407> ;
+    cn:description "Number the same table twice in continuous view"^^xsd:string ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:3e9fb83a-696f-4216-bcb1-18426224af57> rdf:value "A listening walk for the ￼. Take this guide to the waterfront and bring back three sounds that tell the story of a working harbour."^^xsd:string ;
+    cn:annotation <urn:uuid:e11b8c22-4e22-4dbd-adb0-eb90f638febe> ;
+    cn:identity <urn:uuid:53de91ae-ea68-4990-86b9-c5455ecaf04e> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:3fccf7a1-2a85-4f37-bbe9-e8650006275b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "At the slipway, record a minute of quiet water. At the market, ask permission before recording any voices."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b6c1599a-7c66-41f5-8cd2-14c959833971> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:417cda75-d81a-463a-805f-2e1ffd59d419> rdf:value "function(here) {\u000a  const tables = from(document.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:95088734-184f-49a2-a15c-5a2dd5ca69e9> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "tableLabel"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:47588666-c784-43a2-b492-54f115ccf8f3> cn:identity <urn:uuid:82dcb78f-3e1e-4e2f-90a2-d62c2df45da8> ;
+    cn:position "1"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:a8bd19ab-f955-4aaf-80b4-2da5be0fd5cb> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "8"^^xsd:double .
+<urn:uuid:478d8f50-6649-468c-9c12-2471864bab3e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ferry landing"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:4ab9c8d7-4bee-4a64-865b-c5ef3769e1c2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Start at the landing before the first ferry docks. Listen for the change in pitch as the engine slows. Ask the crew which sounds they would recognise with their eyes closed."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:2a021e9d-8cee-408f-b57f-1d4bee5dc1d5> ;
+    cn:kind cn:prose ;
+    cn:pageBreak "true"^^xsd:boolean ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:4c4abe17-0702-485e-a7fa-513e7db3f04f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Start at the landing before the first ferry docks. Listen for the change in pitch as the engine slows. Ask the crew which sounds they would recognise with their eyes closed."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:2a021e9d-8cee-408f-b57f-1d4bee5dc1d5> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:504f45d5-2b16-4102-a7fe-9f8641d65a27> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The listening session"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d30f6a40-4a28-43d8-a432-a3f3cec0ca9d> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:5588fb92-203d-42a0-8c28-74be45b973f6> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Play the recordings in reverse order. Can the group identify each place before the guide reveals it? Use the same timings to plan the discussion."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:56441141-894f-48ae-8c59-1f9899529a53> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:5711a3ef-0b21-4a9e-9b9a-6c977db3be10> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "At the slipway, record a minute of quiet water. At the market, ask permission before recording any voices."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b6c1599a-7c66-41f5-8cd2-14c959833971> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:5be1ff28-c578-4362-b326-33955d7b4af9> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Field notes"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:da39a6b1-e24d-45bd-9436-ba8d61b45d3a> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:6065f3a5-08e6-43b7-ae00-7708688ef1b8> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value ""^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:65acba4f-831a-4b13-b879-cb5ead497865> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Write down what you hear before asking for a name. Keep the time, the place and the speaker’s own words together so the editor can check each clip."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:cac7e2fd-c02c-48e5-8014-46c6365ea6af> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:6876e3c1-42dc-494a-b8a2-f49a3fd0b97b> cn:identity <urn:uuid:79b73e94-a09a-45fb-a364-09973f362562> ;
+    cn:position "0"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:478d8f50-6649-468c-9c12-2471864bab3e> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "12"^^xsd:double .
+<urn:uuid:6a529f8d-837e-4f8e-b0b0-60e16168e077> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "{=footer}"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:73d8b1aa-df33-4257-89ea-434f6ff160b1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ferry landing"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:75fd940b-9a50-4191-af2a-62e523186038> rdf:value "function(here) {\u000a  return [\u000a    $.customer,\u000a    here.sectionTitle,\u000a    here.pageNr + \" of \" + here.pageCount\u000a  ].filter(Boolean).join(\" · \")\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:e0c2f856-3f8f-45bf-a3a4-92e60f5b4fa6> ;
+    cn:kind cn:calculation ;
+    cn:position "2"^^xsd:integer ;
+    cn:resultName "footer"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:7ef2ed15-09f6-48fd-9974-194aa9e682fa> cn:cellType "text"^^xsd:string ;
+    cn:heading <urn:uuid:2d7d9d13-909e-4b4d-af79-536a9a506a73> ;
+    cn:identity <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> ;
+    cn:key "Place"^^xsd:string ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:835b0e63-ebee-4886-800c-7b77755194eb> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Write down what you hear before asking for a name. Keep the time, the place and the speaker’s own words together so the editor can check each clip."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:cac7e2fd-c02c-48e5-8014-46c6365ea6af> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:8e0fa6bd-1c7b-41c2-8732-ae0aae5c9a89> cn:cellType "number"^^xsd:string ;
+    cn:heading <urn:uuid:d42bf038-eb7b-48ff-9590-0f196d83139e> ;
+    cn:identity <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> ;
+    cn:key "Minutes"^^xsd:string ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:908ba8aa-6ecb-4709-97eb-cce1e4f94989> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The listening session"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d30f6a40-4a28-43d8-a432-a3f3cec0ca9d> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:91b6c910-868e-4cf7-80f6-cb702598670e> cn:identity <urn:uuid:c33f1ebf-5f48-450b-9926-e23640d8cc9c> ;
+    cn:position "2"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:1c03c94a-3629-4288-886a-52cc440e0bd5> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "10"^^xsd:double .
+<urn:uuid:92afae82-5f12-46c8-b5fa-3837d3108b96> cn:caption <urn:uuid:e26b098f-7e39-4dc9-8a9d-f3668f63c09b> ;
+    cn:column <urn:uuid:213afd28-a607-432a-b6c4-7e972abb98da> ;
+    cn:column <urn:uuid:7ef2ed15-09f6-48fd-9974-194aa9e682fa> ;
+    cn:identity <urn:uuid:0915073c-d71e-459b-8b73-8319d61e0a65> ;
+    cn:kind cn:table ;
+    cn:name "stops"^^xsd:string ;
+    cn:position "5"^^xsd:integer ;
+    cn:row <urn:uuid:47588666-c784-43a2-b492-54f115ccf8f3> ;
+    cn:row <urn:uuid:6876e3c1-42dc-494a-b8a2-f49a3fd0b97b> ;
+    cn:row <urn:uuid:d9df4ac4-0948-41bc-99ae-2ba69abf50a0> .
+<urn:uuid:96608488-ccfa-4f7c-8f39-11b6784d62a5> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Field notes"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:da39a6b1-e24d-45bd-9436-ba8d61b45d3a> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:98e4ae72-eb61-4088-af4e-df313028ddec> rdf:value "Harbour Trust"^^xsd:string ;
+    cn:identity <urn:uuid:6eceabc1-f7e5-4669-98e6-5a298b00bdeb> ;
+    cn:kind cn:text ;
+    cn:name "customer"^^xsd:string ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:9dc0355c-c8eb-4a2c-b5fa-87eaa5a9acc9> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Harbour voices"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:40edd81a-9dbf-4787-a749-1f48bf092c54> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:a2d956d9-4154-40ec-bcc3-1940f6e0036b> cn:cellType "text"^^xsd:string ;
+    cn:heading <urn:uuid:2d3a681b-bf8c-41eb-885e-510f7f450815> ;
+    cn:identity <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> ;
+    cn:key "Place"^^xsd:string ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:a739e7dc-21ba-4024-8ec7-3c27f48ce955> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Fish market"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:a8bd19ab-f955-4aaf-80b4-2da5be0fd5cb> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Old slipway"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:aaa142d8-1aee-4833-a29f-08512fc2196e> cn:instance <urn:uuid:920dae7a-2aad-47ad-a678-8e025843292a> ;
+    cn:offset "25"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:6eceabc1-f7e5-4669-98e6-5a298b00bdeb> .
+<urn:uuid:ab9008d5-4458-4cc9-b255-38b5459c9154> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Minutes"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:ad694cf9-d329-4e49-aec2-0ac0086012bd> cn:identity <urn:uuid:82dcb78f-3e1e-4e2f-90a2-d62c2df45da8> ;
+    cn:position "1"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:29a60460-db03-4824-81e9-15ac3aaed742> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "8"^^xsd:double .
+<urn:uuid:b03b9932-15e0-40fc-9f1e-70228647e8ef> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Allow half an hour for listening, plus time to walk between stops. One person records while the other notes the time and place."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6d192d19-218b-466b-8302-7b9b2833e400> ;
+    cn:kind cn:prose ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:bc4d4159-11c6-4ca2-b910-739d63322cdc> rdf:value "function(here) {\u000a  const tables = from(document.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:95088734-184f-49a2-a15c-5a2dd5ca69e9> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "tableLabel"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:c1f9d74b-7cd0-4506-b959-cbce37a5fa08> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The walk"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5e479127-c65a-489f-9655-cdfe488ac61d> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:d42bf038-eb7b-48ff-9590-0f196d83139e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Minutes"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:d9df4ac4-0948-41bc-99ae-2ba69abf50a0> cn:identity <urn:uuid:c33f1ebf-5f48-450b-9926-e23640d8cc9c> ;
+    cn:position "2"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:a739e7dc-21ba-4024-8ec7-3c27f48ce955> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "10"^^xsd:double .
+<urn:uuid:e11b8c22-4e22-4dbd-adb0-eb90f638febe> cn:instance <urn:uuid:920dae7a-2aad-47ad-a678-8e025843292a> ;
+    cn:offset "25"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:6eceabc1-f7e5-4669-98e6-5a298b00bdeb> .
+<urn:uuid:e26b098f-7e39-4dc9-8a9d-f3668f63c09b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value ""^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:e8f037b0-97c1-4da7-b478-6e6bb2e5e3ed> cn:alignment "left"^^xsd:string ;
+    cn:content <urn:uuid:f03ce8e3-b991-4110-88c2-1a4c32744268> ;
+    cn:pageFields "true"^^xsd:boolean ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:e9df6c92-d329-436f-bb61-b8a4c13cf84c> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:03286dcc-d010-467d-95c1-6181e2d3c79e> ;
+    cn:block <urn:uuid:184baa8d-924f-4780-a17f-a9ff56bb59fa> ;
+    cn:block <urn:uuid:18b18573-6fe2-494b-8ce5-88a6d1d35763> ;
+    cn:block <urn:uuid:2225a83e-17cf-4c97-91a0-ab559ab9db33> ;
+    cn:block <urn:uuid:2499ed00-c145-4a46-91f2-486cfb35f388> ;
+    cn:block <urn:uuid:3fccf7a1-2a85-4f37-bbe9-e8650006275b> ;
+    cn:block <urn:uuid:4ab9c8d7-4bee-4a64-865b-c5ef3769e1c2> ;
+    cn:block <urn:uuid:5588fb92-203d-42a0-8c28-74be45b973f6> ;
+    cn:block <urn:uuid:5be1ff28-c578-4362-b326-33955d7b4af9> ;
+    cn:block <urn:uuid:835b0e63-ebee-4886-800c-7b77755194eb> ;
+    cn:block <urn:uuid:908ba8aa-6ecb-4709-97eb-cce1e4f94989> ;
+    cn:block <urn:uuid:9dc0355c-c8eb-4a2c-b5fa-87eaa5a9acc9> ;
+    cn:block <urn:uuid:b03b9932-15e0-40fc-9f1e-70228647e8ef> ;
+    cn:block <urn:uuid:ea416861-f797-4961-b79a-e84178f64aba> ;
+    cn:block <urn:uuid:f0f572c2-3989-4c1c-9b0b-16f1139e4bda> ;
+    cn:description "Use the section at each edge of the page"^^xsd:string ;
+    cn:parent <urn:uuid:31011860-6734-4665-839c-74486a215ff8> ;
+    cn:sequence "2"^^xsd:integer .
+<urn:uuid:ea416861-f797-4961-b79a-e84178f64aba> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Delivery"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02eb7782-6483-4b41-9e2f-5a74883af84b> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:ea471a62-f252-4ea0-ae04-aa2b6c8f5362> cn:identity <urn:uuid:79b73e94-a09a-45fb-a364-09973f362562> ;
+    cn:position "0"^^xsd:integer ;
+    <urn:uuid:8dc1bac7-ccf0-44db-ab63-342363c9483a> <urn:uuid:73d8b1aa-df33-4257-89ea-434f6ff160b1> ;
+    <urn:uuid:fa6b955f-4497-4c5c-bd46-0fe9ee3376d1> "12"^^xsd:double .
+<urn:uuid:ec0f158a-b774-4233-bb0d-eab02de1e6d0> rdf:value "Harbour Trust"^^xsd:string ;
+    cn:identity <urn:uuid:6eceabc1-f7e5-4669-98e6-5a298b00bdeb> ;
+    cn:kind cn:text ;
+    cn:name "customer"^^xsd:string ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:f03ce8e3-b991-4110-88c2-1a4c32744268> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "{section}"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:f0f572c2-3989-4c1c-9b0b-16f1139e4bda> cn:definition <urn:uuid:0915073c-d71e-459b-8b73-8319d61e0a65> ;
+    cn:identity <urn:uuid:b59b6302-a51e-4f85-bd9c-c1d924624d2b> ;
+    cn:kind cn:table ;
+    cn:position "12"^^xsd:integer ;
+    cn:tableSource <urn:uuid:2499ed00-c145-4a46-91f2-486cfb35f388> .
+<urn:uuid:f0f57878-b5f0-45a6-a404-c2e28de19407> cn:definition <urn:uuid:0915073c-d71e-459b-8b73-8319d61e0a65> ;
+    cn:identity <urn:uuid:b59b6302-a51e-4f85-bd9c-c1d924624d2b> ;
+    cn:kind cn:table ;
+    cn:position "12"^^xsd:integer ;
+    cn:tableSource <urn:uuid:92afae82-5f12-46c8-b5fa-3837d3108b96> .

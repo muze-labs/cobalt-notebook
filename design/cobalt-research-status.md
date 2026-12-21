@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-21 December 2026 · [Snapshot 2deaf76][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+21 December 2026 · [Snapshot b53f34f][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 34 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 35 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -22,12 +22,13 @@ Questions link to designs. Numbers link to all 34 Spiral cycle records. Answers 
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
-| [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. Placement and template execution remain open. | Editor + demo | [452][c452] |
-| [Can I see what a result uses and what uses it?][uses] | **Yes.** Inspector separates references in code from observed reads. It can miss names built at runtime. | Editor, redesigned | [284][c284], [THNM9-9][c9], [THNM9-14][c14] |
+| [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
+| [Can a template function tell where it runs?][placement] | **Yes for labels.** In the [field guide][guide] the same data appears as Table 1 and Table 2. A pinned footer uses the guide’s customer, section and page. The two-page Chrome PDF matched. The editor still controls caption position. | Editor + demo | [465][c465] |
+| [Can I see what a result uses and what uses it?][uses] | **Yes.** Inspector separates references in code from observed reads. Used by also finds tables and running cells with calculations stopped. It can miss names built at runtime. | Editor, redesigned | [284][c284], [THNM9-9][c9], [THNM9-14][c14], [465][c465] |
 | [Is a correct total enough to check a report?][review] | **No.** Different assumptions give the same €540. A blank guest count can also produce a plausible €600. The demo explicitly checks for missing counts and withholds the total. | Demo | [385][c385], [391][c391] |
 | [Can I follow this €240 to its source cells?][columns] | **Yes.** Follow 48 × €5 back to 60 visits − 12 guests. Editing the shared column rule changes every row. | Editor + demo | [404][c404] |
 | [Can another report explain its figures the same way?][explain] | **Partial.** A [rehearsal plan][rehearsal] supplies its own explanation. Rows must stay in order. A custom explanation can misstate which code ran for one cell. | Editor + two demos | [THNM9-4][c4] |
-| [Can I reuse another notebook’s function and review changes?][functions] | **Yes.** One function can use either notebook’s rate. [Reviewing code][approval], granting access to local values and accepting edits are separate choices today. The [decision on explicit calls][explicit] would remove the execution and caller prompts. | Editor | [221][c221], [295][c295] |
+| [Can I reuse another notebook’s function and review changes?][functions] | **Yes.** One function can use either notebook’s rate. [Reviewing code][approval], granting access to local values and accepting edits are separate choices today. Pinned template labels now run without extra prompts. The [decision on explicit calls][explicit] still awaits general imports and aliases. | Editor | [221][c221], [295][c295], [465][c465] |
 
 ## Remembering and sharing work
 
@@ -60,10 +61,11 @@ Questions link to designs. Numbers link to all 34 Spiral cycle records. Answers 
 - **Dropped** — Moving the decorative calculation marker into the margin failed to fix alignment, so it was removed. The insertion and keyboard controls remain. [400][c400]
 - **Changed** — Edits in [Document settings][settings] take effect immediately. Undo and Redo work as they do in the body. The template’s header and footer use the same formatting toolbar as prose. [422][c422]
 - **Dropped** — The separate document access prompt disappeared. Local calculations can read the open draft when they run. The reports cannot save changes. [452][c452]
+- **Changed** — Running text can call a function using the section at either edge of a page. Updating the design can change the function while preserving the guide’s own inputs. [465][c465]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/2deaf768ddf7eaa8493b98206997a0e42fb9973a
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/b53f34f5456f31a315b601d76807335f5af704d9
 [map]: research-roadmap.md
 [reflect]: research-roadmap.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
@@ -153,3 +155,6 @@ Questions link to designs. Numbers link to all 34 Spiral cycle records. Answers 
 [c414]: ../.spiral/cycles/CYC-20261221-8K23W-414.md
 [c422]: ../.spiral/cycles/CYC-20261221-8K23W-422.md
 [c452]: ../.spiral/cycles/CYC-20261221-8K23W-452.md
+[c465]: ../.spiral/cycles/CYC-20261221-8K23W-465.md
+[placement]: cobalt-placement-context.md#where-am-i-in-this-document
+[guide]: ../demos/README.md#harbour-voices-field-guide

@@ -175,7 +175,7 @@ export function execute(rule, context) {
     return value;
   }
   const value = evaluate(engine, rule.text, directRead, accessFor(''),
-    undefined, context.readDocument);
+    context.args, context.readDocument);
   if (!changes.size && value === undefined) {
     return assigned ? { unchanged: true } : { noResult: true };
   }
