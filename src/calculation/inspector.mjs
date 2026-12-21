@@ -10,8 +10,15 @@ import { isPassage } from '../blocks/sections.mjs';
 import { editDefinition, follow } from './trail.mjs';
 import { binding, resultBinding } from './values.mjs';
 import { indent } from './indent.mjs';
+import { placementUses } from '../pages/placement.mjs';
 import { passages } from './uses.mjs';
 import styles from './inspector.css' with { type: 'text' };
+
+function occurrences(app, pane) {
+  const items = app.runtime.items;
+  const paged = app.data.solidCobaltPaper['data-pages'] === '';
+  return [...app.api.passages(items, pane), ...app.api.placementUses(items, pane, paged)];
+}
 
 function decorate(row, syntax) {
   row.tokens = syntax?.tokens ?? [];
@@ -117,7 +124,7 @@ export const solidCobaltInspector = {
   styles: { 'solid-cobalt-inspector': styles },
   api: {
     syncField, follow, editDefinition, indent, decorate, numberAt, dependencyRows,
-    inspectorPosition, selectedDefinition, passages,
+    inspectorPosition, selectedDefinition, passages, placementUses,
     loadSyntax: () => import('./syntax.mjs') },
   events: {
     solidCobaltDivider: {
@@ -288,8 +295,24 @@ export const solidCobaltInspector = {
       if (state.inspector !== view || !view.current) {
         return;
       }
-      const match = this.api.passages(state.items, pane).find(row => row.id === id);
+      const match = occurrences(this, pane).find(row => row.id === id);
       const editor = match && state.editors.get(match.block);
+      if (match?.role) {
+        const target = match.role === 'table'
+          ? editor?.element.querySelector('.solid-cobalt-grid-scroll')
+          : this.container.querySelector('.solid-cobalt-running[data-index="0"]' +
+            '[data-side="' + match.role + '"][data-column="' + match.column + '"]');
+        if (!target) {
+          state.host.notify('This placement is no longer available.');
+          return;
+        }
+        view.block = match.block;
+        view.element = target;
+        view.instance = undefined;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center', inline: 'nearest' });
+        return;
+      }
       if (!editor || editor.readOnly) {
         state.host.notify('This passage is no longer available.');
         return;
@@ -444,7 +467,7 @@ export const solidCobaltInspector = {
         view.element.closest('th').querySelector('[data-part=computed-label]').focus();
       }
       else if (view?.element?.isConnected && view.element.matches(
-          '[data-solid-cobalt-result], ' +
+          '[data-solid-cobalt-result], .solid-cobalt-grid-scroll, .solid-cobalt-running, ' +
           'td[data-step] .solid-cobalt-pick')) {
         view.element.focus();
       }
@@ -793,9 +816,10 @@ export const solidCobaltInspector = {
         this.data.solidCobaltTrail = panes.slice(0, -1).map((pane, index) =>
           ({ id: String(index), name: pane.path }));
       }
-      const passageRows = pane => this.api.passages(state.items, pane)
-        .map(({ id, text }, index) => ({
-          id, text, attributes: { 'aria-label': 'Passage ' + (index + 1) + '. ' + text }
+      const passageRows = pane => occurrences(this, pane)
+        .map(({ id, text, role }, index) => ({
+          id, text,
+          attributes: { 'aria-label': role ? text : 'Passage ' + (index + 1) + '. ' + text }
         }));
       const prior = example && view.steps.at(-2)?.column ? undefined : panes.at(-2);
       current.explanations = explanationLinks(this, example);

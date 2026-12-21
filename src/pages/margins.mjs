@@ -1,5 +1,5 @@
 import { edit as editText, deleteRange, insertText } from '@muze-labs/cobalt-rich-text-note';
-import { cellFragment } from './running-text.mjs';
+import { cellFragment, runningFields } from './running-text.mjs';
 import { marginCells, cellWidths } from './counters.mjs';
 
 const editor = '.solid-cobalt-margin-editor';
@@ -185,7 +185,7 @@ export const marginActions = {
     let offset = start;
     // Keep literal tokens in labels written before insertable fields.
     if (!cell.fields) {
-      const matches = [...value.text.matchAll(/\{pages?\}/g)];
+      const matches = [...value.text.matchAll(runningFields)];
       for (const match of matches.reverse()) {
         insertText(value, match.index + match[0].length, '}');
         insertText(value, match.index, '{');
@@ -258,7 +258,7 @@ export const marginActions = {
       else {
         delete cell.annotations;
       }
-      cell.fields = insert || (cell.fields && /\{pages?\}/.test(cell.text));
+      cell.fields = insert || (cell.fields && cell.text.match(runningFields) !== null);
     }, true, insert || formatting);
   },
   solidCobaltChangeCells(change, writing = false, separate = false) {

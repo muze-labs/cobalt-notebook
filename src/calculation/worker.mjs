@@ -10,11 +10,12 @@ const calculate = calculations({
 self.onmessage = ({ data }) => {
   try {
     const outputs = calculate(data.plan);
-    self.postMessage({ version: data.version, outputs });
+    self.postMessage({ version: data.version, batch: data.batch, outputs });
   }
   catch {
     self.postMessage({
-      version: data.version, error: 'Check the number of rules and circular references.'
+      version: data.version, batch: data.batch,
+      error: 'Check the number of rules and circular references.'
     });
   }
 };

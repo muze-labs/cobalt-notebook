@@ -377,6 +377,12 @@ A notebook with linked calculations or imported members needs an
 explicit start and the existing access decisions. Document reads are
 unavailable in those mixed runs.
 
+[Try the field guide](demos/README.md#harbour-voices-field-guide).
+A function chosen for a table label, header or footer receives one
+argument for each placement. In a derived guide the pinned template
+provides these functions. This explicit call can read the guide without
+another prompt. The rest of the template never starts in the guide.
+
 Choose a definition under **More → Show all calculations**. Open
 **More** in the inspector. Use **Go to block** to find it or **Show again**
 to add another editable appearance at the end. Delete a number or

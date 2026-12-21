@@ -1,6 +1,22 @@
 # Cobalt Notebook research roadmap
 
 > Enhance our shared ability to think, human and AI alike.
+>
+> What if you could start by writing and never have to leave to build something?
+>
+> At every point along the way, can you stop learning and still have
+> useful, complete software?
+
+**[From writing to programming](#from-writing-to-programming)** · The
+gentle slope is a standing design principle. Each small improvement to
+someone’s work should need only a little more knowledge. Someone who
+only ever reads a quotation and checks the total deserves an excellent
+tool for that job.
+
+You write “Tickets cost €5 each.” You use that price in a budget, then
+turn part of the plan into a registration form. Later, someone asks why
+you chose €5. Can you follow the price back to the reasoning, try a
+different figure and explain your decision in the same notebook?
 
 *21 December 2026 · [Research status](cobalt-research-status.md) · [Cycle 329 accepted](../.spiral/evidence/ACC-20261219-8K23W-382.md) · [Tables as data and views](../README.md#write-a-table-and-inspect-its-data) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
 
@@ -38,6 +54,12 @@ wording or fee. Compare with the curriculum review before generalising.
 [Harbour voices](../demos/README.md#harbour-voices) builds a contents
 table, follows a rate to two passages and lists its own functions.
 
+**[Cycle 465 in review](../.spiral/cycles/CYC-20261221-8K23W-465.md) · [Where am I?](cobalt-placement-context.md#where-am-i-in-this-document)**
+The [field guide](../demos/README.md#harbour-voices-field-guide) numbers
+two appearances of one table and uses the pinned template’s footer
+function with the guide’s customer, section and page. Compare the
+continuous revision with the two-page version.
+
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
 choose what the demos should test. Defer broad refactoring, including
@@ -57,13 +79,6 @@ splitting the sidebars into separate apps, until we can compare the demos.
 
 Revisit [startup cost](#load-history-and-the-inspector-on-demand) as measurements warrant.
 
-> What if you could start by writing and never have to leave to build something?
-
-You write “Tickets cost €5 each.” You use that price in a budget, then
-turn part of the plan into a registration form. Later, someone asks why
-you chose €5. Can you follow the price back to the reasoning, try a
-different figure and explain your decision in the same notebook?
-
 Years of writing have left useful thoughts scattered across files, HackMD
 and abandoned projects. A passage survives in one place, the experiment it
 prompted in another. Often the hardest thing to recover is why the result
@@ -74,6 +89,7 @@ question it, try an experiment and keep what mattered. Then give the same
 facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
+[From writing to programming](#from-writing-to-programming) ·
 [From a household budget to a scientific paper](#from-a-household-budget-to-a-scientific-paper) ·
 [One notebook, one resource](#one-notebook-one-resource) ·
 [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt) ·
@@ -126,6 +142,94 @@ make without asking us to change Notebook?
 [Commercialisation](#commercialisation) ·
 [How we decide](#how-we-decide) ·
 [Research trail](#research-trail)
+
+## From writing to programming
+
+[Design direction, 21 December 2026](../.spiral/sources/SRC-20261221-8K23W-470.md).
+Can someone become an application developer through a succession of
+individually useful improvements to their everyday work?
+
+Ask three questions of each new capability.
+
+1. What useful task can the person finish today, even if they stop here?
+2. Can they discover how it works from the part of their work they care about?
+3. Can they make one change without rebuilding their work or learning
+   how the whole application works?
+
+Follow [one organiser’s work](#how-does-the-work-change-character) from
+a sentence about ticket prices to a working budget and a registration
+form. Let them stop, go back or borrow someone else’s solution at any
+point. Watch where a small request suddenly requires a programmer.
+
+### Try this in a contextual console
+
+In [Harbour voices](../demos/README.md#harbour-voices), a reader has
+checked which parts of the offer depend on the hourly rate. Now they
+want to ask the same question about hours. Can they start from the
+report they just read?
+
+Explore a **Try this** action in Inspector. Open with the expression
+`$.reportFor("rate")` and its result. Change one word to get
+`$.reportFor("hours")`. Keep both answers in sight. Can the reader
+[inspect a row](#inspect-an-object), follow it to a passage and
+[see how the function works](#where-is-this-definition-used)?
+Try a misspelt name and recover without losing the working example.
+
+Compare this with [borrowing a private copy](independent-design-review.md#3-let-readers-try-something-without-editing-the-shared-source).
+Can the reader compare the answers more easily? When is a separate
+copy still useful? Check that dismissing it leaves the draft, history and synced
+document untouched. If the reader wants to keep something, distinguish
+a fixed answer from a calculation that will follow later edits.
+
+Keep QuickJS evaluation isolated. Start from the notebook’s definitions
+and a snapshot of the relevant inputs. Opening Inspector must respect
+Stop. Trying an expression must leave permissions unchanged and keep
+proposed edits separate from applying them.
+
+### Interactive functions
+
+Can the reader turn the working call into a control a colleague can
+use without typing code? Try a labelled choice of *Rate* or *Hours*
+and a **Show report** button. Let the author choose the prompt, argument,
+default and where to show the answer. Keep `reportFor` callable from
+ordinary code. Change the function once and check both uses.
+
+Compare a generated control with a [view the author can edit](#can-a-notebook-make-an-interface-for-the-question-at-hand).
+Can they change the wording, put two results side by side and eventually
+[publish a form](#5-publish-a-form-from-a-private-document) without
+rewriting the calculation? Keep each visitor’s trial inputs private.
+
+### What does this control do?
+
+Try inspecting the button, a keyboard shortcut and a toolbar command
+without activating them. Can a reader follow the command to the
+SimplyFlow action, see what arguments it receives and predict what
+will change? Compare with the [same action requested by an AI](#develop-cobalt-with-cobalt).
+Keep discovery separate from permission to act. Can a reader start
+with [Help for that control](#could-help-be-a-cobalt-notebook) and
+follow a worked example to the relevant definition?
+
+Try recording the actions that made a report, changing one argument
+and replaying them in a private copy. Preview the targets and effects.
+[Change the draft before replay](#how-can-a-caller-tell-whether-an-edit-still-applies).
+Can the author recognise a stale target, recover and undo the result?
+
+### Where does the author still need Cobalt’s developers?
+
+In the [field guide](../demos/README.md#harbour-voices-field-guide),
+the author can change `tableLabel(here)` and follow **Used by** to
+either table. Moving the label above the table still requires editing
+[Cobalt’s stylesheet](../src/tables/grid.css). Can the author follow
+the caption to its view, change that design in a [Table notebook](#can-a-notebook-define-the-table-view-used-by-notebook-itself)
+and reuse it in another report? Check that the data, keyboard editing
+and printed result survive the change.
+
+**[Chosen sequence, 21 December](../.spiral/sources/SRC-20261221-8K23W-472.md).**
+Try the private expression first, then an interactive
+function. Use the Table notebook to test whether the same approach
+extends to a view supplied with Cobalt. Revisit the order after each
+trial and compare with the [curriculum review](independent-design-review.md#three-demos-in-order)
+before generalising.
 
 ## From a household budget to a scientific paper
 
@@ -2119,8 +2223,9 @@ local draft. [Reading the current document is implicit](../.spiral/sources/SRC-2
 when its code runs. When a document explicitly names a template, code
 from the pinned template rendering that document should read it in the
 same way. This gives no access to other documents using that template.
-The current update path transfers layout only. Keep ordinary links,
-source reads and disclosure separate.
+The [field guide](../demos/README.md#harbour-voices-field-guide)
+now resolves explicit label calls at the chosen template revision.
+Keep ordinary links, source reads and disclosure separate.
 Can a template expose its own views and styles as definitions that a
 writer can inspect and alter? Try header and footer cells and page
 flow alongside a responsive design. Keep the distinction between the
@@ -2407,7 +2512,8 @@ granting access refreshes dependent figures.
 #### What does an explicit linked call authorize?
 
 [Decision at cycle 452 acceptance](../.spiral/sources/SRC-20261221-8K23W-464.md),
-pending implementation. When the current notebook or its explicitly
+tried for [template labels](../demos/README.md#use-a-function-for-each-occurrence).
+General imports and aliases still need implementation. When the current notebook or its explicitly
 chosen template calls a linked function, run it without an extra approval.
 The receiver determines which values it can read. Calling the function
 through a local alias also authorizes access to the caller’s named values.
@@ -3833,6 +3939,28 @@ initiative, ask a question, offer a change or edit alongside someone
 when invited to do so? Can both participants follow the history back
 to the point where they disagreed and try another approach?
 
+#### Could Help be a Cobalt notebook?
+
+[Auke’s proposal](../.spiral/sources/SRC-20261221-8K23W-471.md).
+Write *Cobalt Help* as an ordinary notebook with a section for each
+subject. Let someone browse or search the whole guide. From a control,
+open the relevant section directly. Can the same kind of link take a
+reader from a quotation to one section of its terms?
+
+Start with the [Inspector help dialog](../src/calculation/dialogs.html).
+When a reader is following **Used by**, open *Where is this value used?*
+Give the short answer first. Include a working example with one rate
+and two passages. Can the reader follow both uses in Help, then return
+to the same Inspector trail and keyboard focus in their own notebook?
+Keep the example independent of the reader’s data. Make the explanation
+readable offline and with calculations stopped.
+
+Try addressing a heading by its stable identity. Rename it, move it
+and add another heading with the same title. If the target disappears,
+explain that and offer the contents. Compare shipping a matching Help
+revision with each editor release and linking to a newer edition.
+Use the same sections for the [newcomer trial](#how-can-a-newcomer-tell-what-will-happen).
+
 #### How can a newcomer tell what will happen?
 
 [The maintainer raised this after the sharing trial](../.spiral/sources/SRC-20261213-8K23W-86.md).
@@ -4317,6 +4445,10 @@ covers the file experiment alone.
 At evaluation, keep a short record of the starting assumption, what someone
 actually tried, what surprised them, which parts were simulated, and what
 we can remove or simplify. Link the evidence and human decision here.
+Apply the [gentle slope questions](#from-writing-to-programming).
+Record what the person could finish unaided, how they found the next
+step and where they needed help or a change to Cobalt. Distinguish an
+automated demonstration from evidence that someone discovered it.
 Revisit the order of experiments after each result.
 
 For Workbench trials, start on a phone and include keyboard and assistive

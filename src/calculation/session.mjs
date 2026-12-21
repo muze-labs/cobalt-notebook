@@ -1,3 +1,5 @@
+import { labelSession } from './label-session.mjs';
+import { needsPlacements } from '../pages/placement.mjs';
 import { showComputedTables, releaseLabels } from '../tables/computed.mjs';
 import { documentView } from './reflection.mjs';
 import { execution } from './decisions.mjs';
@@ -27,10 +29,12 @@ export function calculationSession(app) {
   const outcomes = new Map();
   const figures = new Map();
   const observed = new Map();
-  const inspection = { traces: new Map() };
   const grants = new Map();
   const access = permissions(docs);
   const preference = execution(docs);
+  const labels = labelSession(app, docs, current);
+  const inspection = { traces: new Map(), preview: labels.preview };
+  let completed;
   let mode;
   const proposals = new Map();
   let analyseDocument;
@@ -80,7 +84,7 @@ export function calculationSession(app) {
     };
     // Keep Stop available even before the first rule in History.
     app.data.solidCobaltHasRules = {
-      hidden: worker || plan.rules.length ? null : '',
+      hidden: worker || plan.rules.length || needsPlacements(state.items) ? null : '',
       'aria-label': worker ? 'Stop calculations' : 'Run calculations', title: label
     };
     // Numbers are editable in prose. Text and booleans can be empty or
@@ -198,6 +202,7 @@ export function calculationSession(app) {
     }
     showComputedTables(app, plan, outputs, !worker);
     app.data.solidCobaltInline = inline;
+    app.actions?.solidCobaltLabels?.();
     app.actions?.solidCobaltInspectRefresh?.();
   }
 
@@ -217,6 +222,8 @@ export function calculationSession(app) {
     display = undefined;
     finishProgress();
     analyseDocument = null;
+    labels.clear();
+    completed = undefined;
     previousDocument = undefined;
     latest = null;
     worker?.terminate();
@@ -299,6 +306,10 @@ export function calculationSession(app) {
       if (!current(data.version)) {
         return;
       }
+      if (data.batch) {
+        labels.finish(data.batch, data.outputs);
+        return;
+      }
       finishProgress();
       if (data.error) {
         failed(data.error);
@@ -308,8 +319,9 @@ export function calculationSession(app) {
       if (data.outputs.some(result => result?.needsDocument)) {
         return supplyDocument(data.version);
       }
+      completed = data.version;
       paint(plan, 'Result · ', data.outputs);
-      if (plan.rules.length && !linkedRun() && !plan.documentData) {
+      if (plan.rules.some(rule => !rule.isFunction) && !linkedRun() && !plan.documentData) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
           docs.onShelfChange?.(copy);
         }).catch(() => {
@@ -329,7 +341,10 @@ export function calculationSession(app) {
     if (reopen || !links.length) {
       access.stopFollowing();
     }
-    const code = JSON.stringify([plan.rules, hidden, links]);
+    const placed = needsPlacements(state.items);
+    const title = state.items[0];
+    const design = placed && [title.tableLabel, title.templateTarget, title.templateRevision];
+    const code = JSON.stringify([plan.rules, hidden, links, design]);
     // A changed program may no longer use the document.
     if (reopen || code !== program || plan.members.length) {
       analyseDocument = null;
@@ -338,8 +353,12 @@ export function calculationSession(app) {
       plan.documentData = JSON.stringify(documentView(state.items, analyseDocument));
     }
     const nextInputs = JSON.stringify([plan.inputs, plan.members]);
-    const changed = nextInputs !== inputs || previousDocument !== plan.documentData;
+    const changed = nextInputs !== inputs || previousDocument !== plan.documentData ||
+      placed && (ifChanged || rebuild);
     if (!reopen && (ifChanged || rebuild) && code === program && !changed) {
+      if (!rebuild) {
+        app.actions?.solidCobaltLabels?.();
+      }
       if (rebuild && display) {
         plan.approved = inspection.approved;
         present(plan, display.message, display.outputs);
@@ -353,6 +372,7 @@ export function calculationSession(app) {
     // Older read(name, source) permissions belong to the exact rule.
     // Notebook decisions are restored separately from local storage.
     if (reopen || code !== program) {
+      labels.clear();
       access.clear();
       grants.clear();
       decisions.clear();
@@ -372,7 +392,8 @@ export function calculationSession(app) {
     // A fresh copy can evaluate its own calculations. Adding a link
     // ends automatic execution until the user reviews the linked run.
     const automatic = mode === 'auto' && !plan.members.length &&
-      !plan.rules.some(rule => rule.link) && plan.rules.some(rule => !rule.isFunction);
+      !plan.rules.some(rule => rule.link) &&
+      (placed || plan.rules.some(rule => !rule.isFunction));
     const enabled = mode === 'run' || automatic;
     if (enabled && !worker) {
       start();
@@ -395,7 +416,7 @@ export function calculationSession(app) {
         return;
       }
     }
-    if (!plan.rules.length) {
+    if (!plan.rules.length && !placed) {
       paint(plan, 'Off');
       if (worker) {
         // Drop the previous dependency graph without stopping the session.
@@ -465,6 +486,19 @@ export function calculationSession(app) {
 
   return {
     refresh, observed, outcomes, figures, access, proposals, inspection,
+    place(calls) {
+      if (!worker) {
+        return;
+      }
+      if (completed !== version || !latest) {
+        return labels.previous();
+      }
+      const { plan } = latest;
+      if (plan.members.length || plan.rules.some(rule => rule.link)) {
+        return;
+      }
+      return labels.show(calls, worker, version, plan.documentData);
+    },
     current: () => current(version),
     review() {
       const ticket = version;

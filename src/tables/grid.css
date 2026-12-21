@@ -71,7 +71,7 @@
       display: none;
     }
     /* Arrow Up from the following paragraph can focus an empty caption. */
-    [data-kind=table]:not([data-active], :focus-within) caption:has(.solid-cobalt-table-caption:empty),
+    [data-kind=table]:not([data-active], :focus-within) caption:has(> span:empty + .solid-cobalt-table-caption:empty),
     [data-kind=table]:not([data-active], :focus-within) .solid-cobalt-table-caption:empty {
       padding-block: 0;
       min-block-size: 0;
@@ -393,7 +393,8 @@
     }
   }
   @media print {
-    .solid-cobalt-grid caption:has(.solid-cobalt-table-caption:not([hidden]):empty),
+    .solid-cobalt-table-caption:empty,
+    .solid-cobalt-grid caption:has(> span:empty + .solid-cobalt-table-caption:not([hidden]):empty),
     [data-kind=table] .solid-cobalt-grid :is(th, td):first-of-type,
     [data-kind=table] thead:not(:has(.solid-cobalt-column:not(:empty))),
     .solid-cobalt-grid textarea {

@@ -1,3 +1,5 @@
+import { sameValue } from '../history/edits.mjs';
+import { placementPlan } from './placement.mjs';
 import { resultBinding } from '../calculation/values.mjs';
 import { runningContent } from './running-text.mjs';
 import { marginCells, pageField } from './counters.mjs';
@@ -59,6 +61,7 @@ export function present(app) {
   const paper = paperSize(page);
   const writing = paper && app.container.querySelector('.solid-cobalt-writing');
   app.runtime.pageObserver?.disconnect();
+  app.runtime.pageNumbers = [];
   app.data.solidCobaltPrintRule = printRule(page, title);
   app.data.solidCobaltPaper = {
     'data-typeset': typeset ? '' : null,
@@ -94,11 +97,42 @@ export function present(app) {
   }
 }
 
-function fillMargins(title, pages) {
+// Read the first and last body blocks before projecting the running cells.
+// Labels never become body inputs. Resize can request another batch after
+// a table caption changes height, but that caption has no page coordinates.
+export function showLabels(app, pages = app.data.solidCobaltSheets) {
+  const { items, calculations, pageNumbers } = app.runtime;
+  if (!items) {
+    return;
+  }
+  const title = items[0];
+  const plan = placementPlan(items, pageNumbers ?? [], app.data.solidCobaltInline);
+  const batch = plan.calls.length ? calculations?.place(plan.calls) : null;
+  const problems = new Set();
+  function label(key, name) {
+    const result = batch?.results.get(key);
+    if (!result || result.error) {
+      problems.add(name);
+    }
+    return result?.text ?? (batch?.pending ? '…' : '[' + name + ']');
+  }
+  for (const row of app.data.solidCobaltBody) {
+    if (row.attributes['data-kind'] === 'table') {
+      row.gridName = title.tableLabel ? label(row.id, title.tableLabel) : '';
+    }
+  }
+  fillMargins(title, pages, plan.pages, label);
+  app.runtime.labelsPending = Boolean(batch?.pending);
+  app.runtime.labelProblems = [...problems];
+}
+
+function fillMargins(title, pages, edges, lookup) {
   for (const [index, sheet] of pages.entries()) {
     for (const side of ['header', 'footer']) {
-      sheet[side] = marginCells(title, side).map((cell, column) => {
-        const { text, html } = runningContent(cell, index + 1, pages.length);
+      const cells = marginCells(title, side).map((cell, column) => {
+        const section = edges[index]?.[side].sectionTitle;
+        const { text, html } = runningContent(cell, index + 1, pages.length,
+          section, name => lookup(side + (index + 1) + ':' + name, name));
         const part = column ? ' cell ' + (column + 1) : '';
         const label = 'Edit ' + side + part + ' on page ' + (index + 1);
         return {
@@ -114,6 +148,9 @@ function fillMargins(title, pages) {
           }
         };
       });
+      if (!sameValue(sheet[side], cells)) {
+        sheet[side] = cells;
+      }
     }
   }
 }
@@ -126,7 +163,7 @@ export function refreshMargins(app, title) {
   app.data.solidCobaltPrintRule = printRule(page, title);
   app.data.solidCobaltPaper['data-running-view'] =
     title.headerCells || title.footerCells ? '' : null;
-  fillMargins(title, app.data.solidCobaltSheets);
+  showLabels(app);
   positionMargin(app, app.data.solidCobaltSheets);
 }
 
@@ -189,8 +226,9 @@ export function paginate(app) {
       used += heights[index];
     }
     finishPage();
-    fillMargins(state.items[0], pages);
+    state.pageNumbers = numbers;
     showPageValues(app, numbers, pages.length);
+    showLabels(app, pages);
     positionMargin(app, pages);
     // Resize notifications can describe the same layout. Keep focused
     // margin controls mounted when nothing has moved.

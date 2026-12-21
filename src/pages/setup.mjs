@@ -1,3 +1,5 @@
+import { needsPlacements } from './placement.mjs';
+import { validName } from '../calculation/plan.mjs';
 import { marginCommands, marginActions, marginEvents } from './margins.mjs';
 import { templateActions, templateCommands } from './template.mjs';
 import { checkFormats, pageFormat, rememberFormat } from './formats.mjs';
@@ -5,7 +7,7 @@ import template from './setup.html?template' with { type: 'text' };
 import css from './pages.css' with { type: 'text' };
 import { blockCommands, blockOptions } from './block.mjs';
 import { declarations, styleName, styleOptions, customStyle, readStyles, writeStyles } from './styles.mjs';
-import { present, paginate, refreshMargins } from './paper.mjs';
+import { present, paginate, refreshMargins, showLabels } from './paper.mjs';
 
 const layoutTabs = [
   { id: 'Typography', label: 'Typography' },
@@ -135,8 +137,19 @@ export const solidCobaltPages = {
           this.data.solidCobaltTemplateStatus = 'Checking local revisions…';
           this.actions.solidCobaltCheckTemplate();
         }
+        const names = this.api.planFor(state.items).rules
+          .filter(rule => rule.isFunction && validName(rule.name))
+          .map(rule => rule.name);
+        if (title.tableLabel && !names.includes(title.tableLabel)) {
+          names.push(title.tableLabel);
+        }
+        this.data.solidCobaltTableLabels = [{ text: 'None' },
+          ...names.map(name => ({ text: name + '(here)' }))];
+        state.layoutEdit.tableLabels = names;
         await this.actions.solidCobaltFormatChoices(formats);
+        await this.binding.whenIdle();
         form.reset();
+        fields.tableLabel.selectedIndex = names.indexOf(title.tableLabel) + 1;
         fields.fit.checked = state.fitPaper ?? true;
         fields.fitFormat.checked = state.fitPaper ?? true;
         form.querySelector('[data-solid-cobalt-formats]').open = false;
@@ -222,7 +235,23 @@ export const solidCobaltPages = {
       this.actions.solidCobaltCloseLayout();
       this.actions.solidCobaltPlace(state.active, state.range?.end ?? 0);
     },
-    solidCobaltPrint() {
+    async solidCobaltPrint() {
+      if (this.runtime.labelsPending) {
+        this.runtime.host.notify('Waiting for labels. Try printing again in a moment.');
+        return;
+      }
+      const missing = this.runtime.labelProblems;
+      if (missing?.length) {
+        const proceed = await this.actions.solidConfirm({
+          title: 'Print with missing labels?',
+          message: 'Unavailable functions · ' + missing.join(', '),
+          detail: 'Check the functions and template, or print with placeholders.',
+          confirmLabel: 'Print anyway', cancelLabel: 'Cancel', focus: 'cancel'
+        });
+        if (!proceed) {
+          return;
+        }
+      }
       window.print();
     }
   },
@@ -345,6 +374,17 @@ export const solidCobaltPages = {
         this.data.solidCobaltStyleError = target.validationMessage;
         return;
       }
+      if (target === fields.tableLabel) {
+        const title = { ...state.items[0] };
+        const name = draft.tableLabels[target.selectedIndex - 1];
+        if (name) {
+          title.tableLabel = name;
+        }
+        else {
+          delete title.tableLabel;
+        }
+        return this.actions.solidCobaltRecordLayout(title, false);
+      }
       if (target === fields.paragraph) {
         this.data.solidCobaltStyleError = '';
         this.api.showRule(form, draft.rules);
@@ -412,7 +452,7 @@ export const solidCobaltPages = {
       if (draft.running) {
         layout.numbered = draft.running.numbered;
         for (const key of ['header', 'footer', 'headerFields', 'footerFields',
-            'headerCells', 'footerCells']) {
+            'headerCells', 'footerCells', 'tableLabel']) {
           layout[key] = draft.running[key];
         }
         delete draft.running;
@@ -455,7 +495,11 @@ export const solidCobaltPages = {
       // typing in a field keeps its caret and uses one normal history group.
       state.timeline.record(title.id, title, combine);
       state.typedAt = undefined;
+      const hadLabels = needsPlacements(state.items);
       state.items[0] = title;
+      if (hadLabels || needsPlacements(state.items)) {
+        this.actions.solidCobaltRefreshResults({ ifChanged: true });
+      }
       if (marginOnly) {
         refreshMargins(this, title);
       }
@@ -471,6 +515,9 @@ export const solidCobaltPages = {
       if (this.runtime.items) {
         this.actions.solidCobaltRefreshPaper();
       }
+    },
+    solidCobaltLabels() {
+      showLabels(this);
     },
     solidCobaltRefreshPaper() {
       this.actions.solidCobaltLayout();

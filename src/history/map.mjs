@@ -132,7 +132,7 @@ function describeLayout(previous, title) {
     return { label: 'Template updated', excerpt: title.header ?? '' };
   }
   if (title && ['stylesheet', 'header', 'footer',
-      'headerFields', 'footerFields', 'headerCells', 'footerCells', 'numbered', 'formats'].some(key =>
+      'tableLabel', 'headerFields', 'footerFields', 'headerCells', 'footerCells', 'numbered', 'formats'].some(key =>
       !sameValue(title[key], previous?.[key]))) {
     return { label: 'Typography and pages', excerpt: title.header ?? '' };
   }

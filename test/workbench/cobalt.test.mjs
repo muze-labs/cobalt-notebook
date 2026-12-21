@@ -2012,3 +2012,51 @@ test('draft reads cannot publish or restore calculation receipts', async () => {
   await recordResults(store, 'local', plan, outputs);
   assert.equal((await recorded(store, 'local', plan)).size, 0);
 });
+
+test('a late margin answer cannot replace a newer layout or a missing pin', async () => {
+  const { labelSession } = await import('../apps/notebook/src/calculation/label-session.mjs');
+  const sent = [];
+  const worker = { postMessage: message => sent.push(message) };
+  const title = block('title', 'Guide');
+  let updates = 0;
+  const app = {
+    runtime: { items: [title] },
+    actions: { solidCobaltLabels() { updates++; } }
+  };
+  const documents = { localShelf: () => ({ refreshIndex: async () => [] }) };
+  const labels = labelSession(app, documents, () => true);
+  const show = pageCount => labels.show([
+    { name: 'footer', key: 'first', here: { pageCount } }
+  ], worker, 1, '{}');
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  show(9);
+  await settle();
+  show(10);
+  await settle();
+  labels.finish(sent[1].batch, [{ text: '1 of 10' }]);
+  labels.finish(sent[0].batch, [{ text: '1 of 9' }]);
+  assert.equal(show(10).results.get('first').text, '1 of 10');
+  assert.equal(updates, 1);
+  labels.clear();
+  title.templateTarget = 'urn:uuid:' + crypto.randomUUID();
+  title.templateRevision = 'urn:uuid:' + crypto.randomUUID();
+  show(10);
+  await settle();
+  assert.equal(sent.length, 2);
+  assert.equal(show(10).results.get('first').text, '[footer]');
+  assert.equal(updates, 2);
+});
+
+test('the chosen table function persists without carrying any displayed labels', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { literal } = await import('@muze-labs/solid-app-data/state-rdf.mjs');
+  const title = { ...block('title', 'Guide'), tableLabel: 'numberTable' };
+  const blocks = [title, block('prose', 'Welcome')];
+  const text = await createNotebook({ author: owner, blocks }, blockFormat);
+  assert.deepEqual(openNotebook(text, blockFormat).current.blocks, blocks);
+  const graph = new StateGraph(text);
+  const field = 'urn:muze:cobalt:trial:tableLabel';
+  const subject = graph.quads.find(quad => quad.predicate.id === field).subject;
+  graph.set(subject, field, literal('foo()'));
+  assert.throws(() => openNotebook(graph.write(), blockFormat), /Invalid table label/);
+});

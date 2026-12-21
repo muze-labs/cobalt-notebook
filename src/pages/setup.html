@@ -107,6 +107,13 @@
             data-side="footer">Edit footer</button>
         </div>
       </div>
+      <label class="solid-label">Table label function
+        <select name="tableLabel" class="solid-control" data-simply-list="solidCobaltTableLabels">
+          <template><option data-simply-field="text" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <p class="solid-cobalt-meta">Each table gets its own label, even in continuous view.
+        Edit the function in Inspector.</p>
       <details data-solid-cobalt-formats>
         <summary>Template formats</summary>
         <p class="solid-cobalt-meta">Keep the first design to start a template. Then choosing a paper
@@ -142,6 +149,8 @@
         data-simply-transform="attributes" data-simply-attributes="hidden">
         <strong data-simply-field="solidCobaltTemplateName"
           data-simply-transform="escape_html"></strong>
+        <div class="solid-cobalt-meta" data-simply-field="solidCobaltTemplateFunctions"
+          data-simply-transform="escape_html"></div>
         <a class="solid-command" hidden target="_blank" rel="noopener"
           data-simply-field="solidCobaltTemplateAddress" data-simply-transform="attributes"
           data-simply-attributes="hidden href title aria-description">

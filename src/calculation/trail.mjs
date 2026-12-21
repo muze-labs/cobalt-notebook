@@ -89,7 +89,8 @@ export function follow(items, steps, session, analyse) {
     const origin = source?.value.name ?? 'Missing source';
     const detail = linked ? (origin === path ? 'Read only' : origin + ' · Read only') : '';
     const outcome = linked && !approved ? 'Review linked notebooks'
-      : !linked && code && !fn ? session?.outcomes.get(id) ?? '' : '';
+      : !linked && fn ? inspection?.preview?.(path) ?? ''
+      : !linked && code ? session?.outcomes.get(id) ?? '' : '';
     const type = linked ? source?.value.role : kind;
     previous = { id, kind, type, path, scope, text, syntax, links, updates,
       available: !linked || Boolean(approved),

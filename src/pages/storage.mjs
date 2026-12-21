@@ -5,7 +5,7 @@ import { readStyles, customStyle, styles } from './styles.mjs';
 
 const cn = 'urn:muze:cobalt:trial:';
 export const layoutFields = {
-  title: { stylesheet: 'string', header: 'string', footer: 'string',
+  title: { tableLabel: 'string', stylesheet: 'string', header: 'string', footer: 'string',
     headerFields: 'boolean', footerFields: 'boolean',
     numbered: 'boolean', templateTarget: 'iri', templateRevision: 'iri' },
   markdown: { pageBreak: 'boolean' },
@@ -122,6 +122,9 @@ export function readLayout(graph, node, item) {
       continue;
     }
     const value = term.value;
+    if (field === 'tableLabel' && !/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(value)) {
+      throw new Error('pages: Invalid table label function.');
+    }
     if (field === 'stylesheet') {
       readStyles(value);
     }
