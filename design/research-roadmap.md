@@ -2,15 +2,21 @@
 
 > Enhance our shared ability to think, human and AI alike.
 
-*19 December 2026 · [Cycle 329 accepted](../.spiral/evidence/ACC-20261219-8K23W-382.md) · [Tables as data and views](../README.md#write-a-table-and-inspect-its-data) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
+*21 December 2026 · [Cycle 329 accepted](../.spiral/evidence/ACC-20261219-8K23W-382.md) · [Tables as data and views](../README.md#write-a-table-and-inspect-its-data) · [Print follow-up](#compare-the-editor-pdf-and-paper)*
 
-**[Review accepted](../.spiral/evidence/ACC-20261219-8K23W-390.md)** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#next-cycle-independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
+**[Review accepted](../.spiral/evidence/ACC-20261219-8K23W-390.md)** · [What does €540 mean?](independent-design-review.md) · [Cycle 385](#independent-design-review) · [Claude’s outside review](#outside-review-for-cycle-planning)
 
 **[Cycle 391 accepted](../.spiral/evidence/ACC-20261219-8K23W-399.md)** · [The €540 weekend](../demos/README.md).
 The report explains two ways to earn €540 and withholds receipts
 when a count is missing. Adding Sunday worked. Following an individual
 amount back to its [calculation and inputs](#inspect-a-calculated-cell)
 remains open.
+
+**[Cycle 414](../.spiral/cycles/CYC-20261221-8K23W-414.md) · [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt).**
+[The missing branch](../demos/README.md#the-missing-branch) records a
+change of mind in four revisions. A direct caller reproduced a prose
+edit and also overwrote newer work with a stale request.
+[How can a caller tell whether an edit still applies?](#how-can-a-caller-tell-whether-an-edit-still-applies)
 
 **Proposed next experiment.** [A quotation I can question](independent-design-review.md#three-demos-in-order).
 Can a reader try a different rate while keeping the original offer
@@ -88,6 +94,66 @@ This is a long-term ambition. The choice of notation, rendering tools
 and computation engines remains open. See the
 [language research question](#can-a-language-live-entirely-in-a-linked-notebook)
 for the comparison to make once several demos are working.
+
+## Develop Cobalt with Cobalt
+
+[Chosen on 21 December](../.spiral/sources/SRC-20261221-8K23W-415.md) ·
+[Cycle 414](../.spiral/cycles/CYC-20261221-8K23W-414.md)
+
+[The missing branch](../demos/README.md#the-missing-branch) reconstructs
+[the history a publisher can leave out](#which-history-travels-with-a-published-notebook).
+Read the first answer, compare Noor’s counterexample and try the final
+question. Can a returning reader explain what changed our minds?
+
+[Cycle 414 findings](../.spiral/evidence/EVD-20261221-8K23W-417.md).
+Typing and a direct action produced identical content in independent
+revisions with the same parent. Both survived Undo, Redo and offline
+reload. Typing recorded a change to one part. The caller read internal
+state, replaced the whole block list and needed a local callback to keep
+a revision. A broker message cannot carry that function.
+
+**One set of actions.** [Auke’s direction](../.spiral/sources/SRC-20261221-8K23W-413.md#source-files-the-roadmap-and-ai)
+is to let an AI use the same SimplyFlow actions as other callers.
+The [running app](../src/index.mjs) exposes its actions. Today
+[block insertion](../src/notebook/writing.mjs) uses the active block and
+[creating a value](../src/calculation/inspector.mjs) expects the Inspector
+list. Find out which operations require a person to be looking at a
+particular view. Keep the same validation, permission checks, attribution,
+Undo and recovery regardless of who initiates an edit.
+
+**AI co-authorship.** In the [decision experiment](../.spiral/evidence/EVD-20261221-8K23W-417.md)
+both routes recorded the same WebID. Try [Auke’s proposal](../.spiral/sources/SRC-20261221-8K23W-418.md)
+to follow our Git convention. Keep the human author and credit the AI
+as a co-author on the revision they worked on together. Can the editor
+review that credit when keeping a revision? Try accepting an AI edit,
+undoing it completely and keeping only the human changes.
+
+**Possible follow-ups.** Try a small capability over the existing
+Workbench broker’s message channel. Let the app describe the operations
+it offers, check the caller’s grant and target revision, then invoke the
+existing action. Discovery grants no access. Try a revoked grant and a
+changed selection. Compare with the [Workbench proposal](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-workbench-ai-composition-design.md#a-small-contract-for-reads-and-actions).
+Use the observed gaps to decide whether a skill would help an AI discover
+and use these operations. The broker interface and skill remain proposals.
+
+### How can a caller tell whether an edit still applies?
+
+[Two stale calls](../.spiral/evidence/EVD-20261221-8K23W-417.md#two-stale-calls)
+overwrote newer typing and copied content into a different notebook.
+Checking the notebook ID, local draft ID, draft version and current
+history step at the call site stopped both. The last kept revision
+alone missed newer typing. The action itself still accepts stale input.
+
+**Research the caller-side check.** Which of those four values must a
+caller capture when reading? Try two drafts of the same notebook, an
+edit followed by Undo, a branch switch and a reload. Include an
+unchanged draft so a valid edit still succeeds exactly once.
+
+Delay a broker message after the caller checks the draft. Change the
+target before delivery. Compare checking at the caller with checking
+again inside Notebook when applying the edit. Can a stale request return
+a clear reason and let the caller reread and retry while preserving both
+drafts, their histories and the writer’s selection?
 
 ## Muze Knowledge Centre
 
@@ -384,6 +450,26 @@ change the view and try it on an article without changing the editor?
 What remains readable if the code never runs? This gives us a practical
 case for [authoring a new view](#editing-an-unforeseen-view).
 
+### Who decides whether this is the same notebook?
+
+[Decisions of 21 December](../.spiral/sources/SRC-20261221-8K23W-413.md#continuity-and-exchange).
+The editor decides whether a copy continues the same work. Two editors
+can legitimately maintain divergent continuations under one identity.
+Neither has exclusive authority by virtue of that identity. Readers choose
+which copies to follow or combine. Ancestry describes how the work arose.
+
+Giving someone a copy is publishing to an audience of one. Exchange
+independent copies and merge changes by default. Granting access to a
+living Solid resource is a separate choice. Neither the size of the
+audience nor the exchange mechanism decides identity.
+
+For a fresh start the editor can choose a new notebook identity,
+select the history to include and assign fresh identifiers to revisions
+and elements. Remap references inside the copy and preview which links
+to other work will cease to resolve. Fresh IDs alone cannot conceal
+recognisable content. Preserve required credit and check
+template terms.
+
 ### One notebook, one resource
 
 [First boundary](../.spiral/sources/SRC-20261215-8K23W-107.md) ·
@@ -467,7 +553,7 @@ page, inspect the first calculation, follow the styling changes and
 borrow an intermediate version to try a different approach. Check that
 the original still works and its history remains intact.
 
-#### Next cycle — independent design review
+#### Independent design review
 
 [Read the comparison](independent-design-review.md) and
 [reproduce the engine checks](../.spiral/evidence/EVD-20261219-8K23W-387.md).
@@ -2803,14 +2889,29 @@ or compaction could conceal an unresolved issue or erase approval evidence.
 
 #### Which history travels with a published notebook?
 
-[Maintainer proposal, 16 December 2026](../.spiral/sources/SRC-20261216-8K23W-178.md).
+[Original proposal](../.spiral/sources/SRC-20261216-8K23W-178.md) ·
+[Decisions of 21 December](../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy)
 
-Choose the version to publish. Try two editions of the same notebook.
+Make history an explicit publication step. Preselect kept revisions,
+branch points and branch heads, including the main or current branch
+and the selected state even between revisions. Omit intermediate editing
+steps by default. Let the publisher choose more, less or no history.
 
-- **Without history.** Readers receive just the selected version.
-- **With curated history.** The writer picks the earlier versions and
-  descriptions readers can see and compare. Show where versions were
-  omitted without revealing their contents.
+Mark branches private while working and revisit that choice at any time.
+Exclude private branches by default. If the selected state is private,
+ask the publisher to resolve the conflict before release. Try inheriting
+privacy on new branches. Check a public merge of a calculation developed
+on a private branch containing a guest list.
+
+Show material gaps by default without disclosing their contents. An editor
+can omit history from a later edition. Someone with an earlier copy can
+still combine compatible histories under the same identity. Test the
+[fresh identity option](#who-decides-whether-this-is-the-same-notebook)
+where reconnecting the two histories is undesirable.
+
+Before release show what will travel, including hidden blocks, retained
+history, attribution, assets, linked notebooks and embedded dependencies.
+Keep the working copy unchanged.
 
 Preview the edition as a reader. Open it offline in a fresh browser
 and inspect the actual file for discarded wording, private descriptions,
