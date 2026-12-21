@@ -1,0 +1,393 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:00356890-ba19-41f4-9183-3533e9722fcc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ben needs the programme to book a room. Should he have to receive three names just because Noor once received them?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d678aea8-cea2-43fa-bb9d-1997485677fe> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:0046ee43-2d47-4996-bb0c-d8772f484519> <https://vocab.muze.nl/cobalt#end> "67"^^xsd:integer ;
+    <https://vocab.muze.nl/cobalt#order> "1"^^xsd:integer ;
+    <https://vocab.muze.nl/cobalt#start> "0"^^xsd:integer ;
+    <https://vocab.muze.nl/cobalt#tag> "<a href=\"https://github.com/muze-labs/cobalt-notebook/blob/162b9cb91a9b72633d8fb27f95940d1ed905a75b/design/independent-design-review.md#4-ask-what-should-stay-fixed-when-the-work-moves\">"^^xsd:string .
+<urn:uuid:0a6a45c5-de66-4ee5-a745-806789d1dc30> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ben needs the programme to book a room. Should he have to receive three names just because Noor once received them?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d678aea8-cea2-43fa-bb9d-1997485677fe> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:1867e5e7-b896-4518-ad03-7fc68ae044e3> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "For a fresh start, choose a new notebook identity and fresh internal IDs. The words themselves may still give the connection away."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5e21c4cd-f1d6-42bf-8f71-6a7a9dc54e7f> ;
+    cn:kind cn:prose ;
+    cn:position "12"^^xsd:integer .
+<urn:uuid:1ad62346-ab06-4893-a6be-52b98f5e0a81> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A club sends Noor its programme. A branch in that copy lists three guests. The organiser later marks the branch private and sends a shorter edition to Ben."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02b8c2b5-53a5-47b3-948e-77c525909b54> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:1b0c35ba-800f-449e-b7ad-aea91da7b704> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A roadmap decision reconstructed from the discussion on 21 December 2026. The club and its guests are fictional."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:19b5753e-7547-45bc-83ad-f35ca7355f7a> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:1dac7e2f-fe8f-457d-ae64-d4a566a896e7> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Once a revision has reached a reader, the publisher must include it in every later edition. Otherwise the publisher could rewrite the record."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f4d342de-af9b-46d9-8f78-48d3137a5d42> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:1db0b6c8-7f1d-4070-8bb4-a25131f70dca> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The missing branch"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:df941aaf-6348-4524-a921-61105c47cfff> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:24450c90-8316-4f98-9527-a34f79c59b5b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "First answer · rejected"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:16320671-f99d-45ae-9fee-171b4c7256a3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:2cfd554a-88e3-4c45-8d41-64af8adc44b1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor kept her copy"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d062fd37-66d6-4dd9-94b5-ec20ba20ba5e> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:2dd6c5b5-b0a8-4d5f-b1e0-afa2bf11d2b6> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Let the publisher choose which history to include. Show material gaps by default without naming the guests or revealing why the branch was private."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f9e13c93-dd50-4700-aca5-4774fb281ceb> ;
+    cn:kind cn:prose ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:2fc7ae07-a6d9-4cc0-a7e6-2aedbcf78d36> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Earlier design review · What should stay fixed when the work moves?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> <urn:uuid:3466f787-7eea-40f1-b5c3-b53ee1704f8a> ;
+    cn:identity <urn:uuid:f8657096-3ce0-48d5-8d48-95771c665692> ;
+    cn:kind cn:prose ;
+    cn:position "20"^^xsd:integer .
+<urn:uuid:306cbac5-56dc-4e5c-b515-15783fe88427> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A roadmap decision reconstructed from the discussion on 21 December 2026. The club and its guests are fictional."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:19b5753e-7547-45bc-83ad-f35ca7355f7a> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:31ed2c3d-95f8-4e2b-bffc-364b908daf1d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "For a fresh start, choose a new notebook identity and fresh internal IDs. The words themselves may still give the connection away."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5e21c4cd-f1d6-42bf-8f71-6a7a9dc54e7f> ;
+    cn:kind cn:prose ;
+    cn:position "12"^^xsd:integer .
+<urn:uuid:3435e9f7-9c30-4e7c-a7e4-e3842b589c4d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor kept her copy"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d062fd37-66d6-4dd9-94b5-ec20ba20ba5e> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:3466f787-7eea-40f1-b5c3-b53ee1704f8a> rdf:first <urn:uuid:0046ee43-2d47-4996-bb0c-d8772f484519> ;
+    rdf:rest rdf:nil .
+<urn:uuid:3b0e8bbe-9984-4fa0-8b51-2624837edb1f> dcterms:creator <http://127.0.0.1:4174/demo-reader.ttl#me> ;
+    cn:block <urn:uuid:0a6a45c5-de66-4ee5-a745-806789d1dc30> ;
+    cn:block <urn:uuid:1867e5e7-b896-4518-ad03-7fc68ae044e3> ;
+    cn:block <urn:uuid:1b0c35ba-800f-449e-b7ad-aea91da7b704> ;
+    cn:block <urn:uuid:1db0b6c8-7f1d-4070-8bb4-a25131f70dca> ;
+    cn:block <urn:uuid:24450c90-8316-4f98-9527-a34f79c59b5b> ;
+    cn:block <urn:uuid:2dd6c5b5-b0a8-4d5f-b1e0-afa2bf11d2b6> ;
+    cn:block <urn:uuid:2fc7ae07-a6d9-4cc0-a7e6-2aedbcf78d36> ;
+    cn:block <urn:uuid:4ef37680-790b-46aa-b5a2-26269a7161f2> ;
+    cn:block <urn:uuid:500698e8-f28a-460b-b834-33cd6a167461> ;
+    cn:block <urn:uuid:5d15ec2b-9d69-4364-b340-c0e0ceb3a9b1> ;
+    cn:block <urn:uuid:797f2ff8-492d-4318-8ca8-a688f75d3fda> ;
+    cn:block <urn:uuid:8960912d-09d3-44e0-9169-f11103ae2777> ;
+    cn:block <urn:uuid:93861731-ed6d-427f-9eb1-5148f1572781> ;
+    cn:block <urn:uuid:a92bb616-617c-4808-ba0e-062bdfd89f38> ;
+    cn:block <urn:uuid:adfbc5a2-b190-40ff-829a-f1cdda094d25> ;
+    cn:block <urn:uuid:b9cae9d1-4456-48f2-a9a8-2dc367407d73> ;
+    cn:block <urn:uuid:bf690e56-231c-4715-8b49-0fdb319b44af> ;
+    cn:block <urn:uuid:cc4fdad8-30c2-429c-af4b-3e67a18de960> ;
+    cn:block <urn:uuid:cd2046b3-5685-4378-97a6-323174d54609> ;
+    cn:block <urn:uuid:cdd8b851-8bf1-4389-b9cc-2fdab9f838b4> ;
+    cn:block <urn:uuid:e4228077-de2a-4f7c-a958-640ce7ee4ca4> ;
+    cn:description "Reader exercise · compare what Ben and Noor can recover"^^xsd:string ;
+    cn:parent <urn:uuid:6d373e2c-a432-4c50-8fd0-ca6829561462> ;
+    cn:sequence "4"^^xsd:integer .
+<urn:uuid:3cf20de5-889f-4581-b913-c760a0c78618> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A club sends Noor its programme. A branch in that copy lists three guests. The organiser later marks the branch private and sends a shorter edition to Ben."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02b8c2b5-53a5-47b3-948e-77c525909b54> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:3e472d49-06ab-4c0f-8fcb-cf2df5f25cdc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Decision"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:0d29b618-0eef-4ac0-ab3c-d660bb167a86> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:42a0da58-5912-4670-8fde-6f92f6b8f5f2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "First answer · rejected"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:16320671-f99d-45ae-9fee-171b4c7256a3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:4378e7d1-f410-4806-be32-454e18e08d17> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor can still show what she received. If both copies retain the same identity, someone with both can combine their histories. Leaving a branch out of one copy cannot erase it from another."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:27ea3335-98a8-44d3-ba39-3c533c0c6174> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:4951c36f-9c4e-4ac9-b29b-e5bdb34e39b2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Start with kept revisions, branch points, branch heads and the selected state. Leave private branches out by default. Review the actual contents before sending."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8bf311ff-009d-42f5-ab92-a7971927cb8b> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:4d7a7f0b-9e6d-4e49-9f28-6fe1f2389473> dcterms:creator <http://127.0.0.1:4174/demo-reader.ttl#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:3b0e8bbe-9984-4fa0-8b51-2624837edb1f> ;
+    cn:revision <urn:uuid:3b0e8bbe-9984-4fa0-8b51-2624837edb1f> ;
+    cn:revision <urn:uuid:6d373e2c-a432-4c50-8fd0-ca6829561462> ;
+    cn:revision <urn:uuid:b0ef41ab-ce0c-420a-9d0e-e3a502f90926> ;
+    cn:revision <urn:uuid:c33e6690-ee74-46e4-89bd-72ca3bcd9850> .
+<urn:uuid:4ef37680-790b-46aa-b5a2-26269a7161f2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Start with kept revisions, branch points, branch heads and the selected state. Leave private branches out by default. Review the actual contents before sending."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8bf311ff-009d-42f5-ab92-a7971927cb8b> ;
+    cn:kind cn:prose ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:500698e8-f28a-460b-b834-33cd6a167461> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Source"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ab70fd13-cf05-4b43-b884-1286218f5227> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "18"^^xsd:integer .
+<urn:uuid:5b5339f0-f8ac-4edd-a5da-d9f8ae90c9a1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "First answer"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:16320671-f99d-45ae-9fee-171b4c7256a3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:5d15ec2b-9d69-4364-b340-c0e0ceb3a9b1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Try the decision"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21aa37cc-b42f-4df9-8f3c-3b850ac34462> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:6b83f021-df54-4d06-85bd-18a2fc4c0428> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor can still show what she received. If both copies retain the same identity, someone with both can combine their histories. Leaving a branch out of one copy cannot erase it from another."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:27ea3335-98a8-44d3-ba39-3c533c0c6174> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:6d373e2c-a432-4c50-8fd0-ca6829561462> dcterms:creator <http://127.0.0.1:4174/demo-reader.ttl#me> ;
+    cn:block <urn:uuid:00356890-ba19-41f4-9183-3533e9722fcc> ;
+    cn:block <urn:uuid:2cfd554a-88e3-4c45-8d41-64af8adc44b1> ;
+    cn:block <urn:uuid:306cbac5-56dc-4e5c-b515-15783fe88427> ;
+    cn:block <urn:uuid:31ed2c3d-95f8-4e2b-bffc-364b908daf1d> ;
+    cn:block <urn:uuid:3e472d49-06ab-4c0f-8fcb-cf2df5f25cdc> ;
+    cn:block <urn:uuid:42a0da58-5912-4670-8fde-6f92f6b8f5f2> ;
+    cn:block <urn:uuid:4951c36f-9c4e-4ac9-b29b-e5bdb34e39b2> ;
+    cn:block <urn:uuid:6b83f021-df54-4d06-85bd-18a2fc4c0428> ;
+    cn:block <urn:uuid:8a13b75c-fa07-4b7a-a287-b815c68810b5> ;
+    cn:block <urn:uuid:a6b15165-b15c-459a-b521-cb360c0e485d> ;
+    cn:block <urn:uuid:be29cb17-0a52-46bf-9594-42e63ed6b806> ;
+    cn:block <urn:uuid:d1acdfad-8e14-4f17-9c92-e14896d1c29d> ;
+    cn:block <urn:uuid:dc65f1a0-5955-44db-95b7-2c706fd3629f> ;
+    cn:description "Decision · omission changes this copy, not earlier copies"^^xsd:string ;
+    cn:parent <urn:uuid:b0ef41ab-ce0c-420a-9d0e-e3a502f90926> ;
+    cn:sequence "3"^^xsd:integer .
+<urn:uuid:797f2ff8-492d-4318-8ca8-a688f75d3fda> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can a publisher erase history?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21c5e6e6-97ff-4618-a24f-a82a3e24a0f2> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:84d6c8ef-ed0f-482f-82a3-08b1f46d83af> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ben needs the programme to book a room. Should he have to receive three names just because Noor once received them?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d678aea8-cea2-43fa-bb9d-1997485677fe> ;
+    cn:kind cn:prose ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:8960912d-09d3-44e0-9169-f11103ae2777> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Check your answer against the counterexample in revision 2. Try a copy where a public paragraph still mentions one of the guests."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6fb103aa-7402-4271-837b-d7c2b640a624> ;
+    cn:kind cn:prose ;
+    cn:position "15"^^xsd:integer .
+<urn:uuid:8a13b75c-fa07-4b7a-a287-b815c68810b5> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Once a revision has reached a reader, the publisher must include it in every later edition. Otherwise the publisher could rewrite the record."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f4d342de-af9b-46d9-8f78-48d3137a5d42> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:8b3a7446-c293-44f6-b6df-4aaa9dba3f6b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can a publisher erase history?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21c5e6e6-97ff-4618-a24f-a82a3e24a0f2> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:8d5ade92-a514-4159-beef-e356d9581924> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The missing branch"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:df941aaf-6348-4524-a921-61105c47cfff> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:93861731-ed6d-427f-9eb1-5148f1572781> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Ben has only the shorter edition. Can he recover the names? What changes if Noor gives him her copy?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:4cd9242c-3873-402b-ac3a-fc539beda04b> ;
+    cn:kind cn:prose ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:9c9ea830-e28a-4d62-b3ac-aa88276842a7> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The missing branch"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:df941aaf-6348-4524-a921-61105c47cfff> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:a08a2520-c442-4440-83f3-b91a58c20bd4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "First answer"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:16320671-f99d-45ae-9fee-171b4c7256a3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:a2160a31-ea38-4628-a03d-ad64e9260042> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A roadmap decision reconstructed from the discussion on 21 December 2026. The club and its guests are fictional."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:19b5753e-7547-45bc-83ad-f35ca7355f7a> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:a632c408-b6bc-4b64-93a6-c51c3f9ac796> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A roadmap decision reconstructed from the discussion on 21 December 2026. The club and its guests are fictional."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:19b5753e-7547-45bc-83ad-f35ca7355f7a> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:a6b15165-b15c-459a-b521-cb360c0e485d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can a publisher erase history?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21c5e6e6-97ff-4618-a24f-a82a3e24a0f2> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:a92bb616-617c-4808-ba0e-062bdfd89f38> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Open question"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f2b714ec-6a5b-4591-bbe3-dcb243bea3c3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "16"^^xsd:integer .
+<urn:uuid:adfbc5a2-b190-40ff-829a-f1cdda094d25> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Once a revision has reached a reader, the publisher must include it in every later edition. Otherwise the publisher could rewrite the record."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f4d342de-af9b-46d9-8f78-48d3137a5d42> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:b0ef41ab-ce0c-420a-9d0e-e3a502f90926> dcterms:creator <http://127.0.0.1:4174/demo-reader.ttl#me> ;
+    cn:block <urn:uuid:1ad62346-ab06-4893-a6be-52b98f5e0a81> ;
+    cn:block <urn:uuid:1dac7e2f-fe8f-457d-ae64-d4a566a896e7> ;
+    cn:block <urn:uuid:3435e9f7-9c30-4e7c-a7e4-e3842b589c4d> ;
+    cn:block <urn:uuid:4378e7d1-f410-4806-be32-454e18e08d17> ;
+    cn:block <urn:uuid:5b5339f0-f8ac-4edd-a5da-d9f8ae90c9a1> ;
+    cn:block <urn:uuid:84d6c8ef-ed0f-482f-82a3-08b1f46d83af> ;
+    cn:block <urn:uuid:8b3a7446-c293-44f6-b6df-4aaa9dba3f6b> ;
+    cn:block <urn:uuid:9c9ea830-e28a-4d62-b3ac-aa88276842a7> ;
+    cn:block <urn:uuid:a632c408-b6bc-4b64-93a6-c51c3f9ac796> ;
+    cn:description "Counterexample · an earlier recipient still has the list"^^xsd:string ;
+    cn:parent <urn:uuid:c33e6690-ee74-46e4-89bd-72ca3bcd9850> ;
+    cn:sequence "2"^^xsd:integer .
+<urn:uuid:b9cae9d1-4456-48f2-a9a8-2dc367407d73> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "What should a reader see when a step is missing?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:4122e583-27c5-4484-bae7-5047965aadad> ;
+    cn:kind cn:prose ;
+    cn:position "17"^^xsd:integer .
+<urn:uuid:be29cb17-0a52-46bf-9594-42e63ed6b806> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The missing branch"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:df941aaf-6348-4524-a921-61105c47cfff> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:bf690e56-231c-4715-8b49-0fdb319b44af> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Roadmap discussion · SRC-20261221-8K23W-413 · History and privacy"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5be410e1-c094-46f9-862b-8daf929bea51> ;
+    cn:kind cn:prose ;
+    cn:position "19"^^xsd:integer .
+<urn:uuid:c33e6690-ee74-46e4-89bd-72ca3bcd9850> dcterms:creator <http://127.0.0.1:4174/demo-reader.ttl#me> ;
+    cn:block <urn:uuid:3cf20de5-889f-4581-b913-c760a0c78618> ;
+    cn:block <urn:uuid:8d5ade92-a514-4159-beef-e356d9581924> ;
+    cn:block <urn:uuid:a08a2520-c442-4440-83f3-b91a58c20bd4> ;
+    cn:block <urn:uuid:a2160a31-ea38-4628-a03d-ad64e9260042> ;
+    cn:block <urn:uuid:c35dec2a-262d-45f1-b6c0-a228bc1287fc> ;
+    cn:block <urn:uuid:d6f7f3e3-612f-4022-82ea-1748f733afa3> ;
+    cn:description "First answer · require every published revision"^^xsd:string ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:c35dec2a-262d-45f1-b6c0-a228bc1287fc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Once a revision has reached a reader, the publisher must include it in every later edition. Otherwise the publisher could rewrite the record."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f4d342de-af9b-46d9-8f78-48d3137a5d42> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:cc4fdad8-30c2-429c-af4b-3e67a18de960> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A club sends Noor its programme. A branch in that copy lists three guests. The organiser later marks the branch private and sends a shorter edition to Ben."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02b8c2b5-53a5-47b3-948e-77c525909b54> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:cd2046b3-5685-4378-97a6-323174d54609> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Decision"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:0d29b618-0eef-4ac0-ab3c-d660bb167a86> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:cdd8b851-8bf1-4389-b9cc-2fdab9f838b4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor can still show what she received. If both copies retain the same identity, someone with both can combine their histories. Leaving a branch out of one copy cannot erase it from another."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:27ea3335-98a8-44d3-ba39-3c533c0c6174> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:d1acdfad-8e14-4f17-9c92-e14896d1c29d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Let the publisher choose which history to include. Show material gaps by default without naming the guests or revealing why the branch was private."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f9e13c93-dd50-4700-aca5-4774fb281ceb> ;
+    cn:kind cn:prose ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:d6f7f3e3-612f-4022-82ea-1748f733afa3> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can a publisher erase history?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21c5e6e6-97ff-4618-a24f-a82a3e24a0f2> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:dc65f1a0-5955-44db-95b7-2c706fd3629f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A club sends Noor its programme. A branch in that copy lists three guests. The organiser later marks the branch private and sends a shorter edition to Ben."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:02b8c2b5-53a5-47b3-948e-77c525909b54> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:e4228077-de2a-4f7c-a958-640ce7ee4ca4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Noor kept her copy"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d062fd37-66d6-4dd9-94b5-ec20ba20ba5e> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "6"^^xsd:integer .
