@@ -28,18 +28,48 @@ leaving them editable. The link opens the whole source table.
 ## Run locally
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
-Copy the Turtle file into the trial's www directory as weekend.ttl.
-Use a separate local origin for the demo. In the trial directory, run
+Set `TRIAL` to the directory printed by the preparation script. Run
+these commands from the Notebook repository to serve all five examples
+on the same origin. If a trial is already running on port 4174, stop
+that server before starting another one.
 
 ```sh
-echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >www/demo-reader.ttl
-PORT=4191 node scripts/serve.mjs
+cp demos/*.ttl demos/*.html "$TRIAL/www/"
+cp demos/the-540-weekend.ttl "$TRIAL/www/weekend.ttl"
+echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-reader.ttl"
+(cd "$TRIAL" && PORT=4174 node scripts/serve.mjs)
 ```
 
-Select the local public WebID `http://127.0.0.1:4191/demo-reader.ttl#me`
-in Account and [open the report](http://127.0.0.1:4191/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4191%2Fweekend.ttl).
-Use a fresh browser profile for the original version. Edits are local
-to the browser. The static server cannot save changes to a Pod.
+[Notebook](http://127.0.0.1:4174/notebook/) ·
+[Calculated columns](http://127.0.0.1:4174/columns.html) ·
+[Column functions](http://127.0.0.1:4174/computed.html) ·
+[Rehearsal plan](http://127.0.0.1:4174/rehearsal.html) ·
+[The missing branch](http://127.0.0.1:4174/decision.html)
+
+For the [original weekend report](http://127.0.0.1:4174/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4174%2Fweekend.ttl),
+select the local public WebID `http://127.0.0.1:4174/demo-reader.ttl#me`
+in Account first. The four shortcuts select that reader if no account
+is selected. Use a fresh browser profile to try the examples without
+earlier edits. Local drafts stay with their original profile and port.
+The static server cannot save changes to a Pod.
+
+## The missing branch
+
+[Open the decision notebook](decision.ttl) and read the first answer.
+Would you give Ben the guest list? Open **History** and compare the
+first two kept revisions. What changed the organiser’s mind? Return to
+revision four and try answering **Open question** in your own words.
+Use Undo to return to the original question.
+
+The four revisions reconstruct a roadmap discussion using fictional
+recipients. The publication choices described here are proposals.
+Only the reading, editing and history are live.
+
+With the local trial above running, run `node test/decision-browser.mjs`
+from this repository. It uses disposable Chrome profiles to compare
+typing with a direct call to Notebook’s actions. It deliberately tries
+stale edits offline. See the [findings](../.spiral/evidence/EVD-20261221-8K23W-417.md)
+before reusing any calls.
 
 ## The weekend with calculated columns
 
@@ -74,23 +104,12 @@ column definitions. The view relies on the two supplied projections
 extra controls. The usual worker projection limits apply, including
 500 step rows. Calculations may still work beyond the view limits.
 
-To reproduce locally, prepare a Workbench trial from this branch, set
-`TRIAL` to its directory and run from the Notebook repository.
-
-```sh
-cp demos/weekend-columns.ttl demos/columns.html "$TRIAL/www/"
-echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-reader.ttl"
-(cd "$TRIAL" && PORT=4192 node scripts/serve.mjs)
-```
-
-[Open the demo](http://127.0.0.1:4192/columns.html). The local shortcut
-selects a synthetic reader when no account is selected on that origin.
-Run `node test/columns-browser.mjs` from the repository with Chrome
-installed and the local server running.
+[Open the column demo](http://127.0.0.1:4174/columns.html) or
+[run the browser checks](#check-the-examples).
 
 ## The weekend with separate column functions
 
-[Open the third demo](http://127.0.0.1:4196/computed.html) and choose
+[Open the third demo](http://127.0.0.1:4174/computed.html) and choose
 **Enable calculations**. Review the code, choose **Run** and close
 Inspector. Try the following with [the computed table](weekend-computed.ttl).
 
@@ -149,7 +168,7 @@ same information in revision 13. Existing drafts keep their own rules.
 
 ### Read a code path
 
-In the [weekend report](http://127.0.0.1:4196/computed.html), select
+In the [weekend report](http://127.0.0.1:4174/computed.html), select
 Friday's **300**. Inspector shows the worked example and the editable
 amount function. The filled marker identifies the current step.
 
@@ -171,7 +190,7 @@ starts a fresh path. These choices leave the notebook unchanged.
 
 ## The rehearsal plan
 
-[Open the rehearsal plan](http://127.0.0.1:4196/rehearsal.html).
+[Open the rehearsal plan](http://127.0.0.1:4174/rehearsal.html).
 Choose **Enable calculations**, review the code, choose **Run** and
 close Inspector. This [notebook](rehearsal.ttl) uses the same table
 and Inspector as the weekend report.
@@ -255,20 +274,15 @@ function bodies still show their code and result. Changing the query
 to filter or reorder records falls back to an ordinary result table.
 There is no general JavaScript trace.
 
-To serve all three examples in a prepared Workbench trial, run
+## Check the examples
+
+With the [local server](#run-locally) running and Chrome installed,
+run these commands from the Notebook repository.
 
 ```sh
-cp demos/*.ttl demos/*.html "$TRIAL/www/"
-echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-reader.ttl"
-(cd "$TRIAL" && PORT=4196 node scripts/serve.mjs)
-```
-
-With the server running, check each example from the repository.
-
-```sh
-node test/rehearsal-browser.mjs
-node test/analyser-browser.mjs
-node test/code-path-browser.mjs
-node test/computed-browser.mjs http://127.0.0.1:4196/computed.html
-node test/columns-browser.mjs http://127.0.0.1:4196/columns.html
+node test/rehearsal-browser.mjs http://127.0.0.1:4174/rehearsal.html
+node test/analyser-browser.mjs http://127.0.0.1:4174/rehearsal.html
+node test/code-path-browser.mjs http://127.0.0.1:4174/computed.html
+node test/computed-browser.mjs http://127.0.0.1:4174/computed.html
+node test/columns-browser.mjs http://127.0.0.1:4174/columns.html
 ```
