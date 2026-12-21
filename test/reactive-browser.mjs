@@ -288,8 +288,8 @@ export async function trial({ page, button, prose, insert, keep, checkWidth,
   const proseBox = await prose().first().boundingBox();
   const nameBox = await page.locator('.solid-cobalt-rule-name:visible').first().boundingBox();
   assert(Math.abs(nameBox.x - proseBox.x) < 1, 'Calculation starts at the prose margin');
-  await page.locator('.solid-cobalt-code-mark:visible').first().waitFor({ timeout: 3000 });
-  await code.first().waitFor();
+  const calculations = page.locator('li[data-kind="calculation"]');
+  assert.equal(await calculations.locator('use[href$="#code"]').count(), 0);
   const readFrom = 'Read from another notebook…';
   const dialog = page.getByRole('dialog', { name: 'Read from another notebook' });
   await option(readFrom);

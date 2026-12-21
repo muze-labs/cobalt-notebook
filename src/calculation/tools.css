@@ -31,23 +31,6 @@
     color: inherit;
     cursor: pointer;
   }
-  .solid-cobalt-code-mark {
-    display: none;
-    position: absolute;
-    inset-inline-start: -.375rem;
-    inset-block-start: 0;
-    box-sizing: border-box;
-    inline-size: var(--solid-target);
-    block-size: var(--solid-target);
-    padding: calc((var(--solid-target) - 1rem) / 2);
-    color: var(--solid-cobalt-muted);
-    pointer-events: none;
-  }
-  /* The insertion button takes the marker's place on the active block. */
-  [data-kind="calculation"]:not([data-active], :focus-within, :hover)
-      > .solid-cobalt-code-mark {
-    display: block;
-  }
   .solid-cobalt-rule-head:has([aria-expanded="false"]) ~ :is(
     .solid-cobalt-panes, .solid-cobalt-request) {
     display: none;
