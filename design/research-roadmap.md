@@ -20,9 +20,7 @@ now gives the same result whichever route the reader took.
 
 **[Cycle 400 accepted](../.spiral/evidence/ACC-20261221-8K23W-410.md)**.
 We removed the decorative calculation marker. The wider
-[print review](#which-parts-of-the-page-belong-to-the-author) and
-[direct changes to Document settings](#change-document-settings-directly-and-undo-them)
-remain proposals.
+[print review](#which-parts-of-the-page-belong-to-the-author) remains open.
 
 **[Cycle 414 accepted](../.spiral/evidence/ACC-20261221-8K23W-419.md) · [Develop Cobalt with Cobalt](#develop-cobalt-with-cobalt).**
 [The missing branch](../demos/README.md#the-missing-branch) records a
@@ -30,9 +28,11 @@ change of mind in four revisions. A direct caller reproduced a prose
 edit and also overwrote newer work with a stale request.
 [How can a caller tell whether an edit still applies?](#how-can-a-caller-tell-whether-an-edit-still-applies)
 
-**[Active cycle 422](../.spiral/cycles/CYC-20261221-8K23W-422.md).** [A quotation I can question](independent-design-review.md#three-demos-in-order).
-Can a reader [try a different rate](../demos/README.md#workshop-quotation)
-while keeping the original offer identifiable? Compare with the curriculum review before generalising.
+**[Cycle 422 accepted](../.spiral/evidence/ACC-20261221-8K23W-450.md) · [A quotation I can question](independent-design-review.md#three-demos-in-order).**
+The [workshop quotation](../demos/README.md#workshop-quotation) lets a
+reader try a different rate in a private copy and keep the original offer.
+The client letter can adopt a newer template design without changing its
+wording or fee. Compare with the curriculum review before generalising.
 
 **Priority while building demos.** [Carry the known technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md)
 until several different notebooks are working. Use the design review to
@@ -1636,10 +1636,9 @@ to the separate commercial study.
 #### Change document settings directly and undo them
 
 [Auke prefers the interaction used in other sidebars](../.spiral/sources/SRC-20261221-8K23W-409.md).
-[CYC422 tries this in the quotation](../.spiral/sources/SRC-20261221-8K23W-429.md).
-Remove Apply and Cancel from Document settings. Show each valid
-change immediately. Closing the sidebar keeps the edits. Use the same
-Undo and Redo as writing in the document.
+[CYC422 introduced direct changes](../.spiral/sources/SRC-20261221-8K23W-429.md).
+Each valid change in Document settings now takes effect immediately. Closing the
+sidebar keeps the edits. Undo and Redo work as they do in the document.
 
 With the [basic template](#every-new-notebook-starts-from-a-template),
 try changing the paper size and adjusting a margin independently.
@@ -1719,7 +1718,11 @@ Resolve each placement after layout. Reserve calculation notation for
 names available in Inspector and to scripts.
 Keep fields distinct from literal words and preserve older notebooks.
 Compare a two-page template on screen and in the PDF after inserting a
-page. Then try the current heading. Which heading should appear when
+page.
+
+Review [Auke’s forthcoming design](../.spiral/evidence/ACC-20261221-8K23W-450.md)
+for page numbers and current section titles before extending the fields.
+Which heading should appear when
 the page starts mid-section and a new section begins halfway down?
 Test a continuation page, multiple levels and a heading pushed to
 the next page by its following paragraph. Check printed breaks before
