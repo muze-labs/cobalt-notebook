@@ -1,3 +1,4 @@
+import { columnCommands, inspectStep, editLabel } from './computed.mjs';
 import { inspectorTools, updateInspectorTools } from './toolbar.mjs';
 import { inInspector, tableId, tableView, tableItem, tableEditor,
   sameTable, replaceTable } from './context.mjs';
@@ -87,14 +88,14 @@ function keydown(app, event, item, part, i, j) {
     }
     return;
   }
-  if (key === 'Enter' && part !== 'cell') {
+  if (key === 'Enter' && part === 'row') {
     event.preventDefault();
     field.blur();
     field.focus();
     return;
   }
   const captionArrow = part === 'table' && (key === 'ArrowUp' || key === 'ArrowDown');
-  if (part !== 'cell' && !captionArrow) {
+  if (part !== 'cell' && part !== 'column' && !captionArrow) {
     return;
   }
   if (key.startsWith('Arrow') && !event.shiftKey && !event.ctrlKey &&
@@ -113,9 +114,10 @@ function keydown(app, event, item, part, i, j) {
   }
   app.runtime.desiredX = undefined;
   const navigation = tableEditor(app.runtime, item.id, field).navigation;
-  const lastCell = i === item.value.rows.length - 1 &&
+  const lastCell = part === 'cell' && i === item.value.rows.length - 1 &&
     j === item.value.columns.length - 1;
-  if (lastCell && key === 'Enter' && !event.shiftKey && !event.ctrlKey &&
+  if (lastCell && navigation.isEditing(field) && key === 'Enter' &&
+      !event.shiftKey && !event.ctrlKey &&
       !event.metaKey && !event.altKey) {
     event.preventDefault();
     if (!event.repeat && field.reportValidity?.() !== false) {
@@ -192,7 +194,7 @@ export const tableEvents = {
           return;
         }
         const controls = '.solid-cobalt-size-grid, [data-kind=table] [data-part], ' +
-          '[data-table-id] [data-part], .solid-cobalt-pick';
+          '[data-table-id] [data-part], [data-part=computed-label], .solid-cobalt-pick';
         if (event.target.closest?.(controls)) {
           notify(event);
         }
@@ -224,6 +226,27 @@ export const tableActions = {
       return;
     }
     const part = field.dataset.part;
+    if (field.closest('[data-computed]')) {
+      if (event.detail?.fragment) {
+        editLabel(this, field, event.detail.fragment);
+      }
+      const navigation = state.computedTables?.get(tableId(field))?.navigation;
+      if (part === 'computed-label' && navigation) {
+        if (event.type === 'click') {
+          navigation.edit(field);
+        }
+        if (event.type === 'focusout') {
+          navigation.finish(field);
+        }
+        if (event.type === 'keydown') {
+          navigation.keydown(event);
+          if (event.defaultPrevented) {
+            event.stopPropagation();
+          }
+        }
+      }
+      return;
+    }
     const id = tableId(field);
     const item = tableItem(state, id);
     const gridEditor = tableEditor(state, id, field);
@@ -267,7 +290,7 @@ export const tableActions = {
         editor.focus(editor.getLength());
       }
     }
-    if (part === 'cell' && event.type === 'click') {
+    if ((part === 'cell' || part === 'column') && event.type === 'click') {
       return navigation?.edit(field);
     }
     if (event.type === 'focusout') {
@@ -387,6 +410,7 @@ export const tableActions = {
 };
 
 export const tableCommands = {
+  ...columnCommands,
   solidCobaltInspectorTool(element, key) {
     const state = this.runtime;
     const tool = inspectorTools.find(entry => entry.id === key);
@@ -483,6 +507,9 @@ export const tableCommands = {
   },
   solidCobaltPickBody(element) {
     const cell = element.closest('td');
+    if (cell.hasAttribute('data-step')) {
+      return inspectStep(this, cell);
+    }
     if (!cell.cellIndex) {
       return toggleTarget(this, element, 'row', cell.parentElement.sectionRowIndex);
     }
@@ -502,6 +529,9 @@ export const tableCommands = {
     return editSelection(this, id, 'clear', element);
   },
   solidCobaltPickColumn(element, index) {
+    if (element.closest('[data-computed]')) {
+      return this.commands.call('solidCobaltTableRule', element);
+    }
     toggleTarget(this, element, 'column', Number(index));
   },
   solidCobaltAddColumn(element, id = this.runtime.active) {

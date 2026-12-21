@@ -13,7 +13,26 @@ function snapshot(vm, handle) {
   }
 }
 
-export function fromGuest(vm, handle, stringify) {
+// Preserve ordinary snapshots, including identity and cycles. Only try
+// materializing an array when the original object cannot be transferred.
+function transferable(vm, handle, copyRows) {
+  const bytes = snapshot(vm, handle);
+  if (bytes || !copyRows) {
+    return bytes;
+  }
+  const rows = vm.callFunction(copyRows, vm.undefined, handle);
+  if (rows.error) {
+    rows.error.dispose();
+    return;
+  }
+  return rows.value.consume(value => {
+    if (vm.typeof(value) === 'object') {
+      return snapshot(vm, value);
+    }
+  });
+}
+
+export function fromGuest(vm, handle, stringify, copyRows) {
   const type = vm.typeof(handle);
   if (type === 'undefined') {
     return;
@@ -42,7 +61,7 @@ export function fromGuest(vm, handle, stringify) {
     // A perfectly valid column called toString shadows the method
     // used by Array.join. Keep the value available to other views.
     if (type === 'object') {
-      const bytes = snapshot(vm, handle);
+      const bytes = transferable(vm, handle, copyRows);
       if (bytes) {
         return { bytes, text: 'Structured result' };
       }
@@ -51,7 +70,7 @@ export function fromGuest(vm, handle, stringify) {
   }
   const text = converted.value.consume(value => vm.getString(value));
   if (type === 'object') {
-    const bytes = snapshot(vm, handle);
+    const bytes = transferable(vm, handle, copyRows);
     if (bytes) {
       return { bytes, text };
     }

@@ -288,10 +288,11 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     if (fn === 'foo.bar') {
       assert.match(await open.getAttribute('aria-description'), /new tab/);
       await checkWidth();
-      const caller = panel.locator('.solid-cobalt-example');
+      const caller = panel.locator('.solid-cobalt-caller .solid-cobalt-example');
       const start = field => field.evaluate(element =>
         element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft));
-      assert.equal(await start(caller), await start(code));
+      const inset = await start(code) - await start(caller);
+      assert(inset > 0 && inset <= 18);
       await page.screenshot({path: root + '/../inspector-source.png'});
       await openSource(besideCode);
       await code.waitFor();

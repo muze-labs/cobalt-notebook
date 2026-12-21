@@ -1,0 +1,19 @@
+<template>
+  <div class="solid-cobalt-station" data-simply-field="position"
+    data-simply-transform="attributes" data-simply-attributes="style data-fork data-current data-closed">
+    {{include:./path-heading.html}}
+    <section class="solid-cobalt-body" data-simply-field="context"
+      data-simply-transform="attributes" data-simply-attributes="aria-label class">
+      <div data-simply-list="previous"><template>{{include:./readers.html}}</template></div>
+      <div class="solid-cobalt-panes">
+        <pre class="solid-cobalt-example" data-simply-list="tokens"><template><span
+          data-simply-field="style" data-simply-transform="attributes"
+          data-simply-attributes="data-token"><span data-simply-field="text"
+          data-simply-transform="escape_html"></span></span></template></pre>
+      </div>
+      <div data-simply-list="previous"><template>
+        <div>{{include:./dependencies.html}}</div>
+      </template></div>
+    </section>
+  </div>
+</template>

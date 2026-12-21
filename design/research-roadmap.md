@@ -48,6 +48,7 @@ question it, try an experiment and keep what mattered. Then give the same
 facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
+[From a household budget to a scientific paper](#from-a-household-budget-to-a-scientific-paper) ·
 [One notebook, one resource](#one-notebook-one-resource) ·
 [Workbench follow-ups](#workbench-follow-ups-after-cycle-160) ·
 [Borrowing and provenance](#explore-and-prune-the-provenance-chain) ·
@@ -62,6 +63,31 @@ make without asking us to change Notebook?
 [Public views](#5-publish-a-form-from-a-private-document) ·
 [How we decide](#how-we-decide) ·
 [Research trail](#research-trail)
+
+## From a household budget to a scientific paper
+
+**Aspirational goal · 20 December 2026.** A household budget, a weekend
+ticket report and an executable scientific paper should feel like the
+same kind of document. Can Notebook support mathematics as ambitious as
+a Mathematica notebook while keeping it easy to ask
+[where Saturday’s €240 came from](#inspect-a-calculated-cell)?
+
+Imagine reading a paper that gives the kinetic energy of a moving body
+as 1,000 J. Select the result to see the typeset equation *E* = ½*mv*²
+and the substitution of 80 kg and 5 m/s. Follow *v* to the measurement
+that supplied it. Try doubling the speed in a private copy. The energy
+rises to 4,000 J, the graph updates and the published paper stays intact.
+
+Let authors choose how to write an expression, how to evaluate it and
+how to explain it to readers. A formula, a worked derivation and a graph
+could be views of one calculation. Could specialists publish reusable
+notebooks for mathematical notation, symbolic algebra and plotting
+that readers can inspect and adapt in turn?
+
+This is a long-term ambition. The choice of notation, rendering tools
+and computation engines remains open. See the
+[language research question](#can-a-language-live-entirely-in-a-linked-notebook)
+for the comparison to make once several demos are working.
 
 ## Muze Knowledge Centre
 
@@ -490,6 +516,15 @@ different working notebooks. Use those notebooks as concrete examples
 throughout the review. Pick a change an author might reasonably want
 in each one and trace what it takes to make it.
 
+[Discuss cleanup after the computed table cycle](../.spiral/sources/SRC-20261220-THNM9-1.md#discuss-cleanup-after-the-computed-table-cycle).
+Compare the two table trials with ordinary tables. Which exceptions
+can disappear if selection, editing and inspection follow the same
+rules? Review the weekend-specific query recognition and source links
+before choosing a common design. The [rehearsal trial](../.spiral/cycles/CYC-20261220-THNM9-4.md)
+tests whether the same host can explain unrelated reports. Compare the
+cost of recognising author code with the earlier explicit step records
+before choosing a longer-term contract.
+
 Revisit the [decision to carry technical debt](../.spiral/sources/SRC-20261219-8K23W-384.md).
 As we build each demo, note where a task stalled, what workaround it
 needed and whether the same cost appeared in another notebook. Compare
@@ -518,6 +553,70 @@ Record the strongest examples and recommend what to keep, remove,
 simplify, share or reconsider with Auke. Check the alternatives against
 the same author tasks, including offline use and keyboard access. Use
 the findings to choose follow-up work.
+
+#### Can a language live entirely in a linked notebook?
+
+**Research direction agreed 20 December 2026.** First build several
+working demos or templates in different problem domains. The
+[proposed demos](independent-design-review.md#three-demos-in-order)
+include ticket receipts, a quotation and a curriculum review. Keep
+examples of rules their authors found hard to express or explain.
+Use those examples to choose a language experiment during the
+[architecture review](#architecture-review-after-the-working-demo).
+
+Take inspiration from the STEPS work on small languages for particular
+problems. Could a domain expert express a rule in familiar terms and
+still let a reader inspect how it works? For example, where would an
+author say when to round a monetary amount, or what counts as meeting
+a learning objective?
+
+Compare the same change in ordinary JavaScript with an
+[authored explanation](../demos/README.md#edit-how-the-calculation-is-explained),
+a composable library like JAQT and a small custom notation. Keep the
+choice of interpretation or compilation open. Record the time, code,
+new concepts and debugging each approach costs the language author.
+Can a document author read the rule, correct a mistake and explain
+the result? How much work does the next rule take?
+
+Try keeping the notation, evaluation, diagnostics and explanation
+together in a separate notebook. Link to it from a template, then
+extend one rule in another notebook without editing the original.
+Can both versions coexist? Can readers follow an expression back to
+the exact definitions used, including offline? Record every change
+needed in Notebook itself and what remains readable if the language
+is unavailable. Use that evidence to decide where a language earns
+its cost.
+
+**Edit a notebook-defined language.** Give a notebook that defines a
+language a way to supply syntax highlighting and syntax checking for
+that same revision. Try it in both the editor and Inspector. Can the
+author spot a missing closing bracket, jump to the right character
+and correct it without running the calculation? Include incomplete
+expressions, expected token spans and error locations in the language
+tests. Check that the source stays readable when the language is
+unavailable or the reader has not enabled its code.
+
+**Test the definitions a notebook provides.** When a notebook supplies
+a language, type, operation, rule, explanation or view, include runnable
+test cases with that revision. Give each case inputs and an independently
+worked expected result or diagnostic. Cover ordinary use, boundary cases
+and invalid input. Check what the reader sees and can do. For example,
+the two 12s in the [rehearsal plan](../demos/README.md#the-rehearsal-plan)
+must each open the right calculation and highlight different source cells.
+
+Keep validation of a document's data distinct from tests of the validator
+itself. Can an author deliberately break a rule, see which cases fail and
+compare expected and actual outcomes? When extending a notebook or trying
+a dependency update, rerun the original cases alongside the new ones.
+Make intentional changes in behaviour explicit. Show which revisions were
+tested and distinguish a pass from tests that failed, could not run or
+have become stale. Respect the reader's execution permissions.
+
+As part of this comparison, [consider a **Language** pivot](../.spiral/sources/SRC-20261220-THNM9-5.md#inspector-labels)
+in Inspector. Could authors browse reusable operations and their
+explainers together? How would they identify an ordinary function as
+an operation? Keep **Explanation** on the cell so a reader can reach
+its analyser directly. **Uses** and **Used by** describe dependencies.
 
 ### Explore and prune the provenance chain
 
@@ -1424,6 +1523,35 @@ language marker and syntax highlighting when the formula is open.
 Keep the collapsed view compact. Check that long lines wrap, the caret
 stays aligned and the code remains legible without color.
 
+[Auke reports caret drift in Inspector](../.spiral/sources/SRC-20261220-THNM9-1.md#inspector-caret-alignment).
+The transparent editor and highlighted code appear to use different
+line heights. Open `payingVisitors` and click a character on the first,
+middle and last lines. Check that typing and selection land on the
+visible text. Compare line height, padding, wrapping and scroll position
+across both layers at phone and desktop widths and increased text size.
+
+#### Switch between a feature and a layer
+
+**Maintainer direction, 20 December 2026.** SimplyCode opened a vertical
+slice by default so a developer could work on a feature in context.
+Its planned horizontal view would have shown the parts of one layer
+together. Give Notebook authors both perspectives on the same definitions.
+
+- **Vertical, by feature.** Start with a visible result such as Friday’s
+  €300 in Paying visitors. Follow the source row, calculation, operations,
+  types, rules, explanation, view and tests that contribute to it. Keep
+  the example in sight when a definition comes from a linked notebook.
+- **Horizontal, by layer.** From the arithmetic explainer, switch to all
+  explainers in the notebook with arithmetic selected. Compare them,
+  see which features use each and open any of those uses in context.
+  Try the same switch for rules, views and tests.
+
+Can a reader switch back to Friday’s amount with the same Inspector
+trail and keyboard focus? If a definition is shared, distinguish
+returning to the original example from choosing a different use.
+Keep the same editor and Undo history in both views. Test whether the
+existing Inspector pivots can provide this navigation.
+
 #### Can modules make a large notebook easier to navigate?
 
 [Maintainer request, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-272.md).
@@ -1483,6 +1611,22 @@ for both. A signal read may just be copying the table. Follow a known
 input to its source. Label candidates honestly when the cause is
 uncertain. Try the simplest useful message before paying to record
 every read. Do not replay a calculation to diagnose it.
+
+#### Should local calculations run when a notebook opens?
+
+[Proposed for a future cycle](../.spiral/sources/SRC-20261220-THNM9-1.md#automatic-calculations-in-a-future-cycle).
+Try opening the weekend report on a new device. Can the reader see
+€540 immediately and edit a sale without first choosing **Run**?
+Limit automatic execution to sandboxed calculations on the notebook’s
+own data. Keep inspection independent and preserve an explicit **Stop**
+across reloads. Test recovery from a slow or broken calculation.
+
+Add a figure that needs a [remote service](#can-a-notebook-query-a-service-i-approve).
+Ask for that access before making contact. Explain what data would
+leave and where it would go. Can the reader decline, revoke access
+or work offline while unrelated figures keep updating? Check that
+granting access refreshes dependent figures. Keep linked notebook
+access, reading the caller and applying proposed edits separate.
 
 #### What can this notebook do and can I build on it?
 
@@ -1598,9 +1742,31 @@ unlisted files and query strings. Check again after reconnecting.
 Place the cursor immediately to the left of the value. **End** leaves
 it there. It takes two presses of **Right Arrow** to cross the value,
 with a visible stutter. Try a value at the end of the line, between
-words and at a wrap. **End** should reach the visual line end. A single
-**Right Arrow** should move past the inline result. Type a character
-to check that the insertion point agrees with the visible cursor.
+words and at a wrap. **End** should reach the visual line end. The earlier
+one-press crossing proposal is superseded by the selection stop below.
+
+##### Select an inline embed from the keyboard
+
+[Auke’s direction, 20 December](../.spiral/sources/SRC-20261220-THNM9-1.md#keyboard-inspection-of-inline-results).
+Give every inline embed its own selected cursor position. Arrow through
+three distinct states in either direction.
+
+1. The caret is before the embed. Typing inserts text before it.
+2. The whole embed is selected. Show a visible selection and announce
+   the object, its value and the available action.
+3. The caret is after the embed. Typing inserts text after it.
+
+Selection alone leaves focus in the document. From the middle position
+a shortcut opens the embed’s own controls or Inspector. Return to the
+same selected occurrence. Try Enter on Weekend receipts first. Today
+Shift-selecting just that result and pressing Enter removes it. Check
+that inspection preserves the placement and paragraph. Keep ordinary
+Enter on either side, intentional replacement, deletion and Undo.
+
+Check adjacent embeds, line wraps, Shift+Arrow, larger selections and
+plain-text copy. As the [design review](independent-design-review.md)
+points out, a named number can still have editable digits. Preserve
+editing and formatting inside ordinary annotated text.
 
 #### Insert a calculated result as a block
 
@@ -1713,6 +1879,15 @@ spreadsheet or virtual table so rows can keep a predictable height.
 Restore wrapping for document view and print. Verify that long values
 remain accessible in the editor and that switching never truncates data.
 
+#### Table styles
+
+[Roadmap request](../.spiral/sources/SRC-20261220-THNM9-1.md#table-styles).
+Try applying one style to Ticket sales and Paying visitors. Can the
+writer change borders, spacing, heading emphasis and alignment together?
+Compare the result on a phone and in print. Check that navigation,
+editing and calculation cues stay legible in each style and disappear
+from the printed page.
+
 Compare progressive disclosure at the selected cell, quick presets for
 document tables and spreadsheets, and a temporary spreadsheet editing
 view independent of the published style. Try changing borders and headers
@@ -1723,6 +1898,10 @@ throughout. Verify that a style change leaves references, permissions,
 calculation results and the JavaScript data shape intact. Decide which
 choices belong to the author, the current user or the active selection
 after trying all three approaches on a phone and with the keyboard.
+
+[Heading alignment follow-up](../.spiral/sources/SRC-20261220-THNM9-1.md).
+When a column’s values are right-aligned, align its heading to the
+same edge. Check authored and computed tables during editing and in print.
 
 #### Can a report use another notebook’s table?
 
@@ -1738,6 +1917,12 @@ choice of view in the report. Never require source code to run to read
 an authored table.
 
 #### Inspect a calculated cell
+
+[Accepted 20 December 2026](../.spiral/evidence/ACC-20261220-THNM9-3.md) ·
+[Decisions from the calculated column trial](../.spiral/designs/DES-20261220-THNM9-2.md).
+The weekend demo supports following an amount to a paid count and
+the original sale. The remaining question is how to carry these
+links across different notebooks and transformations.
 
 [Adding Sunday](../.spiral/evidence/EVD-20261219-8K23W-393.md#inspecting-a-successful-result)
 worked. Can a reader also select a result cell and understand how that
@@ -1756,6 +1941,78 @@ that only supplies result values, open the producing calculation and
 identify what is known. Never infer a source from matching numbers or
 display position. Compare with entering formulas
 directly in cells before introducing another calculation system.
+
+The [editable analyser trial](../demos/README.md#edit-how-the-calculation-is-explained)
+passes the expression, column results and observed names to a local
+function. Can a reader distinguish an authored explanation from evidence
+of the exact reads of one invocation? Try branch-dependent calculations
+before extending the trial to arbitrary expressions. Compare the cost of
+carrying a local copy with linking to a reviewed, versioned notebook.
+
+#### How much checking does a calculation need?
+
+[Question from the computed table trial](../.spiral/sources/SRC-20261220-THNM9-1.md).
+Run a copy of the weekend report without `$.checks` alongside the
+original. Keep the same sales rows and change one thing at a time.
+Try a blank free count, an explicit zero, more free seats than visits,
+a missing price, a misspelled field and a function that throws.
+
+For each, record the cell, the weekend total, the message and the
+trace back to the source. Can a reader tell which figures are reliable,
+find the responsible input or rule, correct it and see the result recover?
+Check the printed report too. Include the [plausible €540 from a missing
+count](independent-design-review.md#two-saturdays-and-a-missing-number).
+Ordinary JavaScript can produce a number without reporting a problem.
+
+Compare no checks, a small shared function, the original rules and
+[explicit types](../.spiral/sources/SRC-20261220-THNM9-1.md). Today a
+numeric cell accepts finite numbers and stores a blank as null.
+Try a required nonnegative integer for attendance and a nonnegative
+money amount for price. Can authors reuse those types in another report
+without writing checks? Can they still enter an incomplete row, save it
+offline and see which totals are waiting on it?
+
+##### Business rules and invariants
+
+[Proposed for the same trial](../.spiral/sources/SRC-20261220-THNM9-1.md).
+Keep ordinary JavaScript arithmetic. Can an organiser write a rule in
+the report and inspect it in the same way as a calculated figure?
+
+- **Business rule.** Complimentary guests count towards attendance and
+  pay nothing. Try changing the policy to half-price guest tickets.
+  Which calculations and examples should change with it?
+- **Invariant.** For every completed sales row, `free <= visits`.
+  Compare a named assertion with a check inside a function. Enter 61
+  free guests and 60 visits. Can the reader follow the failed assertion
+  to both cells and see which totals it affects?
+- **Independent example.** Keep the original Saturday case of 60 visits,
+  12 free and €5 per ticket. Change the calculation to charge everyone.
+  The counts still satisfy the invariant. Does the [kept example](independent-design-review.md#2-make-an-example-outlive-a-calculation)
+  reveal the unexpected €300 instead of €240?
+
+[Future trial proposed by Auke](../.spiral/sources/SRC-20261220-THNM9-1.md#declarative-checks).
+Compare the existing issue function with a pattern using
+[`@muze-nl/assert/core`](https://github.com/muze-nl/assert).
+Try `issues(sale, saleRules)` so a failure leaves the row visible.
+Name the reusable checks for counts and money separately from the rule
+that free guests cannot exceed visits. Compare a blank count, zero,
+61 free out of 60 and two failures in one row. Can the writer find
+both operands in Inspector? In a local 0.7.0 trial the failure path
+identified free. The numeric limit alone did not identify visits.
+Check how the rule can expose both fields without duplicating it.
+
+[Could the rules live in another notebook?](../.spiral/sources/SRC-20261220-THNM9-1.md#a-notebook-for-business-rules)
+Let two reports use the same ticket rules. Start at an invalid amount,
+follow `$.valid` to the rule and its explanation, and return to the
+offending sale. Can a reader tell which version each report used?
+Try a policy change in the rules notebook while one report is offline.
+Keep the decision and the explanation on the same approved version.
+Distinguish unavailable rules from a sale that failed a rule.
+
+Try entering the free count before attendance. Can the reader distinguish
+a rule waiting for data from one that failed? Preserve unfinished work
+offline. Ask when a violation should warn, withhold a result or prevent
+a report being issued. Compare the explanations after Undo and reload.
 
 #### Can a notebook query a service I approve?
 
@@ -1998,6 +2255,36 @@ against their own examples. Record false suggestions, missed opportunities
 and every hint, manual conversion or change to either original. Repeat
 with independently made tools and a task chosen after they were built.
 The rehearsal alone would show that a known combination works.
+
+#### Can a notebook define the table view used by Notebook itself?
+
+[Roadmap discussion](../.spiral/sources/SRC-20261220-THNM9-1.md#tables-defined-by-a-notebook).
+Try shipping a Table system notebook with the app from the start.
+Can Ticket sales and Paying visitors use its shared code and views?
+From a cell, inspect both the calculation in the report and the view
+that decides how to present the answer. Follow each to its source.
+
+Try moving one rule at a time. Start with a style and how a heading
+is displayed. Then try navigation between rows, the choice between
+editing and inspecting a cell, and which actions the toolbar offers.
+Which rules can be ordinary functions? What must a view be able to
+declare about structure, bindings, keyboard commands and focus?
+Keep the sales checks and column calculations in the weekend notebook.
+
+Try a local change to the Table notebook. Reuse its view in an unrelated
+report without changing the app. Can the writer preview the effect,
+pin a revision, switch back and undo a data edit independently? Compare
+a shared view with a private variant. Record what still needs special
+handling in the host and why. Use the [independent review's reuse test](independent-design-review.md#the-programmers-task)
+and the [cleanup discussion](#architecture-review-after-the-working-demo) as starting points.
+
+Test the smallest host that can open the Table notebook itself with
+its view missing, broken or disabled. Keep a plain way to inspect and
+repair it without a working table. Check cold offline use, a keyboard
+round trip, phone editing and print. Keep browser operations, permission
+checks and recovery under host control. Referencing a view must not
+give notebook code direct DOM or network access. Compare with
+[loading installed block types](#load-block-types-when-a-writer-needs-them).
 
 #### Editing an unforeseen view
 

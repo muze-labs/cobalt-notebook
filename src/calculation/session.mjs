@@ -1,3 +1,4 @@
+import { showComputedTables, releaseLabels } from '../tables/computed.mjs';
 import { execution } from './decisions.mjs';
 import { permissions } from './permissions.mjs';
 import { updateResultView } from '../tables/view.mjs';
@@ -190,6 +191,7 @@ export function calculationSession(app) {
         row.reads = result?.reads?.join(' · ') ?? '';
       }
     }
+    showComputedTables(app, plan, outputs, !worker);
     app.data.solidCobaltInline = inline;
     app.actions?.solidCobaltInspectRefresh?.();
   }
@@ -362,6 +364,7 @@ export function calculationSession(app) {
       if (!ifChanged) {
         present(plan, display.message, display.outputs);
       }
+      showComputedTables(app, plan, [], false);
       pendingStatus ??= setTimeout(() => {
         if (current(version)) {
           paint(plan, pending);
@@ -479,6 +482,10 @@ export function calculationSession(app) {
     },
     close() {
       closed = true;
+      for (const table of state.computedTables?.values() ?? []) {
+        releaseLabels(table);
+      }
+      state.computedTables?.clear();
       terminate();
     }
   };

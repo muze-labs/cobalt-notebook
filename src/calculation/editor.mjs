@@ -9,7 +9,7 @@ export function mount(row, item, state) {
   field.placeholder = fn ? 'function(hours) { return hours * $.rate }' : 'return $.hours * 100';
   field.wrap = 'soft';
   field.setAttribute('aria-description',
-    'Tab indents. Shift+Tab outdents. Press Escape then Tab to leave.');
+    'Tab indents. Shift+Tab outdents. Press Escape then Tab or Shift+Tab to leave.');
   // The code note measures before soft wrapping and can mount hidden.
   editor.fit = () => autoGrow(field);
   if (state.modes.get(item.id) === 'edit') {

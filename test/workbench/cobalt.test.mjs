@@ -1792,3 +1792,41 @@ test('earlier text cells open in history and new revisions use fragments', async
   graph.add(cells[0].subject, key, literal('duplicate'));
   assert.throws(() => openNotebook(graph.write(), blockFormat), /Expected one/);
 });
+
+test('computed headings and captions survive checkpoint replacement', async () => {
+  const { block } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const books = await new Books(owner, device()).open();
+  const paid = block('calculation');
+  Object.assign(paid.value, {
+    name: 'paid', text: 'sale => sale.visits - sale.free', isFunction: true,
+    columnLabel: { text: 'Tickets', annotations: [] }
+  });
+  const title = block('title', 'Report');
+  title.retained = [paid];
+  const table = block('calculation');
+  table.view = 'table';
+  Object.assign(table.value, {
+    name: 'visitors', text: 'return []',
+    columnLabel: { text: 'Original day', annotations: [] },
+    caption: { text: 'Early caption', annotations: [] }
+  });
+  const draft = [title, table];
+  await books.edit(draft);
+  await books.checkpoint(true);
+  const next = structuredClone(draft);
+  next[0].retained[0].value.columnLabel = {
+    text: 'Paid tickets', annotations: [{ tag: '<strong>', order: 0, range: [0, 4] }]
+  };
+  next[1].value.columnLabel = { text: 'Night', annotations: [] };
+  next[1].value.caption = {
+    text: 'Weekend takings', annotations: [{ tag: '<em>', order: 0, range: [0, 7] }]
+  };
+  await books.edit(next);
+  await books.checkpoint(true);
+  assert(!books.source.includes('"Tickets"'));
+  assert(!books.source.includes('Early caption'));
+  assert(!books.source.includes('Original day'));
+  const fresh = await new Books(owner, device()).open();
+  await fresh.start(books.source);
+  assert.deepEqual(fresh.draft, next);
+});

@@ -178,7 +178,9 @@ when syntax support is unavailable.
 Choose **+ → Table** and pick the size. Click a cell to edit it or
 navigate with the arrow keys and press Enter. Tab edits the next cell.
 Escape keeps the edit and returns to navigation. Use Undo to reverse it.
-Enter in the last cell adds a row. Shift+Enter adds a line break in a text
+Arrow Up from the first row reaches the column heading. Enter edits
+the heading or cell. In the last text or number cell, press Enter
+again while editing to add a row. Shift+Enter adds a line break in a text
 cell. From the last row, press Arrow Down to focus the caption, then
 Enter to start a paragraph below the table. Select text for **Text** formatting or
 press Ctrl+Space for the toolbar. **Table** adds or removes rows and

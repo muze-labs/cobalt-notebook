@@ -369,7 +369,6 @@ export const solidCobaltImports = {
       this.data.solidCobaltLinkReview = { hidden: null };
       this.actions.solidCobaltReleaseTable();
       this.data.solidCobaltPane = [];
-      this.data.solidCobaltPrevious = [];
       this.data.solidCobaltTrail = view.returning ?
         [{ id: 'return', name: view.returning.current.path }] : [];
 
