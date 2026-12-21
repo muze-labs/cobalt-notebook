@@ -183,8 +183,9 @@ amount function. The filled marker identifies the current step.
 4. Choose **Start here** beside **paid**. The other steps disappear.
    Follow **Uses** or **Used by** to explore from there.
 
-The lines connect callers above to their inputs below. The arrows fold
-the steps you opened from that point, including callers above it.
+The lines connect callers above to their inputs below. Folding a step
+keeps its callers visible. A shared input stays visible while another
+open path still leads to it.
 Selecting another name moves the editor. Opening a new inspection
 starts a fresh path. These choices leave the notebook unchanged.
 
