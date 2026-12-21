@@ -8,4 +8,4 @@ project:CYC-20261221-8K23W-465 a sd:Cycle ;
     dcterms:references project:SRC-20261221-8K23W-466, project:SRC-20261221-8K23W-469, project:SRC-20261221-8K23W-464 ;
     sd:constrainedBy [ a sd:ArtifactReference ; sd:artifact project:CTX-20261212-8K23W-2 ;
         sd:gitCommit "a0ddb3045c5277ece9fc980f9bb28b4eeab62c57" ] ;
-    sd:status sd:Active .
+    sd:status sd:Accepted .

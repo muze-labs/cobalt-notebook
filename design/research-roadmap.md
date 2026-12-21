@@ -54,7 +54,7 @@ wording or fee. Compare with the curriculum review before generalising.
 [Harbour voices](../demos/README.md#harbour-voices) builds a contents
 table, follows a rate to two passages and lists its own functions.
 
-**[Cycle 465 in review](../.spiral/cycles/CYC-20261221-8K23W-465.md) · [Where am I?](cobalt-placement-context.md#where-am-i-in-this-document)**
+**[Cycle 465 accepted](../.spiral/evidence/ACC-20261221-8K23W-473.md) · [Where am I?](cobalt-placement-context.md#where-am-i-in-this-document)**
 The [field guide](../demos/README.md#harbour-voices-field-guide) numbers
 two appearances of one table and uses the pinned template’s footer
 function with the guide’s customer, section and page. Compare the
