@@ -34,7 +34,7 @@ reader try a different rate in a private copy and keep the original offer.
 The client letter can adopt a newer template design without changing its
 wording or fee. Compare with the curriculum review before generalising.
 
-**[Cycle 452 in review](../.spiral/cycles/CYC-20261221-8K23W-452.md) · [Could a notebook read itself?](#could-a-notebook-read-itself)**
+**[Cycle 452 accepted](../.spiral/evidence/ACC-20261221-8K23W-463.md) · [Could a notebook read itself?](#could-a-notebook-read-itself)**
 [Harbour voices](../demos/README.md#harbour-voices) builds a contents
 table, follows a rate to two passages and lists its own functions.
 
@@ -2071,6 +2071,8 @@ assignment and see whether the writer spots the extra name in the list.
 with `$.bar = $.foo.bar`. The code stays linked to its source. Calling
 `$.foo.bar()` uses the values in `foo`, while `$.bar()` uses this notebook’s
 values after a separate [caller access decision](../.spiral/sources/SRC-20261216-8K23W-233.md).
+The [new direction for explicit calls](#what-does-an-explicit-linked-call-authorize)
+revises that requirement.
 
 [Accepted on 17 December](../.spiral/evidence/ACC-20261217-8K23W-238.md).
 [Try the two rates](../README.md#try-a-linked-function). Expand a notebook,
@@ -2393,18 +2395,33 @@ existing Inspector pivots can provide this navigation.
 and [moved into cycle 452](../.spiral/sources/SRC-20261221-8K23W-461.md).
 The [trial](../.spiral/cycles/CYC-20261221-8K23W-452.md) starts local
 calculations automatically, including reads of the open draft.
-Mixed runs still need review. Try opening the weekend report on a new device. Can the reader see
-€540 immediately and edit a sale without first choosing **Run**?
-Limit automatic execution to sandboxed calculations on the notebook’s
-own data. Keep inspection independent and preserve an explicit **Stop**
-across reloads. Test recovery from a slow or broken calculation.
+The weekend report showed €540 without a Run prompt. An explicit
+**Stop** survived offline reload. Mixed runs still need review.
 
 Add a figure that needs a [remote service](#can-a-notebook-query-a-service-i-approve).
 Ask for that access before making contact. Explain what data would
 leave and where it would go. Can the reader decline, revoke access
 or work offline while unrelated figures keep updating? Check that
-granting access refreshes dependent figures. Keep linked notebook
-access, reading the caller and applying proposed edits separate.
+granting access refreshes dependent figures.
+
+#### What does an explicit linked call authorize?
+
+[Decision at cycle 452 acceptance](../.spiral/sources/SRC-20261221-8K23W-464.md),
+pending implementation. When the current notebook or its explicitly
+chosen template calls a linked function, run it without an extra approval.
+The receiver determines which values it can read. Calling the function
+through a local alias also authorizes access to the caller’s named values.
+
+Try [the two rates](../README.md#try-a-linked-function) without either
+prompt. With today’s syntax, `$.foo.bar(2)` should return 200 from the
+linked rate and `$.bar(2)` should return 300 from the caller’s rate.
+Show which rate each call used. Keep Stop and separate approval for
+saving proposed edits. Preserve the distinction between named values
+and access to the whole draft.
+
+Merely linking a notebook does not start it. A linked computed result
+currently needs an existing local record. Check unused links, changed
+source revisions and indirect calls before extending the rule further.
 
 #### How should a value appear?
 
