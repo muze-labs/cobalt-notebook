@@ -35,6 +35,34 @@ export function calculationSession(app) {
   const labels = labelSession(app, docs, current);
   const inspection = { traces: new Map(), preview: labels.preview };
   let completed;
+  let trialId = 0;
+  let pendingTrial;
+
+  function canTry() {
+    return worker && completed === version && current(version) && latest &&
+      !latest.plan.members.length && !latest.plan.rules.some(rule => rule.link);
+  }
+
+  function showConsoleButton(available) {
+    app.data.solidCobaltConsoleAvailable = {
+      hidden: available ? null : '',
+      'aria-expanded': String(app.data.solidCobaltConsolePanel?.hidden === null)
+    };
+  }
+
+  function invalidateTrial(discard) {
+    pendingTrial?.();
+    pendingTrial = null;
+    if (state.trial) {
+      if (discard) {
+        app.actions.solidCobaltEndTrial();
+      }
+      else {
+        app.actions.solidCobaltEarlierResults();
+      }
+    }
+  }
+
   let mode;
   const proposals = new Map();
   let analyseDocument;
@@ -217,6 +245,8 @@ export function calculationSession(app) {
   }
 
   function terminate() {
+    showConsoleButton(false);
+    invalidateTrial(true);
     clearTimeout(pendingStatus);
     pendingStatus = undefined;
     display = undefined;
@@ -306,6 +336,13 @@ export function calculationSession(app) {
       if (!current(data.version)) {
         return;
       }
+      if (data.trialId) {
+        if (trialId === data.trialId) {
+          pendingTrial?.(data.result);
+          pendingTrial = null;
+        }
+        return;
+      }
       if (data.batch) {
         labels.finish(data.batch, data.outputs);
         return;
@@ -320,6 +357,7 @@ export function calculationSession(app) {
         return supplyDocument(data.version);
       }
       completed = data.version;
+      showConsoleButton(canTry());
       paint(plan, 'Result · ', data.outputs);
       if (plan.rules.some(rule => !rule.isFunction) && !linkedRun() && !plan.documentData) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
@@ -356,6 +394,8 @@ export function calculationSession(app) {
     const changed = nextInputs !== inputs || previousDocument !== plan.documentData ||
       placed && (ifChanged || rebuild);
     if (!reopen && (ifChanged || rebuild) && code === program && !changed) {
+      // A console query may read prose even if no live rule reads it.
+      invalidateTrial(false);
       if (!rebuild) {
         app.actions?.solidCobaltLabels?.();
       }
@@ -378,6 +418,9 @@ export function calculationSession(app) {
       decisions.clear();
       program = code;
     }
+    showConsoleButton(false);
+    invalidateTrial(reopen || plan.members.length || !plan.rules.length ||
+      plan.rules.some(rule => rule.link));
     const ticket = ++version;
     proposals.clear();
     latest = null;
@@ -486,6 +529,34 @@ export function calculationSession(app) {
 
   return {
     refresh, observed, outcomes, figures, access, proposals, inspection,
+    canTry,
+    trialSource(id) {
+      return canTry() && display?.outputs.find(row => row.id === id && !row.definition);
+    },
+    async tryCalculation(source) {
+      const trial = state.trial;
+      const ticket = version;
+      if (!canTry()) {
+        return;
+      }
+      const analyse = state.analyse ?? (await app.api.loadSyntax()).analyse;
+      if (!current(ticket) || state.trial !== trial) {
+        return;
+      }
+      // Parse as a parenthesized expression first. Never execute twice
+      // to distinguish an expression from a body with an explicit return.
+      const expression = source.trim().replace(/;$/, '');
+      const text = analyse(expression, true).problem
+        ? source : 'return (' + expression + '\n)';
+      const documentData = latest.plan.documentData ??
+        JSON.stringify(documentView(state.items, analyse));
+      pendingTrial?.();
+      return new Promise(resolve => {
+        pendingTrial = resolve;
+        worker.postMessage({ version, trialId: ++trialId,
+          plan: { trial: { text, documentData } } });
+      });
+    },
     place(calls) {
       if (!worker) {
         return;

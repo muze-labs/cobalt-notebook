@@ -333,6 +333,36 @@ first syntax problem. Colour and syntax hints load separately on first
 use. Editing works without them.
 See the [Helene and CodeMirror comparison](design/cobalt-code-editor-review.md).
 
+### Compare a calculation privately
+
+Choose **More → Console** or **Console** in Inspector while local
+calculations are running. Inspector underlines **Console** when open.
+Choose it again to hide the console and keep your work.
+To start from an existing calculation, choose
+**Inspect → Computed → Try this** on its definition. This copies the
+code into the prompt. You decide when to run it.
+
+Choose **Run** or press Enter. Use Shift+Enter for another line.
+Enter an expression, or write a calculation with an explicit `return`.
+The last entry is the one you can edit. It pushes earlier answers up
+as you type, growing to half the console height before it scrolls. Drag
+the horizontal divider in Inspector or focus it and use Up and Down.
+Shift takes larger steps. Home and End take it to the limits.
+
+Each run starts fresh with the current notebook values. Answers appear
+below the code that produced them, oldest first. **Show more** expands
+code longer than six displayed lines. **Recall** copies the entire
+expression to the bottom, even when collapsed. The up and down arrows
+also recall code. If **Try this** replaces unfinished input, look for it
+in the console history.
+[Compare two Harbour voices reports](demos/README.md#compare-two-reports-privately).
+
+**Hide** or Escape leaves the private session in memory. **Clear**
+removes the prompt and all entries. Stopping calculations, switching
+notebooks or reloading also ends the session. Console code can read the
+draft but cannot edit it. It stays out of saves, sync and Undo.
+Linked calculations are excluded. Borrow a copy to keep an alternative.
+
 ### Try a calculation
 
 1. Write “We expect 10 hours per month.” Select just **10** and choose

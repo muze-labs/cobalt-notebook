@@ -144,10 +144,10 @@ export async function trial({ page, button, prose, insert, checkWidth,
   assert.equal(await panel.getByRole('tab', { selected: true }).textContent(), 'Computed');
   assert(Math.abs(bar.y + bar.height - side.y - side.height) < 1);
   await panel.locator('[data-token="tok-keyword"]').waitFor();
-  assert.equal(await panel.locator('.solid-cobalt-ink').textContent(), formula);
+  assert.equal(await panel.locator('.solid-cobalt-definition-editor .solid-cobalt-ink').textContent(), formula);
   await panel.getByText('In code').waitFor();
   await page.emulateMedia({ forcedColors: 'active' });
-  assert(await panel.locator('.solid-cobalt-ink').isHidden());
+  assert(await panel.locator('.solid-cobalt-definition-editor .solid-cobalt-ink').isHidden());
   assert.notEqual(await code.evaluate(el => getComputedStyle(el).color), 'rgba(0, 0, 0, 0)');
   await page.emulateMedia({ forcedColors: 'none' });
   await checkWidth();

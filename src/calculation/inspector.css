@@ -612,15 +612,15 @@
     }
   }
   .solid-cobalt ::highlight(solid-cobalt-keywords),
-  :is(.solid-cobalt-ink, .solid-cobalt-path) [data-token~="tok-keyword"] {
+  :is(.solid-cobalt-ink, .solid-cobalt-path, .solid-cobalt-console-code) [data-token~="tok-keyword"] {
     color: var(--solid-cobalt-keyword);
   }
   .solid-cobalt ::highlight(solid-cobalt-properties),
-  :is(.solid-cobalt-ink, .solid-cobalt-path) :is([data-token~="tok-propertyName"], [data-token~="tok-number"]) {
+  :is(.solid-cobalt-ink, .solid-cobalt-path, .solid-cobalt-console-code) :is([data-token~="tok-propertyName"], [data-token~="tok-number"]) {
     color: var(--solid-cobalt-property);
   }
   .solid-cobalt ::highlight(solid-cobalt-strings),
-  :is(.solid-cobalt-ink, .solid-cobalt-path) :is([data-token~="tok-string"], [data-token~="tok-comment"]) {
+  :is(.solid-cobalt-ink, .solid-cobalt-path, .solid-cobalt-console-code) :is([data-token~="tok-string"], [data-token~="tok-comment"]) {
     color: var(--solid-cobalt-literal);
   }
   .solid-cobalt-ink:has([data-token]) ~ textarea {
