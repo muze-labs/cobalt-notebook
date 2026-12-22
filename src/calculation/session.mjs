@@ -229,18 +229,19 @@ export function calculationSession(app) {
       }
     }
     showComputedTables(app, plan, outputs, !worker);
-    for (const section of state.explanations?.values() ?? []) {
+    for (const [id, section] of state.explanations ?? []) {
       const field = inline['r' + section.result.slice(9)];
       if (field?.['data-simply-command'] === 'solidCobaltInspect') {
-        // Inline data is shared across placements with different actions.
         field.title = field['aria-label'];
+        if (state.reader) {
+          const label = field['aria-label'] + ' · ' + section.heading.value.text;
+          inline['e' + id.slice(9)] = { ...field, title: label, 'aria-label': label };
+        }
       }
     }
     if (state.reader) {
-      const reveals = new Set([...state.explanations?.values() ?? []]
-        .map(section => 'r' + section.result.slice(9)));
       for (const [key, field] of Object.entries(inline)) {
-        if (!reveals.has(key) || field['data-simply-command'] !== 'solidCobaltInspect') {
+        if (key.startsWith('r')) {
           field.role = 'img';
           field.tabindex = null;
           field.title = field['aria-label'];

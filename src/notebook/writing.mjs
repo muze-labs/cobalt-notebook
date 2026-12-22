@@ -1,3 +1,4 @@
+import { figureResult, preserveExplanations } from '../pages/explanations.mjs';
 import { marginId } from '../pages/margins.mjs';
 import { readFragmentFromClipboard } from '@muze-labs/cobalt-rich-text-note';
 import { insertMenu, choices } from '../blocks/insert-menu.mjs';
@@ -266,6 +267,7 @@ export const solidCobaltWriting = {
       this.actions.muzeSolidNotebookInitializeTools();
     },
     solidCobaltClear() {
+      this.container.querySelector('.solid-cobalt-figure-bar:popover-open')?.hidePopover();
       this.actions.solidCobaltEndMargin();
       const state = this.runtime;
       state.controller.clearSelection();
@@ -490,11 +492,17 @@ export const solidCobaltWriting = {
       }
       state.active = id;
       const editable = index > 0 && !state.editors.get(id)?.readOnly;
-      const menu = this.api.choices(this.api.insertMenu, { block, index, editable });
+      const figure = editable && figureResult(block);
+      const linked = figure && (state.explanations?.has(id) || block.explanationTarget);
+      const explain = figure && !linked;
+      this.data.solidCobaltLinkExplanation = { hidden: figure ? null : '' };
+      this.data.solidCobaltRemoveExplanation = { hidden: linked ? null : '' };
+      const menu = this.api.choices(this.api.insertMenu, { block, index, editable, explain });
       if (!this.api.sameValue(menu, this.data.solidCobaltChoices)) {
         this.data.solidCobaltChoices = menu;
       }
       this.data.solidCobaltBlockMenu = { hidden: editable ? null : '' };
+      this.data.solidCobaltAddExplanation = { hidden: explain ? null : '' };
       const heading = editable && block.kind === 'heading';
       this.data.solidCobaltHeadingUp = {
         hidden: heading ? null : '',
@@ -1045,6 +1053,14 @@ export const solidCobaltWriting = {
               kept.level = original.level;
               kept.id = original.id;
             }
+            const result = figureResult(original);
+            const linked = result && replacements.find(row => figureResult(row) === result);
+            if (linked && original.explanationTarget) {
+              linked.explanationTarget = original.explanationTarget;
+            }
+            if (linked && original.noExplanation) {
+              linked.noExplanation = true;
+            }
             if (original.paragraph) {
               kept.paragraph = original.paragraph;
             }
@@ -1129,6 +1145,7 @@ export const solidCobaltWriting = {
       if (state.reader || state.mounting || state.busy || state.composing) {
         return;
       }
+      items = preserveExplanations(state.items, items);
       state.timeline.append({ document: this.api.snapshot(items),
         caret: { before: state.active, after: id, beforeOffset, afterOffset: offset } });
       state.items = items;
@@ -1280,7 +1297,8 @@ export const solidCobaltWriting = {
       }
       item.value = value;
       const style = state.items[0].explanationStyle;
-      if (style && (item.kind === 'heading' || item.paragraph === style)) {
+      if (item.kind === 'heading' || item.explanationTarget ||
+          (style && item.paragraph === style)) {
         this.actions.solidCobaltExplanations(id);
       }
       if (item.kind === 'title') {

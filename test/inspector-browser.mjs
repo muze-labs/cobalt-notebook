@@ -257,8 +257,11 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await close();
   await prose().tap();
   await page.keyboard.press('End');
+  const inspectFigure = page.getByRole('group', { name: 'Figure tools' })
+    .getByRole('button', { name: 'Inspect', exact: true });
   await result.focus();
   await page.keyboard.press('Space');
+  await inspectFigure.press('Enter');
   await button('Hide code blocks').tap();
   await button('Include code block').waitFor();
   await close();
@@ -268,6 +271,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await page.reload();
   await figure('300');
   await result.tap();
+  await inspectFigure.tap();
   await page.waitForFunction(() => document.querySelector('.solid-cobalt-detail textarea')?.value);
   assert.equal(await code.inputValue(), formula);
   await page.locator('[data-solid-cobalt-result][data-inspected]').waitFor({ state: 'attached' });
@@ -360,6 +364,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await page.screenshot({ path: resolve(root, '../inspector-functions.png') });
   await close();
   await result.tap();
+  await inspectFigure.tap();
   await code.and(page.locator(':focus')).waitFor();
   await code.fill('return $.cost(3) + $.rate');
   await figure('600');
@@ -446,6 +451,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await page.reload();
   await figure('301');
   await result.tap();
+  await inspectFigure.tap();
   await code.and(page.locator(':focus')).waitFor();
   await code.fill('return $.cost(4)');
   await figure('401');

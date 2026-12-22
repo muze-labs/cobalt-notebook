@@ -9,7 +9,27 @@
         data-simply-value=":value.id" data-simply-field="attributes"
         data-simply-transform="attributes" data-simply-attributes="aria-label">
         <span data-simply-field="text" data-simply-transform="escape_html"></span>
-      </button></li>
+      </button>
+        <div data-simply-list="disclosure">
+          <template><div class="solid-cobalt-figure-link">
+            <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            <details hidden data-simply-field="choose" data-simply-transform="attributes"
+              data-simply-attributes="hidden">
+              <summary>Link to existing section</summary>
+              <div data-simply-list="choices">
+                <template><button type="button" class="solid-command"
+                  data-simply-command="solidCobaltChooseExplanation"
+                  data-simply-value=":value.pair" data-simply-field="label"
+                  data-simply-transform="escape_html"></button></template>
+              </div>
+            </details>
+            <button type="button" class="solid-command" hidden
+              data-simply-command="solidCobaltUnlinkExplanation" data-simply-value=":value.id"
+              data-simply-field="remove" data-simply-transform="attributes"
+              data-simply-attributes="hidden">Unlink explanation</button>
+          </div></template>
+        </div>
+      </li>
     </template>
   </ol>
 </div>

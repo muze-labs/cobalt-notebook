@@ -132,6 +132,34 @@ Use these observations to decide what still needs work before starting
 
 ## Can the notebook open as a web page?
 
+[Keep the notebook data separate from the editor](../../.spiral/sources/SRC-20261222-8K23W-521.md).
+A single portable file must let another tool identify and recover the
+notebook without executing the bundled JavaScript. Document where the data
+lives, its format, encoding and version. Keep it out of the editor bundle.
+
+Try a native `<script type="text/turtle">` data block following
+[W3C Turtle Appendix A](https://www.w3.org/TR/turtle/#in-html).
+Keep the syntactic brackets around IRIs such as `<urn:uuid:…>` intact.
+Escape angle brackets in string content with Turtle Unicode escapes
+`\u003C` and `\u003E`. Test literal markup, mixed-case script end tags,
+comments and relative IRIs against the
+[HTML script content rules](https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements).
+Check that an ordinary Turtle parser reads the extracted text directly,
+without HTML entity decoding or an editor-specific unescape step.
+
+Try ordinary semantic HTML for the visible document. With scripting off,
+can someone still read and print the quotation, see the saved fee and
+follow the explanation? Label saved figures as such. Generate this view
+from the same snapshot as the embedded Turtle, including on subsequent
+downloads. With scripts enabled, avoid duplicate text or controls.
+
+The trial uses a separate base64 Turtle block named `solid-portable-data`.
+Test extraction from both the original and a user-saved HTML copy with
+scripts disabled and networking off. Remove the editor or replace it
+with a broken one. Can an independent reader still recover the text,
+formulas, block identities, links and any included revisions? Verify the
+graph independently of the visible rendering.
+
 [Maintainer question, 18 December 2026](../../.spiral/sources/SRC-20261218-8K23W-312.md).
 Send someone the [project quotation](demos.md#from-a-blank-page-to-a-working-notebook)
 as one file. Can they read and print it in a browser, then open that

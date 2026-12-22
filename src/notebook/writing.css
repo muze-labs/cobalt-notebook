@@ -104,6 +104,7 @@
     margin-block-end: .5rem;
     zoom: calc(1 / var(--solid-paper-zoom, 1));
   }
+  .solid-cobalt-repair,
   .solid-cobalt-explanation .solid-command {
     min-block-size: 2.75rem;
     max-inline-size: 100%;
@@ -127,8 +128,37 @@
     transform: rotate(45deg);
   }
   @media print {
+    .solid-cobalt-repair,
     .solid-cobalt-explanation:not([hidden]) {
       display: none;
     }
+  }
+}
+
+@layer page {
+  .solid-cobalt-figure-bar > .solid-command-bar {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .solid-cobalt-figure-bar .solid-command {
+    min-block-size: 2.75rem;
+    padding-inline: .5rem;
+  }
+  .solid-cobalt-figure-bar[data-choosing] > .solid-command-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: 40dvh;
+    overflow-y: auto;
+  }
+  .solid-cobalt-figure-bar[data-choosing] .solid-command {
+    flex-direction: row;
+    justify-content: start;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    gap: .5rem;
   }
 }

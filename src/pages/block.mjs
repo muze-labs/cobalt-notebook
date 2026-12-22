@@ -13,6 +13,17 @@ export const blockCommands = {
     const dialog = this.container.querySelector('.solid-cobalt-block-settings');
     const form = dialog.querySelector('form');
     this.data.solidCobaltPassageOptions = { hidden: isPassage(item.kind) ? null : '' };
+    this.data.solidCobaltExplainedFigures = [];
+    for (const [id, section] of state.explanations ?? []) {
+      if (section.heading.id === item.id) {
+        const rule = this.api.definitions(state.items).find(row => row.id === section.result);
+        const position = state.items.findIndex(row => row.id === id);
+        const name = rule?.value.name ?? 'Figure';
+        this.data.solidCobaltExplainedFigures.push({
+          label: 'Opened by ' + name + ' in block ' + position
+        });
+      }
+    }
     state.blockEdit = { item, index, offset: state.range?.end ?? 0 };
     form.elements.readerInputs.checked = Boolean(item.readerInputs);
     form.elements.pageBreak.checked = Boolean(item.pageBreak);

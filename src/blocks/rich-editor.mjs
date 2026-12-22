@@ -1,3 +1,4 @@
+import { displayFragment } from '../pages/explanations.mjs';
 import { binding, resultBinding, resultStep } from '../calculation/values.mjs';
 import {
   edit, insertText, splitFragment, deleteRange, addAnnotation, getNextOrder, defaultRegistry,
@@ -12,19 +13,22 @@ export const api = {
   writeFragmentsToClipboard, COBALT_NOTEBOOK_CLIPBOARD_MIME
 };
 
-export function mount(row, item) {
+export function mount(row, item, state) {
   const field = row.querySelector('.muze-solid-notebook-editor');
-  for (const { tag } of item.value.annotations) {
+  const fragment = displayFragment(item, state);
+  for (const [index, { tag }] of item.value.annotations.entries()) {
     const result = resultBinding(tag);
     const value = result || binding(tag);
     if (value) {
-      defaultRegistry.register({ name: 'solidValue-' + (value.instance ?? value.id),
+      const displayed = fragment.annotations[index].tag;
+      const name = displayed === tag ? 'solidValue-' : 'solidExplanation-';
+      defaultRegistry.register({ name: name + (value.instance ?? value.id),
         // The generated result inherits styles only inside the formatting
         // tags. Editable numbers can contain partial emphasis themselves.
-        tag, priority: result ? 40 : 5 });
+        tag: displayed, priority: result ? 40 : 5 });
     }
   }
-  const editor = edit(field, structuredClone(item.value));
+  const editor = edit(field, fragment);
   editor.horizontalOffset = (offset, key) => resultStep(editor.fragment, offset, key);
   return editor;
 }

@@ -23,12 +23,13 @@ export function binding(tag) {
 
 // Keep the editor's one-character offsets independent of the displayed
 // number. SimplyFlow binds the current result outside the editable text.
-export function resultTag(id, instance) {
+export function resultTag(id, instance, explanation) {
   if ((!validId(id) && !isPageValue(id)) || !validId(instance)) {
     throw new Error('values: Invalid result reference.');
   }
   // Page values vary by placement, even within a single notebook.
   const path = isPageValue(id) ? 'solidCobaltPageValues.r' + instance
+    : validId(explanation) ? 'solidCobaltInline.e' + explanation
     : 'solidCobaltInline.r' + id;
   return '<span data-solid-cobalt-result="' + id + '" data-solid-cobalt-instance="' +
     instance + '" role="img" data-simply-field="' + path +
