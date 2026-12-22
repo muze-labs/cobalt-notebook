@@ -1,7 +1,7 @@
 # Can Notebook share annotations with Documents and Margin Notes?
 
 13 December 2026 · [Research request](../.spiral/sources/SRC-20261213-8K23W-63.md)
-· [Conversation trial](research-roadmap.md#can-a-conversation-explain-a-revision)
+· [Conversation trial](roadmap/collaboration.md#can-a-conversation-explain-a-revision)
 
 **Share the note editor and the representation of its contents. Let
 each application locate the thing being discussed.** In Notebook the

@@ -2,21 +2,25 @@
 
 Use [Spiral Developer](.spiral-core/AGENTS.md). Read the
 [project context](.spiral/project-context.md) and
-[research roadmap](design/research-roadmap.md) before starting a cycle.
+[current priorities](design/roadmap/now.md) before starting a cycle.
 Agree its goal, verify the dedicated `spiral/<CYC-id>-<short-goal>` branch
 and record the work, evidence and maintainer evaluation in `.spiral/`.
 
 ## Requests and decisions
 
-[Standing maintainer instruction](.spiral/sources/SRC-20261219-8K23W-389.md).
-Before acting on each Notebook request or decision, including changes
-during a cycle, check the relevant parts of the [independent design
-review](design/independent-design-review.md) and [research roadmap](design/research-roadmap.md).
-If there is a conflict or a material concern, pause the affected work.
-Point to the relevant finding or decision, explain the practical consequence
-and raise it with Auke before continuing. Distinguish proposals from
-agreed constraints. Auke can revise earlier decisions. If there is no
-issue, proceed without an extra confirmation.
+Before acting on each request or decision, including during a cycle,
+check [Decisions](design/roadmap/constraints.md) and [Now](design/roadmap/now.md).
+Use the [topic index](design/research-roadmap.md#open-questions) and
+the linked [design review](design/independent-design-review.md) sections
+only where relevant. Leave archived evidence for questions that need it.
+
+Pause affected work for a conflict or material concern, even if it is
+missing from the short list. Explain the practical consequence to Auke
+and distinguish a confirmed decision from a proposal. Auke can revise
+earlier decisions. Otherwise proceed without extra confirmation.
+
+[Standing instruction](.spiral/sources/SRC-20261219-8K23W-389.md) ·
+[Reading scope](.spiral/sources/SRC-20261222-8K23W-489.md)
 
 ## Research status
 
@@ -27,6 +31,11 @@ and cycle count, and revise the answers affected by the evidence. Note
 what changed or disappeared and which questions remain open. Distinguish
 automated trials from independent reader findings. Check the links and
 verify that every cycle is represented.
+
+Refresh Now when the active work changes. At closure move resolved
+questions out of the topic into research status or the cycle record.
+Keep a link where the next experiment needs that evidence. Follow the
+[roadmap maintenance guidance](design/research-roadmap.md#keeping-it-short).
 
 ## Accepted cycles
 

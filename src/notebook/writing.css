@@ -95,3 +95,40 @@
     }
   }
 }
+
+@layer component {
+  .solid-cobalt-explanation:not([hidden]) {
+    display: flex;
+    gap: .25rem;
+    flex-wrap: wrap;
+    margin-block-end: .5rem;
+    zoom: calc(1 / var(--solid-paper-zoom, 1));
+  }
+  .solid-cobalt-explanation .solid-command {
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+  }
+  .solid-cobalt-explain {
+    color: var(--solid-cobalt-blue);
+    scroll-margin-block-start: 5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-explain::before {
+    content: "";
+    inline-size: .5em;
+    block-size: .5em;
+    border-inline-end: 2px solid;
+    border-block-end: 2px solid;
+    transform: rotate(-45deg);
+    margin-inline-end: .6em;
+  }
+  .solid-cobalt-explain[aria-expanded="true"]::before {
+    transform: rotate(45deg);
+  }
+  @media print {
+    .solid-cobalt-explanation:not([hidden]) {
+      display: none;
+    }
+  }
+}

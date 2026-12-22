@@ -94,7 +94,7 @@ On 16 December 2026 the maintainer
 [accepted the first Workbench Notebook trial](evidence/ACC-20261216-8K23W-159.md).
 Cobalt owns the mixed editor, document model and history. A disposable
 Workbench build supplies the account, picker and Pod services. Keep
-the [styling, policy and collection review](../design/research-roadmap.md#align-notebook-with-solid-workbench)
+the [styling, policy and collection review](../design/roadmap/workbench.md#align-notebook-with-solid-workbench)
 for a separate cycle. Permanent integration and sharing remain open.
 
 The [accepted passage experiment](evidence/ACC-20261212-8K23W-17.md)
@@ -136,7 +136,7 @@ history lost in compaction, divergent copies and unproven human comprehension.
 No particular failure is accepted as tolerable. Additional constraints and
 earlier undocumented decisions are unknown. Ask for the maintainer's
 reasoning where it could change a boundary. Use *Programming for Wizards*
-and the [research trail](../design/research-roadmap.md#research-trail) to
+and the [research trail](../design/roadmap/trail.md#research-trail) to
 challenge our assumptions.
 
 **Feedback.** Begin with the maintainer's own use, then Muze colleagues,
@@ -194,4 +194,4 @@ two together and uses explicit references while the third remains open.
 [intake]: ../.spiral-core/docs/brownfield-intake.md
 [cycles]: ../.spiral-core/docs/cycles.md
 [budget]: https://github.com/muze-labs/solid-design/blob/6e3e2d7d9471906e566a9aa4f61f00f3f433acfb/examples/notebook.js
-[baseline]: ../design/research-roadmap.md#where-we-are-starting
+[baseline]: ../design/roadmap/direction.md#where-we-are-starting

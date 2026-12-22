@@ -1,6 +1,6 @@
 # What can we borrow for a conversation in Cobalt?
 
-**Design review · 21 December 2026** · [Original proposal](cobalt-conversation-notebook.md) · [Roadmap](research-roadmap.md#from-writing-to-programming)
+**Design review · 21 December 2026** · [Original proposal](cobalt-conversation-notebook.md) · [Roadmap](roadmap/direction.md#from-writing-to-programming)
 
 **Start with a working answer that the reader can change.** A question,
 a code edit and a control can all change what the reader is trying.
@@ -195,8 +195,8 @@ survive and what actually travelled. Compare a cold start with a warmed
 offline retry. Include a late reply after a change of draft or account.
 
 **Decision after the trial.** If the selector alone solves the task,
-continue with the planned [interactive function](research-roadmap.md#interactive-functions).
+continue with the planned [interactive function](roadmap/console.md#interactive-functions).
 If people reuse earlier attempts, need to reply to a particular edit or
 want to take the investigation away, try the temporary notebook. Keep
-the [Table notebook](research-roadmap.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
+the [Table notebook](roadmap/systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
 as a separate test of whether an author can change the supplied view.

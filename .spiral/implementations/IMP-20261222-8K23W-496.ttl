@@ -1,0 +1,16 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261222-8K23W-496 a sd:Implementation ;
+    dcterms:identifier "IMP-20261222-8K23W-496" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261222-8K23W-496.md" ;
+    dcterms:isPartOf project:CYC-20261222-8K23W-492 ;
+    dcterms:references project:SRC-20261222-8K23W-493, project:SRC-20261222-8K23W-497, project:SRC-20261222-8K23W-498 ;
+    dcterms:references project:DES-20261222-8K23W-494 ;
+    dcterms:references project:SRC-20261222-8K23W-500 ;
+    sd:implementationLocation "demos/quay-template.html", "demos/quay-template.ttl",
+        "demos/north-quay.html", "demos/north-quay.ttl" ;
+    sd:implementationLocation "design/harbour/index.html", "design/harbour/study.css",
+        "design/harbour/study.js", "design/harbour/quay.webp" ;
+    sd:status sd:Active .

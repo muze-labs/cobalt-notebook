@@ -1,6 +1,6 @@
 # Can we publish a program from a notebook?
 
-*Research proposal · 18 December 2026 · [Cobalt Notebook roadmap](research-roadmap.md#can-we-publish-a-program-from-a-notebook)*
+*Research proposal · 18 December 2026 · [Cobalt Notebook roadmap](roadmap/publishing.md#can-we-publish-a-program-from-a-notebook)*
 
 An organiser writes a budget. A colleague spots a mistake in the ticket sales estimate and adds an example that demonstrates it. They work out the rule together. A third person wants to use it on the booking website.
 
@@ -10,7 +10,7 @@ Try using a notebook as the development environment, the source of the software 
 
 ## What happens to visitor 121?
 
-Return to [Keep that calculation working](research-roadmap.md#1-keep-that-calculation-working). Tickets cost €5 per pair. For 120 people we sell 60 tickets. For 121 people the calculation sells 60½.
+Return to [Keep that calculation working](roadmap/calculations.md#1-keep-that-calculation-working). Tickets cost €5 per pair. For 120 people we sell 60 tickets. For 121 people the calculation sells 60½.
 
 The arithmetic is fine. We haven't decided what to charge the last visitor.
 
@@ -69,7 +69,7 @@ Now try two groups of one person. Two separate orders cost €10. One order for 
 
 ## Publish the software
 
-The roadmap already asks whether we can [publish a form from a private document](research-roadmap.md#5-publish-a-form-from-a-private-document). Try the same interaction for a library. Start with what another person wants to use and work backwards.
+The roadmap already asks whether we can [publish a form from a private document](roadmap/publishing.md#5-publish-a-form-from-a-private-document). Try the same interaction for a library. Start with what another person wants to use and work backwards.
 
 1. In the Inspector, select `revenue` and choose **Publish as JavaScript module**.
 2. Preview the public interface and everything needed to make it work. Show that `ticketsNeeded` will be included as a helper. Its source will be visible to anyone receiving the module.
@@ -171,6 +171,6 @@ and let the writer reconnect them. Check that opening the notebook never
 rewrites the JavaScript or runs tests without permission.
 
 Compare the work of maintaining those references with
-[writing a complete module inside Notebook](research-roadmap.md#write-a-complete-javascript-module-in-a-notebook)
+[writing a complete module inside Notebook](roadmap/code.md#write-a-complete-javascript-module-in-a-notebook)
 and building from selected definitions. If a simple change requires
 maintaining two editable copies of the code, revisit the approach.

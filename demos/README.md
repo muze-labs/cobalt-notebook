@@ -29,7 +29,7 @@ leaving them editable. The link opens the whole source table.
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
 Set `TRIAL` to the directory printed by the preparation script. Run
-these commands from the Notebook repository to serve all eight examples
+these commands from the Notebook repository to serve all examples
 on the same origin. If a trial is already running on port 4174, stop
 that server before starting another one.
 
@@ -51,10 +51,52 @@ echo '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .' >"$TRIAL/www/demo-r
 
 For the [original weekend report](http://127.0.0.1:4174/notebook/#resource=http%3A%2F%2F127.0.0.1%3A4174%2Fweekend.ttl),
 select the local public WebID `http://127.0.0.1:4174/demo-reader.ttl#me`
-in Account first. The seven shortcuts select that reader if no account
+in Account first. The shortcuts select that reader if no account
 is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
+
+## North Quay with a pinned template
+
+1. Open the [proposal template](http://127.0.0.1:4174/quay-template.html)
+   first. Wait for the workshop footer to show €360 below the limit.
+   This puts the [template](quay-template.ttl) in the local library.
+2. Open [North Quay](http://127.0.0.1:4174/north-quay.html) in the same
+   browser profile. The [proposal](north-quay.ttl) uses revision 1 of
+   the design. Its €2,400,000 estimate leaves €100,000 available.
+3. In **Inspect → Console** run `$.estimate(15, "both")`. Raising hall
+   costs by 15% and reserving 10% on both costs gives 2739000. Try
+   `"hall"` or `"none"`. Check that the offer stays unchanged.
+4. Close Inspector and tap **€2,400,000** or **Can we afford it?**.
+   Replace the 0 in the 0% sentence with 15. The draft now shows €2,697,000, €197,000 over budget. The reserve
+   still applies to the hall alone.
+5. Choose **More → Document settings → Update template**. Close
+   settings. The title, figure alignment and footer change together.
+   Check the amount. Use **More → Undo** to restore the earlier design.
+
+Both documents are fictional. The template supplies a function called
+`status` that reads `total` and `limit` from the open proposal. Without
+the pinned template the stored layout still works but the footer can
+show `[status]`. Open the template and reload the proposal.
+
+### Let a figure reveal an explanation
+
+Try the same interaction on the workshop fee in the template. **Inspect
+figure** opens the calculation separately. Opening or closing a section
+is local to this reading. Editing it changes the document. Reload closes
+the section. Print includes the explanation even when closed.
+
+In the template choose **More → Document settings → Edit template designs
+→ Page setup → Explanation style**. Try **None** and **total**. A template
+can choose one custom paragraph style. Apply that style to a paragraph
+containing one result. Place a named heading directly below it. The
+explanation ends at the next heading of equal or higher rank. A nested
+figure keeps its normal Inspector action. For an existing linked proposal,
+keep a template revision and update the proposal to adopt the change.
+
+Compare the [standalone study](../design/harbour/index.html) for the
+photograph and private scenario form. Run the native browser check with
+`node test/explanations-browser.mjs http://127.0.0.1:4174/` after setup.
 
 ## Harbour voices field guide
 
@@ -105,7 +147,7 @@ Table label function**. In a saved design choose **Edit template designs**
 first. The function gets `blockId`, `definitionId`, `sectionId` and `role`
 for each authored table. The built-in table view puts its result below
 the table, before any caption you write. The template controls the label
-text. An [editable table view](../design/research-roadmap.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
+text. An [editable table view](../design/roadmap/systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
 remains a research question.
 Page coordinates are available only in the margins. These functions
 return short text and cannot propose edits.

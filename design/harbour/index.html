@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Quay · Cobalt design study</title>
+<link rel="stylesheet" href="study.css">
+<header>
+  <b>◩ &nbsp; Cobalt <span>/ Design study</span></b>
+  <label>Layout
+    <select id="layout">
+      <option value="journal">01 &nbsp; Journal</option>
+      <option value="drawing">02 &nbsp; Blueprint</option>
+      <option value="poster">03 &nbsp; Poster</option>
+    </select>
+  </label>
+</header>
+<main id="proposal" class="journal">
+  <article>
+    <div class="mast small">
+      <svg width="48" height="27" viewBox="0 0 48 27" aria-hidden="true">
+        <path fill="currentColor" d="M0 26V13L14 1V26ZM17 26V13L31 1V26ZM34 26V13L48 1V26Z"/>
+      </svg>
+      <span>North Quay Works</span><span>Proposal &nbsp; / &nbsp; 01</span>
+    </div>
+    <div class="cover">
+      <div class="story">
+        <h1>North <em>Quay</em></h1>
+        <p>Where ships once took shape, a public market opens onto the water.</p>
+      </div>
+      <figure>
+        <img src="quay.webp" alt="A ferry at the proposed market hall, with the original red crane above the promenade at sunset.">
+        <svg class="plan" viewBox="0 0 800 440" role="img" aria-label="Concept elevation of three sawtooth roofs, the dock crane and a ferry">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M0 20V0H20" fill="none" stroke="white" opacity=".19"/>
+            </pattern>
+            <g id="bay">
+              <path d="M0 340V222L150 136V340ZM0 230L150 144M0 230H150M0 242H150M10 340V242M140 340V242M10 292H140M10 255H140M10 280H140M10 312H140M10 330H140"/>
+              <path d="M20 242V340M40 242V340M60 242V340M80 242V340M100 242V340M120 242V340M50 205V230M80 188V230M110 170V230M138 152V230"/>
+            </g>
+          </defs>
+          <rect width="800" height="440" fill="url(#grid)"/>
+          <g stroke="currentColor" fill="none" stroke-width="1.7">
+            <use href="#bay" x="30"/><use href="#bay" x="180"/><use href="#bay" x="330"/>
+            <path d="M0 340H800M0 350H596V378H0M0 389H800M60 398H350M400 402H628M688 411H780M575 397H735M40 419H540"/>
+            <path d="M628 364H778L756 383H639ZM650 364V341H735L755 364M660 341V325H700V341M681 325V305M655 352H740M676 341V364M710 341V364"/>
+            <g stroke="#ffdb72" stroke-width="3">
+              <path d="M490 340L518 233H570L599 340H584L556 257H530L505 340ZM514 232V187H579V232ZM514 187L501 149L547 108L570 187M493 150H547L742 21L564 187M580 129L600 151L608 110L630 124L642 88L661 97L674 67L687 72L699 50L709 51M494 151L742 21V198q12 18 -6 15M524 198H564V220H524Z"/>
+            </g>
+            <path stroke-dasharray="6 5" d="M30 212V58M480 128V58M16 74H493M547 24V330"/>
+            <path d="M23 81L37 67M473 81L487 67"/>
+          </g>
+        </svg>
+        <figcaption class="small">Fig. 01 &nbsp; / &nbsp; South elevation</figcaption>
+      </figure>
+    </div>
+    <section class="summary">
+      <div>
+        <div class="small">Phase one &nbsp; / &nbsp; Market hall</div>
+        <p>Restore the hall and open the quay. Can we keep the first phase within the €2.5 million limit?</p>
+      </div>
+      <div class="price">
+        <div class="small">Estimated cost</div>
+        <button id="estimateToggle" type="button" aria-expanded="false" aria-controls="budget">
+          <span id="amount">€2,400,000</span>
+          <span id="hint">How is this calculated? ↓</span>
+        </button>
+      </div>
+    </section>
+  </article>
+</main>
+<div id="reveal">
+<form id="budget" hidden aria-labelledby="question" autocomplete="off">
+  <div class="top"><h2 id="question" tabindex="-1">Can we afford it?</h2><button type="reset">Reset</button></div>
+  <p>Try a private scenario. Reloading clears your changes.</p>
+  <div class="inputs">
+    <label>Hall construction increase (%)
+      <input id="increase" type="number" step="1" min="0" max="100" required value="0">
+    </label>
+    <label>Calculate the reserve on
+      <select id="basis">
+        <option value="hall">Hall construction only</option>
+        <option value="both">Hall and promenade</option>
+        <option value="none">No reserve</option>
+      </select>
+    </label>
+  </div>
+  <section aria-live="polite" aria-atomic="true">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <dl>
+      <dt>Hall <small id="hallRule"></small></dt><dd id="hall"></dd>
+      <dt>Promenade <small>Fixed</small></dt><dd id="walk"></dd>
+      <dt>Reserve <small id="reserveRule"></small></dt><dd id="reserve"></dd>
+      <dt>Total</dt><dd id="total"></dd>
+    </dl>
+    <p id="verdict"></p>
+  </section>
+  <button type="button" id="closeBudget">Close calculation ↑</button>
+  <a href="#layout">Back to layout ↑</a>
+</form>
+</div>
+<footer>North Quay Works · Fictional proposal · AI-generated harbour visual · Standalone concept study</footer>
+<script src="study.js"></script>
+</html>

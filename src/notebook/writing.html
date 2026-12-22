@@ -42,7 +42,7 @@
     <ol class="solid-cobalt-blocks" role="list" data-simply-list="solidCobaltBody">
       <template>
         <li data-simply-field="attributes" data-simply-transform="attributes"
-          data-simply-attributes="data-block-id data-kind data-active data-change style data-paragraph data-page-break data-page-start">
+          data-simply-attributes="data-block-id data-kind data-active data-change style data-paragraph data-page-break data-page-start data-folded">
           <button class="solid-tool solid-cobalt-add" popovertarget="solid-cobalt-insert"
             aria-label="Insert block below" title="Insert block below">
             <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
@@ -134,6 +134,18 @@
             data-simply-attributes="hidden"
             data-simply-command="solidCobaltToggleRun">Enable calculations</button>
           {{include:../tables/grid.html}}
+          <div class="solid-cobalt-explanation" hidden
+            data-simply-field="explanation" data-simply-transform="attributes"
+            data-simply-attributes="hidden">
+            <button type="button" class="solid-command solid-cobalt-explain"
+              data-simply-field="expansion" data-simply-transform="attributes"
+              data-simply-attributes="aria-expanded"
+              data-simply-command="solidCobaltExplain" data-simply-value=":value.id">
+              <span data-simply-field="question" data-simply-transform="escape_html"></span>
+            </button>
+            <button type="button" class="solid-command"
+              data-simply-command="solidCobaltInspectFigure" data-simply-value=":value.id">Inspect figure</button>
+          </div>
         </li>
       </template>
     </ol>

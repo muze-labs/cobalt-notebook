@@ -1,0 +1,37 @@
+# Decisions to check
+
+These are summaries of Auke’s decisions. Follow the source for scope.
+Some describe where Notebook is going. Check [research status](../cobalt-research-status.md)
+for what actually works. A missing entry cannot override an earlier decision.
+
+## Writing and calculation
+
+- [Make every step useful](../../.spiral/sources/SRC-20261221-8K23W-472.md). A reader should be able to stop learning at any point and still finish a real task.
+- [Keep relationship bookkeeping out of ordinary writing](../../.spiral/sources/SRC-20261222-8K23W-505.md). Authors should be able to inspect and override what a block or view connects.
+- [Use Cobalt for rich document text](../../.spiral/sources/SRC-20261219-8K23W-368.md), including prose, captions and formatted column labels.
+- [Keep program names plain](../../.spiral/sources/SRC-20261219-8K23W-388.md). Derive JavaScript names separately from rich column labels.
+- [Use ordinary views](../../.spiral/sources/SRC-20261222-8K23W-487.md). Calculations supply data. A writer’s presentation must survive loss of a cell explanation.
+- [Give each placement its own presentation](../../.spiral/sources/SRC-20261222-8K23W-488.md). Data supplies defaults. Captions, headings, order and formatting can differ without renaming fields.
+- [Keep a view’s transformations local](../../.spiral/sources/SRC-20261219-8K23W-397.md). Filtering one view leaves the underlying data intact.
+- [Let the reader edit before running](../../.spiral/sources/SRC-20261221-8K23W-479.md). **Try this** copies code into the console. [Keep editing at the bottom with Recall](../../.spiral/sources/SRC-20261222-8K23W-485.md).
+
+## Exchange and publication
+
+- [Let the editor decide continuity](../../.spiral/sources/SRC-20261221-8K23W-413.md#continuity-and-exchange). Give a copy by default. Grant shared Solid access separately.
+- [Choose history explicitly](../../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy). Default to revisions, branch points and heads. Respect private branches and preview what travels.
+- [Show material gaps by default](../../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy). Other copies may restore omitted history under the same identity.
+- [Let users choose trusted correction sources](../../.spiral/sources/SRC-20261221-8K23W-413.md#corrections) and whether to print warnings.
+- [Preserve private experiments on read-only editions](../../.spiral/sources/SRC-20261221-8K23W-413.md#distribution-and-templates). Saving a changed edition requires a new identity under the applicable terms.
+- [Use the same actions for AI](../../.spiral/sources/SRC-20261221-8K23W-413.md#source-files-the-roadmap-and-ai) with the [invited participant’s permissions](../../.spiral/sources/SRC-20261214-8K23W-93.md).
+
+## Design review
+
+Use the relevant question as a check. These findings can raise a material
+concern without settling a design choice.
+
+- [Calculations](../independent-design-review.md#two-saturdays-and-a-missing-number) · Can the reader spot a wrong assumption even when the total looks right?
+- [Private trials](../independent-design-review.md#3-let-readers-try-something-without-editing-the-shared-source) · Can they tell whose work will change?
+- [Reuse](../independent-design-review.md#4-ask-what-should-stay-fixed-when-the-work-moves) · What should stay fixed when the work moves?
+- [Programming](../independent-design-review.md#the-programmers-task) · Can someone inspect and adapt the example?
+
+[Now](now.md) · [Topic index](../research-roadmap.md) · [Standing instruction](../../AGENTS.md#requests-and-decisions)

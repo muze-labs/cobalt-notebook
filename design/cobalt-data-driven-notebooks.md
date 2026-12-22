@@ -2,14 +2,14 @@
 
 > How far can someone go from writing about a problem to making a reusable business tool, without having to decide when they started developing software?
 
-*Research proposal · 17 December 2026 · Companion to the [Cobalt Notebook research roadmap](research-roadmap.md#data-driven-notebooks)*
+*Research proposal · 17 December 2026 · Companion to the [Cobalt Notebook research roadmap](roadmap/tables.md#data-driven-notebooks)*
 
 Adapted from the [maintainer’s proposal and
 discussion](../.spiral/sources/SRC-20261217-8K23W-234.md).
 First ask whether people can use a notebook, learn how it works and
 borrow a method for their own purposes. The [later commercialisation
 study](cobalt-commercialisation.md) takes up sales and maintenance once
-we have [evidence from readers](research-roadmap.md#use-learn-and-borrow).
+we have [evidence from readers](roadmap/distribution.md#use-learn-and-borrow).
 
 ## Motivation
 
@@ -40,21 +40,21 @@ interfaces or feature sets.
 These experiments extend five questions already on the roadmap.
 
 - The experiments with [lists and records as named
-  values](research-roadmap.md#lists-and-records-as-named-values) explore how to
+  values](roadmap/tables.md#lists-and-records-as-named-values) explore how to
   introduce structured data through ordinary writing and editing.
-- [Reactive calculations](research-roadmap.md#reactive-calculations) and [the
+- [Reactive calculations](roadmap/calculations.md#reactive-calculations) and [the
   current notebook in
-  JavaScript](research-roadmap.md#the-current-notebook-in-javascript) explore
+  JavaScript](roadmap/calculations.md#the-current-notebook-in-javascript) explore
   how to reuse the existing calculation model and permission boundaries.
-- [One notebook, one resource](research-roadmap.md#one-notebook-one-resource)
+- [One notebook, one resource](roadmap/distribution.md#one-notebook-one-resource)
   asks how to keep the notebook, its native linked data and retained history
   together. Investigate references to independently owned datasets without
   turning a notebook into a database container by default.
 - [Load block types when a writer needs
-  them](research-roadmap.md#load-block-types-when-a-writer-needs-them) asks how
+  them](roadmap/startup.md#load-block-types-when-a-writer-needs-them) asks how
   to avoid adding database engines to the initial download.
 - [Publish a form from a private
-  document](research-roadmap.md#5-publish-a-form-from-a-private-document)
+  document](roadmap/publishing.md#5-publish-a-form-from-a-private-document)
   explores how a working notebook becomes a tool someone else can use.
 
 The reactive calculation trial gives us a baseline. Persistent queries,
@@ -282,7 +282,7 @@ travelled and whether the original organiser’s private records stayed behind.
 
 ## How we decide
 
-Follow the [roadmap's evaluation practice](research-roadmap.md#how-we-decide).
+Follow the [roadmap's evaluation practice](roadmap/decisions.md#how-we-decide).
 Record a question, starting assumption, evidence and maintainer decision for
 each cycle. Distinguish automated checks, reader observations and human acceptance.
 

@@ -29,7 +29,7 @@ precedence when the experiments differ.
 - The editor chooses continuity. Readers may combine histories from
   independently published copies. A fork can use fresh internal IDs.
 - Giving a copy to one person is publication. Granting access to a
-  shared resource is separate. Preview [selected history](research-roadmap.md#which-history-travels-with-a-published-notebook)
+  shared resource is separate. Preview [selected history](roadmap/publishing.md#which-history-travels-with-a-published-notebook)
   and all other disclosures before publishing.
 - The reader controls advisory sources, including any suggested defaults.
   A recipient derives warnings from available evidence and linked work.
@@ -75,7 +75,7 @@ The resolver starts as an index over the reader’s own material. Keep the noteb
 Two people can continue the same notebook independently. Both may retain revision 7 and produce different successors. “Current” only makes sense relative to a chosen copy or publication. A quotation can stay pinned to revision 7 while a separate link follows the publisher’s releases. A newer release never silently substitutes for a missing citation or executable dependency.
 
 An ordinary file handoff publishes to one recipient. Preview the
-selected history, required credit and [packaged dependencies](research-roadmap.md#what-should-a-saved-copy-include).
+selected history, required credit and [packaged dependencies](roadmap/distribution.md#what-should-a-saved-copy-include).
 Keep the sender’s private index, activity, trust decisions and acquisition
 history out of the file. Show what a recipient could reconnect using
 another copy.
@@ -248,7 +248,7 @@ Record what each person saw, what they could still change, what escaped and what
 
 ## Related work
 
-- [Cobalt research roadmap](https://github.com/muze-labs/cobalt-notebook/blob/ae6d22c2345710f5103929db5b2bfc34aa3fb542/design/research-roadmap.md#provable-provenance) and [independent design review](https://github.com/muze-labs/cobalt-notebook/blob/ae6d22c2345710f5103929db5b2bfc34aa3fb542/design/independent-design-review.md). Start with identity, borrowing, evidence and publication history.
+- [Cobalt research roadmap](https://github.com/muze-labs/cobalt-notebook/blob/ae6d22c2345710f5103929db5b2bfc34aa3fb542/design/roadmap/provenance.md#provable-provenance) and [independent design review](https://github.com/muze-labs/cobalt-notebook/blob/ae6d22c2345710f5103929db5b2bfc34aa3fb542/design/independent-design-review.md). Start with identity, borrowing, evidence and publication history.
 - Muze working papers, *Verifiable provenance, signed changes and timestamp attestation* (8 November 2026) and *The Emergence tests* (8 December 2026). See also Auke van Slooten’s *Emergence* trilogy, especially *Agency* and *Chrysalis*.
 - [W3DS eNames](https://docs.w3ds.metastate.foundation/docs/W3DS%20Basics/W3ID) and [PKARR](https://pubky.org/pkarr/). Compare ways to find a publisher after a move. Test who controls registration, recovery and availability before choosing a service.
 - [OPDS acquisition links](https://specs.opds.io/opds-2.0.html) and [ODRL offers and agreements](https://www.w3.org/TR/odrl-model/). Keep discovery, checkout and evidence of rights separable.

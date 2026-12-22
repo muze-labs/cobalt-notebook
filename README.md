@@ -726,7 +726,7 @@ and confirming closes Compare. The Pod file stays unchanged.
    Borrowing again preserves the full known chain of notebook IDs,
    revision IDs and recorded revision authors. Anyone who receives
    the file can read these details. Earlier edits stay in their own
-   notebooks. [Exploring and pruning the chain](design/research-roadmap.md#explore-and-prune-the-provenance-chain)
+   notebooks. [Exploring and pruning the chain](design/roadmap/provenance.md#explore-and-prune-the-provenance-chain)
    are planned. If a browser blocks the tab, no copy is created.
    Try **More → Local copies** to link to a working copy or cite its
    exact current revision. The reference buttons compare against a chosen local copy.
@@ -925,7 +925,7 @@ files. It supplies each target locally. No address is fetched. A live
 link follows the supplied copy's current revision. Two copies can
 disagree. A citation fails if its revision is missing.
 
-This tests a [possible file format](design/research-roadmap.md#one-notebook-one-resource).
+This tests a [possible file format](design/roadmap/distribution.md#one-notebook-one-resource).
 The vocabulary is experimental. The browser studies below still use
 their own storage. The files include all local revisions, so use sample
 text. A separate work copies the selected Markdown and supported links,
@@ -1321,7 +1321,7 @@ edits before reloading if saving pauses.
 
 ## Keep that calculation working
 
-This is the [first research experiment](design/research-roadmap.md#1-keep-that-calculation-working).
+This is the [first research experiment](design/roadmap/calculations.md#1-keep-that-calculation-working).
 Can you turn a paragraph into a calculation and still recognise when its
 assumptions change?
 

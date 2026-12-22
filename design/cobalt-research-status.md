@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-22 December 2026 · [Snapshot a593079][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+22 December 2026 · [Snapshot f32b662][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -22,6 +22,7 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
+| [Can I open the reasoning behind an estimate?](../demos/README.md#north-quay-with-a-pinned-template) | **In the trial.** Auke changed the construction increase and tried the explanation style. Automated checks covered the pinned template, Undo and reload. The connection was hard to discover. Inserting a nearer heading could open the wrong section. Can a view [manage the link](roadmap/links.md#how-can-a-template-use-relationships-between-blocks) and let the writer override it? | Editor + demo | [492][c492] |
 | [Can I ask a follow-up question without editing the report?][console] | **Yes, locally.** In the automated Harbour voices trial, changing rate to hours in the console left the report and Undo history intact. The maintainer used Recall. Can a new reader predict what survives reload? | Editor + demo | [474][c474] |
 | [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
 | [Can a template function tell where it runs?][placement] | **Yes for labels.** In the [field guide][guide] the same data appears as Table 1 and Table 2. A pinned footer uses the guide’s customer, section and page. The two-page Chrome PDF matched. The editor still controls caption position. | Editor + demo | [465][c465] |
@@ -64,16 +65,17 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 - **Dropped** — The separate document access prompt disappeared. Local calculations can read the open draft when they run. The reports cannot save changes. [452][c452]
 - **Changed** — Running text can call a function using the section at either edge of a page. Updating the design can change the function while preserving the guide’s own inputs. [465][c465]
 - **Changed** — A private comparison dialog became an Inspector console. Hide preserves the session. Clear and reload discard it. Use Borrow to keep a separate draft. [474][c474]
+- **Changed** — The [three standalone designs](harbour/index.html) led to a native trial with an ordinary editable explanation section. The template selects a style. Stable links between blocks remain unimplemented. [492][c492]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/a593079a27fd45a51ba58d429ac87d2beee633b6
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/f32b6622a9ce65749bf7a05034d11aa6003d60fc
 [map]: research-roadmap.md
-[reflect]: research-roadmap.md#could-a-notebook-read-itself
+[reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
-[startup]: research-roadmap.md#should-local-calculations-run-when-a-notebook-opens
-[explicit]: research-roadmap.md#what-does-an-explicit-linked-call-authorize
-[trail]: research-roadmap.md#research-trail
+[startup]: roadmap/calculations.md#should-local-calculations-run-when-a-notebook-opens
+[explicit]: roadmap/calculations.md#what-does-an-explicit-linked-call-authorize
+[trail]: roadmap/trail.md#research-trail
 [examples]: ../demos/README.md#run-locally
 [weekend]: ../demos/README.md
 [familiar]: cobalt-familiar-conventions.md#three-trials-that-could-change-the-design
@@ -82,15 +84,15 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 [ai]: ../.spiral/designs/DES-20261212-8K23W-4.md
 [navigation]: ../.spiral/designs/DES-20261212-N7ZGG-3.md
 [table]: cobalt-familiar-conventions.md#a-spreadsheet-between-paragraphs
-[print]: research-roadmap.md#typesetting-a-live-notebook
+[print]: roadmap/layout.md#typesetting-a-live-notebook
 [uses]: ../.spiral/designs/DES-20261217-8K23W-285.md
 [review]: independent-design-review.md#two-saturdays-and-a-missing-number
 [columns]: ../.spiral/designs/DES-20261220-THNM9-2.md
-[explain]: research-roadmap.md#inspect-a-calculated-cell
+[explain]: roadmap/tables.md#inspect-a-calculated-cell
 [functions]: ../.spiral/designs/DES-20261216-8K23W-225.md
 [history]: ../.spiral/designs/DES-20261213-8K23W-20.md
 [compare]: ../.spiral/designs/DES-20261213-8K23W-31.md
-[why]: research-roadmap.md#2-recover-the-thought-that-changed-my-mind
+[why]: roadmap/history.md#2-recover-the-thought-that-changed-my-mind
 [notes]: notebook-annotations.md
 [missing]: ../demos/README.md#the-missing-branch
 [passages]: cobalt-passages.md
@@ -103,12 +105,12 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 [proof]: ../.spiral/evidence/EVD-20261216-8K23W-164.md#checking-a-candidate-ancestor
 [centre]: ../.spiral/designs/DES-20261215-8K23W-125.md
 [composition]: cobalt-compositions.md
-[newview]: research-roadmap.md#editing-an-unforeseen-view
-[actions]: research-roadmap.md#how-can-a-caller-tell-whether-an-edit-still-applies
+[newview]: roadmap/systems.md#editing-an-unforeseen-view
+[actions]: roadmap/development.md#how-can-a-caller-tell-whether-an-edit-still-applies
 [stale]: ../.spiral/evidence/EVD-20261221-8K23W-417.md#two-stale-calls
-[publish]: research-roadmap.md#which-history-travels-with-a-published-notebook
+[publish]: roadmap/publishing.md#which-history-travels-with-a-published-notebook
 [decisions]: ../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy
-[form]: research-roadmap.md#5-publish-a-form-from-a-private-document
+[form]: roadmap/publishing.md#5-publish-a-form-from-a-private-document
 [inspect]: ../.spiral/designs/DES-20261217-8K23W-248.md
 [panels]: ../.spiral/designs/DES-20261217-8K23W-269.md
 [invalid]: ../.spiral/designs/DES-20261220-THNM9-2.md#preserve-a-sale-when-it-needs-attention
@@ -117,12 +119,12 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 [approval]: ../.spiral/designs/DES-20261217-8K23W-297.md
 [sync]: ../README.md#when-does-my-work-sync
 [inline]: ../.spiral/designs/DES-20261217-8K23W-291.md
-[aliases]: research-roadmap.md#names-for-linked-notebooks
+[aliases]: roadmap/links.md#names-for-linked-notebooks
 [object]: ../.spiral/designs/DES-20261216-8K23W-217.md
 [quotation]: ../demos/README.md#workshop-quotation
-[template]: research-roadmap.md#every-new-notebook-starts-from-a-template
+[template]: roadmap/distribution.md#every-new-notebook-starts-from-a-template
 [trial]: ../.spiral/evidence/EVD-20261221-8K23W-425.md#what-the-tests-showed
-[settings]: research-roadmap.md#change-document-settings-directly-and-undo-them
+[settings]: roadmap/layout.md#change-document-settings-directly-and-undo-them
 [c1]: ../.spiral/cycles/CYC-20261212-8K23W-1.md
 [c10]: ../.spiral/cycles/CYC-20261212-8K23W-10.md
 [cn]: ../.spiral/cycles/CYC-20261212-N7ZGG-1.md
@@ -160,5 +162,6 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 [c465]: ../.spiral/cycles/CYC-20261221-8K23W-465.md
 [placement]: cobalt-placement-context.md#where-am-i-in-this-document
 [guide]: ../demos/README.md#harbour-voices-field-guide
-[console]: research-roadmap.md#try-this-in-a-contextual-console
+[console]: roadmap/console.md#try-this-in-a-contextual-console
 [c474]: ../.spiral/cycles/CYC-20261221-8K23W-474.md
+[c492]: ../.spiral/cycles/CYC-20261222-8K23W-492.md

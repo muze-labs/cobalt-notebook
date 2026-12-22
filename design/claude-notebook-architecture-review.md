@@ -31,7 +31,7 @@ This review covers `muze-labs/cobalt-notebook` at commit `6691ac2` (19 December 
 | `test/` | 15,734 | 3,968 unit · 9,918 browser · 1,848 Workbench-only |
 | `README.md` / roadmap | 1,371 / 2,437 | 77 KB and 141 KB |
 
-This matches the roadmap item [Architecture review after the working demo](https://github.com/muze-labs/cobalt-notebook/blob/main/design/research-roadmap.md#architecture-review-after-the-working-demo). That item asks for the review once several demo notebooks exist and uses them as test cases. No demo notebooks exist yet, so the findings below are based on the code. They should be checked again against the demos when those are built.
+This matches the roadmap item [Architecture review after the working demo](https://github.com/muze-labs/cobalt-notebook/blob/main/design/roadmap/demos.md#architecture-review-after-the-working-demo). That item asks for the review once several demo notebooks exist and uses them as test cases. No demo notebooks exist yet, so the findings below are based on the code. They should be checked again against the demos when those are built.
 
 ## Architecture as it stands
 

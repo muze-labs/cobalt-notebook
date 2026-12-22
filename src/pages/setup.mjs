@@ -1,3 +1,4 @@
+import { explanationCommands, showExplanations } from './explanations.mjs';
 import { needsPlacements } from './placement.mjs';
 import { validName } from '../calculation/plan.mjs';
 import { marginCommands, marginActions, marginEvents } from './margins.mjs';
@@ -103,6 +104,7 @@ export const solidCobaltPages = {
     }
   },
   commands: {
+    ...explanationCommands,
     ...blockCommands,
     ...marginCommands,
     ...templateCommands,
@@ -321,11 +323,17 @@ export const solidCobaltPages = {
         const automatic = option.heading && !customStyle(option.name);
         return { text: automatic ? option.label : prefix + option.label };
       });
+      draft.explanationStyles = options.filter(option => option.name.startsWith('p-'));
+      this.data.solidCobaltExplanationStyles = [{ text: 'None' },
+        ...draft.explanationStyles.map(option => ({ text: option.label }))];
       if (!this.api.sameValue(choices, this.data.solidCobaltStyles)) {
         this.data.solidCobaltStyles = choices;
-        await this.binding.whenIdle();
       }
+      await this.binding.whenIdle();
       if (draft === this.runtime.layoutEdit) {
+        const style = this.runtime.items[0].explanationStyle;
+        form.elements.explanationStyle.selectedIndex =
+          draft.explanationStyles.findIndex(option => option.name === style) + 1;
         form.elements.paragraph.selectedIndex = Math.max(0,
           options.findIndex(option => option.name === selected));
         this.api.showRule(form, draft.rules);
@@ -373,6 +381,17 @@ export const solidCobaltPages = {
       if (!target.validity.valid) {
         this.data.solidCobaltStyleError = target.validationMessage;
         return;
+      }
+      if (target === fields.explanationStyle) {
+        const title = { ...state.items[0] };
+        const choice = draft.explanationStyles[target.selectedIndex - 1];
+        if (choice) {
+          title.explanationStyle = choice.name;
+        }
+        else {
+          delete title.explanationStyle;
+        }
+        return this.actions.solidCobaltRecordLayout(title, false);
       }
       if (target === fields.tableLabel) {
         const title = { ...state.items[0] };
@@ -452,7 +471,7 @@ export const solidCobaltPages = {
       if (draft.running) {
         layout.numbered = draft.running.numbered;
         for (const key of ['header', 'footer', 'headerFields', 'footerFields',
-            'headerCells', 'footerCells', 'tableLabel']) {
+            'headerCells', 'footerCells', 'tableLabel', 'explanationStyle']) {
           layout[key] = draft.running[key];
         }
         delete draft.running;
@@ -523,8 +542,12 @@ export const solidCobaltPages = {
       this.actions.solidCobaltLayout();
       this.binding.whenIdle().then(() => this.actions.solidCobaltMeasure());
     },
-    solidCobaltLayout() {
+    solidCobaltExplanations(focus) {
+      showExplanations(this, focus);
+    },
+    solidCobaltLayout(focus) {
       this.api.present(this);
+      this.actions.solidCobaltExplanations(focus);
     },
     solidCobaltMeasure() {
       this.api.paginate(this);
