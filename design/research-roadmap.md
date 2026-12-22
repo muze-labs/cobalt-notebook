@@ -60,7 +60,7 @@ two appearances of one table and uses the pinned template’s footer
 function with the guide’s customer, section and page. Compare the
 continuous revision with the two-page version.
 
-**Cycle 474 in review · [Try this](#try-this-in-a-contextual-console)**
+**[Cycle 474 accepted](../.spiral/evidence/ACC-20261222-8K23W-486.md) · [Try this](#try-this-in-a-contextual-console)**
 [Compare the rate and hours reports](cobalt-conversation-review.md#how-far-does-the-existing-notebook-take-us)
 without editing the offer. Can a reader find the trial and tell which
 answer will survive closing it?
