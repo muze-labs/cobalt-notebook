@@ -1,8 +1,11 @@
 import variant from '@jitl/quickjs-wasmfile-release-sync';
-import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
+import { newVariant, newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import { calculations } from './engine.mjs';
 
-const engine = await newQuickJSWASMModuleFromVariant(variant);
+const runtime = typeof COBALT_WASM === 'undefined' ? variant : newVariant(variant, {
+  wasmBinary: Uint8Array.from(atob(COBALT_WASM), ch => ch.charCodeAt(0)).buffer
+});
+const engine = await newQuickJSWASMModuleFromVariant(runtime);
 const calculate = calculations({
   newContext: () => engine.newContext(),
   querySource: JAQT_SOURCE

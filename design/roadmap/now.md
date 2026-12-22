@@ -1,7 +1,7 @@
 # Now · 22 December 2026
 
 [Accepted cycle 509](../../.spiral/cycles/CYC-20261222-8K23W-509.md) ·
-[Try the reader](../../demos/README.md#try-the-reader). No active cycle.
+[Try the reader](../../demos/README.md#try-the-reader). [Active cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) explores fully standalone HTML.
 
 ## Demo priority
 

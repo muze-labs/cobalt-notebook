@@ -23,7 +23,7 @@ import notebookSource from './notebook/document.mjs?source';
 
 const host = shell({ acceptLaunch: true, toastMessages: true,
   templates: { account } });
-const shellReady = installShell();
+const shellReady = host.standalone ? Promise.resolve(true) : installShell();
 const ui = simply.app(prepareDefinition({
   container: host.main.querySelector('[data-cobalt-app]'),
   components,
@@ -103,7 +103,7 @@ const ui = simply.app(prepareDefinition({
     solidCobaltLayoutTabs: [], solidCobaltLayoutTypography: { hidden: '' },
     solidCobaltLayoutCSS: { hidden: '' }, solidCobaltLayoutPage: { hidden: '' },
     solidCobaltBlockStyles: [], solidCobaltLevels: [],
-    solidCobaltNameError: '', solidCobaltStyleError: '',
+    solidCobaltStyleError: '',
     solidCobaltFlowHint: {}, solidCobaltPaperOptions: { hidden: '' },
     solidCobaltTitle: {}, solidCobaltReadTitle: '', solidCobaltBody: [],
     solidCobaltUndoState: {}, solidCobaltRedoState: {}, solidCobaltSteps: [],

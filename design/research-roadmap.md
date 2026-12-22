@@ -169,6 +169,8 @@ a decision, with a link to the source.
 
 **Page layout, templates and print**
 
+#### [Zoom fixed pages when the window changes](roadmap/layout.md#zoom-fixed-pages-when-the-window-changes)
+
 #### [Typesetting a live notebook](roadmap/layout.md#typesetting-a-live-notebook)
 
 #### [Can someone else design the whole interface?](roadmap/layout.md#can-someone-else-design-the-whole-interface)
@@ -186,6 +188,8 @@ a decision, with a link to the source.
 #### [Compare the editor, PDF and paper](roadmap/layout.md#compare-the-editor-pdf-and-paper)
 
 **Paragraphs, links and inline editing**
+
+#### [When should actions sit inline or in a button bar?](roadmap/editing.md#when-should-actions-sit-inline-or-in-a-button-bar)
 
 #### [Which distinctions earn a place in the system?](roadmap/editing.md#which-distinctions-earn-a-place-in-the-system)
 

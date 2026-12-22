@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+  <title>Notebook</title>
+  <style>@layer reset, setup, theme, base, component, solid-design, page, utility;
+  @@STYLE@@
+  @layer page {
+    .solid-portable-dialog[open] {
+      inline-size: min(28rem, calc(100% - 2rem));
+      block-size: fit-content;
+      max-block-size: calc(100dvh - 2rem);
+      margin: auto;
+    }
+    .solid-portable-dialog :is(p, h2, label) { margin: 0; }
+    .solid-portable-dialog label { display: flex; align-items: center; gap: .5rem; }
+    .solid-portable-dialog .solid-command { font-size: .95rem; }
+    .solid-portable-dialog .solid-portable-primary {
+      background: var(--ds-primary);
+      color: var(--ds-primary-contrast);
+    }
+    .solid-portable-dialog .solid-dialog-content { display: grid; gap: 1rem; }
+    .solid-portable-dialog .solid-dialog-footer { padding: .75rem 0 0; justify-content: flex-end; }
+    .solid-portable-dialog h2 { font-size: 1.4rem; }
+    :is([data-simply-command="solidCobaltOverview"],
+      [data-simply-command="solidCobaltBorrow"],
+      [data-simply-command="solidCobaltLinkValue"],
+      [data-simply-command="solidCobaltUpdateTemplate"],
+      [data-simply-command="solidCobaltLinked"],
+      [data-simply-command="solidCobaltOpen"],
+      [data-simply-command="solidCobaltSaveAs"],
+      [data-simply-command="solidCobaltCategories"],
+      [data-simply-command="solidCobaltLocal"]) { display: none; }
+  }</style>
+</head>
+<body class="ds-darkmode-auto swb-notebook" data-swb-app="notebook">
+  @@ICONS@@
+  <div id="app" class="swb-root solid-theme">
+    <div class="swb-suite-account-owner">
+      <header class="swb-suite-header solid-app-header ds-panels-heading">
+        <div class="swb-account solid-app-corner solid-menu-scope ds-dropdown solid-dropdown"
+          data-simply-shortcuts="solidDropdown">
+          <button type="button" aria-label="Notebook menu" title="Notebook menu"
+            class="ds-button ds-button-naked solid-marker-button swb-account-button solid-corner-button solid-corner-marker solid-menu-trigger"
+            popovertarget="muze-solid-ui-account-menu">
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="#book-open"></use></svg>
+          </button>
+          <nav id="muze-solid-ui-account-menu" popover="auto" aria-label="Notebook"
+            class="solid-popup ds-dropdown-nav ds-dropdown-right swb-account-menu solid-menu swb-dropdown-menu">
+            <ul class="ds-dropdown-list swb-dropdown-list">
+              <li class="ds-dropdown-item swb-dropdown-item">
+                <button class="ds-dropdown-link swb-account-link solid-menu-item swb-dropdown-link"
+                  data-simply-command="solidPortableSave">Keep a copy…</button>
+              </li>
+              <li class="ds-dropdown-item swb-dropdown-item">
+                <a class="ds-dropdown-link swb-account-link solid-menu-item swb-dropdown-link"
+                  href="@@WORKBENCH@@" target="_blank" rel="noopener noreferrer">Solid Workbench ↗</a>
+              </li>
+              <li class="ds-dropdown-item swb-dropdown-item">
+                <button class="ds-dropdown-link swb-account-link solid-menu-item swb-dropdown-link"
+                  data-simply-command="solidPortableAbout">About this notebook</button>
+              </li>
+              {{include:../src/notebook/corner.html}}
+            </ul>
+          </nav>
+        </div>
+      </header>
+      <dialog id="solid-portable-about" class="ds-dialog solid-dialog solid-portable-dialog" aria-labelledby="solid-portable-title">
+        <div class="solid-dialog-content">
+          <h2 id="solid-portable-title">About this notebook</h2>
+          <p>This file contains a Cobalt Notebook, its editor and calculation engine.
+            Try a value, or choose Edit to inspect the maths and change the design.</p>
+          <p>Changes live in this tab. Choose Keep a copy before closing or reloading.
+            Offline revisions use an anonymous author. The Workbench link opens
+            separately and sends no notebook data.</p>
+          <footer class="solid-dialog-footer">
+            <button class="solid-command" data-simply-command="solidPortableDownload"
+              data-simply-value="ttl">Export current data (.ttl)</button>
+            <button class="solid-command" data-simply-command="solidPortableClose">Close</button>
+          </footer>
+        </div>
+      </dialog>
+      <dialog id="solid-portable-save" class="ds-dialog solid-dialog solid-portable-dialog" aria-labelledby="solid-portable-save-title">
+        <div class="solid-dialog-content">
+          <h2 id="solid-portable-save-title">Keep a copy</h2>
+          <p>Save your changes in a new HTML file. The original stays as it is.</p>
+          <label><input type="checkbox" id="solid-portable-history"> Include kept revisions</label>
+          <p>Earlier revisions can reveal deleted text and author details.
+            Undo and redo stay in this tab.</p>
+          <footer class="solid-dialog-footer">
+            <button class="solid-command" data-simply-command="solidPortableClose">Cancel</button>
+            <button class="solid-command solid-portable-primary" data-simply-command="solidPortableDownload"
+              data-simply-value="html">Download HTML</button>
+          </footer>
+        </div>
+      </dialog>
+      {{view:solid-toast:../../../packages/solid-design/src/toast.html}}
+    </div>
+    <main class="swb-suite-main">
+      <div class="swb-app-content swb-notebook-layout">{{include:../src/index.html}}</div>
+    </main>
+  </div>
+  <script type="application/octet-stream" id="solid-portable-data">@@DATA@@</script>
+  <script type="module" id="solid-portable-code">@@SCRIPT@@</script>
+</body>
+</html>

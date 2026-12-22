@@ -2,6 +2,14 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## Zoom fixed pages when the window changes
+
+[22 December direction](../../.spiral/sources/SRC-20261222-8K23W-513.md).
+Once an author chooses a fixed format such as A4, preserve the page size,
+line breaks and pagination on resize. Scale the view to fit the width on
+smaller windows and the whole page on larger windows by default. Keep
+continuous layouts responsive. Test resizing with the inspector open too.
+
 ## Typesetting a live notebook
 
 [Maintainer direction, 17 December 2026](../../.spiral/sources/SRC-20261217-8K23W-244.md).

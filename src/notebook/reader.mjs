@@ -97,6 +97,7 @@ function switchMode(app, read) {
     return;
   }
   const scroll = app.container.querySelector('.solid-cobalt-draft');
+  const atStart = scroll.scrollTop === 0;
   const top = scroll.getBoundingClientRect().top;
   const row = [...scroll.querySelectorAll('li[data-block-id]')].find(element =>
     element.getClientRects().length && element.getBoundingClientRect().bottom > top);
@@ -118,12 +119,17 @@ function switchMode(app, read) {
     app.actions.solidCobaltStore();
   }
   app.actions.solidCobaltDraw();
-  const url = app.api.writeFragmentRoute(location.href, { view: read ? 'read' : '' });
-  history.replaceState(history.state, '', url);
+  if (!state.host.standalone) {
+    const url = app.api.writeFragmentRoute(location.href, { view: read ? 'read' : '' });
+    history.replaceState(history.state, '', url);
+  }
   app.binding.whenIdle().then(() => {
     const anchor = row && state.editors.get(row.dataset.blockId)?.element
       .closest('li[data-block-id]');
-    if (anchor?.getClientRects().length) {
+    if (atStart) {
+      scroll.scrollTop = 0;
+    }
+    else if (anchor?.getClientRects().length) {
       scroll.scrollTop += anchor.getBoundingClientRect().top - position;
     }
     if (read) {

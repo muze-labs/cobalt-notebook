@@ -329,7 +329,8 @@ export function calculationSession(app) {
     state.host.notify('Loading calculations…', { progress: true });
     const unavailable = () => failed('Runtime unavailable. Reconnect and enable again.');
     try {
-      worker = new Worker('./calculate.js', { type: 'module' });
+      worker = new Worker(state.host.standalone?.workerURL ?? './calculate.js',
+        { type: state.host.standalone ? 'classic' : 'module' });
     }
     catch {
       unavailable();
