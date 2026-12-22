@@ -595,6 +595,9 @@ export const solidCobaltCalculations = {
       this.runtime.importing = null;
     },
     solidCobaltRefreshResults(options) {
+      if (options?.ifChanged) {
+        this.actions.solidCobaltRefreshInputs();
+      }
       const state = this.runtime;
       const plan = this.api.planFor(state.items);
       const hasMarkers = plan.inputs.some(input => input.type);

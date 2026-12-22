@@ -77,6 +77,8 @@ const ui = simply.app(prepareDefinition({
     solidCobaltImportError: '', solidCobaltMemberError: '', solidCobaltImportHint: '',
     solidCobaltSources: [], solidCobaltLinkError: '',
     solidCobaltAddress: '', solidCobaltCategories: [],
+    solidCobaltReaderBar: { hidden: '' },
+    solidCobaltReaderUndo: { disabled: '' }, solidCobaltReaderRedo: { disabled: '' },
     solidCobaltOverview: { hidden: '' }, solidCobaltEditing: { hidden: '' },
     solidCobaltHistoryPanel: { hidden: '' }, solidCobaltLocalPanel: { hidden: '' },
     solidCobaltInspectToggle: { 'aria-expanded': 'false' },

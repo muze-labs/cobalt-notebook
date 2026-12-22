@@ -236,6 +236,18 @@ export function calculationSession(app) {
         field.title = field['aria-label'];
       }
     }
+    if (state.reader) {
+      const reveals = new Set([...state.explanations?.values() ?? []]
+        .map(section => 'r' + section.result.slice(9)));
+      for (const [key, field] of Object.entries(inline)) {
+        if (!reveals.has(key) || field['data-simply-command'] !== 'solidCobaltInspect') {
+          field.role = 'img';
+          field.tabindex = null;
+          field.title = field['aria-label'];
+          field['data-simply-command'] = null;
+        }
+      }
+    }
     app.data.solidCobaltInline = inline;
     app.actions?.solidCobaltLabels?.();
     app.actions?.solidCobaltInspectRefresh?.();
@@ -366,7 +378,7 @@ export function calculationSession(app) {
       completed = data.version;
       showConsoleButton(canTry());
       paint(plan, 'Result · ', data.outputs);
-      if (plan.rules.some(rule => !rule.isFunction) && !linkedRun() && !plan.documentData) {
+      if (!state.reader && plan.rules.some(rule => !rule.isFunction) && !linkedRun() && !plan.documentData) {
         recordResults(docs.store, copy, plan, data.outputs).then(() => {
           docs.onShelfChange?.(copy);
         }).catch(() => {

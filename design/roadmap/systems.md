@@ -54,6 +54,17 @@ any other notebook. What changes is where its own code runs. Once
 enabled as part of Cobalt, it runs in the browser’s native JavaScript
 engine with all the privileges available to the app.
 
+**Standard JavaScript modules.** [Webstrates discussion](trail.md#webstrates).
+Support a module as a system notebook format. Try developing and testing
+the same Table module in Cobalt and an external editor with Git, npm,
+npx and editor plugins. Can a developer move between them without
+maintaining two sources? Keep permission to run privileged code explicit.
+
+**Reactive updates.** Use SimplyFlow and Solid Workbench to update all
+affected results when data or code changes. Replace a running Table
+view during an edit, then undo the replacement. Check the active revision,
+the unfinished edit and whether an old event handler still fires.
+
 **Adding a system notebook.** Try opening a colleague’s Table notebook
 to read its code. Separately, choose to add it to Cobalt. Before any
 privileged code runs, show the source and revision and warn the reader
@@ -93,6 +104,12 @@ notebooks** a user chooses to load at startup. Try starting offline
 with every system notebook missing or broken. Open a notebook, read it,
 edit plain text, undo the edit and restore a working revision without
 running the broken code. Check that unfamiliar blocks survive.
+
+**Safe mode.** Check a URL parameter before loading any system notebook,
+including user-selected core notebooks. Provide a bookmarklet that
+reopens the same document with that parameter. Test the direct URL
+even when the editor cannot start. Opening in safe mode should leave
+the saved document and startup choices intact.
 
 Try moving work out of the host in order of the authority it needs.
 

@@ -215,6 +215,9 @@ export const tableEvents = {
 
 export const tableActions = {
   solidCobaltGridInput(event) {
+    if (this.runtime.reader) {
+      return;
+    }
     const field = event.target.closest('[contenteditable][data-part]') ?? event.target;
     const picker = field.closest('.solid-cobalt-size-grid');
     if (picker) {

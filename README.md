@@ -54,8 +54,8 @@ Use a test account and synthetic text. Keep each local copy open in
 one tab. Borrow opens a separate copy in another tab. The trial uses the same
 default collection preference as Workbench Notebook. With a connected
 account, storage and a preferences file, it can create a collection and
-write that preference on first launch. Connected notebooks sync
-automatically, including newly created collection notebooks. Keep other
+write that preference on first launch. Editing saves locally. Keeping a revision requests Pod sync.
+**Save** sends the current draft. Keep other
 Workbench data separate.
 
 To run the editor, clone [Solid Workbench](https://github.com/muze-labs/solid-workbench)
@@ -602,15 +602,45 @@ including drafts outside the collection. With several copies at one address, cho
 If a default is unavailable, the trial keeps its reference. You can start
 a local draft and use the picker to save it later.
 
+### Can I try a different number?
+
+Open a [reader example](demos/README.md#try-the-reader) or choose **Read**
+from the slanted Workbench corner at the top right. The tab keeps the
+notebook title. Change an input to recalculate the notebook. Open the
+same corner to find **Edit**, **Undo** and **Redo**. Undo and Redo
+are private to this visit. Reload to discard the experiment.
+
+With the corner focused, use Down to reach **Edit** or **Read** after
+the standard Workbench actions. Press Enter to switch modes.
+**More → Read** also works in the editor. Embedded views without the
+Workbench corner keep the reader controls below the page.
+
+**Edit** carries the final values into your local history in one step
+if anything changed. The same inputs stay available while editing.
+Changing one updates every occurrence of the number. Undo restores the
+value from before you started typing in that field.
+
+An unfinished entry stays in the field with a red border when you move
+away or switch modes. Focus it to see the hint again. Calculations,
+history and revisions use the last valid number. Reloading discards
+unfinished input. To offer inputs, open Block settings on a paragraph
+with named numbers and check **Let readers try named numbers in this paragraph**.
+
 ### When does my work sync?
 
-Editing saves a working copy in this browser. With a signed-in Pod
-connection and a destination, Notebook syncs after three seconds of
-inactivity or thirty seconds of continued editing. Returning to the list
-also attempts a pending save. Public access alone does not start
-automatic writes.
+Editing saves a working copy in this browser. Keeping a revision requests
+sync of that point to the assigned Pod address. This includes keeping a
+revision when linking or citing. With a connection and write access,
+Notebook can send it immediately. With no destination it stays local.
+Keeping a revision does not grant access to anyone.
 
-**Save** opens Files for an unassigned draft. With an existing
+If offline, reopen the copy when connected or reconnect while it is open.
+Only the kept version and its retained history are queued. Subsequent
+typing stays local. A conflicting Pod version pauses the write so you
+can review the two versions. Public access alone cannot start a write.
+
+**Save** explicitly sends the current draft, including any edits since
+the last revision. It opens Files for an unassigned draft. With an existing
 or reserved address, choose **Save here** to write there immediately.
 **Choose name and folder** opens Files with a suggested filename.
 Saving elsewhere opens a separate working copy. The original stays at
@@ -622,7 +652,7 @@ retained branches. The working edit timeline stays with each browser
 copy. Readers of the Pod file can see a draft as soon as it syncs.
 Removing text later cannot revoke access to an earlier upload.
 
-When the Pod copy changes, Notebook compares both drafts with their
+On explicit Save, if the Pod copy changed, Notebook compares both drafts with their
 last synced version. It can combine independent edits to blocks and
 words, including simple emphasis. **Merged Pod changes** in History is
 one undoable step. Notebook tries the combined save once. Overlapping
@@ -646,8 +676,8 @@ Undo and Redo still move one edit at a time. Uncheck it to see every
 step again. A saved revision from another device may have no local
 editing step. Select it to compare, or choose **Continue** or **Borrow**.
 
-After reopening a kept revision, changes follow that branch. Keep
-and automatic sync inherit its citations. If you reopen an intermediate
+After reopening a kept revision, changes follow that branch. Kept
+revisions inherit its citations. If you reopen an intermediate
 edit, the nearest kept revision on its path supplies the parent.
 Older trial files may already contain an [incorrect parent or citation](.spiral/evidence/EVD-20261216-8K23W-164.md#does-reopening-a-branch-preserve-its-history-in-the-file).
 Check those links before sharing. Existing revisions stay unchanged.

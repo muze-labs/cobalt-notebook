@@ -1,0 +1,143 @@
+@layer page {
+  .swb-notebook:has(.solid-cobalt-editing[data-reader]:not([hidden]))
+      .swb-suite-header :is(.solid-corner-name, .muze-solid-ui-account-status,
+        .muze-solid-ui-app-toolbar, .solid-app-context) {
+    display: none;
+  }
+  [data-reader] .solid-cobalt-head {
+    display: none;
+  }
+  .solid-cobalt-corner[hidden] {
+    display: none;
+  }
+  .solid-cobalt-corner-mode {
+    margin-block-start: .5rem;
+    padding-block-start: .5rem;
+    border-block-start: 1px solid var(--solid-border, GrayText);
+  }
+  [data-reader] :is(.solid-cobalt-readings > .solid-cobalt-bar,
+      .solid-cobalt-add, .solid-cobalt-empty, .solid-cobalt-modes,
+      .solid-cobalt-grid-trigger, .solid-cobalt-pick,
+      .solid-cobalt-explanation button + button, .solid-cobalt-rule-more,
+      .solid-cobalt-rule-head button:not(.solid-cobalt-disclosure),
+      .solid-cobalt-caption, .solid-cobalt-draft > .solid-cobalt-list) {
+    display: none;
+  }
+  [data-reader] [data-solid-cobalt-value],
+  [data-reader] [data-solid-cobalt-result]:not([role="button"])::before,
+  [data-reader] [data-solid-cobalt-result]:not([role="button"])::after {
+    border-block-end: 0;
+  }
+  [data-reader] .solid-cobalt-blocks > li[data-active]::before {
+    content: none;
+  }
+  [data-reader] .muze-solid-notebook-editor {
+    cursor: auto;
+  }
+  [data-reader] .solid-cobalt-grid td[data-step] > span {
+    display: inline;
+  }
+  .solid-cobalt-reader-bar[hidden] {
+    display: none;
+  }
+  .solid-cobalt-reader-bar {
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding: .25rem var(--solid-cobalt-inset);
+    background: var(--solid-cobalt-tools);
+    border-block-start: 1px solid var(--solid-cobalt-rule);
+  }
+  .solid-cobalt-reader-fields {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .solid-cobalt-reader-field {
+    color: var(--solid-cobalt-blue);
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    gap: .4rem;
+    align-items: center;
+    font: 1rem system-ui, sans-serif;
+    margin-block: .35rem;
+  }
+  .solid-cobalt-reader-field span:first-child::first-letter {
+    text-transform: uppercase;
+  }
+  .solid-cobalt-reader-field input {
+    inline-size: 7em;
+    font: inherit;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .solid-cobalt-reader-field input:invalid {
+    border-color: var(--solid-error, #ac2929);
+    box-shadow: none;
+  }
+  .solid-cobalt-reader-field input:focus {
+    /* Keep a single continuous focus edge, including in forced colours. */
+    outline: 2px solid var(--solid-focus, Highlight);
+    outline-offset: -2px;
+  }
+  .solid-cobalt-reader-field input:focus:invalid {
+    outline: 3px solid var(--solid-error, #ac2929);
+    outline-offset: -3px;
+  }
+  .solid-cobalt-reader-hint {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(100% + .35rem);
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    padding: .4rem .6rem;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid var(--solid-cobalt-rule);
+    box-shadow: 0 .2rem .6rem #0002;
+    font: .875rem/1.35 system-ui, sans-serif;
+    pointer-events: none;
+  }
+  .solid-cobalt-reader-field input:not(:focus:invalid) + .solid-cobalt-reader-hint {
+    display: none;
+  }
+  @media screen {
+    .solid-cobalt-editing:not([data-reader]) .solid-cobalt-sheet[data-pages]
+        .solid-cobalt-reader-fields {
+      zoom: calc(1 / var(--solid-paper-zoom, 1));
+    }
+    @container solid-cobalt-reader (width < 46rem) {
+      /* Reflow the actual text and controls instead of shrinking a paper
+         form to a thumbnail. Keep the vertical space for running labels. */
+      [data-reader] .solid-cobalt-sheet[data-pages] {
+        zoom: 1;
+        inline-size: 100%;
+        padding-inline: 1rem;
+        margin-block: .5rem;
+      }
+      [data-reader] .solid-cobalt-explanation:not([hidden]) {
+        zoom: 1;
+      }
+      [data-reader] .solid-cobalt-paper {
+        padding-inline: 1rem;
+      }
+      [data-reader] .solid-cobalt-draft {
+        padding-inline: .5rem;
+      }
+      [data-reader] .solid-cobalt-prose {
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+  @media print {
+    .solid-cobalt-reader-bar, .solid-cobalt-reader-fields {
+      display: none;
+    }
+  }
+}

@@ -211,6 +211,12 @@ function describe(timeline, step, kept) {
         excerpt: excerpt(section.value.text)
       };
     }
+    const input = current.find(row => before[row.id] &&
+      row.readerInputs !== before[row.id].readerInputs);
+    if (input) {
+      return { label: input.readerInputs ? 'Added reader inputs' : 'Removed reader inputs',
+        excerpt: excerpt(input.value.text) };
+    }
     const styled = current.find(row => before[row.id] &&
       (row.paragraph !== before[row.id].paragraph ||
        row.pageBreak !== before[row.id].pageBreak));

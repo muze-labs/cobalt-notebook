@@ -54,6 +54,19 @@
             data-simply-attributes="style role aria-label aria-level aria-multiline"
             contenteditable="true" spellcheck="true" title="Block tools: Ctrl+Space"
             data-placeholder="Write here…"></div>
+          <div class="solid-cobalt-reader-fields" data-simply-list="readerFields">
+            <template>
+              <label class="solid-cobalt-reader-field">
+                <span data-simply-field="label" data-simply-transform="escape_html"></span>
+                <input type="text" inputmode="decimal" autocomplete="off" class="solid-control"
+                  data-simply-field="control" data-simply-transform="attributes solidCobaltNumber"
+                  data-simply-attributes="data-reader-value aria-label aria-invalid value">
+                <span class="solid-cobalt-reader-hint" role="alert">
+                  Enter a number. Results use the last valid value.
+                </span>
+              </label>
+            </template>
+          </div>
           <section class="solid-cobalt-unavailable" tabindex="0"
             aria-label="Read-only block">
             <p data-simply-field="message" data-simply-transform="escape_html"></p>

@@ -255,6 +255,9 @@ export const solidCobaltWriting = {
       host.view.data.muzeSolidUiAppTools = [];
       host.view.data.muzeSolidUiAppToolbar = { hidden: null };
       host.onAppAction = command => {
+        if (command.startsWith('notebook:')) {
+          return this.actions.solidCobaltCorner(command.slice('notebook:'.length));
+        }
         if (command.startsWith('block:')) {
           return this.commands.call('muzeSolidNotebookBlockCommand',
             null, command.slice(6));
@@ -315,7 +318,13 @@ export const solidCobaltWriting = {
       this.actions.solidCobaltStopCalculations();
       state.editColours = new Map();
       state.items = structuredClone(this.api.asBlocks(state.documents.draft));
+      if (state.workingCopy !== state.documents.id) {
+        state.unfinishedNumbers = new Map();
+      }
+      state.reader = null;
       state.modes = new Map();
+      this.actions.solidCobaltReaderMode(Boolean(state.openReader));
+      delete state.openReader;
       state.openExplanations = new Set();
       state.workingCopy = state.documents.id;
       const docs = state.documents;
@@ -345,7 +354,8 @@ export const solidCobaltWriting = {
         'data-kind': rich ? 'title' : 'unavailable'
       };
       this.data.solidCobaltReadTitle = rich ? '' : items[0].value.text;
-      this.data.solidCobaltBody = items.slice(1).map(({ id, kind, value, definition }) => {
+      this.data.solidCobaltBody = items.slice(1).map(item => {
+        const { id, kind, value, definition } = item;
         const editor = state.modules.get(kind);
         const display = editor ? kind : 'unavailable';
         const message = kind === 'unavailable'
@@ -353,6 +363,7 @@ export const solidCobaltWriting = {
           : 'Editor unavailable. Reconnect and reload to edit this block.';
         return {
           id, definition: definition ?? id,
+          readerFields: editor ? this.api.readerControls(item, state.unfinishedNumbers) : [],
           attributes: { 'data-block-id': id, 'data-kind': display },
           codeLabel: { 'aria-label': kind === 'calculation'
             ? 'Calculation · ' + value.name : 'Markdown block' },
@@ -390,6 +401,19 @@ export const solidCobaltWriting = {
         const module = state.modules.get(item.kind);
         const editor = module ? module.mount(row, item, state, this.binding)
           : this.api.unavailableEditor(row);
+        if (module && state.reader) {
+          editor.readOnly = true;
+          if (isPassage(item.kind) || item.kind === 'title') {
+            editor.element.contentEditable = 'false';
+            editor.element.removeAttribute('title');
+          }
+        }
+        if (module && item.kind === 'calculation') {
+          editor.element.inert = Boolean(state.reader);
+          if (editor.disclosure) {
+            editor.disclosure.disabled = Boolean(state.reader);
+          }
+        }
         state.editors.set(item.id, editor);
       }
       state.mounting = false;
@@ -397,6 +421,10 @@ export const solidCobaltWriting = {
       const fresh = !state.documents.book && !this.api.plainText(items).trim();
       const first = fresh ? items[0] : items[1] ?? items[0];
       const target = focus ?? first.id;
+      if (state.reader) {
+        state.focusWriting = false;
+        return;
+      }
       this.actions.solidCobaltActive(target);
       if (historyStep && state.panel === 'history') {
         // Keep keyboard focus on the chosen step after updating the map.
@@ -545,6 +573,21 @@ export const solidCobaltWriting = {
     },
     solidCobaltGesture(event) {
       const state = this.runtime;
+      if (state.reader && !state.overview) {
+        if (event.type === 'keydown' && !event.isComposing &&
+            this.container.contains(event.target)) {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+            event.preventDefault();
+            this.commands.call(event.shiftKey ? 'solidCobaltRedoTrial' : 'solidCobaltUndoTrial');
+          }
+          if (['Enter', ' '].includes(event.key) &&
+              event.target.matches('[data-solid-cobalt-result][role="button"]')) {
+            event.preventDefault();
+            event.target.click();
+          }
+        }
+        return;
+      }
       if (event.type === 'keyup') {
         if (event.key === 'Enter') {
           state.softBreak = null;
@@ -660,6 +703,22 @@ export const solidCobaltWriting = {
       const id = row.dataset.blockId;
       const editor = state.editors.get(id);
       if (!editor) {
+        return;
+      }
+      // A form field owns its caret, selection and clipboard. Only history
+      // shortcuts travel through the notebook while typing here.
+      if (element.matches('[data-reader-value]')) {
+        if (event.type === 'focusin') {
+          state.timeline.finish();
+          this.actions.solidCobaltActive(id);
+        }
+        if (event.type === 'keydown' && !event.isComposing && !event.altKey &&
+            (event.ctrlKey || event.metaKey) && ['z', 'y'].includes(event.key.toLowerCase())) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const redo = event.shiftKey || event.key.toLowerCase() === 'y';
+          this.actions.solidCobaltTravel(redo ? 'redo' : 'undo');
+        }
         return;
       }
       if (event.type === 'compositionstart') {
@@ -1067,7 +1126,7 @@ export const solidCobaltWriting = {
     },
     solidCobaltStructure(items, id, offset = 0, beforeOffset) {
       const state = this.runtime;
-      if (state.mounting || state.busy || state.composing) {
+      if (state.reader || state.mounting || state.busy || state.composing) {
         return;
       }
       state.timeline.append({ document: this.api.snapshot(items),
@@ -1090,7 +1149,7 @@ export const solidCobaltWriting = {
     },
     solidCobaltTravel(method, id, trigger) {
       const state = this.runtime;
-      if (state.mounting || state.busy || state.composing) {
+      if (state.reader || state.mounting || state.busy || state.composing) {
         return;
       }
       const step = state.timeline[method](id);
@@ -1139,7 +1198,7 @@ export const solidCobaltWriting = {
     },
     solidCobaltInput(event) {
       const state = this.runtime;
-      if (!state.documents || state.mounting || state.busy || state.structuring ||
+      if (state.reader || !state.documents || state.mounting || state.busy || state.structuring ||
           (event.type === 'input' && !event.target.matches('textarea.solid-cobalt-source'))) {
         return;
       }
@@ -1244,6 +1303,9 @@ export const solidCobaltWriting = {
       this.actions.solidCobaltStore();
     },
     async solidCobaltStore(historyMove) {
+      if (this.runtime.reader) {
+        return;
+      }
       const { documents, items, host } = this.runtime;
       if (documents.owner !== host.selectedWebId) {
         return;

@@ -14,6 +14,7 @@ export const blockCommands = {
     const form = dialog.querySelector('form');
     this.data.solidCobaltPassageOptions = { hidden: isPassage(item.kind) ? null : '' };
     state.blockEdit = { item, index, offset: state.range?.end ?? 0 };
+    form.elements.readerInputs.checked = Boolean(item.readerInputs);
     form.elements.pageBreak.checked = Boolean(item.pageBreak);
     if (!isPassage(item.kind)) {
       await this.binding.whenIdle();
@@ -48,6 +49,10 @@ export const blockCommands = {
       ? setLevel(state.items, index, level) : state.items.slice();
     const changed = { ...items[index] };
     items[index] = changed;
+    delete changed.readerInputs;
+    if (isPassage(item.kind) && fields.readerInputs.checked) {
+      changed.readerInputs = true;
+    }
     delete changed.pageBreak;
     delete changed.paragraph;
     if (pageBreak) {

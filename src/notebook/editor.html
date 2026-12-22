@@ -47,8 +47,9 @@
               <textarea class="solid-control" rows="3" name="description"
                 autofocus aria-describedby="solid-cobalt-keep-info"></textarea>
             </label>
-            <p id="solid-cobalt-keep-info">Anyone who can read the notebook
-              can see this description when you sync it.</p>
+            <p id="solid-cobalt-keep-info">Keeping a revision syncs it to the
+              assigned Pod when connected. Readers can see this description.
+              Without a destination it stays on this device.</p>
           </div>
           <footer class="solid-dialog-footer">
             <button class="solid-command">Keep revision</button>
@@ -67,6 +68,7 @@
           </button>
         </header>
         <div class="solid-dialog-content">
+          <p>Save sends the current draft, including changes since the last revision.</p>
           <p data-simply-field="solidCobaltAddress"
             data-simply-transform="escape_html"></p>
           <button class="solid-tool" data-simply-command="solidCobaltDestination"
@@ -89,7 +91,7 @@
         </header>
         <div class="solid-dialog-content">
           <p>This browser keeps copies for your account. Local changes stay here
-            until you save them to your Pod.</p>
+            until you keep a revision or save to your Pod.</p>
           <ul class="solid-cobalt-list"
             data-simply-list="solidCobaltCandidates">
             <template><li>
@@ -104,7 +106,7 @@
         </div>
       </dialog>
       <div class="solid-cobalt-frame solid-cobalt-editing" data-simply-field="solidCobaltEditing"
-        data-simply-transform="attributes" data-simply-attributes="hidden">
+        data-simply-transform="attributes" data-simply-attributes="hidden data-reader">
         <header class="solid-app-header solid-cobalt-head">
           <div data-simply-field="solidCobaltTitle" data-simply-transform="attributes"
             data-simply-attributes="data-block-id data-kind data-change">
@@ -149,7 +151,7 @@
                   </svg>
                 </button>
               </div>
-              <div class="solid-cobalt-draft solid-cobalt-scroll"
+              <div class="solid-cobalt-draft solid-cobalt-scroll" tabindex="-1"
                 data-simply-field="solidCobaltUnderInspector" data-simply-transform="attributes"
                 data-simply-attributes="inert">
                 <div class="solid-cobalt-caption">Editing · Current draft</div>
@@ -193,6 +195,17 @@
                 <p class="solid-cobalt-text solid-cobalt-details" data-simply-field="solidCobaltDetails"
                   data-simply-transform="escape_html"></p>
               </section>
+              <nav class="solid-cobalt-reader-bar" aria-label="Reading" hidden
+                data-simply-field="solidCobaltReaderBar" data-simply-transform="attributes"
+                data-simply-attributes="hidden">
+                <button class="solid-command" data-simply-command="solidCobaltUndoTrial"
+                  data-simply-field="solidCobaltReaderUndo" data-simply-transform="attributes"
+                  data-simply-attributes="hidden disabled">Undo</button>
+                <button class="solid-command" data-simply-command="solidCobaltRedoTrial"
+                  data-simply-field="solidCobaltReaderRedo" data-simply-transform="attributes"
+                  data-simply-attributes="hidden disabled">Redo</button>
+                <button class="solid-command" data-simply-command="solidCobaltEditNotebook">Edit</button>
+              </nav>
               <nav class="solid-command-bar solid-app-bar solid-cobalt-bar" aria-label="Notebook"
                 data-simply-field="solidCobaltUnderInspector" data-simply-transform="attributes"
                 data-simply-attributes="inert">
@@ -235,6 +248,7 @@
                   </button>
                   <div class="solid-menu" popover id="solid-cobalt-more" aria-label="More">
                     <ul>
+                      <li><button class="solid-menu-item" data-simply-command="solidCobaltRead">Read</button></li>
                       <li><button class="solid-menu-item" hidden data-simply-command="solidCobaltOpenConsole"
                         data-simply-field="solidCobaltConsoleAvailable" data-simply-transform="attributes"
                         data-simply-attributes="hidden">Console</button></li>
@@ -300,8 +314,9 @@
                   </div>
                 </details></template>
               </div>
-              <p class="solid-cobalt-meta">Select a step to reopen it. It stays
-                on this device until you edit, keep or save it.</p>
+              <p class="solid-cobalt-meta">Select a step to reopen it.
+                <span role="status" data-simply-field="solidCobaltRevisionStatus"
+                  data-simply-transform="escape_html"></span></p>
               <div class="solid-cobalt-key solid-cobalt-meta" aria-hidden="true">
                 <svg class="ds-icon ds-icon-feather">
                   <use href="../assets/feather-icons.svg#sidebar"></use>
@@ -416,7 +431,7 @@
             </header>
             <div class="solid-side-content">
               <p class="solid-cobalt-meta">Link follows the chosen copy. Cite pins
-                its current revision. Both keep your draft as a revision.</p>
+                its current revision. Both keep a revision and request sync to the assigned Pod.</p>
               <ul class="solid-cobalt-list" data-simply-list="solidCobaltCopies">
                 <template><li class="solid-cobalt-row">
                   <strong data-simply-field="title" data-simply-transform="escape_html"></strong>

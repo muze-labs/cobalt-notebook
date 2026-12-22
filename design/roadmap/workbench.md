@@ -2,6 +2,56 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## Open a notebook as a reader
+
+[Maintainer priority](../../.spiral/sources/SRC-20261222-8K23W-507.md) ·
+[OpenDoc retrospective](trail.md#opendoc)
+
+Any notebook should have a link that opens its own interface directly.
+Try adding the workshop quotation to the Solid Workbench launcher under
+its own name. Can someone open it again tomorrow just as they would an
+app? Use the same link mechanism for North Quay and a plain letter.
+A writer should need no extra programming or packaging step.
+
+**Proposed trial.** On a phone, open the quotation, try a different rate
+and check the total. Keep the notebook’s controls available while the
+authoring toolbar and Inspector stay out of the way. Repeat with North
+Quay’s expandable estimate. A letter should simply open for reading.
+
+Try one unobtrusive, keyboard-accessible **Edit** action. Switch at the
+current passage, make a change and return to reading without losing place.
+Can a reader predict what happens to a private trial during that switch?
+A link grants no access. Respect existing permissions and distinguish
+editing the original from working on a permitted copy.
+
+Try the rate as a form input. Revisit [form design](views.md#designing-a-form-in-the-notebook) later. Can the reader undo a trial without
+leaving a trace in notebook history? Check the [transition to local
+editing and revision sync](history.md#what-does-keeping-a-revision-send)
+with a second reader.
+
+This tests a direct route into an existing notebook. The broader
+[quotation app experiment](systems.md#can-a-notebook-become-a-simplyflow-web-app)
+can follow if the work calls for customer lookup or managing many quotes.
+
+## Can a notebook introduce someone to Solid and Workbench?
+
+Auke wants a notebook to be a way into both. The current demo shortcut
+selects a test identity. Opening the same public resource directly with
+no WebID in a fresh browser stops at the account prompt.
+
+**Proposed experiment.** Send a public quotation link to someone who
+has never used Solid. Can they open it, explore the fee and change the
+rate without an account? Keep the familiar corner. Try **Keep a copy**
+there and show where it will go. Where copying is permitted, offer a
+local copy and a route to **Open in Solid Workbench** with their chosen
+rate intact. Leave the sender’s quotation unchanged.
+
+Introduce a Solid Pod when the reader wants to use their copy on another
+device. Can they connect an existing Pod or find out how to get one
+without losing their work? Cancelling sign-in should return them to the
+same figures. Ask whether they know whose copy they are editing, where
+it lives and who can see it. Respect access controls on private links.
+
 ## Muze Knowledge Centre
 
 Our [first practical goal](../../.spiral/sources/SRC-20261215-8K23W-106.md)

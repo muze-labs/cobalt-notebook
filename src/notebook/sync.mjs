@@ -24,6 +24,21 @@ export const solidCobaltSync = {
     }
   },
   actions: {
+    solidCobaltRevisionStatus() {
+      const docs = this.runtime.documents;
+      let status = 'Edits stay local until you keep a revision or save.';
+      if (docs.requested) {
+        status = docs.blocked ? 'Revision kept locally. Pod sync paused.'
+          : 'Revision kept locally. Pod sync pending.';
+      }
+      else if (!docs.url && !docs.target) {
+        status = 'Revisions stay on this device. Choose Save to set a destination.';
+      }
+      else if (docs.url && docs.book && !docs.book.working) {
+        status = 'Latest revision on the Pod. Further edits stay local.';
+      }
+      this.data.solidCobaltRevisionStatus = status;
+    },
     async solidCobaltConflict(documents) {
       documents.blocked = 'The Pod copy changed. Automatic sync paused. ' +
         'Reload the Pod copy separately or choose Save as.';
@@ -106,11 +121,12 @@ export const solidCobaltSync = {
           if (!current() || !this.api.canSync(host, documents)) {
             return;
           }
-          const { address, title } = await this.actions.solidCobaltSend(session);
+          const { address, title } = await documents.syncKept(session);
           if (!current()) {
             return;
           }
           await this.actions.solidCobaltSyncMember(address, title);
+          this.actions.solidCobaltRevisionStatus();
           if (current() && state.overview) {
             this.actions.muzeSolidNotebookProjectCollection();
           }
@@ -125,11 +141,12 @@ export const solidCobaltSync = {
           if (conflict) {
             await this.actions.solidCobaltConflict(documents);
           }
+          this.actions.solidCobaltRevisionStatus();
           if (documents.blocked) {
             this.actions.solidCobaltWarn(documents.blocked);
           }
-          else {
-            host.notify('Sync paused. Your draft is local. Reconnect or retry Save.');
+          else if (state.panel !== 'history') {
+            host.notify('Revision kept locally. Reconnect to retry sync.');
           }
         }
       })();

@@ -18,6 +18,27 @@ make without asking us to change Notebook?
 Can someone become an application developer through a succession of
 individually useful improvements to their everyday work?
 
+Start with a blank page and write. Add a calculation, a view or a rule
+when the work calls for it. **An application can emerge without the
+writer ever deciding to build one.** Someone who only wants to write
+should be just as well served.
+
+In our [OVAL discussion](trail.md#oval), Auke connected this freedom to
+[Emergence](workbench.md#where-we-begin) and data sovereignty. Can I keep
+using and reshaping my information as my work changes? When a proposal
+becomes a budget, then a project plan and a final report, I want to
+follow a reported cost back to the estimate and the discussion behind
+it. History can show what changed. A further goal is verifiable
+provenance. Can I establish who approved which revision, even after
+the budget has changed again?
+
+[Why have spreadsheets endured?](trail.md#twinkling-lights-and-nested-loops)
+Try the same unfamiliar budget change in a spreadsheet and in Cobalt.
+Let the author ask for help with one part. When the helper leaves, give
+the author a new assumption to change. Watch who can explain the result,
+repair a mistake and keep working. Ask which tool they return to for
+the next budget and why.
+
 Ask three questions of each new capability.
 
 1. What useful task can the person finish today, even if they stop here?

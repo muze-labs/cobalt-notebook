@@ -56,6 +56,26 @@ is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
 
+## Try the reader
+
+Open the slanted corner at the top right for **Edit**, **Undo** and
+**Redo**. After editing, open the same corner and choose **Read**.
+
+- [Workshop quotation](http://127.0.0.1:4174/read-quotation.html).
+  Change the hourly rate from 95 to 80. The fee goes from €1,140 to €960.
+  Try Undo and Redo. Reload to discard the experiment, or choose **Edit**
+  to bring the final values into local history as one undoable step.
+- [North Quay](http://127.0.0.1:4174/read-north-quay.html).
+  Open the €2,400,000 estimate and change the construction increase to 15.
+  Check the estimate and the budget in the footer. This standalone copy
+  includes the footer function and needs no separate template.
+
+Both shortcuts use the usual Notebook resource link with `&view=read`
+in the fragment. To add another input, open Block settings on a paragraph
+with a named number, enable **Let readers try named numbers in this paragraph**
+and apply. Use **More → Read** to try it. This server is read-only.
+The browser keeps local edits when you return to the same copy.
+
 ## North Quay with a pinned template
 
 1. Open the [proposal template](http://127.0.0.1:4174/quay-template.html)

@@ -108,6 +108,11 @@ export class Books extends DocumentSession {
     return title(heading?.kind === 'title' ? heading.value.text : '');
   }
 
+  get requested() {
+    return Boolean(this.keptForSync && !this.book?.working &&
+      this.book?.current.id === this.keptForSync);
+  }
+
   matches(address) {
     return this.entries().filter(entry =>
       entry.url === address || entry.target === address);
@@ -147,7 +152,8 @@ export class Books extends DocumentSession {
     const record = {
       timeline: readHistory(graph, copy, draft),
       blocked: value('blocked') || '',
-      requested: value('requested') === 'true',
+      // Legacy automatic draft requests do not authorise a revision.
+      keptForSync: value('keptForSync') || '',
       id, draft, url: value('url'), etag: value('etag') || null,
       target: value('target') || '',
       dirty: value('dirty') === 'true', parent: value('parent')
@@ -181,7 +187,7 @@ export class Books extends DocumentSession {
     }
     await this.activate({
       id, source, book, url, target, etag, dirty: !url,
-      timeline: null, blocked: '', requested: false,
+      timeline: null, blocked: '', keptForSync: '',
       parent: book?.current.id ?? '', draft: book ? body(book.current) : asBlocks('')
     });
   }
@@ -221,7 +227,7 @@ export class Books extends DocumentSession {
     else {
       graph.set(copy, cache + 'draft', literal(this.draft));
     }
-    const fields = ['url', 'target', 'etag', 'dirty', 'parent', 'blocked', 'requested'];
+    const fields = ['url', 'target', 'etag', 'dirty', 'parent', 'blocked', 'keptForSync'];
     for (const key of fields) {
       graph.set(copy, cache + key, literal(this[key] ?? ''));
     }
@@ -298,9 +304,8 @@ export class Books extends DocumentSession {
     this.target = '';
     this.blocked = '';
     const sent = this.savingRevision ?? revision;
-    // A newer draft has its own sync decision. It may be a local reopen.
-    if (sent === this.revision) {
-      this.requested = false;
+    if (this.sendingKept === this.keptForSync || sent === this.revision) {
+      this.keptForSync = '';
     }
     return super.acknowledgeSave(saved, sent);
   }
@@ -330,14 +335,8 @@ export class Books extends DocumentSession {
     if (historyMove) {
       this.parent = selectedParent(this);
     }
-    // Reopening starts a local exploration. Undo and Redo during that
-    // exploration stay local too, even after reloading the notebook.
-    if (historyMove === 'reopen') {
-      this.requested = false;
-    }
-    else if (!historyMove || !this.dirty) {
-      this.requested = true;
-    }
+    // A private edit (including Undo) neither requests nor cancels
+    // delivery of a previously kept revision.
     this.draft = draft;
     this.changed();
     return this.persist(notice);
@@ -345,7 +344,8 @@ export class Books extends DocumentSession {
 
   async keep({ link, description = '' } = {}) {
     await this.checkpoint(false, { link, description: description.trim() });
-    this.requested = this.dirty;
+    this.keptForSync = this.dirty && (this.url || this.target)
+      ? this.book.current.id : '';
     if (this.timeline) {
       this.timeline.finish();
       this.timeline.current().revision = this.parent;
@@ -393,6 +393,28 @@ export class Books extends DocumentSession {
     this.book = book;
     this.parent = book.current.id;
     this.changed();
+  }
+
+  // The graph contains the retained revisions. The newer draft and its
+  // timeline exist only in recoveryData. Never checkpoint or auto-merge
+  // that draft into a delayed Keep, even on a conditional write failure.
+  async syncKept(session) {
+    if (!this.requested || this.blocked) {
+      throw new Error('books: No kept revision ready to sync.');
+    }
+    const address = this.url || this.target;
+    const kept = body(this.book.current);
+    const heading = kept?.[0];
+    const label = title(heading?.kind === 'title' ? heading.value.text : '');
+    const revision = sameValue(this.draft, kept) ? this.revision : -1;
+    this.sendingKept = this.keptForSync;
+    try {
+      await this.sendDraft(session, address, revision);
+      return { title: label, address };
+    }
+    finally {
+      this.sendingKept = undefined;
+    }
   }
 
   async syncDraft(session, address = this.url || this.target, hooks = {}) {

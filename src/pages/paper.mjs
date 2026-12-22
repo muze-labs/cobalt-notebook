@@ -88,10 +88,10 @@ export function present(app) {
       row.attributes.style = null;
     }
     row.typography = {
-      role: heading ? 'heading' : 'textbox',
+      role: heading ? 'heading' : app.runtime.reader ? null : 'textbox',
       'aria-level': heading ? String(item.level) : null,
-      'aria-label': heading ? null : 'Rich text block',
-      'aria-multiline': heading ? null : 'true',
+      'aria-label': heading || app.runtime.reader ? null : 'Rich text block',
+      'aria-multiline': heading || app.runtime.reader ? null : 'true',
       style: typeset ? editorDeclarations(rules[role] ?? rules.body) : null
     };
   }
@@ -121,12 +121,13 @@ export function showLabels(app, pages = app.data.solidCobaltSheets) {
       row.gridName = title.tableLabel ? label(row.id, title.tableLabel) : '';
     }
   }
-  fillMargins(title, pages, plan.pages, label);
+  fillMargins(title, pages, plan.pages, label, Boolean(app.runtime.reader));
   app.runtime.labelsPending = Boolean(batch?.pending);
   app.runtime.labelProblems = [...problems];
 }
 
-function fillMargins(title, pages, edges, lookup) {
+function fillMargins(title, pages, edges, lookup, reading) {
+  const locked = reading || title.templateTarget;
   for (const [index, sheet] of pages.entries()) {
     for (const side of ['header', 'footer']) {
       const cells = marginCells(title, side).map((cell, column) => {
@@ -140,11 +141,11 @@ function fillMargins(title, pages, edges, lookup) {
           control: {
             style: 'flex:' + cell.weight + ' 1 0%;text-align:' + cell.align,
             'data-index': String(index), 'data-column': String(column),
-            disabled: title.templateTarget ? '' : null,
+            disabled: locked ? '' : null,
             tabindex: index ? '-1' : null,
-            'aria-label': title.templateTarget ? text : label,
-            'aria-description': title.templateTarget ? null : text,
-            title: title.templateTarget ? null : label
+            'aria-label': locked ? text : label,
+            'aria-description': locked ? null : text,
+            title: locked ? null : label
           }
         };
       });

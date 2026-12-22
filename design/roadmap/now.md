@@ -1,8 +1,14 @@
 # Now · 22 December 2026
 
-No active cycle. Paused after [North Quay](../../.spiral/cycles/CYC-20261222-8K23W-492.md).
+[Active cycle 509](../../.spiral/cycles/CYC-20261222-8K23W-509.md) · Reader inputs, local edits and sync on Keep. Previous trial · [North Quay](../../.spiral/cycles/CYC-20261222-8K23W-492.md).
 The [native trial](../../demos/README.md#north-quay-with-a-pinned-template)
 opens the following section. A new neighbour can change which one opens.
+
+## Demo priority
+
+[Launch a notebook as a reader](workbench.md#open-a-notebook-as-a-reader).
+Start with the quotation in Solid Workbench. Let a reader try a rate,
+then reach editing easily. Check the same path with an unrelated notebook.
 
 ## Open question
 

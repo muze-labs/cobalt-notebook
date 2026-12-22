@@ -1,3 +1,4 @@
+import { notebookCorner } from './notebook-corner.mjs';
 import { selectCollectionTemplate } from './collection-template.mjs';
 // Build against a disposable, known Workbench. Never edit the host checkout.
 import { checkSource, appSource } from '../check-source.mjs';
@@ -48,6 +49,7 @@ await cp(cwd + '/packages/solid-design/src/confirm.html',
 await cp(root + '/test/workbench', cwd + '/test', { recursive: true });
 await selectRichInteractions(cwd);
 await selectCollectionTemplate(cwd);
+await notebookCorner(cwd);
 await splitModules(cwd);
 run('npm', 'run', 'build');
 run(process.execPath, here + '/offline.mjs', cwd);
