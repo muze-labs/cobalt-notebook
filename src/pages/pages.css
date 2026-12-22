@@ -215,6 +215,9 @@
     display: flow-root;
   }
   @media screen {
+    .solid-cobalt-sheet .solid-cobalt-blocks > li[data-block-id][data-folded] {
+      display: none;
+    }
     .solid-cobalt-sheet[data-pages] {
       zoom: var(--solid-paper-zoom, 1);
     }

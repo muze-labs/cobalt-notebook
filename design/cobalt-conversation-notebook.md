@@ -3,7 +3,7 @@
 **Cobalt Notebook · Design proposal · 21 December 2026**
 
 [Discussion](../.spiral/sources/SRC-20261221-8K23W-478.md) ·
-[From writing to programming](research-roadmap.md#from-writing-to-programming) ·
+[From writing to programming](roadmap/direction.md#from-writing-to-programming) ·
 [Harbour voices](../demos/README.md#harbour-voices) ·
 [Review of earlier work](cobalt-conversation-review.md)
 
@@ -143,7 +143,7 @@ private values. A name collision or unavailable source needs a visible
 decision. If the destination changed during the discussion, compare
 against its current state before applying anything. Give the human
 editor control over identity and credit accepted AI contributions under
-the [co-authorship direction](research-roadmap.md#develop-cobalt-with-cobalt).
+the [co-authorship direction](roadmap/development.md#develop-cobalt-with-cobalt).
 
 ## The boundaries matter
 

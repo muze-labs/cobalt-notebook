@@ -217,6 +217,7 @@ export const solidCobaltReview = {
         [name, index + 1, cell.align, cell.weight,
           cell.fields ? 'Fields' : 'Text', render(cellFragment(cell))].join(' · '));
       const layout = title => [
+        ...(title.explanationStyle ? ['Explanation · ' + title.explanationStyle] : []),
         ...(title.tableLabel ? ['Table label · ' + title.tableLabel] : []),
         ...cells('Header', title.headerCells), ...cells('Footer', title.footerCells),
         (title.headerFields ? 'Header fields' : 'Header') + ' · ' + (title.header ?? ''),
@@ -310,7 +311,12 @@ export const solidCobaltReview = {
       if (!reveal) {
         return;
       }
-      const draft = this.runtime.editors.get(change.block ?? change.id)?.element;
+      const block = change.block ?? change.id;
+      const draft = this.runtime.editors.get(block)?.element;
+      if (this.runtime.folded?.has(block)) {
+        this.actions.solidCobaltExplanations(block);
+        this.binding.whenIdle().then(() => draft?.scrollIntoView({ block: 'nearest' }));
+      }
       const fixed = this.container.querySelector(change.definition
         ? '.solid-cobalt-fixed [data-change-id="' + CSS.escape(change.definition) + '"]'
         : '[data-reference-id="' + CSS.escape(change.id) + '"]');

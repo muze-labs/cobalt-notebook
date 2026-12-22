@@ -265,6 +265,10 @@ export const solidCobaltInspector = {
     },
     solidCobaltInspect(element, id) {
       const result = element.dataset.solidCobaltResult;
+      const block = element.closest('li[data-block-id]')?.dataset.blockId;
+      if (result && this.runtime.explanations?.has(block)) {
+        return this.commands.call('solidCobaltExplain', element, block);
+      }
       return this.actions.solidCobaltExplore(result ? 'urn:uuid:' + result : id, element);
     },
     async solidCobaltPathStep(element, index) {
@@ -506,7 +510,7 @@ export const solidCobaltInspector = {
       }
       else if (view?.element?.isConnected && view.element.matches(
           '[data-solid-cobalt-result], .solid-cobalt-grid-scroll, .solid-cobalt-running, ' +
-          'td[data-step] .solid-cobalt-pick')) {
+          '.solid-cobalt-explanation button, td[data-step] .solid-cobalt-pick')) {
         view.element.focus();
       }
       else if (view && state.editors.has(view.block)) {

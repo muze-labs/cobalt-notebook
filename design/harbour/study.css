@@ -1,0 +1,141 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #162d31; background: #fff; font: 16px/1.45 Arial, sans-serif }
+header, .mast, .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header { padding: 9px 4%; font-size: 14px; flex-wrap: wrap }
+header span { color: #586066; font-weight: normal }
+input, select, button {
+  font: inherit;
+  color: inherit;
+  padding: .6em;
+  border: 1px solid #879497;
+  background: white;
+  border-radius: 3px;
+  min-height: 44px;
+}
+button, select { cursor: pointer }
+:focus-visible { outline: 3px solid #e34a21; outline-offset: 3px }
+a { color: inherit }
+main { background: var(--paper); color: var(--ink) }
+.journal { --paper: #f6f1e5; --ink: #143537; --accent: #ad3b1b }
+article { max-width: 1540px; margin: auto; padding: 0 5% 3% }
+.small { font: bold clamp(10px,1vw,13px)/1.4 Arial,sans-serif; text-transform: uppercase; letter-spacing: .14em }
+.mast { padding: 20px 0; border-bottom: 1px solid }
+.mast span:last-child { margin-left: auto }
+.mast svg, em, .price { color: var(--accent) }
+.story { padding: 6vw 0 }
+h1 { font: normal 19vw/.86 Georgia,serif; margin: 0; letter-spacing: -.075em }
+.story p, .summary p {
+  font: clamp(20px,2.1vw,34px)/1.2 Georgia,serif;
+  max-width: 27em;
+  margin: 1em 0 0;
+  text-wrap: pretty;
+}
+figure { margin: 0; position: relative }
+img, .plan { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% center }
+.plan, figcaption { display: none }
+.summary { display: grid; border-top: 1px solid; margin-top: 3vw; padding: 2em 0; gap: 2em }
+.summary p { margin-top: .5em }
+#estimateToggle {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+}
+#closeBudget { margin-right: 1em }
+#question { scroll-margin-top: 1rem }
+#amount {
+  display: block;
+  text-decoration-line: underline;
+  font: 500 min(15vw,80px)/1.2 Georgia,serif;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .1em;
+  letter-spacing: -.045em;
+}
+#hint { display: block; font-size: 15px; margin-top: .55em }
+.drawing { --paper: #103c88; --ink: #f3f6ff; --accent: #ffdb72 }
+.drawing img { display: none }
+.drawing :is(.plan, figcaption) { display: block }
+.drawing .story { padding: 2em 0 }
+.drawing h1 { font: 700 15vw/.96 Arial,sans-serif; letter-spacing: -.07em }
+.drawing em { font-style: normal }
+.drawing p { font-family: Arial,sans-serif }
+.drawing .small, .drawing #amount { font-family: monospace }
+.drawing #amount { font-size: min(13vw,68px) }
+.poster { --paper: #191918; --ink: #fffbed; --accent: #e6ff47 }
+.poster .cover { display: grid; isolation: isolate; margin: 0 -5.55% }
+.poster .story, .poster figure { grid-area: 1/1 }
+.poster figure { z-index: -1 }
+.poster img { position: absolute }
+.poster .story {
+  background: linear-gradient(90deg, #0b100de6, transparent 95%),linear-gradient(0deg,#0009,transparent 55%);
+  padding: 12vw 5%;
+}
+.poster h1 {
+  text-transform: uppercase;
+  font: 900 24vw/.8 Arial,sans-serif;
+  letter-spacing: -.09em;
+}
+.poster em { display: block; font-style: normal }
+.poster p, .poster #amount { font-family: Arial,sans-serif; font-weight: bold }
+.poster .mast, .poster .summary { border: none; margin: 0 }
+form, footer { width: min(90%,800px); margin: 3em auto }
+h2 { font: normal clamp(28px,5vw,56px)/1.1 Georgia,serif; letter-spacing: -.04em; margin: 0 }
+.inputs { display: grid; gap: 1em; margin: 2em 0 }
+.inputs label { font-weight: bold; min-width: 0 }
+.inputs :is(input,select) { width: 100%; margin-top: .5em; font-weight: normal }
+.bar:not([hidden]) { display: grid; height: 18px }
+i, dt::before { background: #143537 }
+i:nth-child(2), dt:nth-of-type(2)::before { background: #bc4724 }
+i:last-child, dt:nth-of-type(3)::before { background: #efb341 }
+dt:not(:last-of-type)::before { content: ''; display: inline-block; width: .7em; height: .7em; margin-right: .5em }
+dl { display: grid; grid-template-columns: 1fr auto }
+dt, dd { padding: .8em 0; margin: 0; border-bottom: 1px solid #b9c5c6 }
+small { color: #546061; display: block; margin-left: 1.5em }
+dd { text-align: right; font-variant-numeric: tabular-nums }
+dt:last-of-type, dd:last-of-type, #verdict { font-weight: bold; font-size: 1.2em }
+footer { border-top: 1px solid; padding-top: 1em; font-size: 14px }
+@media (max-width: 520px) {
+  header span { display: none }
+  .mast { gap: 7px }
+  .mast svg { width: 30px }
+  .small { letter-spacing: .08em }
+}
+@media (min-width: 760px) {
+  .inputs { grid-template-columns: 1fr 1fr }
+  .cover { display: grid; grid-template-columns: 38% 62%; margin-top: 2.5vw }
+  .story { padding: 2vw 12% 2vw 0; align-self: center }
+  h1 { font-size: min(12vw,185px) }
+  .journal img { position: absolute }
+  .journal .cover { min-height: min(38vw,600px) }
+  .summary { grid-template-columns: 1.15fr 1fr }
+  .price { text-align: right }
+  #amount { font-size: min(6vw,86px) }
+  .drawing .cover { grid-template-columns: 58% 38%; gap: 4% }
+  .drawing figure { grid-area: 1/1; align-self: center }
+  .drawing h1 { font-size: min(10vw,155px) }
+  .drawing #amount { font-size: min(5.5vw,74px) }
+  .poster .cover { grid-template-columns: 1fr }
+  .poster .story { padding: 4% 5% }
+  .poster h1 { font-size: min(13vw,200px) }
+  .poster .story p { max-width: 20em }
+  .poster img { object-position: center 35% }
+}
+@media (max-width: 759px) {
+  .poster .story { background: linear-gradient(90deg, #090e0bcf, #090e0b66) }
+}
+@media (min-width: 1000px) and (max-height: 920px) {
+  .journal .cover { min-height: min(33vw, 52vh); margin-top: 1.5vw }
+  .journal .story { padding-block: 0 }
+  .journal h1 { font-size: min(11vw, 17vh) }
+  .summary { margin-top: 1.5vw; padding: 1.2em 0 }
+  article { padding-bottom: 1% }
+}
+#reveal {
+  display: flow-root;
+  overflow: clip;
+}

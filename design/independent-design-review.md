@@ -124,7 +124,7 @@ during review. Use rich text for a column label such as **Ticket price**
 (€). Derive a plain JavaScript name such as `ticketPrice` for the
 calculation `$.sales[0].ticketPrice`. The column's persistent identity
 is independent of both. Today changing the label changes the key, even
-when that makes dot access impossible. The [naming experiment](research-roadmap.md#names-and-labels)
+when that makes dot access impossible. The [naming experiment](roadmap/values.md#names-and-labels)
 would separate these decisions.
 
 This leaves a separate question about **cell values**. Giving the column
@@ -356,6 +356,6 @@ A keyboard script cannot establish screen-reader usability.
 answers all three questions with ordinary text, linked revisions and a
 small calculation, keep the example and skip the new feature. If the
 same unresolved choice recurs in independent demos, take that evidence
-to the [architecture review](research-roadmap.md#architecture-review-after-the-working-demo).
+to the [architecture review](roadmap/demos.md#architecture-review-after-the-working-demo).
 The measure of progress here is how much a notebook author can explain
 and change without asking us to extend the editor.

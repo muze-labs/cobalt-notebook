@@ -316,6 +316,7 @@ export const solidCobaltWriting = {
       state.editColours = new Map();
       state.items = structuredClone(this.api.asBlocks(state.documents.draft));
       state.modes = new Map();
+      state.openExplanations = new Set();
       state.workingCopy = state.documents.id;
       const docs = state.documents;
       const parent = docs.book?.revisions.get(docs.parent);
@@ -360,7 +361,7 @@ export const solidCobaltWriting = {
           ...editor?.project?.(value, state.modes.get(id))
         };
       });
-      this.actions.solidCobaltLayout();
+      this.actions.solidCobaltLayout(focus);
       this.actions.solidCobaltDisclosure();
       this.actions.solidCobaltRefreshResults({ rebuild: true, reopen: Boolean(historyStep) });
       this.actions.solidCobaltHeading();
@@ -421,6 +422,15 @@ export const solidCobaltWriting = {
     },
     solidCobaltPlace(id, offset) {
       const state = this.runtime;
+      if (state.folded?.has(id)) {
+        this.actions.solidCobaltExplanations(id);
+        const items = state.items;
+        return this.binding.whenIdle().then(() => {
+          if (state.items === items) {
+            this.actions.solidCobaltPlace(id, offset);
+          }
+        });
+      }
       const editor = state.editors.get(id);
       if (!editor || editor.element.closest('[inert]')) {
         state.pendingCaret = { id, offset };
@@ -478,7 +488,7 @@ export const solidCobaltWriting = {
         let end = state.items[index].kind === 'title' ? index + 1 : index;
         // The header has its own rich editor. Joining the first paragraph
         // into it could expose body text in the collection title.
-        const isRich = item => isPassage(item.kind) &&
+        const isRich = item => isPassage(item.kind) && !state.folded?.has(item.id) &&
           !state.editors.get(item.id)?.readOnly;
         if (isRich(state.items[index])) {
           while (start && isRich(state.items[start - 1])) {
@@ -839,7 +849,13 @@ export const solidCobaltWriting = {
       const move = source.move(key, state.desiredX);
       if (move === 'exit') {
         const backwards = key === 'ArrowUp' || key === 'ArrowLeft';
-        const target = state.items[index + (backwards ? -1 : 1)];
+        const step = backwards ? -1 : 1;
+        let next = index + step;
+        let target = state.items[next];
+        while (target && state.folded?.has(target.id)) {
+          next += step;
+          target = state.items[next];
+        }
         if (!target) {
           return;
         }
@@ -1204,6 +1220,10 @@ export const solidCobaltWriting = {
         }
       }
       item.value = value;
+      const style = state.items[0].explanationStyle;
+      if (style && (item.kind === 'heading' || item.paragraph === style)) {
+        this.actions.solidCobaltExplanations(id);
+      }
       if (item.kind === 'title') {
         this.actions.solidCobaltHeading();
       }

@@ -1,6 +1,6 @@
 # Editing a calculation beside the page
 
-17 December 2026 · [Research roadmap](research-roadmap.md#typesetting-a-live-notebook)
+17 December 2026 · [Research roadmap](roadmap/layout.md#typesetting-a-live-notebook)
 · [Current Notebook editor](../src/calculation/editor.mjs)
 
 ## Choice for the inspector trial

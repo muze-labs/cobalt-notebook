@@ -188,7 +188,8 @@ export function paginate(app) {
     }
     const margin = page.margin * pixelsPerMm;
     const usable = page.height * pixelsPerMm - 2 * margin;
-    const heights = blocks.map(block => parseFloat(getComputedStyle(block).height));
+    const heights = blocks.map(block => block.hasAttribute('data-folded')
+      ? 0 : parseFloat(getComputedStyle(block).height));
     const pages = [];
     const numbers = [];
     let top = 0;
@@ -210,7 +211,8 @@ export function paginate(app) {
           !next.hasAttribute('data-page-break')) {
         needed += heights[index + 1];
       }
-      const manual = block.hasAttribute('data-page-break');
+      const manual = !block.hasAttribute('data-folded') &&
+        block.hasAttribute('data-page-break');
       let gap = 0;
       if (used && (manual || used + needed > usable)) {
         gap = Math.max(usable - used, 0) + 2 * margin + 24;

@@ -1,12 +1,12 @@
 # Commercialisation of Cobalt notebooks
 
-*Later research question · [Roadmap](research-roadmap.md#commercialisation) ·
+*Later research question · [Roadmap](roadmap/publishing.md#commercialisation) ·
 [Maintainer direction, 17 December 2026](../.spiral/sources/SRC-20261217-8K23W-235.md)*
 
 **Can ordinary creators earn money from what they know, leave the business
 to a publisher they trust and take their work elsewhere if that trust fails?**
 
-First observe people [using, learning from and borrowing from notebooks](research-roadmap.md#use-learn-and-borrow).
+First observe people [using, learning from and borrowing from notebooks](roadmap/distribution.md#use-learn-and-borrow).
 Review with the maintainer what they managed on their own and where
 they got stuck. If a reader still needs the author to make the example
 work, return to that difficulty. Bring a method people have already

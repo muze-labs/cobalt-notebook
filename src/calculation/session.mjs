@@ -229,6 +229,13 @@ export function calculationSession(app) {
       }
     }
     showComputedTables(app, plan, outputs, !worker);
+    for (const section of state.explanations?.values() ?? []) {
+      const field = inline['r' + section.result.slice(9)];
+      if (field?.['data-simply-command'] === 'solidCobaltInspect') {
+        // Inline data is shared across placements with different actions.
+        field.title = field['aria-label'];
+      }
+    }
     app.data.solidCobaltInline = inline;
     app.actions?.solidCobaltLabels?.();
     app.actions?.solidCobaltInspectRefresh?.();

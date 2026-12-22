@@ -1,0 +1,235 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:00618a33-1092-4b4a-ac34-46b662f81cda> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A morning on foot, a map of the neighbourhood and a short report for the residents."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b8387dee-02db-4085-a555-3b79e1fcdf04> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:0c125228-3084-4f61-923d-735a7a3cb831> rdf:value "Allow ￼ hours at €￼ per hour. The budget is €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:0f6f932d-e390-447b-b3c0-55e40c4fec18> ;
+    cn:annotation <urn:uuid:61fe6afe-04a7-4200-b786-36390c44d54f> ;
+    cn:annotation <urn:uuid:ad11ed7d-6914-46c3-96f2-1c987639ff16> ;
+    cn:identity <urn:uuid:0bc8306d-48a6-4d4f-91f5-6e9702280f40> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:0ca9f204-81cd-49c2-aebf-bb909bcd9560> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "{=status}"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:0f6f932d-e390-447b-b3c0-55e40c4fec18> rdf:value "95"^^xsd:string ;
+    cn:identity <urn:uuid:153bbe6f-17a2-458c-80ab-4b87a2bbd6e0> ;
+    cn:name "rate"^^xsd:string ;
+    cn:offset "18"^^xsd:integer ;
+    cn:order "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:0fba89c2-c8b4-4def-b518-21eef8e8d8ef> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Workshop"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:9910f71b-1bba-4537-b54f-87ea6fc93e95> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:15987358-c978-4ab8-a507-577c2db11c33> rdf:value "function(here) {\u000a  const difference = $.limit - $.total\u000a  const label = difference < 0 ? \"ABOVE LIMIT\" : \"BELOW LIMIT\"\u000a  const amount = String(Math.abs(difference)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\")\u000a  return \"CHECK   /   €\" + amount + \" \" + label + \"    /    \" + here.pageNr\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:5ba9273d-c1b4-4504-b3a9-54d770b09197> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "status"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:193a07e2-967d-4781-8692-0f3916015e69> cn:instance <urn:uuid:d6e1604d-3d5f-4123-92f1-590fa7efec8a> ;
+    cn:offset "1"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:8f9014cc-7a3d-4d83-8afa-8affe5310aeb> .
+<urn:uuid:2f854bdc-d685-414b-af45-5d0d163fb6e1> cn:alignment "right"^^xsd:string ;
+    cn:content <urn:uuid:0ca9f204-81cd-49c2-aebf-bb909bcd9560> ;
+    cn:pageFields "true"^^xsd:boolean ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:37377fa7-135b-4e60-9584-2d797653b67f> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:00618a33-1092-4b4a-ac34-46b662f81cda> ;
+    cn:block <urn:uuid:3bef61ff-de04-4eac-8d01-7381c764a131> ;
+    cn:block <urn:uuid:5bf7cf42-b016-4165-906d-3e1fecb61290> ;
+    cn:block <urn:uuid:673eac3c-ae8a-45e4-a3c7-f3987d88f7b4> ;
+    cn:block <urn:uuid:733e8e4f-ea07-4ecd-a537-570120a3d644> ;
+    cn:block <urn:uuid:9ba4a942-c799-40b2-80f9-cd53db5b242c> ;
+    cn:block <urn:uuid:be50c305-9d3a-48b2-8d62-d819569d6116> ;
+    cn:description "Cost review · new typography and budget check"^^xsd:string ;
+    cn:parent <urn:uuid:711e91d2-ebff-48ac-a840-8f237c7bb090> ;
+    cn:sequence "2"^^xsd:integer .
+<urn:uuid:3bef61ff-de04-4eac-8d01-7381c764a131> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Proposal template"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:explanationStyle "p-total"^^xsd:string ;
+    cn:footerCell <urn:uuid:2f854bdc-d685-414b-af45-5d0d163fb6e1> ;
+    cn:headerCell <urn:uuid:686864a5-92f4-4eaf-b700-320d2187592b> ;
+    cn:identity <urn:uuid:7aa3727d-c6d5-4f0b-bc05-da72dd97af01> ;
+    cn:kind cn:title ;
+    cn:pageDesign "@page {\u000a  size: A4 portrait;\u000a  margin: 22mm;\u000a}\u000a\u000a.body {\u000a  font-family: Arial;\u000a  font-size: 13pt;\u000a  line-height: 1.4;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Arial;\u000a  font-size: 36pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.subheading {\u000a  font-family: Arial;\u000a  font-size: 18pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: monospace;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a  letter-spacing: 1pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.p-example {\u000a  font-family: monospace;\u000a  font-size: 13pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.p-total {\u000a  font-family: monospace;\u000a  font-size: 30pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: end;\u000a  margin-bottom: 20pt;\u000a}"^^xsd:string ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:15987358-c978-4ab8-a507-577c2db11c33> ;
+    cn:retained <urn:uuid:72c5cfd9-2381-4d96-9e7e-4b34c2f65337> ;
+    cn:stylesheet "@page {\u000a  size: A4 portrait;\u000a  margin: 22mm;\u000a}\u000a\u000a.body {\u000a  font-family: Arial;\u000a  font-size: 13pt;\u000a  line-height: 1.4;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Arial;\u000a  font-size: 36pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.subheading {\u000a  font-family: Arial;\u000a  font-size: 18pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: monospace;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a  letter-spacing: 1pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.p-example {\u000a  font-family: monospace;\u000a  font-size: 13pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.p-total {\u000a  font-family: monospace;\u000a  font-size: 30pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #103c88;\u000a  text-align: end;\u000a  margin-bottom: 20pt;\u000a}"^^xsd:string .
+<urn:uuid:4ea4ce32-316a-4aae-9386-22b03ecce68f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Studio Kade · Proposal template"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:explanationStyle "p-total"^^xsd:string ;
+    cn:footerCell <urn:uuid:8a9a1501-8d7d-4b90-8a4d-a71c91dbc40d> ;
+    cn:headerCell <urn:uuid:616fae02-9bf7-4e0d-9458-f0d064b9422f> ;
+    cn:identity <urn:uuid:7aa3727d-c6d5-4f0b-bc05-da72dd97af01> ;
+    cn:kind cn:title ;
+    cn:pageDesign "@page {\u000a  size: A4 portrait;\u000a  margin: 22mm;\u000a}\u000a\u000a.body {\u000a  font-family: Georgia;\u000a  font-size: 13pt;\u000a  line-height: 1.4;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Georgia;\u000a  font-size: 48pt;\u000a  line-height: 1.2;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  text-transform: none;\u000a}\u000a\u000a.subheading {\u000a  font-family: Arial;\u000a  font-size: 18pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: Arial;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a  letter-spacing: 1pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.p-example {\u000a  font-family: monospace;\u000a  font-size: 13pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.p-total {\u000a  font-family: Georgia;\u000a  font-size: 30pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 20pt;\u000a}"^^xsd:string ;
+    cn:position "0"^^xsd:integer ;
+    cn:retained <urn:uuid:8d4382f9-d380-4015-b58a-c57d4b9e3d39> ;
+    cn:retained <urn:uuid:975c6ad9-8d49-4e90-98fb-e2d904c9d646> ;
+    cn:stylesheet "@page {\u000a  size: A4 portrait;\u000a  margin: 22mm;\u000a}\u000a\u000a.body {\u000a  font-family: Georgia;\u000a  font-size: 13pt;\u000a  line-height: 1.4;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Georgia;\u000a  font-size: 48pt;\u000a  line-height: 1.2;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  text-transform: none;\u000a}\u000a\u000a.subheading {\u000a  font-family: Arial;\u000a  font-size: 18pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: Arial;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 12pt;\u000a  letter-spacing: 1pt;\u000a  text-transform: uppercase;\u000a}\u000a\u000a.p-example {\u000a  font-family: monospace;\u000a  font-size: 13pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #143537;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.p-total {\u000a  font-family: Georgia;\u000a  font-size: 30pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #a73b19;\u000a  text-align: start;\u000a  margin-bottom: 20pt;\u000a}"^^xsd:string .
+<urn:uuid:5a164db9-5591-4d87-9a1b-e2b06003e415> rdf:value "1500"^^xsd:string ;
+    cn:identity <urn:uuid:eb0b6014-80b8-4db5-8f52-0f41c3f4e7c7> ;
+    cn:name "limit"^^xsd:string ;
+    cn:offset "45"^^xsd:integer ;
+    cn:order "2"^^xsd:integer ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:5bf7cf42-b016-4165-906d-3e1fecb61290> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Workshop"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:9910f71b-1bba-4537-b54f-87ea6fc93e95> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:60a0a8d5-2d72-44ae-a021-60757784aedf> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can we afford it?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:c6a3fc9e-7e20-4a5e-96c7-570fa84b9c6d> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:616fae02-9bf7-4e0d-9458-f0d064b9422f> cn:alignment "left"^^xsd:string ;
+    cn:content <urn:uuid:c2bb5562-685a-4d92-8603-a08913d6c722> ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:61fe6afe-04a7-4200-b786-36390c44d54f> rdf:value "12"^^xsd:string ;
+    cn:identity <urn:uuid:b604ddb3-8658-4b7b-8f5b-ffddb2f806de> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "6"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:673eac3c-ae8a-45e4-a3c7-f3987d88f7b4> rdf:value "Allow ￼ hours at €￼ per hour. The budget is €￼."^^xsd:string ;
+    cn:annotation <urn:uuid:5a164db9-5591-4d87-9a1b-e2b06003e415> ;
+    cn:annotation <urn:uuid:8315730f-0726-41dd-b56a-0b6269fa7ff3> ;
+    cn:annotation <urn:uuid:8404dd5d-cb36-4d8b-a3cc-a9193f517a11> ;
+    cn:identity <urn:uuid:0bc8306d-48a6-4d4f-91f5-6e9702280f40> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:686864a5-92f4-4eaf-b700-320d2187592b> cn:alignment "left"^^xsd:string ;
+    cn:content <urn:uuid:a9ce4ddd-acab-4204-b5b5-6e2e85b3ac5c> ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:711e91d2-ebff-48ac-a840-8f237c7bb090> dcterms:creator <https://studio.example/profile#me> ;
+    cn:block <urn:uuid:0c125228-3084-4f61-923d-735a7a3cb831> ;
+    cn:block <urn:uuid:0fba89c2-c8b4-4def-b518-21eef8e8d8ef> ;
+    cn:block <urn:uuid:4ea4ce32-316a-4aae-9386-22b03ecce68f> ;
+    cn:block <urn:uuid:60a0a8d5-2d72-44ae-a021-60757784aedf> ;
+    cn:block <urn:uuid:943ce654-a2ad-4874-a243-e8f8c52d897f> ;
+    cn:block <urn:uuid:98884339-b9b9-4b8d-b134-b10870379131> ;
+    cn:block <urn:uuid:9902db11-c2b4-4e76-85f0-bb427130f870> ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:72c5cfd9-2381-4d96-9e7e-4b34c2f65337> rdf:value "return $.hours * $.rate"^^xsd:string ;
+    cn:identity <urn:uuid:8f9014cc-7a3d-4d83-8afa-8affe5310aeb> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "total"^^xsd:string .
+<urn:uuid:733e8e4f-ea07-4ecd-a537-570120a3d644> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Can we afford it?"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:c6a3fc9e-7e20-4a5e-96c7-570fa84b9c6d> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:8315730f-0726-41dd-b56a-0b6269fa7ff3> rdf:value "95"^^xsd:string ;
+    cn:identity <urn:uuid:153bbe6f-17a2-458c-80ab-4b87a2bbd6e0> ;
+    cn:name "rate"^^xsd:string ;
+    cn:offset "18"^^xsd:integer ;
+    cn:order "1"^^xsd:integer ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:8404dd5d-cb36-4d8b-a3cc-a9193f517a11> rdf:value "12"^^xsd:string ;
+    cn:identity <urn:uuid:b604ddb3-8658-4b7b-8f5b-ffddb2f806de> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "6"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:852d1712-e9c6-4ca6-938d-0fec5d86fdd1> cn:instance <urn:uuid:d6e1604d-3d5f-4123-92f1-590fa7efec8a> ;
+    cn:offset "1"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer ;
+    cn:result <urn:uuid:8f9014cc-7a3d-4d83-8afa-8affe5310aeb> .
+<urn:uuid:8a9a1501-8d7d-4b90-8a4d-a71c91dbc40d> cn:alignment "right"^^xsd:string ;
+    cn:content <urn:uuid:d4629684-af95-401b-b1d3-363973fc86d0> ;
+    cn:pageFields "true"^^xsd:boolean ;
+    cn:position "0"^^xsd:integer ;
+    cn:weight "1"^^xsd:integer .
+<urn:uuid:8d4382f9-d380-4015-b58a-c57d4b9e3d39> rdf:value "return $.hours * $.rate"^^xsd:string ;
+    cn:identity <urn:uuid:8f9014cc-7a3d-4d83-8afa-8affe5310aeb> ;
+    cn:kind cn:calculation ;
+    cn:position "1"^^xsd:integer ;
+    cn:resultName "total"^^xsd:string .
+<urn:uuid:943ce654-a2ad-4874-a243-e8f8c52d897f> rdf:value "€￼"^^xsd:string ;
+    cn:annotation <urn:uuid:193a07e2-967d-4781-8692-0f3916015e69> ;
+    cn:identity <urn:uuid:76f05fc6-a1d0-4004-a971-f9a177598186> ;
+    cn:kind cn:prose ;
+    cn:paragraph "p-total"^^xsd:string ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:975c6ad9-8d49-4e90-98fb-e2d904c9d646> rdf:value "function(here) {\u000a  const difference = $.limit - $.total\u000a  const label = difference < 0 ? \"over budget\" : \"available\"\u000a  const amount = String(Math.abs(difference)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\")\u000a  return \"€\" + amount + \" \" + label + \"    /    \" + here.pageNr\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:5ba9273d-c1b4-4504-b3a9-54d770b09197> ;
+    cn:kind cn:calculation ;
+    cn:position "0"^^xsd:integer ;
+    cn:resultName "status"^^xsd:string ;
+    cn:role "function"^^xsd:string .
+<urn:uuid:98884339-b9b9-4b8d-b134-b10870379131> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A morning on foot, a map of the neighbourhood and a short report for the residents."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b8387dee-02db-4085-a555-3b79e1fcdf04> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:9902db11-c2b4-4e76-85f0-bb427130f870> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Neighbourhood mapping   /   Studio Kade"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6b4e2f00-d302-42c8-a24c-e5ff979d232d> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:9ba4a942-c799-40b2-80f9-cd53db5b242c> rdf:value "€￼"^^xsd:string ;
+    cn:annotation <urn:uuid:852d1712-e9c6-4ca6-938d-0fec5d86fdd1> ;
+    cn:identity <urn:uuid:76f05fc6-a1d0-4004-a971-f9a177598186> ;
+    cn:kind cn:prose ;
+    cn:paragraph "p-total"^^xsd:string ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:a9ce4ddd-acab-4204-b5b5-6e2e85b3ac5c> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "STUDIO KADE     /     COST REVIEW"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:ad11ed7d-6914-46c3-96f2-1c987639ff16> rdf:value "1500"^^xsd:string ;
+    cn:identity <urn:uuid:eb0b6014-80b8-4db5-8f52-0f41c3f4e7c7> ;
+    cn:name "limit"^^xsd:string ;
+    cn:offset "45"^^xsd:integer ;
+    cn:order "2"^^xsd:integer ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:be50c305-9d3a-48b2-8d62-d819569d6116> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Neighbourhood mapping   /   Studio Kade"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6b4e2f00-d302-42c8-a24c-e5ff979d232d> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:c2bb5562-685a-4d92-8603-a08913d6c722> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "STUDIO KADE     /     PROPOSAL"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:d4629684-af95-401b-b1d3-363973fc86d0> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "{=status}"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil .
+<urn:uuid:e904f54d-32b5-4bca-a0cb-5ccbc7c127af> dcterms:creator <https://studio.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:37377fa7-135b-4e60-9584-2d797653b67f> ;
+    cn:revision <urn:uuid:37377fa7-135b-4e60-9584-2d797653b67f> ;
+    cn:revision <urn:uuid:711e91d2-ebff-48ac-a840-8f237c7bb090> .

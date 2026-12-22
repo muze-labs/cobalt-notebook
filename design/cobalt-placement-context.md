@@ -280,7 +280,7 @@ Follow derived values too. A calculation can copy a paragraph into a result that
 
 First try sharing a tool **without sharing the document**. A local calculation selects the fields a formatter needs and passes those records to a linked function. For example, give it heading levels and titles to format a contents list. Show the data being passed and apply the existing rules for calling linked code.
 
-Then compare three cases with two notebooks that both define `rate`. In the quotation, `$` refers to the current notebook and [`$Rates` refers to the linked notebook](research-roadmap.md#names-for-linked-notebooks).
+Then compare three cases with two notebooks that both define `rate`. In the quotation, `$` refers to the current notebook and [`$Rates` refers to the linked notebook](roadmap/links.md#names-for-linked-notebooks).
 
 | Operation | Proposed behaviour |
 | --- | --- |
