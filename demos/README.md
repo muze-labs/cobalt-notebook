@@ -65,6 +65,7 @@ the second argument the link goes to the Workbench project on GitHub.
 ```sh
 node scripts/standalone.mjs "$TRIAL" http://127.0.0.1:4174/notebook/
 node test/standalone-browser.mjs
+node test/author-explanation-browser.mjs
 ```
 
 Open `dist/north-quay.html` or `dist/quotation.html` from disk in a browser.
@@ -83,6 +84,32 @@ The Workbench link opens separately and carries no data. These two examples
 have their own inputs, functions and styles. The trial does not package
 external notebooks or connect to a Pod. As with other executable HTML,
 only open files from sources you trust.
+
+## Add an explanation
+
+Open the workshop quotation. Choose **Edit** in the corner, click the
+fee and choose **Add explanation** on its floating toolbar. Start typing in
+the empty paragraph. Rename the Explanation heading, then hide the
+section and click the fee again. Choose **Show** to reopen it, or
+**Remove explanation** to disconnect it and keep the writing visible.
+Undo immediately after creation removes the link and new section together.
+In Read, clicking a linked fee opens the explanation directly.
+
+For a shortcut, select text in the fee paragraph and use **Add explanation**
+on the floating toolbar. The paragraph’s **+** menu offers the same action.
+Use a paragraph with a single inline result. When a heading follows it,
+the new section goes between the two. Otherwise it goes at the end so
+that hiding it leaves intervening text visible.
+
+In North Quay choose **Edit**, click the estimated cost and choose
+**Link explanation**. Select **What if the price rises?** to change
+which section opens. **Back** returns to the toolbar without changes.
+
+Alternatively choose **Inspect figure**. Under **Used by** choose
+**Link to existing section** and try **What if the price rises?** instead.
+**Unlink explanation** leaves both sections in place. In Block settings
+on a connected heading, see which figure opens it. Changing that heading
+to a paragraph leaves a **Repair explanation** action beside the figure.
 
 ## Try the reader
 
@@ -275,7 +302,7 @@ for the same letter. The studio, client and offer are fictional.
 1. Open **History**. On revision 6 choose **Use as template**.
    The new tab holds a separate letter pinned to that design revision.
    Change the title, client and date there.
-2. Select **€1140** in the letter. Follow the calculation in Inspector
+2. Select **€1140** in the letter and choose **Inspect**. Follow the calculation in Inspector
    from twelve hours at €95 to the result. First use needs the calculation runtime. Check the
    displayed amount before printing.
 3. Choose **More → Document settings**. Try **Letter** instead of **A4**.

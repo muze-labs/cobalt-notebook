@@ -10,8 +10,10 @@ export const layoutFields = {
     numbered: 'boolean', templateTarget: 'iri', templateRevision: 'iri' },
   markdown: { pageBreak: 'boolean' },
   calculation: { pageBreak: 'boolean' },
-  heading: { readerInputs: 'boolean', level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
-  prose: { readerInputs: 'boolean', paragraph: 'string', pageBreak: 'boolean' }
+  heading: { explanationTarget: 'iri', noExplanation: 'boolean',
+    readerInputs: 'boolean', level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
+  prose: { explanationTarget: 'iri', noExplanation: 'boolean',
+    readerInputs: 'boolean', paragraph: 'string', pageBreak: 'boolean' }
 };
 
 const cellSides = ['header', 'footer'];
@@ -116,7 +118,7 @@ export function readLayout(graph, node, item) {
     }
     if (type === 'iri') {
       if (!term.id.startsWith('urn:uuid:') || !validId(term.id.slice(9))) {
-        throw new Error('pages: Expected a template UUID.');
+        throw new Error('pages: Expected a UUID reference.');
       }
       item[field] = term.id;
       continue;

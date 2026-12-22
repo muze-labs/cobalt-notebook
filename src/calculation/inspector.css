@@ -484,6 +484,17 @@
     font-size: 1rem;
     margin-block: 1rem .25rem;
   }
+  .solid-cobalt-figure-link {
+    border-inline-start: 2px solid var(--solid-cobalt-rule);
+    margin-inline: .5rem;
+    padding-inline-start: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-figure-link summary {
+    cursor: pointer;
+    padding-block: .65rem;
+    color: var(--solid-cobalt-blue);
+  }
   .solid-cobalt-passages button {
     inline-size: 100%;
     justify-content: start;

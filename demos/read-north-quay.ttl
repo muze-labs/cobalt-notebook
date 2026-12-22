@@ -103,6 +103,7 @@
     cn:annotation <urn:uuid:dffa9add-5425-4849-bcb1-24bb7de58e64> ;
     cn:identity <urn:uuid:1de85f0a-9411-4ef0-84d2-7e686b2d72a3> ;
     cn:kind cn:prose ;
+    cn:explanationTarget <urn:uuid:34899be2-d5ce-49ee-96d1-b851eb731ea6> ;
     cn:paragraph "p-total"^^xsd:string ;
     cn:position "4"^^xsd:integer .
 <urn:uuid:ada26cf2-7b0c-41df-b893-6ca36f82e4bc> cn:alignment "left"^^xsd:string ;

@@ -12,6 +12,8 @@ export const insertMenu = [
   { command: 'solidCobaltFunction', label: 'Function', icon: 'code' },
   { command: 'solidCobaltInsertValue', label: 'Insert value', icon: 'plus-square',
     when: ({ block }) => isPassage(block?.kind) },
+  { command: 'solidCobaltAddExplanation', label: 'Add explanation', icon: 'message-square',
+    when: ({ explain }) => explain },
   { command: 'solidCobaltBlock', label: 'Block settings', icon: 'settings',
     when: ({ editable }) => editable }
 ];

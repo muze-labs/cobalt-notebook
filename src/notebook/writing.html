@@ -147,6 +147,10 @@
             data-simply-attributes="hidden"
             data-simply-command="solidCobaltToggleRun">Enable calculations</button>
           {{include:../tables/grid.html}}
+          <button type="button" class="solid-command solid-cobalt-repair" hidden
+            data-simply-field="repair" data-simply-transform="attributes"
+            data-simply-attributes="hidden" data-simply-command="solidCobaltInspectFigure"
+            data-simply-value=":value.id">Repair explanation…</button>
           <div class="solid-cobalt-explanation" hidden
             data-simply-field="explanation" data-simply-transform="attributes"
             data-simply-attributes="hidden">
@@ -178,6 +182,20 @@
           </button>
         </li></template>
       </ul>
+    </div>
+  </div>
+  <div class="solid-floating-bar solid-cobalt-figure-bar" popover="auto"
+    role="group" aria-label="Figure tools" data-simply-field="solidCobaltFigureBar"
+    data-simply-transform="attributes" data-simply-attributes="style data-solid-side data-choosing">
+    <div class="solid-command-bar" data-simply-list="solidCobaltFigureTools">
+      <template><button type="button" class="solid-command"
+        data-simply-command="solidCobaltFigureTool" data-simply-value=":value.action">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use data-simply-field="icon" data-simply-transform="attributes"
+            data-simply-attributes="href"></use>
+        </svg>
+        <span data-simply-field="label" data-simply-transform="escape_html"></span>
+      </button></template>
     </div>
   </div>
   {{include:../pages/block.html}}

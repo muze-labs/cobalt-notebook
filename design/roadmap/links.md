@@ -2,7 +2,53 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## What can a reader do with a piece of content?
+
+[Explore HyperCard-style interaction using SimplyFlow](../../.spiral/sources/SRC-20261222-8K23W-518.md).
+Select a phrase, a calculated value or an image and try **Add command →
+Toggle section**. Pick a heading or create one. “Explain this figure”
+can be a template shortcut that fills in those choices. Keep references
+automatic and inspectable. Can a notebook define new behaviour without
+changing Cobalt?
+
+Use SimplyFlow’s existing distinctions. A command connects activation of
+content to an action. The action does the work with explicit arguments,
+independent of the originating element. Shortcuts and routes can reach
+the same action. Explore this first with North Quay.
+
+- A command on the estimated cost toggles the affordability section by
+  stable block identity. Support keyboard activation as well as touch.
+- An optional scoped shortcut can do the same without taking over
+  typing or existing editor keys.
+- A shareable route like `#section=affordability` opens that section.
+  Resolve the author’s public name to the same block. Request open
+  explicitly so revisiting the link never closes it. Check reload,
+  Back and Forward. Preserve Workbench launch parameters through its
+  fragment helpers. Test standalone links as well. Limit URL access
+  to declared navigation, with no arbitrary action invocation.
+
+Try one action from different places and several commands on the same
+content. How does a reader discover the choices? Check what remains
+usable when a definition or target is missing.
+
 ## How can a template use relationships between blocks?
+
+[Define the explanation feature and its view in a notebook](../../.spiral/sources/SRC-20261222-8K23W-518.md).
+Use this trial to test [system notebooks](systems.md). Can a notebook
+contribute the figure toolbar actions, section creation, folding and
+repair UI? Give it stable block references and ordinary undoable edits.
+Try a different view using the same links. Open without the provider
+and check that the text and links survive, including in an offline copy.
+Measure how much explanation-specific code can leave Cobalt.
+
+Try a [temporary block bookmark](../../.spiral/sources/SRC-20261222-8K23W-518.md).
+Remember a block by identity in Read or Edit. On a figure, let **Link
+explanation** suggest the remembered section by its current heading.
+Test explicit bookmarking so ordinary navigation preserves the choice.
+Allow another target and confirm before editing. Check a renamed,
+deleted or unsuitable target and switching notebooks. Can the bookmark
+stay local to this session, outside notebook history, while confirming
+the link makes one undoable edit?
 
 [Maintainer direction](../../.spiral/sources/SRC-20261222-8K23W-503.md).
 Let authors name relationships and connect existing blocks. Distinguish

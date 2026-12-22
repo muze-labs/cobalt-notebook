@@ -2,7 +2,7 @@
 
 [Accepted cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) ·
 [Try the standalone files](../../demos/README.md#try-a-standalone-html-file).
-No active cycle.
+[Active cycle 519](../../.spiral/cycles/CYC-20261222-8K23W-519.md) · Add explanation.
 
 ## Demo priority
 

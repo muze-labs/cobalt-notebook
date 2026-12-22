@@ -1,3 +1,4 @@
+import { explanationOptions, figureResult, showFigureTools } from '../pages/explanations.mjs';
 import { showPath, chooseStep, visited } from './path.mjs';
 import {
   clearColumnSelection, presentColumn, exampleButton,
@@ -266,11 +267,21 @@ export const solidCobaltInspector = {
     solidCobaltInspect(element, id) {
       const result = element.dataset.solidCobaltResult;
       const block = element.closest('li[data-block-id]')?.dataset.blockId;
-      if (result && this.runtime.explanations?.has(block)) {
-        return this.commands.call('solidCobaltExplain', element, block);
-      }
-      if (this.runtime.reader) {
+      const state = this.runtime;
+      if (state.reader) {
+        if (result && state.explanations?.has(block)) {
+          return this.commands.call('solidCobaltExplain', element, block);
+        }
         return;
+      }
+      if (result && block) {
+        const item = state.items.find(row => row.id === block);
+        const id = 'urn:uuid:' + result;
+        if (figureResult(item) === id && (state.explanations.has(block) ||
+            this.api.definitions(state.items).some(row =>
+              row.id === id && row.kind === 'calculation'))) {
+          return showFigureTools(this, item, element);
+        }
       }
       return this.actions.solidCobaltExplore(result ? 'urn:uuid:' + result : id, element);
     },
@@ -863,8 +874,8 @@ export const solidCobaltInspector = {
           ({ id: String(index), name: pane.path }));
       }
       const passageRows = pane => occurrences(this, pane)
-        .map(({ id, text, role }, index) => ({
-          id, text,
+        .map(({ id, text, role, block, result }, index) => ({
+          id, text, disclosure: explanationOptions(state, block, result),
           attributes: { 'aria-label': role ? text : 'Passage ' + (index + 1) + '. ' + text }
         }));
       const prior = example && view.steps.at(-2)?.column ? undefined : panes.at(-2);

@@ -1,3 +1,4 @@
+import { displayFragment } from '../pages/explanations.mjs';
 import { binding, numeric } from '../calculation/values.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import styles from './reader.css' with { type: 'text' };
@@ -46,7 +47,7 @@ function updateNumber(app, id, text) {
   try {
     for (const item of changed) {
       if (isPassage(item.kind)) {
-        state.editors.get(item.id)?.setValue?.(structuredClone(item.value));
+        state.editors.get(item.id)?.setValue?.(displayFragment(item, state));
       }
     }
   }

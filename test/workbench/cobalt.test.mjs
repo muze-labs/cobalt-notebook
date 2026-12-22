@@ -2141,3 +2141,37 @@ test('typing during a kept revision write stays local and dirty', async () => {
   assert.deepEqual(back.draft, draft);
   assert(back.dirty && !back.requested);
 });
+
+test('explanations keep block identities through Turtle, local edits and repair', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const { explanations } = await import('../apps/notebook/src/pages/explanations.mjs');
+  const [title, prose, calculation] = forecast();
+  const figure = block('prose', resultMarker);
+  figure.value.annotations.push({
+    tag: resultTag(calculation.id.slice(9), crypto.randomUUID()), range: [0, 1], order: 0
+  });
+  const heading = { ...block('heading', 'How much?'), level: 1 };
+  const sibling = { ...block('heading', 'Terms'), level: 1 };
+  figure.explanationTarget = heading.id;
+  const blocks = [title, prose, calculation, figure, sibling, heading];
+  const source = await createNotebook({ author: owner, blocks }, blockFormat);
+  const reopened = openNotebook(source, blockFormat).current.blocks;
+  assert.equal(explanations(reopened).get(figure.id).heading.id, heading.id);
+  const store = device();
+  const docs = new Books(owner, store);
+  await docs.refreshIndex();
+  await docs.start(source);
+  await docs.edit(blocks.slice(0, -1));
+  const recovered = await new Books(owner, store).open();
+  assert.equal(recovered.draft[3].explanationTarget, heading.id);
+  assert.equal(explanations(recovered.draft).size, 0);
+  await recovered.edit(blocks.map(item => item === figure
+    ? { ...figure, explanationTarget: sibling.id } : item));
+  await recovered.keep();
+  assert.equal(explanations(recovered.book.current.blocks).get(figure.id).heading.id,
+    sibling.id);
+  const invalid = source.replace(/(explanationTarget>?) <urn:uuid:[^>]+>/,
+    '$1 <https://invalid.example/section>');
+  assert.notEqual(source, invalid);
+  assert.throws(() => openNotebook(invalid, blockFormat), /UUID/);
+});

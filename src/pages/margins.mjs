@@ -214,6 +214,9 @@ export const marginActions = {
       }
       state.active = marginId;
       this.data.solidCobaltBlockMenu = { hidden: '' };
+      this.data.solidCobaltAddExplanation = { hidden: '' };
+      this.data.solidCobaltLinkExplanation = { hidden: '' };
+      this.data.solidCobaltRemoveExplanation = { hidden: '' };
       this.data.solidCobaltHeadingUp = { hidden: '', disabled: '' };
       this.data.solidCobaltHeadingDown = { hidden: '', disabled: '' };
       return;

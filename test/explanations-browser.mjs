@@ -54,6 +54,7 @@ try {
   }));
   assert.equal(await heading.count(), 0);
   await result('1140').tap();
+  await button('Show').tap();
   await heading.waitFor();
   await button('Hide explanation').press('Enter');
   await button(question).waitFor();
@@ -76,6 +77,7 @@ try {
   assert.ok((await button(question).boundingBox()).height >= 43);
   assert.equal(await heading.count(), 0);
   await price.tap();
+  await button('Show').tap();
   await heading.waitFor();
   assert.equal(await inspector.isVisible(), false);
   assert.equal(await button('Hide explanation').getAttribute('aria-expanded'), 'true');
@@ -88,6 +90,7 @@ try {
   await button('Inspect figure').and(page.locator(':focus')).waitFor();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await price.press('Enter');
+  await button('Show').press('Enter');
   await heading.waitFor();
   const prose = page.getByRole('textbox', { name: 'Rich text block' })
     .filter({ hasText: 'Allow a' });

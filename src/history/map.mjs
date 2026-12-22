@@ -198,6 +198,15 @@ function describe(timeline, step, kept) {
     if (layout) {
       return layout;
     }
+    const figure = current.find(row => before[row.id] &&
+      (row.explanationTarget !== before[row.id].explanationTarget ||
+       row.noExplanation !== before[row.id].noExplanation));
+    if (figure && !removed && (!added || added === figure.explanationTarget)) {
+      const target = step.document[figure.explanationTarget];
+      const label = !target ? 'Unlinked explanation'
+        : before[target.id] ? 'Linked explanation' : 'Added explanation';
+      return { label, excerpt: excerpt(target?.value.text ?? '') };
+    }
     // Removing a parent can also promote its children. Describe the
     // removed heading before looking for a surviving level change.
     const inserted = step.document[added];
