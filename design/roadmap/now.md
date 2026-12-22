@@ -2,7 +2,7 @@
 
 [Accepted cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) ·
 [Try the standalone files](../../demos/README.md#try-a-standalone-html-file).
-[Active cycle 519](../../.spiral/cycles/CYC-20261222-8K23W-519.md) · Add explanation.
+[Accepted cycle 519](../../.spiral/cycles/CYC-20261222-8K23W-519.md) · [Try the figure toolbar](../../demos/README.md#add-an-explanation).
 
 ## Demo priority
 
@@ -15,9 +15,9 @@ against a real Pod.
 
 ## Open question
 
-Can a [block or view manage a connection](links.md#how-can-a-template-use-relationships-between-blocks)
-so a writer can choose Add explanation and start typing? Can they inspect,
-change or repair it later? Explore this before nesting blocks.
+Can a new author find the figure toolbar unaided? Could a notebook
+supply [commands and views](links.md#what-can-a-reader-do-with-a-piece-of-content)
+for this interaction? No next cycle selected.
 
 ## Diagnostics to revisit
 

@@ -61,21 +61,10 @@ inserting a new section silently redirected the figure. Can a reader
 tell when the intended explanation has gone missing?
 
 [Let the block or view do the bookkeeping](../../.spiral/sources/SRC-20261222-8K23W-505.md).
-Give a writer the [North Quay estimate](../../demos/README.md#north-quay-with-a-pinned-template)
-and ask them to add an explanation. Can they choose **Add explanation**
-and start writing immediately? Try having the view create the section
-and record the connection in one undoable edit. If the explanation
-already exists, let the writer point to it. Try applying a template
-that already pairs the two. Opening a document should leave it unchanged.
-
-Move the section, rename it and insert an unrelated section after the
-figure. Check that the original connection survives. In Inspector, show
-what opens and which figures refer back. Let the writer choose another
-section or remove the link without deleting the writing. Check that
-automatic behaviour respects either override after reload or a template
-update. If the target disappears, offer repair without silently choosing
-a neighbour. Can the writer finish the ordinary task without learning
-the relationship's name or opening Inspector?
+[Cycle 519](../../.spiral/cycles/CYC-20261222-8K23W-519.md) tested
+[adding and linking an explanation](../../demos/README.md#add-an-explanation)
+from a figure. Can an independent writer discover the toolbar and repair
+a broken link without instructions?
 
 Compare a template that unfolds the section with one that places it
 alongside the amount. Without either template, keep the material readable
