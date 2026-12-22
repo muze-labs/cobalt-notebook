@@ -1,14 +1,15 @@
 # Now · 22 December 2026
 
-[Active cycle 509](../../.spiral/cycles/CYC-20261222-8K23W-509.md) · Reader inputs, local edits and sync on Keep. Previous trial · [North Quay](../../.spiral/cycles/CYC-20261222-8K23W-492.md).
-The [native trial](../../demos/README.md#north-quay-with-a-pinned-template)
-opens the following section. A new neighbour can change which one opens.
+[Accepted cycle 509](../../.spiral/cycles/CYC-20261222-8K23W-509.md) ·
+[Try the reader](../../demos/README.md#try-the-reader). No active cycle.
 
 ## Demo priority
 
-[Launch a notebook as a reader](workbench.md#open-a-notebook-as-a-reader).
-Start with the quotation in Solid Workbench. Let a reader try a rate,
-then reach editing easily. Check the same path with an unrelated notebook.
+Can someone new to Solid open the quotation, try a rate and take their
+own copy into [Workbench](workbench.md#can-a-notebook-introduce-someone-to-solid-and-workbench)?
+The shortcuts supply a test WebID. Direct links still ask for one.
+Check [revision sync](history.md#what-does-keeping-a-revision-send)
+against a real Pod.
 
 ## Open question
 

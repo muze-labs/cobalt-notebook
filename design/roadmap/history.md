@@ -5,20 +5,12 @@
 ## What does keeping a revision send?
 
 [Maintainer decision](../../.spiral/sources/SRC-20261222-8K23W-508.md).
-Reader inputs recalculate the document. Try session Undo and Redo
-without adding notebook history. Editing records local steps. Keeping
-a revision requests sync of that point to the notebook’s Pod destination.
-It grants no new access. In the [active trial](../../README.md#when-does-my-work-sync),
-**Save** explicitly sends the working draft. Keeping a revision queues
-that point even when the writer continues editing offline.
-
-**Test the boundary.** Keep an €80 rate offline, then edit it to €85.
-Reload and reconnect. A second authorised reader should see €80 while
-the author still sees €85 and can undo locally. Repeat with a delayed
-write and a conflicting Pod revision. Preserve both the kept revision
-and later local work. Distinguish kept locally, waiting for sync and
-confirmed on the Pod. For a notebook without a destination, keep the
-revision locally and offer to choose a destination.
+[Cycle 509](../../.spiral/evidence/EVD-20261222-8K23W-511.md) tested
+[Keep and Save](../../README.md#when-does-my-work-sync) with a simulated
+Pod. Repeat with an authenticated Pod and two devices. Keep an €80 rate
+offline, then edit it to €85. Can the author tell when €80 reaches the
+second reader and why €85 stays local? Check what happens when access
+expires or the Pod copy changes.
 
 ## 2. Recover the thought that changed my mind
 

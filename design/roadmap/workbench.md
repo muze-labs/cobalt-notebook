@@ -13,21 +13,12 @@ its own name. Can someone open it again tomorrow just as they would an
 app? Use the same link mechanism for North Quay and a plain letter.
 A writer should need no extra programming or packaging step.
 
-**Proposed trial.** On a phone, open the quotation, try a different rate
-and check the total. Keep the notebook’s controls available while the
-authoring toolbar and Inspector stay out of the way. Repeat with North
-Quay’s expandable estimate. A letter should simply open for reading.
-
-Try one unobtrusive, keyboard-accessible **Edit** action. Switch at the
-current passage, make a change and return to reading without losing place.
-Can a reader predict what happens to a private trial during that switch?
-A link grants no access. Respect existing permissions and distinguish
-editing the original from working on a permitted copy.
-
-Try the rate as a form input. Revisit [form design](views.md#designing-a-form-in-the-notebook) later. Can the reader undo a trial without
-leaving a trace in notebook history? Check the [transition to local
-editing and revision sync](history.md#what-does-keeping-a-revision-send)
-with a second reader.
+The [reader trial](../../.spiral/cycles/CYC-20261222-8K23W-509.md)
+covered mode switching, private experiments and local editing with
+two examples. Can an independent reader predict what survives Edit
+and reload? Check a plain letter too. Revisit [form design](views.md#designing-a-form-in-the-notebook)
+and [revision delivery](history.md#what-does-keeping-a-revision-send)
+separately.
 
 This tests a direct route into an existing notebook. The broader
 [quotation app experiment](systems.md#can-a-notebook-become-a-simplyflow-web-app)
