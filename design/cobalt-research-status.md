@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-22 December 2026 · [Snapshot f32b662][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+22 December 2026 · [Snapshot 985771e][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 38 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -22,6 +22,7 @@ Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers 
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
+| [Can a notebook open directly for reading?](roadmap/workbench.md#open-a-notebook-as-a-reader) | **With a selected WebID.** Auke tried Edit and Read from the slanted corner. The [examples](../demos/README.md#try-the-reader) supply a test identity. A direct link in a fresh browser still asks for one. Can a [first-time visitor](roadmap/workbench.md#can-a-notebook-introduce-someone-to-solid-and-workbench) explore before signing in? | Editor + demos | [509][c509] |
 | [Can I open the reasoning behind an estimate?](../demos/README.md#north-quay-with-a-pinned-template) | **In the trial.** Auke changed the construction increase and tried the explanation style. Automated checks covered the pinned template, Undo and reload. The connection was hard to discover. Inserting a nearer heading could open the wrong section. Can a view [manage the link](roadmap/links.md#how-can-a-template-use-relationships-between-blocks) and let the writer override it? | Editor + demo | [492][c492] |
 | [Can I ask a follow-up question without editing the report?][console] | **Yes, locally.** In the automated Harbour voices trial, changing rate to hours in the console left the report and Undo history intact. The maintainer used Recall. Can a new reader predict what survives reload? | Editor + demo | [474][c474] |
 | [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
@@ -40,9 +41,10 @@ Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers 
 | [Will another reader understand why I changed my mind?][why] | **Open.** [Notes][notes] link questions to corrections. [The missing branch][missing] reconstructs a decision in four revisions. An independent reader still needs to explain why it changed. | Study + demo | [64][c64], [414][c414] |
 | [Can the same passage stay live in one place and fixed in another?][passages] | **Partial.** [Edit records][range] distinguish which “5” survived deleting one from “5 5”. Following arbitrary prose across divergent copies remains open. | Study | [10][c10], [44][c44] |
 | [Can two writers exchange one correction and keep different drafts?][share] | **Partial.** Two simulated writers can accept one correction or [merge histories][merge]. Offering a paragraph sends its whole section. The inbox runs in one browser. | Study | [44][c44], [73][c73] |
-| [Can one file preserve two different endings?][file] | **Yes.** Both branches reopened from a local Solid server. [Sync][sync] sends the draft and kept revisions in one Turtle file. [Undo steps stay local][local]. | Editor | [108][c108], [131][c131], [160][c160] |
+| [Can one file preserve two different endings?][file] | **Yes.** Both branches reopened from a local Solid server. Explicit [Save][sync] sends the draft and kept revisions in one Turtle file. [Undo steps stay local][local]. | Editor | [108][c108], [131][c131], [160][c160] |
 | [Can I borrow a revision without inheriting the entire history?][borrow] | **Yes.** Borrow starts fresh and records known origins. Matching identifiers alone [cannot prove ancestry][proof]. | Study → editor | [115][c115], [160][c160] |
-| [Can I try a lower rate privately and preserve the offer?][trial] | **Yes, in a separate copy.** Borrowing the offer kept the €80 trial out of the corrected file. The original €1,140 quote stayed fixed when the live fee changed to €1,176. | Editor + demo | [422][c422] |
+| [Can I try a lower rate privately and preserve the offer?][trial] | **Yes.** Borrow keeps a separate copy. In the automated reader trial, trying €80 changed the fee to €960. Reload restored €1,140. Edit carried the final choice into one local Undo step. | Editor + demo | [422][c422], [509][c509] |
+| [Does keeping a revision send later edits too?](roadmap/history.md#what-does-keeping-a-revision-send) | **No in the simulation.** An offline author kept €80 and continued at €85. On reconnect the second reader got €80. The author kept €85 locally. An authenticated Pod still needs testing. | Simulated Pod | [509][c509] |
 | [Can everyday reading keep shared guidance useful?][centre] | **Open.** The Knowledge Centre suggests reviews per reader. The effect on article quality is untested. | Study | [123][c123] |
 
 ## Extending and publishing a notebook
@@ -66,10 +68,11 @@ Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers 
 - **Changed** — Running text can call a function using the section at either edge of a page. Updating the design can change the function while preserving the guide’s own inputs. [465][c465]
 - **Changed** — A private comparison dialog became an Inspector console. Hide preserves the session. Clear and reload discard it. Use Borrow to keep a separate draft. [474][c474]
 - **Changed** — The [three standalone designs](harbour/index.html) led to a native trial with an ordinary editable explanation section. The template selects a style. Stable links between blocks remain unimplemented. [492][c492]
+- **Changed** — Reader inputs stay visible in Edit. An unfinished number survives a focus change and keeps its red border. Calculations use the last valid number. Ordinary edits no longer trigger draft uploads. Keep requests sync of the revision and Save sends the working draft. [509][c509]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/f32b6622a9ce65749bf7a05034d11aa6003d60fc
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/985771ecbfe14a6145e39dea6728c741680a6086
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
@@ -165,3 +168,4 @@ Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers 
 [console]: roadmap/console.md#try-this-in-a-contextual-console
 [c474]: ../.spiral/cycles/CYC-20261221-8K23W-474.md
 [c492]: ../.spiral/cycles/CYC-20261222-8K23W-492.md
+[c509]: ../.spiral/cycles/CYC-20261222-8K23W-509.md

@@ -7,6 +7,7 @@ for what actually works. A missing entry cannot override an earlier decision.
 ## Writing and calculation
 
 - [Make every step useful](../../.spiral/sources/SRC-20261221-8K23W-472.md). A reader should be able to stop learning at any point and still finish a real task.
+- [Open linked notebooks as a reader](../../.spiral/sources/SRC-20261222-8K23W-507.md). Show the notebook’s own interface and keep editing easy to reach.
 - [Keep relationship bookkeeping out of ordinary writing](../../.spiral/sources/SRC-20261222-8K23W-505.md). Authors should be able to inspect and override what a block or view connects.
 - [Use Cobalt for rich document text](../../.spiral/sources/SRC-20261219-8K23W-368.md), including prose, captions and formatted column labels.
 - [Keep program names plain](../../.spiral/sources/SRC-20261219-8K23W-388.md). Derive JavaScript names separately from rich column labels.
@@ -17,6 +18,7 @@ for what actually works. A missing entry cannot override an earlier decision.
 
 ## Exchange and publication
 
+- [Keeping a revision implies Pod sync](../../.spiral/sources/SRC-20261222-8K23W-508.md). Reader trials stay outside notebook history. Edits stay local until kept. Existing access rights still apply.
 - [Let the editor decide continuity](../../.spiral/sources/SRC-20261221-8K23W-413.md#continuity-and-exchange). Give a copy by default. Grant shared Solid access separately.
 - [Choose history explicitly](../../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy). Default to revisions, branch points and heads. Respect private branches and preview what travels.
 - [Show material gaps by default](../../.spiral/sources/SRC-20261221-8K23W-413.md#history-and-privacy). Other copies may restore omitted history under the same identity.

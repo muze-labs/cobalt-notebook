@@ -10,3 +10,4 @@ export { solidCobaltValueList } from './calculation/list.mjs';
 export { solidCobaltInspector } from './calculation/inspector.mjs';
 export { solidCobaltPages } from './pages/setup.mjs';
 export { solidCobaltTrial } from './calculation/trial.mjs';
+export { solidCobaltReader } from './notebook/reader.mjs';

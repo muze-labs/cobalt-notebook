@@ -10,8 +10,8 @@ export const layoutFields = {
     numbered: 'boolean', templateTarget: 'iri', templateRevision: 'iri' },
   markdown: { pageBreak: 'boolean' },
   calculation: { pageBreak: 'boolean' },
-  heading: { level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
-  prose: { paragraph: 'string', pageBreak: 'boolean' }
+  heading: { readerInputs: 'boolean', level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
+  prose: { readerInputs: 'boolean', paragraph: 'string', pageBreak: 'boolean' }
 };
 
 const cellSides = ['header', 'footer'];

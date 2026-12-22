@@ -2,6 +2,16 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## What does keeping a revision send?
+
+[Maintainer decision](../../.spiral/sources/SRC-20261222-8K23W-508.md).
+[Cycle 509](../../.spiral/evidence/EVD-20261222-8K23W-511.md) tested
+[Keep and Save](../../README.md#when-does-my-work-sync) with a simulated
+Pod. Repeat with an authenticated Pod and two devices. Keep an €80 rate
+offline, then edit it to €85. Can the author tell when €80 reaches the
+second reader and why €85 stays local? Check what happens when access
+expires or the Pod copy changes.
+
 ## 2. Recover the thought that changed my mind
 
 **How little history can we retain and still answer the writer's question?**

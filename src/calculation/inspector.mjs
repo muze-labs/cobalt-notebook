@@ -269,6 +269,9 @@ export const solidCobaltInspector = {
       if (result && this.runtime.explanations?.has(block)) {
         return this.commands.call('solidCobaltExplain', element, block);
       }
+      if (this.runtime.reader) {
+        return;
+      }
       return this.actions.solidCobaltExplore(result ? 'urn:uuid:' + result : id, element);
     },
     async solidCobaltPathStep(element, index) {

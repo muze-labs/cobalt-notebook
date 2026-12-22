@@ -15,6 +15,24 @@ Later, let the writer assign or create a SimplyFlow view template for
 a value. Try showing a list of daily revenues as a table. Can the writer
 change the presentation without changing the calculation?
 
+## Designing a form in the notebook
+
+Future exploration from Auke, 22 December 2026. Revisit his earlier
+SimplyEdit form builder when the archive is available. Discuss which
+authoring choices worked, what got in the way and what to carry forward.
+
+Start with an ordinary paragraph in the [reader trial](workbench.md#open-a-notebook-as-a-reader).
+Can the author select a named value and choose a control, question and
+units directly on the page? Try “Construction increase (%)” for
+`increase` in North Quay. Keep the existing calculation and let other
+placements choose their own labels. Try grouping fields and changing
+their order using the same editing tools as the rest of the notebook.
+
+Check the result with a keyboard and on a phone. Keep incomplete entries
+available for correction and make clear which values drive the result.
+Consider [publishing a form](publishing.md#5-publish-a-form-from-a-private-document)
+separately, including which private data must stay behind.
+
 ## One value, several views
 
 [Maintainer decision, 22 December](../../.spiral/sources/SRC-20261222-8K23W-487.md).

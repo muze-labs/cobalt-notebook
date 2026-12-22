@@ -1,0 +1,42 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261222-8K23W-510 a sd:Implementation ;
+    dcterms:identifier "IMP-20261222-8K23W-510" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261222-8K23W-510.md" ;
+    dcterms:isPartOf project:CYC-20261222-8K23W-509 ;
+    dcterms:references project:SRC-20261222-8K23W-507, project:SRC-20261222-8K23W-508 ;
+    sd:implementationLocation "demos/README.md",
+        "demos/read-north-quay.html",
+        "demos/read-north-quay.ttl",
+        "demos/read-quotation.html",
+        "demos/read-quotation.ttl",
+        "scripts/workbench/notebook-corner.mjs",
+        "scripts/workbench/prepare.mjs",
+        "src/notebook/corner.html",
+        "src/calculation/inspector.mjs",
+        "src/calculation/session.mjs",
+        "src/calculation/tools.mjs",
+        "src/features.mjs",
+        "src/history/map.mjs",
+        "src/index.mjs",
+        "src/library.mjs",
+        "src/notebook/books.mjs",
+        "src/notebook/editor.html",
+        "src/notebook/editor.mjs",
+        "src/notebook/reader.css",
+        "src/notebook/reader.mjs",
+        "src/notebook/sync.mjs",
+        "src/notebook/writing.html",
+        "src/notebook/writing.mjs",
+        "src/pages/block.html",
+        "src/pages/block.mjs",
+        "src/pages/paper.mjs",
+        "src/pages/storage.mjs",
+        "src/tables/commands.mjs",
+        "src/tables/computed.mjs",
+        "src/tables/editor.mjs",
+        "test/reader-browser.mjs",
+        "test/workbench/cobalt.test.mjs" ;
+    sd:status sd:Active .

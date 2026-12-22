@@ -336,6 +336,8 @@ export const solidCobaltLibrary = {
           this.runtime.workingCopy === this.runtime.documents.id) {
         this.actions.solidCobaltRefreshResults();
       }
+      this.runtime.openReader = this.api.readFragmentRoute(location.href,
+        ['view']).values.view === 'read';
       this.data.solidCobaltEditing = { hidden: null };
       this.data.solidCobaltOverview = { hidden: '' };
       this.data.muzeSolidNotebookOverviewVisibility = { hidden: '' };
@@ -346,6 +348,7 @@ export const solidCobaltLibrary = {
       this.actions.solidCobaltHideComparison();
       this.actions.solidCobaltStopCalculations();
       state.overview = true;
+      this.actions.solidCobaltCloseCorner();
       state.pendingCaret = null;
       this.actions.muzeSolidNotebookResetTools();
       this.actions.muzeSolidNotebookProjectCollection();
@@ -366,7 +369,7 @@ export const solidCobaltLibrary = {
       return this.api.writeFragmentRoute(location.href, {
         webid: this.runtime.documents?.owner,
         resource: this.runtime.collectionUrl,
-        category, document, create: create ? 'notebook' : '', draft: ''
+        view: '', category, document, create: create ? 'notebook' : '', draft: ''
       });
     },
     muzeSolidNotebookCollectionRoute() {
@@ -384,7 +387,9 @@ export const solidCobaltLibrary = {
           draft: documents.url ? '' : documents.id,
           category: '', document: '', create: ''
         });
-      this.actions.solidCobaltRoute(url, documents.id);
+      this.actions.solidCobaltRoute(this.api.writeFragmentRoute(url, {
+        view: this.runtime.reader ? 'read' : ''
+      }), documents.id);
     },
     solidCobaltRoute(url, copy = '') {
       if (this.runtime.pendingNavigation) {
@@ -488,6 +493,7 @@ export const solidCobaltLibrary = {
       this.actions.solidCobaltPanel(null);
       this.actions.solidCobaltStopCalculations();
       state.overview = true;
+      this.actions.solidCobaltCloseCorner();
       this.data.solidCobaltEditing = { hidden: '' };
       this.data.solidCobaltOverview = { hidden: null };
       this.data.muzeSolidNotebookOverviewVisibility = { hidden: null };

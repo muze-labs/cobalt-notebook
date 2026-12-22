@@ -412,7 +412,7 @@ test('typing during a Pod write stays dirty until a later receipt', async () => 
   };
   await docs.syncDraft(session);
   assert.equal(docs.dirty, true);
-  assert.equal(docs.requested, true);
+  assert.equal(docs.requested, false);
   assert.equal(docs.draft[1].value.text, 'Typed during save');
   assert.doesNotMatch(files.get(docs.url).body, /Typed during save/);
   session.client.put = send;
@@ -458,7 +458,7 @@ test('an earlier receipt and reload respect local history navigation', async () 
   assert(!back.dirty);
   back.timeline.undo();
   await back.edit(blocksAt(back.timeline), back.timeline, { historyMove: 'undo' });
-  assert(back.requested);
+  assert(!back.requested);
 });
 
 test('compact only local history and recover each branch without a Pod write', async () => {
@@ -599,7 +599,7 @@ test('authorization failure leaves the unsent draft and its undo path recoverabl
   await assert.rejects(books.syncDraft(expired), /expired/);
   const back = await new Books(owner, store).open();
   assert.equal(back.draft[1].value.text, 'Unsent');
-  assert(back.requested && back.dirty);
+  assert(!back.requested && back.dirty);
   back.timeline.undo();
   assert.equal(blocksAt(back.timeline)[1].value.text, '');
   back.timeline.redo();
@@ -860,7 +860,7 @@ test('Keep and Borrow inherit citations only from the reopened path', async () =
   const citation = docs.book.current.links[0];
   timeline.reopen(opening);
   await docs.edit(blocksAt(timeline), timeline, { historyMove: 'reopen' });
-  assert.equal(docs.requested, false);
+  assert.equal(docs.keptForSync, second);
   await type('C');
   await docs.keep();
   const third = docs.parent;
@@ -2059,4 +2059,85 @@ test('the chosen table function persists without carrying any displayed labels',
   const subject = graph.quads.find(quad => quad.predicate.id === field).subject;
   graph.set(subject, field, literal('foo()'));
   assert.throws(() => openNotebook(graph.write(), blockFormat), /Invalid table label/);
+});
+
+test('Keep offline sends only the kept content and title after more local edits', async () => {
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  const offer = structuredClone(docs.draft);
+  offer[0].value.text = 'Workshop';
+  offer[1].value.text = '€80';
+  await docs.edit(offer);
+  assert(!docs.requested);
+  await docs.keep({ description: 'For review' });
+  const point = docs.parent;
+  const next = structuredClone(offer);
+  next[0].value.text = 'Private heading';
+  next[1].value.text = '€85';
+  await docs.edit(next);
+  const back = await new Books(owner, store).open();
+  assert.equal(back.keptForSync, point);
+  const expired = { webId: owner, perform() { throw new Error('test: expired'); } };
+  await assert.rejects(back.syncKept(expired), /expired/);
+  assert(back.requested);
+  const sent = await back.syncKept(session);
+  assert.equal(sent.title, 'Workshop');
+  assert.doesNotMatch(files.get(sent.address).body, /Private heading|85 euros|€85/);
+  const reader = await new Books(owner, device()).open();
+  await reader.load(session, sent.address);
+  assert.equal(reader.book.current.id, point);
+  assert.equal(reader.draft[1].value.text, '€80');
+  const writer = await new Books(owner, store).open();
+  assert.deepEqual(writer.draft, next);
+  assert(writer.dirty && !writer.requested);
+  await assert.rejects(writer.syncKept(session), /No kept revision/);
+});
+
+test('a conflicting Keep cannot merge a newer private draft into the Pod', async () => {
+  const { session, files } = pod();
+  const first = await new Books(owner, device()).open();
+  await first.newMember('https://writer.example/books/');
+  await first.keep();
+  await first.syncKept(session);
+  const second = await new Books(owner, device()).open();
+  await second.load(session, first.url);
+  await first.keep({ description: 'Local' });
+  const draft = structuredClone(first.draft);
+  draft[1].value.text = 'Do not share';
+  await first.edit(draft);
+  await second.keep({ description: 'Remote' });
+  await second.syncKept(session);
+  await assert.rejects(first.syncKept(session), { status: 412 });
+  assert(first.requested);
+  assert.equal(first.draft[1].value.text, 'Do not share');
+  assert.doesNotMatch(files.get(first.url).body, /Do not share|Local/);
+});
+
+test('typing during a kept revision write stays local and dirty', async () => {
+  const { session, files } = pod();
+  const store = device();
+  const docs = await new Books(owner, store).open();
+  await docs.newMember('https://writer.example/books/');
+  await docs.keep({ description: 'First offer' });
+  const put = session.client.put;
+  const started = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  session.client.put = async (...args) => {
+    started.resolve();
+    await resume.promise;
+    return put(...args);
+  };
+  const writing = docs.syncKept(session);
+  await started.promise;
+  const draft = structuredClone(docs.draft);
+  draft[1].value.text = 'Private alternative';
+  await docs.edit(draft);
+  resume.resolve();
+  await writing;
+  assert.doesNotMatch(files.get(docs.url).body, /Private alternative/);
+  const back = await new Books(owner, store).open();
+  assert.deepEqual(back.draft, draft);
+  assert(back.dirty && !back.requested);
 });

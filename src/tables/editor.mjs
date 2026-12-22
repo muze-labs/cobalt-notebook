@@ -5,12 +5,17 @@ import { grid } from './view.mjs';
 
 export { navigation };
 
-export function editTableText(field, fragment) {
+export function editTableText(field, fragment, reader) {
   if (field.closest('th, td')) {
     field.setAttribute('readonly', '');
     field.setAttribute('aria-readonly', 'true');
   }
-  return edit(field, structuredClone(fragment));
+  const editor = edit(field, structuredClone(fragment));
+  if (reader) {
+    field.contentEditable = 'false';
+    field.setAttribute('aria-readonly', 'true');
+  }
+  return editor;
 }
 
 export function project({ name, columns, rows }) {
@@ -24,23 +29,29 @@ export function mount(row, item, state, binding) {
   // reach it before the nested lists have finished binding.
   const caption = element.querySelector('.solid-cobalt-table-caption');
   if (!element.hasAttribute('data-table-id')) {
-    cells.set(caption, editTableText(caption, item.value.caption));
+    cells.set(caption, editTableText(caption, item.value.caption, state.reader));
   }
   let destroyed = false;
   binding.whenIdle().then(() => {
     if (destroyed) {
       return;
     }
+    if (state.reader) {
+      for (const input of element.querySelectorAll('input')) {
+        input.disabled = true;
+      }
+    }
     for (const field of element.querySelectorAll('[data-part=column]')) {
       const column = item.value.columns[field.dataset.column];
-      cells.set(field, editTableText(field, columnHeading(column)));
+      cells.set(field, editTableText(field, columnHeading(column), state.reader));
     }
     for (const field of element.querySelectorAll('.solid-cobalt-cell[data-part]')) {
       const row = item.value.rows[field.dataset.row];
       const index = Number(field.dataset.column);
       const id = item.value.columns[index].id;
       const annotations = structuredClone(row.marks?.[id] ?? []);
-      cells.set(field, editTableText(field, { text: row.cells[index], annotations }));
+      const fragment = { text: row.cells[index], annotations };
+      cells.set(field, editTableText(field, fragment, state.reader));
     }
   });
   return {

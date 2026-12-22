@@ -162,7 +162,7 @@ async function mountLabels(app, projectionView) {
     const property = fn ? 'columnLabel' : 'caption';
     const entry = definitions.find(item => item.id === id);
     const fragment = entry.value[property] ?? { text: fn?.key ?? '', annotations: [] };
-    const editor = module.editTableText(field, fragment);
+    const editor = module.editTableText(field, fragment, state.reader);
     projectionView.labels.set(field, { id, property, editor });
   }
   if (fields.length) {

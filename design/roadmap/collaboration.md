@@ -2,6 +2,11 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+**Scope.** [Real-time collaboration](trail.md#webstrates) needs separate
+research and is outside current targets. Keep private experiments and
+deliberate exchange useful independently. Sharing a revision should
+leave the reader’s running session and unfinished edits alone.
+
 ## Share a whole notebook
 
 [Maintainer direction, 14 December 2026](../../.spiral/sources/SRC-20261214-8K23W-94.md).

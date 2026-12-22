@@ -118,11 +118,14 @@ export const solidCobaltEditor = {
       if (this.runtime.panel !== 'history') {
         return;
       }
-      return this.actions.solidCobaltRun(docs => {
+      return this.actions.solidCobaltRun(async docs => {
         if (step !== this.runtime.timeline.current()) {
           throw new Error('editor: The draft changed. Review it before keeping.');
         }
-        return docs.keep({ description });
+        await docs.keep({ description });
+        if (docs.requested && this.api.canSync(this.runtime.host, docs)) {
+          await this.actions.solidCobaltFlush();
+        }
       }, 'Keeping revision…', {
         historyFocus: '[data-simply-command=solidCobaltKeep]'
       });
@@ -384,6 +387,7 @@ export const solidCobaltEditor = {
       this.actions.solidCobaltCancelTimer();
       this.actions.solidCobaltStopCalculations();
       this.runtime.overview = true;
+      this.actions.solidCobaltCloseCorner();
       host.view.data.muzeSolidUiTitle = 'Notebook';
       this.runtime.collection = null;
       this.runtime.collectionUrl = '';
@@ -401,6 +405,7 @@ export const solidCobaltEditor = {
       this.runtime.problem = '';
       this.actions.solidCobaltHideComparison();
       this.actions.solidCobaltClear();
+      this.runtime.reader = null;
       this.runtime.items = null;
       this.runtime.timeline = null;
       this.runtime.revisionIndex = null;
@@ -561,6 +566,10 @@ export const solidCobaltEditor = {
       if (!this.runtime.overview) {
         this.actions.solidCobaltMount();
       }
+      if (this.runtime.reader && !this.runtime.overview) {
+        this.runtime.pendingCaret = null;
+        return;
+      }
       const caret = this.runtime.pendingCaret;
       if (caret && !this.runtime.mounting && !this.runtime.overview) {
         this.actions.solidCobaltPlace(caret.id, caret.offset);
@@ -627,11 +636,13 @@ export const solidCobaltEditor = {
       if (this.runtime.workingCopy !== docs.id) {
         this.actions.solidCobaltHideComparison();
       }
-      if (this.runtime.workingCopy !== docs.id ||
+      if (this.runtime.openReader !== undefined ||
+          this.runtime.workingCopy !== docs.id ||
           (docs.timeline && docs.timeline !== this.runtime.timeline) ||
           !this.api.sameValue(this.runtime.items, draft)) {
         this.actions.solidCobaltReset();
       }
+      this.actions.solidCobaltRevisionStatus();
       this.actions.solidCobaltHeading();
       // RDF membership has no order. Walk each ancestry once so a
       // revision always appears after its parent, even after a Pod rewrite.

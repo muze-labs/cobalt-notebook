@@ -97,6 +97,23 @@ assistant would receive and what a future reader would receive.
 The sidebar, console and document could offer different views of the
 same work. Test that idea against the simpler selector first.
 
+## Can an author teach a notebook by example?
+
+Future exploration from the [Denicek discussion](trail.md#denicek).
+Could an AI assistant generalise a demonstration more easily than a
+dedicated system of inference rules? Compare the effort and the mistakes.
+
+A writer [connects an estimate to its explanation](links.md#how-can-a-template-use-relationships-between-blocks)
+and asks, “Do this for the other estimates too.” Show the proposed pairs,
+flag ambiguous matches and ask whether future estimates should follow
+the same rule. Adding another estimate should reveal which choice was made.
+
+Let the assistant inspect only permitted edits and relationships. Preview
+the changes, then use ordinary actions after confirmation. Check for a
+[stale draft](development.md#how-can-a-caller-tell-whether-an-edit-still-applies)
+and offer Undo. Can the writer inspect and change the resulting links or
+template rule, then reopen the notebook offline and use it without AI?
+
 ## Interactive functions
 
 When exploring reusable views, try [explicit Cobalt fragment
@@ -122,7 +139,36 @@ Can they change the wording, put two results side by side and eventually
 [publish a form](publishing.md#5-publish-a-form-from-a-private-document) without
 rewriting the calculation? Keep each visitor’s trial inputs private.
 
+## Can I keep this as a tool?
+
+Future exploration after the demos, from the [Haystack discussion](trail.md#haystack).
+
+**Inspector only.** Let a reader keep a custom function or a partially
+configured call for exploring a document, its data and its calculations.
+For North Quay, try keeping `estimate(15, "both")` with the reserve choice
+fixed and the percentage adjustable. Can the reader use it repeatedly
+without retyping code or changing the proposal?
+
+**Magic button.** Open the console in the context of the current selection
+from the floating text toolbar. Try the same idea in a table and History.
+Let the reader configure a command, write a function or optionally ask
+AI to make one. Preview the result, add it to the toolbar and check that
+the reader can inspect, change, run and remove it without AI.
+
+**Personal notebook.** Try an ordinary *My tools* notebook that keeps
+functions, examples, toolbar placements and personal preferences.
+Which tools belong to this session, this document or any compatible
+document? Try moving to another device, restoring an earlier tool and
+lending one to a colleague without sharing private inputs or history.
+Keep ordinary tools sandboxed. Saving a tool grants no system privileges.
+
 ## What does this control do?
+
+[Webstrates discussion](trail.md#webstrates). Ask a reader what they
+expect a second figure to open after the first reveals its explanation.
+Can an AI assistant explain a difference by pointing to the actual links,
+active revision and permissions? Let the reader inspect the same evidence
+without AI. Check whether they can predict the next result unaided.
 
 Try inspecting the button, a keyboard shortcut and a toolbar command
 without activating them. Can a reader follow the command to the
