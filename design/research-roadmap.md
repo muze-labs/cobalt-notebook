@@ -178,12 +178,36 @@ checked which parts of the offer depend on the hourly rate. Now they
 want to ask the same question about hours. Can they start from the
 report they just read?
 
-Explore a **Try this** action in Inspector. Open with the expression
-`$.reportFor("rate")` and its result. Change one word to get
-`$.reportFor("hours")`. Keep both answers in sight. Can the reader
-[inspect a row](#inspect-an-object), follow it to a passage and
-[see how the function works](#where-is-this-definition-used)?
-Try a misspelt name and recover without losing the working example.
+**[Console first](../.spiral/sources/SRC-20261221-8K23W-479.md).**
+[Cycle 474](../.spiral/cycles/CYC-20261221-8K23W-474.md) replaced its
+early comparison dialog with a private console that stays open while
+the reader works. **Try this** in Inspector opens or focuses
+that same console and copies the selected code into its editable
+prompt. Leave evaluation to the reader. Preserve any unfinished input.
+
+[Put the console in Inspector](../.spiral/sources/SRC-20261222-8K23W-481.md)
+so that resizing it leaves the notebook height alone. Let it follow
+Inspector in the [window experiment](../.spiral/sources/SRC-20261219-8K23W-373.md).
+Compare a [growing prompt](../.spiral/sources/SRC-20261222-8K23W-482.md)
+with the fixed two lines. Can the reader follow the
+[vertical history](../.spiral/sources/SRC-20261222-8K23W-483.md)
+and recall the right expression after several similar attempts?
+
+[Keep editing at the bottom](../.spiral/sources/SRC-20261222-8K23W-485.md).
+Let the expression become part of the history with its answer beneath
+it. Leave the earlier pair intact when the reader recalls code. Try
+six lines of preview for long expressions. Can readers tell which code
+they can edit, and find the answer when they expand a long entry?
+
+Start with `$.reportFor("rate")`. Change one word to get
+`$.reportFor("hours")`. Can someone who has never used a REPL find
+**Run**, compare both answers and recover from a misspelt name?
+Try Enter to run, Shift+Enter for another line and arrow keys to recall
+earlier inputs. Keep a way to recall and rerun by touch. Compare hiding
+the console with explicitly clearing its private session. Keep the
+experiments out of the notebook’s Undo history, saves and sync.
+Can the reader [inspect a row](#inspect-an-object), follow it to a
+passage and [see how the function works](#where-is-this-definition-used)?
 
 Borrow [JupyterLab’s recall of past evaluations and Wolfram’s editable
 handoff from chat to code](cobalt-conversation-review.md#let-the-reader-move-between-conversation-and-code).
@@ -203,6 +227,18 @@ Stop. Trying an expression must leave permissions unchanged and keep
 proposed edits separate from applying them.
 
 ### Could the conversation itself be a notebook?
+
+**Later experiment.** First test [reusable views](#interactive-functions).
+Can the conversation then reuse the console’s expressions, results and
+controls without a separate way to render custom interfaces?
+
+[Auke proposed using the console for AI input](../.spiral/sources/SRC-20261222-8K23W-485.md)
+when a line fails to parse as code. Can an assistant explain a missing
+parenthesis and offer a corrected call the reader can recall? Compare
+that with an ordinary question that happens to parse as JavaScript.
+Before connecting a service, test how the reader can see and override
+the destination and keep private code local. A parse error alone says
+nothing about permission to share. The current console stays local.
 
 [Design proposal](cobalt-conversation-notebook.md) ·
 [Earlier research and products](cobalt-conversation-review.md) ·
@@ -231,6 +267,11 @@ The sidebar, console and document could offer different views of the
 same work. Test that idea against the simpler selector first.
 
 ### Interactive functions
+
+When exploring reusable views, try [explicit Cobalt fragment
+results](../.spiral/sources/SRC-20261222-8K23W-481.md). Keep ordinary
+strings literal, including whitespace and HTML-like text. Can the same
+formatted answer appear in the notebook and the console?
 
 Can the reader turn the working call into a control a colleague can
 use without typing code? Try a labelled choice of *Rate* or *Hours*
@@ -280,11 +321,14 @@ the caption to its view, change that design in a [Table notebook](#can-a-noteboo
 and reuse it in another report? Check that the data, keyboard editing
 and printed result survive the change.
 
-**[Chosen sequence, 21 December](../.spiral/sources/SRC-20261221-8K23W-472.md).**
-Try the private expression first, then an interactive
-function. Use the Table notebook to test whether the same approach
-extends to a view supplied with Cobalt. Revisit the order after each
-trial and compare with the [curriculum review](independent-design-review.md#three-demos-in-order)
+**[Sequence](../.spiral/sources/SRC-20261221-8K23W-472.md)
+[refined on 21 December](../.spiral/sources/SRC-20261221-8K23W-479.md).**
+Try the console first, then an interactive function. Reuse its view
+in another notebook. Test the same approach on the Table notebook.
+Return to [AI conversation](#could-the-conversation-itself-be-a-notebook)
+once an answer can include a working control that the reader can edit
+and keep elsewhere. Revisit the order after each trial and compare with
+the [curriculum review](independent-design-review.md#three-demos-in-order)
 before generalising.
 
 ## From a household budget to a scientific paper

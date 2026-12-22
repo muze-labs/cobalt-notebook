@@ -128,6 +128,21 @@ First use needs the interpreter and syntax tools. **Inspect → Stop**
 clears the reports. Reload to check that the choice sticks, then use
 **Run** and review the hidden rules to resume.
 
+### Compare two reports privately
+
+Open **Inspect → Computed → rateReport → Try this**. Check the prompt,
+then choose **Run** to evaluate `$.reportFor("rate")`. Choose **Recall**,
+change `rate` to `hours` and press Enter. The rate report has four rows.
+Only **quote** reads **hours** directly. Where does that figure appear?
+
+Try `$.missing`, then recover with `$.fee(2)`. Hide the console with
+Escape and reopen it with **Console**. The answers are still there.
+Choose **Clear**. The notebook report still uses **rate**.
+Use [Borrow](../README.md#keep-a-revision) for a separate copy you can
+keep working on.
+
+### Follow the original offer
+
 Rename **Estimate**. Its new title appears in the contents and the
 report under **Check the offer**. Read the report from left to right.
 The function **fee** reads **rate**. Both **quote** and **audio**

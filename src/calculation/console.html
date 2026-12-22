@@ -1,0 +1,70 @@
+<section id="solid-cobalt-console" class="solid-cobalt-console" hidden aria-label="Console"
+  data-simply-field="solidCobaltConsolePanel" data-simply-transform="attributes"
+  data-simply-attributes="hidden style">
+  <div class="solid-cobalt-console-handle" role="separator" tabindex="0"
+    aria-label="Console height" aria-controls="solid-cobalt-console"
+    aria-orientation="horizontal"
+    aria-description="Drag or use Up and Down. Hold Shift for larger steps. Home and End set the limits."
+    data-simply-field="solidCobaltConsoleDivider" data-simply-transform="attributes"
+    data-simply-attributes="aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-solid-dragging"></div>
+  <header class="solid-cobalt-console-line">
+    <h2 class="solid-side-title">Console</h2>
+    <small>Private</small>
+    <button class="solid-command" data-simply-command="solidCobaltClearConsole">Clear</button>
+    <button class="solid-command" data-simply-command="solidCobaltHideConsole">Hide</button>
+  </header>
+  <div class="solid-cobalt-console-log" tabindex="0" role="region" aria-label="Console history">
+    <p class="solid-cobalt-meta">Clears on Stop or reload.
+      Enter runs. Shift+Enter adds a line. ↑ and ↓ recall code.</p>
+    <div data-simply-list="solidCobaltTrialResults">
+      <template>
+        <section class="solid-cobalt-console-entry">
+          <div class="solid-cobalt-console-line solid-cobalt-procedure">
+            <div class="solid-cobalt-panes">
+              <pre class="solid-cobalt-example solid-cobalt-console-code"
+                data-simply-field="code" data-simply-transform="attributes"
+                data-simply-attributes="data-entry data-expanded"><span
+                  data-simply-behavior="solidCobaltMeasureCode"
+                  data-simply-list="tokens">{{include:./token.html}}</span></pre>
+            </div>
+            <button type="button" class="solid-command" data-simply-command="solidCobaltRecall"
+              data-simply-value=":value.id">Recall</button>
+          </div>
+          <button type="button" class="solid-command" hidden
+            data-simply-command="solidCobaltToggleCode" data-simply-value=":value.id"
+            data-simply-field="more" data-simply-transform="attributes"
+            data-simply-attributes="hidden aria-expanded"><span data-simply-field="label"
+              data-simply-transform="escape_html"></span></button>
+          <small data-simply-field="title" data-simply-transform="escape_html"></small>
+          <div class="solid-cobalt-console-value" data-simply-field="value" data-simply-transform="escape_html"></div>
+          <div data-simply-list="tables"><template>
+            <div class="solid-cobalt-trial-scroll" tabindex="0">
+              <table>
+                <thead><tr data-simply-list="columns"><template>
+                  <th scope="col" data-simply-field="label" data-simply-transform="escape_html"></th>
+                </template></tr></thead>
+                <tbody data-simply-list="rows"><template>
+                  <tr data-simply-list="cells"><template>
+                    <td data-simply-field="text" data-simply-transform="escape_html"></td>
+                  </template></tr>
+                </template></tbody>
+              </table>
+            </div>
+          </template></div>
+        </section>
+      </template>
+    </div>
+  </div>
+  <form class="solid-cobalt-console-line solid-cobalt-procedure solid-cobalt-prompt" data-simply-command="solidCobaltEvaluateTrial" autocomplete="off">
+    <div class="solid-cobalt-panes">
+      <pre class="solid-cobalt-ink" aria-hidden="true"
+        data-simply-list="solidCobaltConsoleTokens">{{include:./token.html}}</pre>
+      <textarea class="solid-cobalt-source" rows="1" name="expression" spellcheck="false"
+        aria-label="Console input" placeholder="Enter a calculation" autocomplete="off"
+        autocapitalize="off" required maxlength="16000"></textarea>
+    </div>
+    <button type="submit" class="solid-command">Run</button>
+    <span class="solid-cobalt-sr" role="status" data-simply-field="solidCobaltTrialMessage"
+      data-simply-transform="escape_html"></span>
+  </form>
+</section>

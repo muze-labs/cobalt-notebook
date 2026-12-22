@@ -8,6 +8,17 @@ const calculate = calculations({
   querySource: JAQT_SOURCE
 });
 self.onmessage = ({ data }) => {
+  if (data.trialId) {
+    const { trialId, version } = data;
+    try {
+      const result = calculate(data.plan);
+      self.postMessage({ trialId, version, result });
+    }
+    catch (error) {
+      self.postMessage({ trialId, version, result: { error: error.message.slice(0, 300) } });
+    }
+    return;
+  }
   try {
     const outputs = calculate(data.plan);
     self.postMessage({ version: data.version, batch: data.batch, outputs });

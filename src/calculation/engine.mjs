@@ -185,6 +185,22 @@ export function evaluate(engine, body, read, access, values, readDocument) {
   }
 }
 
+function showValue(engine, value, output) {
+  // The page gets only a bounded view, never the guest snapshot.
+  if (value?.bytes) {
+    const table = tableResult(engine, value.bytes);
+    if (table) {
+      output.table = table;
+    }
+  }
+  if (Number.isFinite(value)) {
+    output.number = value;
+  }
+  else if (value !== undefined) {
+    output.text = displayText(value);
+  }
+}
+
 function graph(engine, inputs, rules, external, members, approved, snapshot) {
   const view = signal({ current: snapshot });
   const readOnly = Boolean(snapshot);
@@ -328,19 +344,7 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
         engine, evaluate, read, reads, names, members, imported, trace: output.trace
       });
       Object.assign(output, details);
-      // The page gets only a bounded view, never the guest snapshot.
-      if (value?.bytes) {
-        const table = tableResult(engine, value.bytes);
-        if (table) {
-          output.table = table;
-        }
-      }
-      if (Number.isFinite(value)) {
-        output.number = value;
-      }
-      else if (value !== undefined) {
-        output.text = displayText(value);
-      }
+      showValue(engine, value, output);
       return value;
     }
     catch (error) {
@@ -367,6 +371,22 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
   }
   return {
     outputs,
+    // Read completed values without registering a rule, subscribing to
+    // changes or writing a result into the notebook's calculation graph.
+    trial({ text, documentData }) {
+      if (!localOnly) {
+        throw new Error('engine: Try this needs local calculations.');
+      }
+      const reads = new Set();
+      const read = reader(null, reads, new Set());
+      const { value } = execute({ text }, {
+        engine, evaluate, read, reads, names, members, readOnly: true,
+        readDocument: () => documentData
+      });
+      const result = {};
+      showValue(engine, value, result);
+      return result;
+    },
     place(batch) {
       if (!localOnly) {
         throw new Error('engine: Placements need a local document.');
@@ -408,6 +428,9 @@ export function calculations(engine) {
   let active;
   let previous;
   return plan => {
+    if (plan.trial) {
+      return active.trial(plan.trial);
+    }
     if (plan.placements) {
       return active.place(plan.placements);
     }

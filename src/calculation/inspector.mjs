@@ -120,6 +120,77 @@ function selectedDefinition(state) {
   }
 }
 
+function rootSize(panel) {
+  return parseFloat(getComputedStyle(panel.ownerDocument.documentElement).fontSize);
+}
+
+function watchDivider(selector) {
+  return function subscribe(notify) {
+    const inspector = this.container.querySelector('.solid-cobalt-inspector');
+    const handle = inspector.querySelector(selector);
+    const panel = handle.parentElement;
+    const observer = new ResizeObserver(() => notify({ type: 'resize' }));
+    observer.observe(panel);
+    observer.observe(panel.parentElement);
+    const listeners = new AbortController();
+    for (const type of ['keydown', 'pointerdown', 'pointermove', 'pointerup',
+      'pointercancel', 'lostpointercapture']) {
+      handle.addEventListener(type, notify, { signal: listeners.signal });
+    }
+    return () => {
+      observer.disconnect();
+      listeners.abort();
+    };
+  };
+}
+
+function resizeDivider(app, event, handle, options) {
+  const { min, max, current, vertical, direction = 1, field, drag } = options;
+  const state = app.runtime;
+  const start = state[drag];
+  if (!handle.getClientRects().length) {
+    state[drag] = null;
+    return;
+  }
+  const position = vertical ? event.clientY : event.clientX;
+  let next;
+  if (event.type === 'keydown') {
+    const step = (event.shiftKey ? 64 : 16) * direction;
+    next = {
+      [vertical ? 'ArrowUp' : 'ArrowLeft']: current + step,
+      [vertical ? 'ArrowDown' : 'ArrowRight']: current - step,
+      Home: min, End: max
+    }[event.key];
+    if (next === undefined) {
+      return;
+    }
+    event.preventDefault();
+  }
+  else if (event.type === 'pointerdown' && event.button === 0 && !start) {
+    handle.setPointerCapture(event.pointerId);
+    state[drag] = { id: event.pointerId, position, current };
+  }
+  else if (start && start.id === event.pointerId) {
+    if (event.type === 'pointermove') {
+      next = start.current + (start.position - position) * direction;
+    }
+    else {
+      state[drag] = null;
+    }
+  }
+  else if (event.type !== 'resize') {
+    return;
+  }
+  if (next !== undefined) {
+    return Math.max(min, Math.min(max, Math.round(next)));
+  }
+  app.data[field] = {
+    'aria-valuemin': min, 'aria-valuemax': max,
+    'aria-valuenow': current, 'aria-valuetext': current + ' pixels',
+    'data-solid-dragging': state[drag] ? '' : null
+  };
+}
+
 export const solidCobaltInspector = {
   styles: { 'solid-cobalt-inspector': styles },
   api: {
@@ -128,25 +199,12 @@ export const solidCobaltInspector = {
     loadSyntax: () => import('./syntax.mjs') },
   events: {
     solidCobaltDivider: {
-      subscribe(notify) {
-        const panel = this.container.querySelector('.solid-cobalt-inspector');
-        const handle = panel.querySelector('.solid-side-handle');
-        const observer = new ResizeObserver(() => notify({ type: 'resize' }));
-        observer.observe(panel);
-        observer.observe(panel.parentElement);
-        const types = ['keydown', 'pointerdown', 'pointermove', 'pointerup',
-          'pointercancel', 'lostpointercapture'];
-        for (const type of types) {
-          handle.addEventListener(type, notify);
-        }
-        return () => {
-          observer.disconnect();
-          for (const type of types) {
-            handle.removeEventListener(type, notify);
-          }
-        };
-      },
+      subscribe: watchDivider('.solid-side-handle'),
       action: 'solidCobaltResizeInspector'
+    },
+    solidCobaltConsoleDivider: {
+      subscribe: watchDivider('.solid-cobalt-console-handle'),
+      action: 'solidCobaltResizeConsole'
     },
     solidCobaltSideInput: {
       target() {
@@ -403,58 +461,38 @@ export const solidCobaltInspector = {
   },
   actions: {
     solidCobaltResizeInspector(event) {
-      const state = this.runtime;
-      const drag = state.inspectorDrag;
       if (event.type === 'resize') {
         this.actions.solidCobaltRevealPivot();
       }
-      if (event.type === 'pointermove' && !drag) {
-        return;
-      }
       const panel = this.container.querySelector('.solid-cobalt-inspector');
       const handle = panel.querySelector('.solid-side-handle');
-      if (!handle.getClientRects().length) {
-        state.inspectorDrag = null;
-        return;
-      }
-      // Match the layout's minimum readable width on each side.
-      const root = panel.ownerDocument.documentElement;
-      const min = Math.round(22 * parseFloat(getComputedStyle(root).fontSize));
+      const min = Math.round(22 * rootSize(panel));
       const max = panel.parentElement.clientWidth - min;
-      const width = panel.offsetWidth;
       const direction = getComputedStyle(panel).direction === 'rtl' ? -1 : 1;
-      let next;
-      if (event.type === 'keydown') {
-        const step = (event.shiftKey ? 64 : 16) * direction;
-        next = { ArrowLeft: width + step, ArrowRight: width - step,
-          Home: min, End: max }[event.key];
-        if (next === undefined) {
-          return;
-        }
-        event.preventDefault();
-      }
-      else if (event.type === 'pointerdown' && event.button === 0 && !drag) {
-        handle.setPointerCapture(event.pointerId);
-        state.inspectorDrag = { id: event.pointerId, x: event.clientX, width };
-      }
-      else if (drag && drag.id === event.pointerId) {
-        if (event.type === 'pointermove') {
-          next = drag.width + (drag.x - event.clientX) * direction;
-        }
-        else {
-          state.inspectorDrag = null;
-        }
-      }
-      if (next !== undefined) {
-        const size = Math.max(min, Math.min(max, Math.round(next)));
+      const size = resizeDivider(this, event, handle, {
+        min, max, current: panel.offsetWidth, direction,
+        field: 'solidCobaltDivider', drag: 'inspectorDrag'
+      });
+      if (size !== undefined) {
         this.data.solidCobaltSide.style = '--solid-cobalt-inspector-size: ' + size + 'px';
-        return;
       }
-      this.data.solidCobaltDivider = {
-        'aria-valuemin': min, 'aria-valuemax': max,
-        'aria-valuenow': width, 'aria-valuetext': width + ' pixels',
-        'data-solid-dragging': state.inspectorDrag ? '' : null
-      };
+    },
+    solidCobaltResizeConsole(event) {
+      const panel = this.container.querySelector('.solid-cobalt-console');
+      const handle = panel.querySelector('.solid-cobalt-console-handle');
+      // Match the flex limits in trial.css, including short viewports.
+      const height = panel.parentElement.clientHeight;
+      const rem = rootSize(panel);
+      const size = resizeDivider(this, event, handle, {
+        min: Math.round(Math.min(12 * rem, height * .45)),
+        max: Math.round(Math.max(height * .6, height - 7 * rem)),
+        current: panel.offsetHeight, vertical: true,
+        field: 'solidCobaltConsoleDivider', drag: 'consoleDrag'
+      });
+      if (size !== undefined) {
+        this.data.solidCobaltConsolePanel.style =
+          '--solid-cobalt-console-size: ' + size + 'px';
+      }
     },
     solidCobaltReturnToNotebook(view) {
       const state = this.runtime;
@@ -633,6 +671,7 @@ export const solidCobaltInspector = {
             state.paintCode = module.paintCode;
             if (state.items && state.documents) {
               this.actions.solidCobaltColour();
+              this.actions.solidCobaltColourPrompt();
               this.actions.solidCobaltInspectRefresh();
             }
           }).catch(() => {
@@ -883,6 +922,9 @@ export const solidCobaltInspector = {
         row.gridRows = [];
         row.gridColumns = [];
       }
+      const trial = current.kind === 'calculation' && !current.fn &&
+        state.calculations?.trialSource(id);
+      row.trial = { hidden: trial ? null : '' };
       row.code = { hidden: code ? null : '' };
       const available = !code && (!linked || current.available);
       const plain = current.type === 'number' || current.type === 'calculation';

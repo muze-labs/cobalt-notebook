@@ -1,0 +1,34 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261221-8K23W-476 a sd:Implementation ;
+    dcterms:identifier "IMP-20261221-8K23W-476" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261221-8K23W-476.md" ;
+    dcterms:isPartOf project:CYC-20261221-8K23W-474 ;
+    dcterms:references project:SRC-20261222-8K23W-485,
+        project:SRC-20261222-8K23W-484,
+        project:SRC-20261222-8K23W-483,
+        project:SRC-20261222-8K23W-482,
+        project:SRC-20261222-8K23W-481,
+        project:SRC-20261222-8K23W-480,
+        project:SRC-20261221-8K23W-479,
+        project:SRC-20261221-8K23W-475 ;
+    sd:implementationLocation "src/calculation/console.html",
+        "src/calculation/ink.html",
+        "src/calculation/token.html",
+        "test/inspector-browser.mjs",
+        "src/notebook/editor.html",
+        "src/calculation/engine.mjs",
+        "src/calculation/inspector.css",
+        "src/calculation/inspector.html",
+        "src/calculation/inspector.mjs",
+        "src/calculation/session.mjs",
+        "src/calculation/trial.css",
+        "src/calculation/trial.mjs",
+        "src/calculation/worker.mjs",
+        "src/features.mjs",
+        "src/index.mjs",
+        "test/trial-browser.mjs",
+        "test/trial.test.mjs" ;
+    sd:status sd:Active .
