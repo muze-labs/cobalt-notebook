@@ -26,7 +26,10 @@ can follow if the work calls for customer lookup or managing many quotes.
 
 ## Can a notebook introduce someone to Solid and Workbench?
 
-Auke wants a notebook to be a way into both. The current demo shortcut
+[The offline file](../../.spiral/cycles/CYC-20261222-8K23W-514.md) already
+lets a reader try a rate and keep a copy without an account. Can Workbench
+import its data without running the HTML file or losing that rate?
+The current hosted demo shortcut
 selects a test identity. Opening the same public resource directly with
 no WebID in a fresh browser stops at the account prompt.
 

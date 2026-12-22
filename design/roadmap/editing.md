@@ -2,6 +2,15 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## When should actions sit inline or in a button bar?
+
+[22 December direction](../../.spiral/sources/SRC-20261222-8K23W-513.md).
+Compare History, Inspect and Document settings side by side. Identify which
+actions affect one item, a selection or the whole panel. Define a reusable
+design for inline buttons and button bars with examples from all three,
+including placement, labels, keyboard focus, touch targets and narrow panels.
+Check existing Workbench components before introducing a new one.
+
 ## Which distinctions earn a place in the system?
 
 Look for choices made by different people, at different times, for

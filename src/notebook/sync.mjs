@@ -32,7 +32,9 @@ export const solidCobaltSync = {
           : 'Revision kept locally. Pod sync pending.';
       }
       else if (!docs.url && !docs.target) {
-        status = 'Revisions stay on this device. Choose Save to set a destination.';
+        status = this.runtime.host.standalone
+          ? 'Changes stay in this tab. Keep a copy to save them.'
+          : 'Revisions stay on this device. Choose Save to set a destination.';
       }
       else if (docs.url && docs.book && !docs.book.working) {
         status = 'Latest revision on the Pod. Further edits stay local.';

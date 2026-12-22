@@ -1,13 +1,15 @@
 # Now · 22 December 2026
 
-[Accepted cycle 509](../../.spiral/cycles/CYC-20261222-8K23W-509.md) ·
-[Try the reader](../../demos/README.md#try-the-reader). No active cycle.
+[Accepted cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) ·
+[Try the standalone files](../../demos/README.md#try-a-standalone-html-file).
+No active cycle.
 
 ## Demo priority
 
 Can someone new to Solid open the quotation, try a rate and take their
 own copy into [Workbench](workbench.md#can-a-notebook-introduce-someone-to-solid-and-workbench)?
-The shortcuts supply a test WebID. Direct links still ask for one.
+The standalone file opens without an account. Its Workbench link opens
+a separate app and leaves the changed quotation behind.
 Check [revision sync](history.md#what-does-keeping-a-revision-send)
 against a real Pod.
 

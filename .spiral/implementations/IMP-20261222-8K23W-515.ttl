@@ -1,0 +1,26 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261222-8K23W-515 a sd:Implementation ;
+    dcterms:identifier "IMP-20261222-8K23W-515" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261222-8K23W-515.md" ;
+    dcterms:isPartOf project:CYC-20261222-8K23W-514 ;
+    dcterms:references project:SRC-20261222-8K23W-513 ;
+    sd:implementationLocation "demos/README.md",
+        "design/research-roadmap.md",
+        "design/roadmap/editing.md",
+        "design/roadmap/layout.md",
+        "design/roadmap/now.md",
+        "scripts/standalone.mjs",
+        "src/calculation/session.mjs",
+        "src/calculation/worker.mjs",
+        "src/index.mjs",
+        "src/library.mjs",
+        "src/notebook/editor.mjs",
+        "src/notebook/reader.mjs",
+        "src/notebook/sync.mjs",
+        "standalone/host.mjs",
+        "standalone/page.html",
+        "test/standalone-browser.mjs" ;
+    sd:status sd:Active .

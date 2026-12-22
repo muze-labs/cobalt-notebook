@@ -56,6 +56,34 @@ is selected. Use a fresh browser profile to try the examples without
 earlier edits. Local drafts stay with their original profile and port.
 The static server cannot save changes to a Pod.
 
+## Try a standalone HTML file
+
+Use a fresh prepared trial from this checkout. Only the build needs the
+trial directory. Supply the Workbench link for your environment. Without
+the second argument the link goes to the Workbench project on GitHub.
+
+```sh
+node scripts/standalone.mjs "$TRIAL" http://127.0.0.1:4174/notebook/
+node test/standalone-browser.mjs
+```
+
+Open `dist/north-quay.html` or `dist/quotation.html` from disk in a browser.
+Disconnect first if you like. Open the North Quay estimate and try a 15%
+increase. Choose **Edit** in the top right corner, then **More → Document
+settings → Edit template designs**. In History, keep a named revision.
+
+Choose **Keep a copy** in the corner. By default the download starts a
+new notebook with just the current content. Select **Include kept revisions**
+to carry the notebook identity, earlier revisions and their author details.
+Check your download before closing. Reloading starts from the original
+file. Undo, redo and console sessions live only in this tab.
+
+**About this notebook** also exports the current content as Turtle.
+The Workbench link opens separately and carries no data. These two examples
+have their own inputs, functions and styles. The trial does not package
+external notebooks or connect to a Pod. As with other executable HTML,
+only open files from sources you trust.
+
 ## Try the reader
 
 Open the slanted corner at the top right for **Edit**, **Undo** and

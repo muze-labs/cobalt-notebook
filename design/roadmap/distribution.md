@@ -137,7 +137,12 @@ Send someone the [project quotation](demos.md#from-a-blank-page-to-a-working-not
 as one file. Can they read and print it in a browser, then open that
 same file in an installed copy of Cobalt while fully offline?
 
-First measure the cost of making the self-contained copy readable and
+[The standalone trial](../../.spiral/cycles/CYC-20261222-8K23W-514.md)
+bundles the editor and Turtle. It needs JavaScript. Can a trusted
+Workbench open just the data from that file? What happens with linked
+dependencies or unsupported versions?
+
+Measure the cost of making the self-contained copy readable and
 printable as ordinary HTML with scripts and networking off. Prefer this
 by default if the extra bytes and time are modest. Compare it with the
 earlier remote bootstrap experiment below. Label any network requirement

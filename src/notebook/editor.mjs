@@ -84,6 +84,10 @@ export const solidCobaltEditor = {
       return this.actions.solidCobaltFile('open');
     },
     async solidCobaltSave() {
+      if (this.runtime.host.standalone) {
+        this.runtime.host.standalone.save();
+        return;
+      }
       const docs = this.runtime.documents;
       const address = docs.url || docs.target;
       if (!address) {
@@ -350,7 +354,7 @@ export const solidCobaltEditor = {
         await this.runtime.syncing;
         await this.runtime.documents?.persist();
       };
-      host.manage({
+      host.manage?.({
         capabilities: [], getState: () => null,
         canClose: async () => {
           try {
@@ -432,14 +436,23 @@ export const solidCobaltEditor = {
       try {
         // Opening the last draft here can block the whole overview. Let
         // navigation select the requested notebook once controls are ready.
-        const docs = new this.api.Books(owner);
+        const docs = new this.api.Books(owner, host.standalone?.store);
         await docs.refreshIndex();
         if (owner !== host.selectedWebId || this.runtime.documents) {
           return;
         }
         docs.onShelfChange = id => this.runtime.channel?.postMessage(id);
         this.runtime.documents = docs;
-        await this.actions.solidCobaltInitializeLibrary();
+        if (host.standalone) {
+          await docs.start(host.standalone.source);
+          this.actions.solidCobaltShowEditor();
+          this.runtime.openReader = true;
+          await this.actions.solidCobaltPrepare(docs.draft);
+          this.actions.solidCobaltProject();
+        }
+        else {
+          await this.actions.solidCobaltInitializeLibrary();
+        }
         this.data.solidCobaltPage = { hidden: null };
         await this.binding.whenIdle();
         if (this.runtime.overview) {

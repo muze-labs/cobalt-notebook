@@ -228,6 +228,9 @@ export const solidCobaltLibrary = {
       this.actions.muzeSolidNotebookProjectCollection();
     },
     muzeSolidNotebookProjectCollection({ preserveTitleInput = false } = {}) {
+      if (this.runtime.host.standalone) {
+        return;
+      }
       const state = this.runtime;
       const collection = state.collection;
       const view = collection?.state();
@@ -376,6 +379,9 @@ export const solidCobaltLibrary = {
       this.actions.solidCobaltRoute(this.actions.muzeSolidNotebookCollectionLink());
     },
     solidCobaltEditorRoute() {
+      if (this.runtime.host.standalone) {
+        return;
+      }
       const { documents, collection } = this.runtime;
       const address = documents.url || documents.target;
       const member = collection?.state().entries.find(entry =>

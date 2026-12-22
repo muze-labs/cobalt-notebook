@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-22 December 2026 · [Snapshot 985771e][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+22 December 2026 · [Snapshot 6a94428][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 38 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 39 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -22,7 +22,8 @@ Questions link to designs. Numbers link to all 38 Spiral cycle records. Answers 
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
-| [Can a notebook open directly for reading?](roadmap/workbench.md#open-a-notebook-as-a-reader) | **With a selected WebID.** Auke tried Edit and Read from the slanted corner. The [examples](../demos/README.md#try-the-reader) supply a test identity. A direct link in a fresh browser still asks for one. Can a [first-time visitor](roadmap/workbench.md#can-a-notebook-introduce-someone-to-solid-and-workbench) explore before signing in? | Editor + demos | [509][c509] |
+| [Can a notebook open directly for reading?](roadmap/workbench.md#open-a-notebook-as-a-reader) | **Yes from a file.** The slanted corner leads to Edit and back to Read. The hosted Workbench trial still needs a WebID. | Editor + demos | [509][c509], [514][c514] |
+| [Can someone take the editor home with the document?](roadmap/distribution.md#can-the-notebook-open-as-a-web-page) | **Yes for two self-contained examples.** In [offline Chrome](../demos/README.md#try-a-standalone-html-file) a changed rate, revised design and calculations survived download and reopening. Kept revisions travel by choice. Auke accepted 2.6 MB per file. Can the reader take their copy into Workbench? | HTML trial | [514][c514] |
 | [Can I open the reasoning behind an estimate?](../demos/README.md#north-quay-with-a-pinned-template) | **In the trial.** Auke changed the construction increase and tried the explanation style. Automated checks covered the pinned template, Undo and reload. The connection was hard to discover. Inserting a nearer heading could open the wrong section. Can a view [manage the link](roadmap/links.md#how-can-a-template-use-relationships-between-blocks) and let the writer override it? | Editor + demo | [492][c492] |
 | [Can I ask a follow-up question without editing the report?][console] | **Yes, locally.** In the automated Harbour voices trial, changing rate to hours in the console left the report and Undo history intact. The maintainer used Recall. Can a new reader predict what survives reload? | Editor + demo | [474][c474] |
 | [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
@@ -68,11 +69,12 @@ Questions link to designs. Numbers link to all 38 Spiral cycle records. Answers 
 - **Changed** — Running text can call a function using the section at either edge of a page. Updating the design can change the function while preserving the guide’s own inputs. [465][c465]
 - **Changed** — A private comparison dialog became an Inspector console. Hide preserves the session. Clear and reload discard it. Use Borrow to keep a separate draft. [474][c474]
 - **Changed** — The [three standalone designs](harbour/index.html) led to a native trial with an ordinary editable explanation section. The template selects a style. Stable links between blocks remain unimplemented. [492][c492]
+- **Changed** — The downloaded editor runs without a server or account. Reload starts from the saved file. Only a download carries changes out of the tab. The Workbench link opens separately. [514][c514]
 - **Changed** — Reader inputs stay visible in Edit. An unfinished number survives a focus change and keeps its red border. Calculations use the last valid number. Ordinary edits no longer trigger draft uploads. Keep requests sync of the revision and Save sends the working draft. [509][c509]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/985771ecbfe14a6145e39dea6728c741680a6086
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/6a94428a83c641e17a965722c3ada3cc06452367
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
@@ -169,3 +171,4 @@ Questions link to designs. Numbers link to all 38 Spiral cycle records. Answers 
 [c474]: ../.spiral/cycles/CYC-20261221-8K23W-474.md
 [c492]: ../.spiral/cycles/CYC-20261222-8K23W-492.md
 [c509]: ../.spiral/cycles/CYC-20261222-8K23W-509.md
+[c514]: ../.spiral/cycles/CYC-20261222-8K23W-514.md
