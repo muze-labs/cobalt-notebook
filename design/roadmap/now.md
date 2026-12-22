@@ -1,14 +1,16 @@
 # Now · 22 December 2026
 
-[Cycle 492](../../.spiral/cycles/CYC-20261222-8K23W-492.md) ·
-[North Quay](../harbour/index.html). Compare three designs for a client
-or investor. Follow the estimate, change its assumptions and reserve
-rule, then switch layouts. Which [reusable capabilities](../../.spiral/designs/DES-20261222-8K23W-494.md)
-would let a second author do this in Cobalt? Try the [native template
-and expandable explanation](../../demos/README.md#north-quay-with-a-pinned-template)
-on the workshop and North Quay.
+No active cycle. Paused after [North Quay](../../.spiral/cycles/CYC-20261222-8K23W-492.md).
+The [native trial](../../demos/README.md#north-quay-with-a-pinned-template)
+opens the following section. A new neighbour can change which one opens.
 
-## Diagnostics to revisit after the study
+## Open question
+
+Can a [block or view manage a connection](links.md#how-can-a-template-use-relationships-between-blocks)
+so a writer can choose Add explanation and start typing? Can they inspect,
+change or repair it later? Explore this before nesting blocks.
+
+## Diagnostics to revisit
 
 Can a writer diagnose a failed calculation in the [console and Inspector](console.md#explain-a-failed-calculation-in-inspector)?
 Defining `function foo() { foobar }` succeeds. Calling `foo()` should

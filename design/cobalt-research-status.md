@@ -1,10 +1,10 @@
 # Cobalt Notebook research status
 
-22 December 2026 · [Snapshot a593079][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+22 December 2026 · [Snapshot f32b662][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 37 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
 ## Writing and calculating on the same page
 
@@ -22,6 +22,7 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 
 | Research question | What did we learn? | Prototype | Cycles |
 | --- | --- | --- | --- |
+| [Can I open the reasoning behind an estimate?](../demos/README.md#north-quay-with-a-pinned-template) | **In the trial.** Auke changed the construction increase and tried the explanation style. Automated checks covered the pinned template, Undo and reload. The connection was hard to discover. Inserting a nearer heading could open the wrong section. Can a view [manage the link](roadmap/links.md#how-can-a-template-use-relationships-between-blocks) and let the writer override it? | Editor + demo | [492][c492] |
 | [Can I ask a follow-up question without editing the report?][console] | **Yes, locally.** In the automated Harbour voices trial, changing rate to hours in the console left the report and Undo history intact. The maintainer used Recall. Can a new reader predict what survives reload? | Editor + demo | [474][c474] |
 | [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
 | [Can a template function tell where it runs?][placement] | **Yes for labels.** In the [field guide][guide] the same data appears as Table 1 and Table 2. A pinned footer uses the guide’s customer, section and page. The two-page Chrome PDF matched. The editor still controls caption position. | Editor + demo | [465][c465] |
@@ -64,10 +65,11 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 - **Dropped** — The separate document access prompt disappeared. Local calculations can read the open draft when they run. The reports cannot save changes. [452][c452]
 - **Changed** — Running text can call a function using the section at either edge of a page. Updating the design can change the function while preserving the guide’s own inputs. [465][c465]
 - **Changed** — A private comparison dialog became an Inspector console. Hide preserves the session. Clear and reload discard it. Use Borrow to keep a separate draft. [474][c474]
+- **Changed** — The [three standalone designs](harbour/index.html) led to a native trial with an ordinary editable explanation section. The template selects a style. Stable links between blocks remain unimplemented. [492][c492]
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/a593079a27fd45a51ba58d429ac87d2beee633b6
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/f32b6622a9ce65749bf7a05034d11aa6003d60fc
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
@@ -162,3 +164,4 @@ Questions link to designs. Numbers link to all 36 Spiral cycle records. Answers 
 [guide]: ../demos/README.md#harbour-voices-field-guide
 [console]: roadmap/console.md#try-this-in-a-contextual-console
 [c474]: ../.spiral/cycles/CYC-20261221-8K23W-474.md
+[c492]: ../.spiral/cycles/CYC-20261222-8K23W-492.md
