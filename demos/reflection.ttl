@@ -152,7 +152,7 @@
     cn:identity <urn:uuid:61a974e0-4771-4002-9698-ce9227b1ed9c> ;
     cn:kind cn:prose ;
     cn:position "13"^^xsd:integer .
-<urn:uuid:31599e04-a89f-4e70-b74a-36b99cf4dae0> rdf:value "function(target) {\u000a  const { blocks, placements } = document\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of document.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = document.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+<urn:uuid:31599e04-a89f-4e70-b74a-36b99cf4dae0> rdf:value "function(target) {\u000a  const { blocks, placements } = notebook\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of notebook.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = notebook.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
     cn:kind cn:calculation ;
     cn:position "4"^^xsd:integer ;
@@ -164,7 +164,7 @@
     cn:offset "11"^^xsd:integer ;
     cn:order "0"^^xsd:integer ;
     cn:position "0"^^xsd:integer .
-<urn:uuid:391a0c28-d24b-4c27-a7db-0886b5b309c9> rdf:value "function(target) {\u000a  const { blocks, placements } = document\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of document.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = document.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+<urn:uuid:391a0c28-d24b-4c27-a7db-0886b5b309c9> rdf:value "function(target) {\u000a  const { blocks, placements } = notebook\u000a  const seen = new Set()\u000a  const rows = []\u000a  function follow(name) {\u000a    if (seen.has(name)) return\u000a    seen.add(name)\u000a    for (const reader of $.readersOf(name)) {\u000a      const sections = []\u000a      let section = \"Opening\"\u000a      for (const block of blocks) {\u000a        if (block.kind === \"heading\") section = block.text\u000a        for (const place of placements) {\u000a          if (place.blockId === block.id &&\u000a              place.definitionId === reader.id && place.role === \"result\") {\u000a            sections.push(section)\u000a          }\u000a        }\u000a      }\u000a      rows.push({ reader: reader.name, reads: name,\u000a        shown: sections.join(\", \") || \"—\" })\u000a      follow(reader.name)\u000a    }\u000a  }\u000a  follow(target)\u000a  for (const edge of notebook.dependencies) {\u000a    if (edge.status === \"resolved\") continue\u000a    const owner = notebook.definitions.find(item => item.id === edge.fromId)\u000a    rows.push({ reader: owner.name, reads: edge.name || \"?\",\u000a      shown: \"Check code · \" + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
     cn:kind cn:calculation ;
     cn:position "4"^^xsd:integer ;
@@ -185,7 +185,7 @@
     cn:identity <urn:uuid:d347268f-6f84-4235-8604-fe2aa9bf2871> ;
     cn:kind cn:prose ;
     cn:position "9"^^xsd:integer .
-<urn:uuid:3bd90169-3923-4ebc-87a9-759b25575320> rdf:value "return from(document.blocks)\u000a  .where(block => block.kind === \"heading\")\u000a  .select({ section: block => block.text, level: _ })"^^xsd:string ;
+<urn:uuid:3bd90169-3923-4ebc-87a9-759b25575320> rdf:value "return from(notebook.blocks)\u000a  .where(block => block.kind === \"heading\")\u000a  .select({ section: block => block.text, level: _ })"^^xsd:string ;
     cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;
@@ -316,13 +316,13 @@
     cn:offset "4"^^xsd:integer ;
     cn:order "0"^^xsd:integer ;
     cn:position "0"^^xsd:integer .
-<urn:uuid:7131c6d4-bcf9-4244-a91b-27180a8ee0b0> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+<urn:uuid:7131c6d4-bcf9-4244-a91b-27180a8ee0b0> rdf:value "function() {\u000a  return from(notebook.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
     cn:kind cn:calculation ;
     cn:position "5"^^xsd:integer ;
     cn:resultName "functionsIn"^^xsd:string ;
     cn:role "function"^^xsd:string .
-<urn:uuid:78f2d3e0-b373-4c8a-b6e5-7f303b4ba2cc> rdf:value "function(name) {\u000a  const { definitions, dependencies } = document\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where({ toId: target })\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
+<urn:uuid:78f2d3e0-b373-4c8a-b6e5-7f303b4ba2cc> rdf:value "function(name) {\u000a  const { definitions, dependencies } = notebook\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where({ toId: target })\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;
@@ -368,7 +368,7 @@
     cn:position "16"^^xsd:integer ;
     cn:resultName "catalogue"^^xsd:string ;
     cn:view "table"^^xsd:string .
-<urn:uuid:88dde938-9c88-4d00-8e19-4c80907286f9> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where(item => item.kind === \"function\")\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+<urn:uuid:88dde938-9c88-4d00-8e19-4c80907286f9> rdf:value "function() {\u000a  return from(notebook.definitions)\u000a    .where(item => item.kind === \"function\")\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
     cn:kind cn:calculation ;
     cn:position "5"^^xsd:integer ;
@@ -380,13 +380,13 @@
     cn:identity <urn:uuid:32758261-31b1-4f56-b2bb-84b7e0f13acc> ;
     cn:kind cn:prose ;
     cn:position "2"^^xsd:integer .
-<urn:uuid:93611502-d8de-4c0f-af9f-85d3ba3a3cc5> rdf:value "function(name) {\u000a  const { blocks, placements, definitions, dependencies } = document\u000a  const matches = from(definitions).where({ name })\u000a  if (matches.length !== 1) throw Error('Choose one name')\u000a\u000a  const section = new Map()\u000a  let heading = 'Opening'\u000a  for (const block of blocks) {\u000a    if (block.kind === 'heading') heading = block.text\u000a    section.set(block.id, heading)\u000a  }\u000a\u000a  const rows = []\u000a  const seen = new Set()\u000a  function follow(item) {\u000a    if (seen.has(item.id)) return\u000a    seen.add(item.id)\u000a    for (const reader of $.readersOf(item.id)) {\u000a      const sections = from(placements)\u000a        .where({ definitionId: reader.id, role: 'result' })\u000a        .select(place => section.get(place.blockId))\u000a      rows.push({ reader: reader.name, reads: item.name,\u000a        shown: sections.join(', ') || '—' })\u000a      follow(reader)\u000a    }\u000a  }\u000a  follow(matches[0])\u000a\u000a  for (const edge of dependencies) {\u000a    if (edge.status === 'resolved') continue\u000a    const [owner] = from(definitions).where({ id: edge.fromId })\u000a    rows.push({ reader: owner.name, reads: edge.name || '?',\u000a      shown: 'Check code · ' + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
+<urn:uuid:93611502-d8de-4c0f-af9f-85d3ba3a3cc5> rdf:value "function(name) {\u000a  const { blocks, placements, definitions, dependencies } = notebook\u000a  const matches = from(definitions).where({ name })\u000a  if (matches.length !== 1) throw Error('Choose one name')\u000a\u000a  const section = new Map()\u000a  let heading = 'Opening'\u000a  for (const block of blocks) {\u000a    if (block.kind === 'heading') heading = block.text\u000a    section.set(block.id, heading)\u000a  }\u000a\u000a  const rows = []\u000a  const seen = new Set()\u000a  function follow(item) {\u000a    if (seen.has(item.id)) return\u000a    seen.add(item.id)\u000a    for (const reader of $.readersOf(item.id)) {\u000a      const sections = from(placements)\u000a        .where({ definitionId: reader.id, role: 'result' })\u000a        .select(place => section.get(place.blockId))\u000a      rows.push({ reader: reader.name, reads: item.name,\u000a        shown: sections.join(', ') || '—' })\u000a      follow(reader)\u000a    }\u000a  }\u000a  follow(matches[0])\u000a\u000a  for (const edge of dependencies) {\u000a    if (edge.status === 'resolved') continue\u000a    const [owner] = from(definitions).where({ id: edge.fromId })\u000a    rows.push({ reader: owner.name, reads: edge.name || '?',\u000a      shown: 'Check code · ' + edge.status })\u000a  }\u000a  return rows\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:324505db-bbe9-4f32-8c88-95a12aac5a75> ;
     cn:kind cn:calculation ;
     cn:position "4"^^xsd:integer ;
     cn:resultName "reportFor"^^xsd:string ;
     cn:role "function"^^xsd:string .
-<urn:uuid:93bf9a40-bae6-43ba-b528-32da570371c3> rdf:value "function() {\u000a  return from(document.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
+<urn:uuid:93bf9a40-bae6-43ba-b528-32da570371c3> rdf:value "function() {\u000a  return from(notebook.definitions)\u000a    .where({ kind: 'function' })\u000a    .select({ name: _ })\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:0a717dcb-a210-4a24-89d5-8db01ffc1272> ;
     cn:kind cn:calculation ;
     cn:position "5"^^xsd:integer ;
@@ -411,7 +411,7 @@
     cn:identity <urn:uuid:6d10e6ac-1ac8-4665-bb6c-dca6f24f7acf> ;
     cn:kind cn:prose ;
     cn:position "15"^^xsd:integer .
-<urn:uuid:a45cab48-90e7-4a2b-acfc-820349011ef6> rdf:value "function indent({ level, text }) {\u000a  return '    '.repeat(level - 1) + text\u000a}\u000a\u000areturn from(document.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: indent, level: _ })"^^xsd:string ;
+<urn:uuid:a45cab48-90e7-4a2b-acfc-820349011ef6> rdf:value "function indent({ level, text }) {\u000a  return '    '.repeat(level - 1) + text\u000a}\u000a\u000areturn from(notebook.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: indent, level: _ })"^^xsd:string ;
     cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;
@@ -430,7 +430,7 @@
     cn:kind cn:heading ;
     cn:level "1"^^xsd:integer ;
     cn:position "1"^^xsd:integer .
-<urn:uuid:ad1502e5-dafe-4536-a3f4-02b366a7c7a1> rdf:value "return from(document.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: _.text, level: _ })"^^xsd:string ;
+<urn:uuid:ad1502e5-dafe-4536-a3f4-02b366a7c7a1> rdf:value "return from(notebook.blocks)\u000a  .where({ kind: 'heading' })\u000a  .select({ section: _.text, level: _ })"^^xsd:string ;
     cn:identity <urn:uuid:78a5abdf-54cb-4324-8b6a-19924fa04af2> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;
@@ -467,7 +467,7 @@
     cn:kind cn:heading ;
     cn:level "2"^^xsd:integer ;
     cn:position "14"^^xsd:integer .
-<urn:uuid:c08db8a2-307d-443c-8636-fd706736aed2> rdf:value "function(name) {\u000a  const { definitions, dependencies } = document\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where(edge => edge.toId === target)\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
+<urn:uuid:c08db8a2-307d-443c-8636-fd706736aed2> rdf:value "function(name) {\u000a  const { definitions, dependencies } = notebook\u000a  const matches = definitions.filter(item => item.name === name)\u000a  if (matches.length !== 1) throw Error(\"Choose one name\")\u000a  const target = matches[0].id\u000a  const readers = from(dependencies)\u000a    .where(edge => edge.toId === target)\u000a    .select({ fromId: _ })\u000a  return definitions\u000a    .filter(item => readers.some(edge => edge.fromId === item.id))\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;
@@ -512,7 +512,7 @@
     cn:kind cn:calculation ;
     cn:position "2"^^xsd:integer ;
     cn:resultName "audio"^^xsd:string .
-<urn:uuid:d3362cc1-16ba-4c9c-851c-0f0513a1541b> rdf:value "function(definitionId) {\u000a  const readers = from(document.dependencies)\u000a    .where({ toId: definitionId })\u000a    .select(_.fromId)\u000a\u000a  return from(document.definitions).where({ id: readers })\u000a}"^^xsd:string ;
+<urn:uuid:d3362cc1-16ba-4c9c-851c-0f0513a1541b> rdf:value "function(definitionId) {\u000a  const readers = from(notebook.dependencies)\u000a    .where({ toId: definitionId })\u000a    .select(_.fromId)\u000a\u000a  return from(notebook.definitions).where({ id: readers })\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:f51857bb-6d35-4333-9e53-587fd697bbfa> ;
     cn:kind cn:calculation ;
     cn:position "3"^^xsd:integer ;

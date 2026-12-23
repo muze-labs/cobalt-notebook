@@ -1,0 +1,89 @@
+<dialog class="ds-dialog solid-dialog solid-cobalt-action-dialog"
+  data-simply-behavior="solidDialog" aria-label="Define action">
+  <form class="swb-dialog-form" autocomplete="off" data-simply-command="solidCobaltSaveAction">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Console · Define action</h2>
+      {{include:./close.html}}
+    </header>
+    <div class="solid-dialog-content">
+      <label class="solid-label">Definition
+        <select class="solid-control" name="definition" data-simply-list="solidCobaltActionNames">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <label class="solid-label">Action name
+        <input class="solid-control" name="actionName" required autofocus maxlength="64"
+          autocapitalize="off" placeholder="addHours">
+      </label>
+      <label class="solid-label">JavaScript
+        <textarea class="solid-control" name="code" rows="4" spellcheck="false"
+          autocapitalize="off" maxlength="15970" required
+          placeholder="$.hours = $.hours + amount"></textarea>
+      </label>
+      <p>Assign to one named number, for example <code>$.hours += amount</code>.
+        A button supplies <code>amount</code> and chooses which number to change.</p>
+      <label class="solid-label">Test amount
+        <input name="amount" class="solid-control" inputmode="decimal" value="1" required>
+      </label>
+      <button type="button" class="solid-command" data-simply-command="solidCobaltTestAction">Test privately</button>
+      <div role="status" data-simply-field="solidCobaltActionError" data-simply-transform="escape_html"></div>
+      <p>Saving adds the definition to this notebook. It leaves the numbers unchanged.</p>
+    </div>
+    <footer class="solid-dialog-footer">
+      <button class="solid-command" type="submit">Save action</button>
+    </footer>
+  </form>
+</dialog>
+<dialog class="ds-dialog solid-dialog solid-cobalt-button-dialog"
+  data-simply-behavior="solidDialog" aria-label="Button or form">
+  <form class="swb-dialog-form" autocomplete="off" data-simply-command="solidCobaltSaveButton">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title">Button or form</h2>
+      {{include:./close.html}}
+    </header>
+    <div class="solid-dialog-content">
+      <label class="solid-label">Button label
+        <input class="solid-control" name="caption" maxlength="100" required autofocus>
+      </label>
+      <label class="solid-label">Actions from
+        <select class="solid-control" name="provider" data-simply-list="solidCobaltActionSources">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <label class="solid-label">Action
+        <select class="solid-control" name="operation" data-simply-list="solidCobaltActionChoices">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <details>
+        <summary>Inspect action</summary>
+        <pre class="solid-cobalt-action-source" data-simply-field="solidCobaltActionDescription"
+          data-simply-transform="escape_html"></pre>
+      </details>
+      <label class="solid-label">Change this number
+        <select class="solid-control" name="destination" data-simply-list="solidCobaltDestinations">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <label class="solid-label">Amount from
+        <select class="solid-control" name="argument" data-simply-list="solidCobaltArguments">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <label class="solid-label" data-simply-field="solidCobaltArgumentField"
+        data-simply-transform="attributes" data-simply-attributes="hidden">Field label
+        <input class="solid-control" name="prompt" maxlength="160">
+      </label>
+      <label class="solid-label" data-simply-field="solidCobaltFixedAmount"
+        data-simply-transform="attributes" data-simply-attributes="hidden">Amount
+        <input class="solid-control" name="initial" inputmode="decimal">
+      </label>
+      <div role="alert" data-simply-field="solidCobaltButtonError" data-simply-transform="escape_html"></div>
+      <p>In Read, changes are private until you switch to Edit.
+        Linked actions use a kept revision on this device.</p>
+    </div>
+    <footer class="solid-dialog-footer">
+      <button class="solid-command" type="submit">Save button</button>
+    </footer>
+  </form>
+</dialog>

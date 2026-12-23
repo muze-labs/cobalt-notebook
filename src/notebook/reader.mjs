@@ -7,10 +7,10 @@ import styles from './reader.css' with { type: 'text' };
 // follow the same value identity, even when their labels differ.
 function controls(item, unfinished) {
   const fields = new Map();
-  if (item.readerInputs && isPassage(item.kind)) {
+  if ((item.readerInputs || item.readerInput) && isPassage(item.kind)) {
     for (const mark of item.value.annotations) {
       const field = binding(mark.tag);
-      if (field) {
+      if (field && (item.readerInputs || item.readerInput === 'urn:uuid:' + field.id)) {
         const value = item.value.text.slice(...mark.range);
         // A correction in prose or Inspector also resolves this entry.
         // Changes to other numbers leave the unfinished text alone.
@@ -160,6 +160,27 @@ export const solidCobaltReader = {
     }
   },
   commands: {
+    solidCobaltReaderField() {
+      const state = this.runtime;
+      const mark = this.api.numberAt(state, state.range);
+      const field = mark && this.api.binding(mark.tag);
+      const index = state.items.findIndex(item => item.id === state.active);
+      if (!field || index < 1 || !isPassage(state.items[index].kind)) {
+        return;
+      }
+      const items = state.items.slice();
+      const item = { ...items[index] };
+      delete item.readerInputs;
+      const id = 'urn:uuid:' + field.id;
+      if (item.readerInput === id) {
+        delete item.readerInput;
+      }
+      else {
+        item.readerInput = id;
+      }
+      items[index] = item;
+      this.actions.solidCobaltStructure(items, item.id, mark.range[0]);
+    },
     solidCobaltRead() {
       switchMode(this, true);
     },
@@ -215,7 +236,8 @@ export const solidCobaltReader = {
         state.editorModes = state.modes;
         state.modes = new Map(state.items.map(item => [item.id, 'preview']));
         state.reader = { original: structuredClone(state.items),
-          past: [], future: [], hasInputs: state.items.some(item => controls(item).length) };
+          past: [], future: [], hasInputs: state.items.some(item =>
+            item.kind === 'command' || controls(item).length) };
       }
       else {
         if (state.reader) {
@@ -231,7 +253,7 @@ export const solidCobaltReader = {
     solidCobaltRefreshInputs() {
       const state = this.runtime;
       for (const [index, item] of state.items.entries()) {
-        if (!item.readerInputs || !state.modules.get(item.kind)) {
+        if ((!item.readerInputs && !item.readerInput) || !state.modules.get(item.kind)) {
           continue;
         }
         const row = this.data.solidCobaltBody[index - 1];
@@ -266,7 +288,6 @@ export const solidCobaltReader = {
     solidCobaltReaderInput(event) {
       const input = event.target;
       const state = this.runtime;
-      const reader = state.reader;
       const id = input.dataset.readerValue;
       if (!id || state.busy || state.mounting || state.structuring ||
           state.documents?.owner !== state.host.selectedWebId) {
@@ -290,6 +311,11 @@ export const solidCobaltReader = {
         return;
       }
       const block = input.closest('[data-block-id]').dataset.blockId;
+      this.actions.solidCobaltChangeNumber({ id, text, before, block, input });
+    },
+    solidCobaltChangeNumber({ id, text, before, block, input }) {
+      const state = this.runtime;
+      const reader = state.reader;
       if (!reader) {
         updateNumber(this, id, text);
         state.timeline.recordDocument(this.api.snapshot(state.items), block, true);
@@ -297,7 +323,7 @@ export const solidCobaltReader = {
         this.actions.solidCobaltStore();
         return;
       }
-      if (reader.typing !== input) {
+      if (!input || reader.typing !== input) {
         reader.past.push({ id, before, after: text });
         reader.typing = input;
       }

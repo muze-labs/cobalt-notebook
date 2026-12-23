@@ -116,6 +116,20 @@ template rule, then reopen the notebook offline and use it without AI?
 
 ## Interactive functions
 
+[Revised direction](../../.spiral/sources/SRC-20261223-8K23W-529.md).
+[Define behaviour in the console and use it on the page](../../demos/README.md#give-the-quotation-a-button).
+A programmer can test and name an action. A writer can choose it while
+adding a button or form. A field bound directly to a number needs no
+action. Can a writer follow a button back to the right definition?
+When is it useful to reuse an entire command or form instead?
+Try [inserting and editing forms from the floating toolbar](editing.md#forms-in-the-floating-toolbar).
+
+[Cycle 525 feedback](../../.spiral/sources/SRC-20261223-8K23W-528.md)
+changes the starting point. Begin with a value already used in a
+calculation. [Can the writer add an input in place](direction.md#when-interaction-matters)?
+Keep the console experiment below as a comparison. Whether to retain
+the shortcut is open.
+
 When exploring reusable views, try [explicit Cobalt fragment
 results](../../.spiral/sources/SRC-20261222-8K23W-481.md). Keep ordinary
 strings literal, including whitespace and HTML-like text. Can the same

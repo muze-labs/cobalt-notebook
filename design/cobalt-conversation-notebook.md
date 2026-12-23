@@ -22,6 +22,10 @@ This records the direction we arrived at in discussion. The examples
 below are sketches. We have yet to test whether a second notebook is
 the simplest way to achieve it.
 
+[Learning to ask questions](roadmap/direction.md#learning-to-ask-questions)
+gives us a longer-term test. What question does the reader think to ask
+the next time they encounter a similar assumption on their own?
+
 ## How we got here
 
 The [cycle 474 trial](cobalt-conversation-review.md#how-far-does-the-existing-notebook-take-us)

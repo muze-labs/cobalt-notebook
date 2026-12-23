@@ -1,10 +1,12 @@
 # Cobalt Notebook research status
 
-22 December 2026 · [Snapshot b739d63][snapshot] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+23 December 2026 · [Accepted snapshot c83690c][snapshot] · [Accepted cycle 525][c525] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 40 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 41 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+
+[c525]: ../.spiral/cycles/CYC-20261223-8K23W-525.md
 
 ## Writing and calculating on the same page
 
@@ -25,6 +27,7 @@ Questions link to designs. Numbers link to all 40 Spiral cycle records. Answers 
 | [Can a notebook open directly for reading?](roadmap/workbench.md#open-a-notebook-as-a-reader) | **Yes from a file.** The slanted corner leads to Edit and back to Read. The hosted Workbench trial still needs a WebID. | Editor + demos | [509][c509], [514][c514] |
 | [Can someone take the editor home with the document?](roadmap/distribution.md#can-the-notebook-open-as-a-web-page) | **Yes for two self-contained examples.** In [offline Chrome](../demos/README.md#try-a-standalone-html-file) a changed rate, revised design and calculations survived download and reopening. Kept revisions travel by choice. Auke accepted 2.6 MB per file. Can the reader take their copy into Workbench? | HTML trial | [514][c514] |
 | [Can I open the reasoning behind an estimate?](../demos/README.md#add-an-explanation) | **Yes in two examples.** Click the figure in Read. In Edit, its toolbar creates a section or links an existing heading. Removing a link keeps the writing. Auke could follow and change the connection. Automated checks covered repair, Undo and offline export. Can a new author discover these commands unaided? | Editor + demo | [492][c492] [519][c519] |
+| [Can a writer make a quotation interactive?](../demos/README.md#give-the-quotation-a-button) | **Yes for the quotation.** Auke tested starting from the existing notebook and found adding a button clunky. Automated phone trials used a field, a local button and a linked form to update the existing fee. Can a new writer discover the [controls](roadmap/editing.md#forms-in-the-floating-toolbar) unaided? | Editor + demo | [525][c525] |
 | [Can I ask a follow-up question without editing the report?][console] | **Yes, locally.** In the automated Harbour voices trial, changing rate to hours in the console left the report and Undo history intact. The maintainer used Recall. Can a new reader predict what survives reload? | Editor + demo | [474][c474] |
 | [Can a notebook describe itself?][reflect] | **Partial.** In automated trials [Harbour voices][harbour] updated its indented contents, traced a rate to two passages and listed its functions. The reports read a draft snapshot. | Editor + demo | [452][c452] |
 | [Can a template function tell where it runs?][placement] | **Yes for labels.** In the [field guide][guide] the same data appears as Table 1 and Table 2. A pinned footer uses the guide’s customer, section and page. The two-page Chrome PDF matched. The editor still controls caption position. | Editor + demo | [465][c465] |
@@ -74,7 +77,7 @@ Questions link to designs. Numbers link to all 40 Spiral cycle records. Answers 
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/b739d63b9261d4c9dd56dd7f719fcb582f78d516
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/c83690c
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices

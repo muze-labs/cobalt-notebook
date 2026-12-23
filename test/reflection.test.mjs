@@ -86,9 +86,9 @@ test('jaqt and array contents keep distinct targets through a move and rename', 
   const a = heading('a', 'Same');
   const b = heading('b', 'Same');
   const rules = [
-    rule('array', 'return document.blocks.filter(b => b.kind === "heading")' +
+    rule('array', 'return notebook.blocks.filter(b => b.kind === "heading")' +
       '.map(b => ({title:b.text,level:b.level,target:b.id}))'),
-    rule('query', 'return from(document.blocks).where({ kind: "heading" })' +
+    rule('query', 'return from(notebook.blocks).where({ kind: "heading" })' +
       '.select({ title: _.text, level: _, target: _.id })'),
     rule('ordinary', 'return 3')
   ];
@@ -108,11 +108,11 @@ test('jaqt and array contents keep distinct targets through a move and rename', 
 test('local helpers request an isolated snapshot only when read', () => {
   const run = calculations(engine);
   const rules = [
-    { ...rule('first', '() => document.blocks.shift().text'), isFunction: true },
-    rule('summary', 'return $.first() + document.blocks.length'),
+    { ...rule('first', '() => notebook.blocks.shift().text'), isFunction: true },
+    rule('summary', 'return $.first() + notebook.blocks.length'),
     rule('copy', 'return $.summary + "!"'),
     rule('writer', '$.x = 2'),
-    rule('skip', 'return false ? document.blocks.length : 0')
+    rule('skip', 'return false ? notebook.blocks.length : 0')
   ];
   const plan = { inputs: [{ name: 'x', number: 1 }], rules };
   const first = run(plan);
@@ -143,10 +143,18 @@ test('local helpers request an isolated snapshot only when read', () => {
 
 test('linked code cannot request the caller draft, even via a computed property', () => {
   const run = calculations(engine);
-  const local = rule('name', 'return globalThis["doc" + "ument"].blocks.length');
+  const local = rule('name', 'return globalThis["note" + "book"].blocks.length');
   const [request] = run({ inputs: [], rules: [local] });
   assert.equal(request.needsDocument, true);
   const [linked] = run({ inputs: [], rules: [{ ...local, link: {} }] });
   assert.match(linked.error, /local code only/);
   assert.equal(linked.needsDocument, undefined);
+});
+
+test('the draft is available only under notebook', () => {
+  const [result] = calculations(engine)({
+    inputs: [], documentData: '{"blocks":[]}',
+    rules: [rule('globals', 'return typeof document + ":" + notebook.blocks.length')]
+  });
+  assert.equal(result.text, 'undefined:0');
 });

@@ -1,0 +1,34 @@
+<dialog class="ds-dialog solid-dialog solid-cobalt-control-dialog"
+  data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-control-title">
+  <form class="swb-dialog-form" autocomplete="off" data-simply-command="solidCobaltSaveControl">
+    <header class="solid-dialog-header">
+      <h2 class="swb-dialog-title" id="solid-cobalt-control-title">Interactive control</h2>
+      {{include:./close.html}}
+    </header>
+    <div class="solid-dialog-content">
+      <code data-simply-field="solidCobaltExampleCall" data-simply-transform="escape_html"></code>
+      <label class="solid-label">Question
+        <input class="solid-control" name="question" required autofocus maxlength="240">
+      </label>
+      <label class="solid-label">Choices (one label = value per line)
+        <textarea class="solid-control" name="choices" rows="4" required maxlength="4000"></textarea>
+      </label>
+      <label class="solid-label">Default choice number
+        <input class="solid-control" name="initial" type="number" min="1" required>
+      </label>
+      <label class="solid-label">Button label
+        <input class="solid-control" name="caption" required maxlength="80">
+      </label>
+      <label class="solid-label">Place after
+        <select class="solid-control" name="position" data-simply-list="solidCobaltPositions">
+          <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+        </select>
+      </label>
+      <p>These settings become part of the notebook. Answers stay private.</p>
+      <div role="alert" data-simply-field="solidCobaltControlError" data-simply-transform="escape_html"></div>
+    </div>
+    <footer class="solid-dialog-footer">
+      <button class="solid-command" type="submit">Save control</button>
+    </footer>
+  </form>
+</dialog>

@@ -143,7 +143,7 @@
     cn:identity <urn:uuid:b6c1599a-7c66-41f5-8cd2-14c959833971> ;
     cn:kind cn:prose ;
     cn:position "9"^^xsd:integer .
-<urn:uuid:417cda75-d81a-463a-805f-2e1ffd59d419> rdf:value "function(here) {\u000a  const tables = from(document.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
+<urn:uuid:417cda75-d81a-463a-805f-2e1ffd59d419> rdf:value "function(here) {\u000a  const tables = from(notebook.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:95088734-184f-49a2-a15c-5a2dd5ca69e9> ;
     cn:kind cn:calculation ;
     cn:position "1"^^xsd:integer ;
@@ -305,7 +305,7 @@
     cn:identity <urn:uuid:6d192d19-218b-466b-8302-7b9b2833e400> ;
     cn:kind cn:prose ;
     cn:position "4"^^xsd:integer .
-<urn:uuid:bc4d4159-11c6-4ca2-b910-739d63322cdc> rdf:value "function(here) {\u000a  const tables = from(document.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
+<urn:uuid:bc4d4159-11c6-4ca2-b910-739d63322cdc> rdf:value "function(here) {\u000a  const tables = from(notebook.placements)\u000a    .where({ role: 'table' })\u000a    .select(_.blockId)\u000a  const number = tables.indexOf(here.blockId) + 1\u000a  return \"Table \" + number + \" · Listening stops\"\u000a}"^^xsd:string ;
     cn:identity <urn:uuid:95088734-184f-49a2-a15c-5a2dd5ca69e9> ;
     cn:kind cn:calculation ;
     cn:position "1"^^xsd:integer ;

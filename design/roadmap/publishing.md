@@ -180,3 +180,31 @@ work? Could another group run a competing marketplace using notebooks?
 Try a library update, a publisher disappearing before disclosure and a
 reader selling an adaptation after disclosure. Check who can still get
 the work, who gets paid and where someone needs permission from Muze.
+
+## Certified calculations as a service
+
+[Maintainer proposal, 23 December](../../.spiral/sources/SRC-20261223-8K23W-533.md).
+Would a customer pay for a calculation they can present to a third party?
+Try a freely shareable notebook with a paid **Request signed result**
+button. Compare a fee per issued credential with a subscription.
+
+1. **Explore locally.** Try different building designs and compare indicative
+   energy estimates. Select one design. Show the exact inputs, provider and
+   price before sending anything through the [private connection](secrets.md).
+2. **Issue a result.** The provider runs a certified algorithm in its
+   secure environment and signs a verifiable credential identifying the
+   assessed design revision, input snapshot, result, units, calculation
+   date, algorithm version and reference to its certification. Keep the
+   signing key and proprietary implementation with the provider.
+3. **Present it elsewhere.** Give an independent reviewer the credential
+   and agreed supporting data. Can they check it without the customer's
+   account or Cobalt? Change the insulation in the notebook. Preserve the
+   original credential with the earlier design and mark the new estimate
+   as awaiting assessment. Recalculation must never trigger another charge.
+
+Use the [W3C Verifiable Credentials Data Model v2.0](https://www.w3.org/TR/vc-data-model-2.0/#dfn-verify)
+to distinguish verifying the issuer's statement from assessing its truth.
+Can the reviewer check who certified that algorithm version, for which
+uses and dates? What independent evidence would they require that the
+service actually ran it on those inputs? Test a genuine credential
+presented for the wrong design as well as an altered result.

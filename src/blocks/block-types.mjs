@@ -1,3 +1,5 @@
+import { command } from './command.mjs';
+import { control } from './control.mjs';
 import { table } from '../tables/storage.mjs';
 import { calculation, readProse, writeProse } from '../calculation/storage.mjs';
 import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
@@ -34,6 +36,7 @@ const markdown = {
 
 export const types = new Map([
   ['title', rich], ['prose', rich], ['heading', rich], ['markdown', markdown],
+  ['control', control], ['command', command],
   ['calculation', calculation], ['table', table]
 ]);
 

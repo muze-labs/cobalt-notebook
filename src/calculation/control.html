@@ -1,0 +1,27 @@
+<div data-simply-list="controls"><template>
+  <div class="solid-cobalt-question">
+    <label class="solid-label">
+      <span data-simply-field="question" data-simply-transform="escape_html"></span>
+      <select class="solid-control" autocomplete="off" data-simply-list="options">
+        <template><option data-simply-field="label" data-simply-transform="escape_html"></option></template>
+      </select>
+    </label>
+    <div class="solid-command-bar">
+      <button class="solid-command" data-simply-command="solidCobaltRunControl"
+        data-simply-value=":value.id"><span data-simply-field="runLabel"
+        data-simply-transform="escape_html"></span></button>
+      <small>Private trial</small>
+    </div>
+    <div aria-live="polite" data-simply-list="answer">
+      <template><div>{{include:./answer.html}}</div></template>
+    </div>
+    <div class="solid-command-bar solid-cobalt-control-tools">
+      <button class="solid-command" data-simply-command="solidCobaltControlCode"
+        data-simply-value=":value.id">Try in console</button>
+      <button class="solid-command" data-simply-command="solidCobaltEditControl"
+        data-simply-value=":value.id">Edit control…</button>
+      <button class="solid-command" data-simply-command="solidCobaltRemove"
+        data-simply-value=":value.id">Remove control</button>
+    </div>
+  </div>
+</template></div>

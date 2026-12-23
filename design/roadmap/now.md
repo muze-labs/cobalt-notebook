@@ -1,4 +1,4 @@
-# Now · 22 December 2026
+# Now · 23 December 2026
 
 [Accepted cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) ·
 [Try the standalone files](../../demos/README.md#try-a-standalone-html-file).
@@ -17,7 +17,16 @@ against a real Pod.
 
 Can a new author find the figure toolbar unaided? Could a notebook
 supply [commands and views](links.md#what-can-a-reader-do-with-a-piece-of-content)
-for this interaction? No next cycle selected.
+for this interaction?
+
+## Latest accepted experiment
+
+[Cycle 525](../../.spiral/cycles/CYC-20261223-8K23W-525.md) ·
+[Give the quotation a button](../../demos/README.md#give-the-quotation-a-button).
+Auke tested enhancing an existing notebook. The console defines actions
+and the writer selects them on the page. Adding a button still feels
+clunky. Revisit [Forms in the floating toolbar](editing.md#forms-in-the-floating-toolbar)
+later. Calculations now read the open notebook through `notebook`.
 
 ## Diagnostics to revisit
 
@@ -28,9 +37,8 @@ and try an optional trace. Keep the report local and the code easy to retry.
 
 ## Experiments to revisit in order
 
-1. Turn a working call into an [interactive function](console.md#interactive-functions).
-2. Reuse an [ordinary view](views.md#one-value-several-views) in another placement. Test the weekend table after a query comment or filter. Its caption and headings should survive.
-3. Try editing the [Table view in a system notebook](systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself).
+1. Reuse an [ordinary view](views.md#one-value-several-views) in another placement. Test the weekend table after a query comment or filter. Its caption and headings should survive.
+2. Try editing the [Table view in a system notebook](systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself).
 
 [Reconsider the sequence](../../.spiral/sources/SRC-20261221-8K23W-472.md)
 after each trial. [AI conversation](../../.spiral/sources/SRC-20261221-8K23W-479.md)

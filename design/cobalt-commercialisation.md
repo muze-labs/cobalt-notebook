@@ -36,6 +36,8 @@ Use synthetic or explicitly authorised material. Distinguish interest,
 a concrete offer and an actual purchase. Compare the cost of creation,
 distribution, support and updates with what each participant could earn.
 
+See also [certified calculations as a service](roadmap/publishing.md#certified-calculations-as-a-service). Could a provider earn money each time a customer needs a signed result while the notebook itself circulates freely?
+
 ## Can one person publish for another?
 
 Let the teacher choose a trusted publisher to handle distribution, licences,

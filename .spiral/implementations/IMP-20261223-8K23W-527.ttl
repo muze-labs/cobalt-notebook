@@ -1,0 +1,42 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-527 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-527" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-527.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-525 ;
+    dcterms:references project:SRC-20261223-8K23W-526 ;
+    sd:implementationLocation "demos/README.md",
+        "demos/placement.ttl",
+        "demos/reflection.ttl",
+        "design/cobalt-conversation-review.md",
+        "design/cobalt-placement-context.md",
+        "design/cobalt-research-status.md",
+        "design/roadmap/calculations.md",
+        "design/roadmap/now.md",
+        "src/blocks/block-types.mjs",
+        "src/blocks/control.mjs",
+        "src/calculation/answer.html",
+        "src/calculation/console.html",
+        "src/calculation/control-dialog.html",
+        "src/calculation/control.html",
+        "src/calculation/control.mjs",
+        "src/calculation/controls.mjs",
+        "src/calculation/dialogs.html",
+        "src/calculation/engine.mjs",
+        "src/calculation/session.mjs",
+        "src/calculation/trial.css",
+        "src/calculation/trial.mjs",
+        "src/features.mjs",
+        "src/history/map.mjs",
+        "src/index.mjs",
+        "src/notebook/writing.html",
+        "src/notebook/writing.mjs",
+        "test/control-browser.mjs",
+        "test/control.test.mjs",
+        "test/placement.test.mjs",
+        "test/reflection.test.mjs",
+        "test/trial.test.mjs",
+        "test/workbench/cobalt.test.mjs" ;
+    sd:status sd:Active .

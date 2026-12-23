@@ -11,3 +11,7 @@ export { solidCobaltInspector } from './calculation/inspector.mjs';
 export { solidCobaltPages } from './pages/setup.mjs';
 export { solidCobaltTrial } from './calculation/trial.mjs';
 export { solidCobaltReader } from './notebook/reader.mjs';
+export { solidCobaltControls } from './calculation/controls.mjs';
+export { solidCobaltActionEditor } from './calculation/action-editor.mjs';
+export { solidCobaltButtonEditor } from './calculation/button-editor.mjs';
+export { solidCobaltButtons } from './calculation/button.mjs';

@@ -113,6 +113,14 @@ dependencies. If a dependency cannot be included, explain why before the
 writer chooses another format or cancels. Packaging conveys no extra
 permissions to run code, use a template or publish someone else’s work.
 
+**23 December proposal.** Could a source notebook require inclusion by
+URL only? Try sharing a report that uses a restricted notebook through
+another notebook. Check that the recipient needs their own access and
+that the report carries no embedded copy, even in its history. Flag the
+dependency before offering a self-contained copy or archive. Should the
+writer be able to save a partially offline copy with that link intact?
+Check separately whether previews or saved results reveal restricted data.
+
 **What needs to travel?** Extend the [single Turtle file trial](#one-notebook-one-resource)
 with an image, CSV, JSON, linked data and a custom view. Try a Pod folder
 with a Turtle entry point and the same files in a downloadable `.cobalt`

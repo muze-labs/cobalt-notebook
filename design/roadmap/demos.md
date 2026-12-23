@@ -26,6 +26,8 @@ Possible examples include the following.
 - **A curriculum proposal.** Start with a learning objective. Reuse
   [SLO curriculum data](tables.md#can-a-notebook-query-a-service-i-approve) and
   let a teacher explore which objectives a proposed unit covers.
+- **[A stock portfolio](#a-stock-portfolio).** Record holdings, follow
+  their market value and optionally manage orders through a broker.
 
 Keep named revisions at the points where the document gains a new
 ability or changes its appearance. Explain why the author made each
@@ -33,6 +35,35 @@ choice. Let a reader compare an early paragraph with the finished
 page, inspect the first calculation, follow the styling changes and
 borrow an intermediate version to try a different approach. Check that
 the original still works and its history remains intact.
+
+## A stock portfolio
+
+[Maintainer request, 23 December 2026](../../.spiral/sources/SRC-20261223-8K23W-532.md).
+Can the same page answer “What do I own?”, “What is it worth?” and
+“What if I sold five shares?” before the owner decides whether to trade?
+
+1. **Record holdings.** Start offline with a table of stocks, exchanges,
+   quantities and prices in one currency. Calculate each position and
+   the total. Leave room beside each purchase to write down the reason.
+2. **Follow the value.** Connect a read-only market data API through
+   the [private notebook](secrets.md). Keep dated valuations for comparison.
+   Show price sources and times. Offline, show the last known prices.
+   Flag an incomplete total if a price is missing. Can the owner tell a
+   market move from a change in the number of shares held?
+3. **Try a sale.** Start with 20 shares. Preview selling five and show
+   the remaining 15 alongside the original holding. Keep this experiment
+   private. Refreshing prices, recalculating and replaying history must
+   never submit an order.
+4. **Manage orders.** First try a broker’s paper trading API. Give trading
+   separate permission. Review the account, instrument, buy or sell,
+   quantity and order terms before explicitly confirming submission.
+   Track open orders and request cancellation. If only two shares sell,
+   show 18 held and three still pending until the broker confirms their
+   fate. After a lost response, check broker status before any retry.
+   Undoing a notebook edit cannot reverse a trade.
+
+Share the design as a blank template. Can another person connect their
+own accounts without receiving holdings, order history, keys or permissions?
 
 ## Independent design review
 
@@ -76,6 +107,9 @@ Keep the later demo review as a chance to retest the conclusions across
 several notebooks and decide what warrants extraction.
 
 ## Architecture review after the working demo
+
+Revisit the [security touchstone](security.md#when-working-on-a-sensitive-area)
+and plan the separate [independent OWASP architecture review](security.md#independent-owasp-architecture-review).
 
 [Maintainer request, 19 December 2026](../../.spiral/sources/SRC-20261219-8K23W-328.md).
 Start this review when we can demonstrate the features through several

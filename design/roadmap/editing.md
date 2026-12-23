@@ -2,6 +2,33 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## Forms in the floating toolbar
+
+[Maintainer request, 23 December](../../.spiral/sources/SRC-20261223-8K23W-534.md).
+[Auke found adding a button clunky](../../.spiral/sources/SRC-20261223-8K23W-539.md)
+after testing the notebook-first workflow. Watch where a writer hesitates
+when adding a button to the quotation. Try a **Forms** section in the
+floating toolbar. Can a writer finish
+a simple change on the page? When would they prefer a form builder?
+
+- **Select a value.** Select the 12 hours in the workshop quotation
+  and choose **Add input**. Suggest the existing hours value. Let the
+  writer change the label without renaming the value. The fee calculation
+  should keep working without a new action.
+- **Place the cursor.** Try inserting a field, a button or a whole form
+  here. Start a command as a button. Choose an existing local or linked
+  [action](console.md#interactive-functions). Can the writer turn a fixed
+  amount into an *Hours to remove* field on the same form?
+- **Select an existing input or form.** Offer **Edit input** or **Edit
+  form** in the same place. Make it clear whether a field updates a value
+  immediately or supplies an argument when the reader presses the button.
+
+Compare editing in place with opening **Form builder…** from the same
+section. Try grouping existing inputs, reordering them and previewing
+the form in Read. Can a writer reopen the builder to change one label
+without losing the other fields, bindings or action? Check keyboard and
+phone use, cancellation, focus on return and Undo.
+
 ## When should actions sit inline or in a button bar?
 
 [22 December direction](../../.spiral/sources/SRC-20261222-8K23W-513.md).

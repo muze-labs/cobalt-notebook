@@ -258,6 +258,28 @@ Choose **Clear**. The notebook report still uses **rate**.
 Use [Borrow](../README.md#keep-a-revision) for a separate copy you can
 keep working on.
 
+### Make a control from a call
+
+Run `$.reportFor("rate")` in the console. Choose **Make control…** under
+the result. Ask “Which assumption would you like to investigate?” and
+enter these two choices.
+
+```text
+Hourly rate = rate
+Hours = hours
+```
+
+Set the button label to **Show report**. Leave the default at 1 for
+Hourly rate or choose 2 for Hours. Choose where to place the control
+and save. In Read, pick an assumption and press **Show report**. Change
+the selection to clear the answer. Reload to return to the saved default.
+
+In Edit, **Try in console** opens the selected call for further changes.
+The call uses the current function in Inspector. A console edit stays
+private until you explicitly make another control. Use **Edit control…**
+to change the existing choices or move the control. This trial supports
+direct local calls with one text or number argument, such as `$.fee(2)`.
+
 ### Follow the original offer
 
 Rename **Estimate**. Its new title appears in the contents and the
@@ -282,7 +304,7 @@ to distinguish identical headings, try the calculation below.
 The report updates as you edit its code.
 
 ```js
-return from(document.blocks)
+return from(notebook.blocks)
   .where({ kind: 'heading' })
   .select({ section: _.text, level: _, target: _.id })
 ```
@@ -292,6 +314,59 @@ The snapshot excludes the working title, code bodies, editor markup
 and generated figures. The report uses possible references. It flags some
 unresolved names, dynamic reads and broken code, and can still miss uses.
 Only Inspector has the trace of what ran. See the [trial boundary](../.spiral/implementations/IMP-20261221-8K23W-454.md).
+
+## Give the quotation a button
+
+### Try the finished quotation
+
+1. Open [Workshop actions](http://127.0.0.1:4174/workshop-actions.html)
+   to put its [kept actions](workshop-actions.ttl) on this device.
+2. Open the [interactive quotation](http://127.0.0.1:4174/action-quotation.html)
+   in the same browser profile. It starts at 12 hours and €1,140.
+3. Choose **Add an hour**. The quotation’s own action changes the hours
+   to 13 and the existing fee calculation shows €1,235.
+4. Enter 3 under **Hours to remove** and choose **Shorten workshop**.
+   This action comes from the linked notebook. The same calculation
+   now shows €950. Try **Undo** in the account corner.
+5. Reload to discard reader changes. Choose **Edit** to bring them into
+   local history. In Edit, the controls change the draft directly.
+
+The [quotation file](action-quotation.ttl) contains the local action and
+a reference to one kept version of Workshop actions. Without that version,
+the local button still works. Open the source on this device to use both.
+
+### Build it from the ordinary quotation
+
+Start with the [existing quotation](http://127.0.0.1:4174/quotation.html).
+Leave its fee calculation and displayed total where they are.
+
+- **Field.** Select the named 12 in the estimate and choose **Make
+  interactive** in the **Values** toolbar. Or choose **+ → Block settings**, enable
+  reader inputs and choose **hours**. The rate stays ordinary text.
+- **Linked form.** Open Workshop actions on this device. In the quotation
+  use **+ → Button or form** after the fee. Label the button *Shorten
+  workshop*. Choose **Workshop actions** under **Actions from**, then
+  **shortenWorkshop**. Change **hours**. Choose **Reader fills in a field**,
+  label it *Hours to remove* and set the initial amount to 2. Save.
+- **Local action.** Choose **More → Console**. Type
+  `$.hours += amount` and choose **Define action…**. Name it
+  `extendWorkshop`. **Test privately** previews 12 → 13 with an amount
+  of 1. **Save action** keeps the definition without applying it.
+  The ordinary console **Run** stays read-only.
+- **Local button.** Use **+ → Button or form**. Label it *Add an hour*,
+  choose **This notebook → extendWorkshop**, change **hours** and
+  leave the amount fixed at 1. Save and switch to **Read**.
+
+Use **Edit button… → Inspect action** to see which code a button uses.
+To change a local definition, choose it under **Console → Define action…
+→ Definition**. Other buttons using that action follow the edit. A linked
+button continues using the selected kept revision.
+
+This experiment gives an action one editable number and a numeric
+argument named `amount`. The button can supply a constant, an existing
+named number or a field. The action only sees the number bound to its
+JavaScript name and the supplied amount. A linked action cannot edit
+the source notebook. Stopping calculations stops actions too.
 
 ## Workshop quotation
 

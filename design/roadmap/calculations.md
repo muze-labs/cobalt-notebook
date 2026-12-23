@@ -178,13 +178,18 @@ choice of editing controls.
 
 ## Could a notebook read itself?
 
+**23 December proposal.** Try `notebook.blocks` in the contents calculation
+so system notebooks can use `document` for the browser DOM without ambiguity.
+Under the [pre-release policy](constraints.md#before-public-release), we
+can update the examples directly and drop the old name.
+
 [A notebook that can read itself](../cobalt-placement-context.md) is a
 research proposal. The API names and order of experiments are open.
 Could the quotation template explain where a rate appears, which figures
 it could affect and which calculations actually read it?
 
 Try two ideas separately. A read-only view of the authored notebook
-(`document`) could supply the facts for a contents table or a report on
+(`notebook`) could supply the facts for a contents table or a report on
 [uses of a definition](code.md#where-is-this-definition-used). A function could
 receive its position (`here`) to number repeated tables or supply a
 [running title](../cobalt-placement-context.md#which-section-is-current).

@@ -8,6 +8,7 @@ export const insertMenu = [
   { kind: 'heading', label: 'Heading', icon: 'type' },
   { kind: 'markdown', label: 'Markdown', icon: 'code' },
   { command: 'solidCobaltTable', label: 'Table', icon: 'grid' },
+  { command: 'solidCobaltAddButton', label: 'Button or form', icon: 'play' },
   { command: 'solidCobaltCalculation', label: 'Calculation', icon: 'hash' },
   { command: 'solidCobaltFunction', label: 'Function', icon: 'code' },
   { command: 'solidCobaltInsertValue', label: 'Insert value', icon: 'plus-square',

@@ -11,9 +11,9 @@ export const layoutFields = {
   markdown: { pageBreak: 'boolean' },
   calculation: { pageBreak: 'boolean' },
   heading: { explanationTarget: 'iri', noExplanation: 'boolean',
-    readerInputs: 'boolean', level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
+    readerInput: 'iri', readerInputs: 'boolean', level: 'integer', paragraph: 'string', pageBreak: 'boolean' },
   prose: { explanationTarget: 'iri', noExplanation: 'boolean',
-    readerInputs: 'boolean', paragraph: 'string', pageBreak: 'boolean' }
+    readerInput: 'iri', readerInputs: 'boolean', paragraph: 'string', pageBreak: 'boolean' }
 };
 
 const cellSides = ['header', 'footer'];
