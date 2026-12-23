@@ -5,7 +5,10 @@
 ## Forms in the floating toolbar
 
 [Maintainer request, 23 December](../../.spiral/sources/SRC-20261223-8K23W-534.md).
-Try a **Forms** section in the floating toolbar. Can a writer finish
+[Auke found adding a button clunky](../../.spiral/sources/SRC-20261223-8K23W-539.md)
+after testing the notebook-first workflow. Watch where a writer hesitates
+when adding a button to the quotation. Try a **Forms** section in the
+floating toolbar. Can a writer finish
 a simple change on the page? When would they prefer a form builder?
 
 - **Select a value.** Select the 12 hours in the workshop quotation
