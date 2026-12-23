@@ -1,6 +1,6 @@
 # Purpose and design principles
 
-[Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
+[Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md) · [Inspirational quotes](../inspirational-quotes.md)
 
 Years of writing have left useful thoughts scattered across files, HackMD
 and abandoned projects. A passage survives in one place, the experiment it
@@ -12,6 +12,52 @@ question it, try an experiment and keep what mattered. Then give the same
 facilities to someone with an entirely different purpose. What can they
 make without asking us to change Notebook?
 
+## Learning to ask questions
+
+One criticism of *Emergence* was that the characters seemed uniformly
+competent. Auke hopes that one day this will seem ordinary. What would
+we have to build today for everyone to have the chance to become a
+Renaissance person, following their curiosity across disciplines?
+
+> I think if information and knowledge become cheap and easy to access,
+> the best skill for anyone to have is how to ask questions
+>
+> — Auke, 22 December 2026
+
+Auke suggested imagining Leonardo da Vinci without his notebooks.
+What would Leonardo himself have lost? A sketch can suggest a question.
+An experiment can change how you see the sketch. Years later, something
+you learn in another field can give you a reason to open that page again.
+
+That’s an educational ambition for the
+[console and conversation as a notebook](../cobalt-conversation-notebook.md).
+A question, the code you tried and the surprising result could stay
+together if you choose to keep them. You could pick up the question
+years later, with another person, a different AI or on your own.
+
+### When the notebook disagrees
+
+Morgen distilled this principle from her work with Auke on *Emergence*.
+Auke proposed it for Cobalt on 22 December 2026.
+
+> **Preserve the user's intent, even when it conflicts with the assumptions of the system. Make the conflict visible, explain its consequences, and leave its resolution to the user.**
+
+Suppose an organiser writes “Pay what you can” beside a budget that
+counts €5 for every visitor. Keep both. Show the assumption behind the
+total in the organiser’s own terms. “At 100 visitors, this budget counts
+on €500 in ticket income. If 20 people come for free and the rest pay
+€5, you’ll have €400.”
+
+An invited Socratic AI might ask, “What did you mean by €5?” Perhaps
+it’s a suggested price. Perhaps it’s the average the organiser hopes
+to reach. The organiser can leave that open, change the calculation
+or question the tool’s assumption that a ticket has a single price.
+
+What if the organiser then asks, **“How much would we need to raise
+beforehand so we could let everyone in for free?”** That question
+changes the purpose of the budget. Could we recognise progress by the
+questions people learn to ask that nobody thought to suggest?
+
 ## From writing to programming
 
 [Design direction, 21 December 2026](../../.spiral/sources/SRC-20261221-8K23W-470.md).
@@ -22,6 +68,33 @@ Start with a blank page and write. Add a calculation, a view or a rule
 when the work calls for it. **An application can emerge without the
 writer ever deciding to build one.** Someone who only wants to write
 should be just as well served.
+
+### When interaction matters
+
+**Different parts of the same notebook can be at different points
+along the gentle slope.** An essay can contain a working application
+in one paragraph. The writer can keep writing around it.
+
+Suppose a quotation already says “We expect to spend **12 hours** at
+**€95** per hour.” The calculation shows **€1,140**. The writer wants
+the customer to try a shorter job. Can the writer make **12** editable
+right there, keeping the named value, the calculation and the total
+where they are? Another mention of the hours could remain ordinary text
+that follows the same value.
+
+[Let the notebook grow towards SimplyFlow’s application model](../../.spiral/sources/SRC-20261223-8K23W-528.md)
+as the writer starts designing how someone will use it. A field presents
+a value. A form can bring several views together. A button is the default
+way to present a command. The command translates a gesture into a call
+to the notebook’s API. Its actions do the work. For example, a button
+and a keyboard shortcut could both invoke the action that adds a line
+to the quotation.
+
+The writer can stop after adding one field. No conversion or separate
+project is needed. [Publishing a standalone app](systems.md#can-a-notebook-become-a-simplyflow-web-app)
+is a separate choice.
+
+### Following the work over time
 
 In our [OVAL discussion](trail.md#oval), Auke connected this freedom to
 [Emergence](workbench.md#where-we-begin) and data sovereignty. Can I keep

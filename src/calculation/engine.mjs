@@ -1,3 +1,4 @@
+import { runAction } from './action-run.mjs';
 import { placementResults } from './placements.mjs';
 import { sameValue } from '../history/edits.mjs';
 import { tableResult } from './table-result.mjs';
@@ -141,7 +142,7 @@ export function evaluate(engine, body, read, access, values, readDocument) {
         const install = vm.unwrapResult(vm.evalCode(`(snapshot => {
           const parse = JSON.parse;
           let view;
-          Object.defineProperty(globalThis, "document", {
+          Object.defineProperty(globalThis, "notebook", {
             get() { return view ??= parse(snapshot()); }
           });
         })`));
@@ -336,7 +337,7 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
           output.needsDocument = true;
           throw new Error('engine: Document snapshot required.');
         }
-        reads.add('document');
+        reads.add('notebook');
         return data;
       }
       const { value, ...details } = execute(rule, {
@@ -373,9 +374,12 @@ function graph(engine, inputs, rules, external, members, approved, snapshot) {
     outputs,
     // Read completed values without registering a rule, subscribing to
     // changes or writing a result into the notebook's calculation graph.
-    trial({ text, documentData }) {
+    trial({ text, documentData, action }) {
       if (!localOnly) {
         throw new Error('engine: Try this needs local calculations.');
+      }
+      if (action) {
+        return runAction(engine, evaluate, action);
       }
       const reads = new Set();
       const read = reader(null, reads, new Set());

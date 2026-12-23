@@ -25,7 +25,22 @@ export const blockCommands = {
       }
     }
     state.blockEdit = { item, index, offset: state.range?.end ?? 0 };
-    form.elements.readerInputs.checked = Boolean(item.readerInputs);
+    const inputs = new Map();
+    for (const mark of item.value.annotations ?? []) {
+      const field = this.api.binding(mark.tag);
+      if (field) {
+        inputs.set('urn:uuid:' + field.id, field.name);
+      }
+    }
+    const options = [{ label: 'All named numbers' }];
+    for (const [id, label] of inputs) {
+      options.push({ id, label });
+    }
+    if (item.readerInput && !inputs.has(item.readerInput)) {
+      options.push({ id: item.readerInput, label: 'Missing number' });
+    }
+    this.data.solidCobaltFieldOptions = options;
+    form.elements.readerInputs.checked = Boolean(item.readerInputs || item.readerInput);
     form.elements.pageBreak.checked = Boolean(item.pageBreak);
     if (!isPassage(item.kind)) {
       await this.binding.whenIdle();
@@ -35,6 +50,8 @@ export const blockCommands = {
     this.data.solidCobaltLevels = Array.from({ length: limit + 1 }, (_, level) =>
       ({ label: level ? 'Heading ' + level : 'Paragraph' }));
     await this.binding.whenIdle();
+    form.elements.readerField.selectedIndex = Math.max(0,
+      options.findIndex(option => option.id === item.readerInput));
     form.elements.level.selectedIndex = item.level ?? 0;
     await this.actions.solidCobaltBlockOptions(form, item.paragraph);
     return this.actions.solidOpenDialog(dialog);
@@ -61,8 +78,15 @@ export const blockCommands = {
     const changed = { ...items[index] };
     items[index] = changed;
     delete changed.readerInputs;
+    delete changed.readerInput;
     if (isPassage(item.kind) && fields.readerInputs.checked) {
-      changed.readerInputs = true;
+      const option = this.data.solidCobaltFieldOptions[fields.readerField.selectedIndex];
+      if (option?.id) {
+        changed.readerInput = option.id;
+      }
+      else {
+        changed.readerInputs = true;
+      }
     }
     delete changed.pageBreak;
     delete changed.paragraph;

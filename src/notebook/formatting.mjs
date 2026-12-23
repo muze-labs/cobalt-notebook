@@ -269,7 +269,7 @@ export const solidCobaltFormatting = {
         const values = [];
         // Keep the full accessible names and tooltips supplied by the host.
         const valueLabels = {
-          NameValue: 'Name', InspectNumber: 'Inspect', InsertValue: 'Insert'
+          ReaderField: 'Interactive', NameValue: 'Name', InspectNumber: 'Inspect', InsertValue: 'Insert'
         };
         for (const row of tools) {
           if (row.id === 'Close' && state.toolsDocked) {

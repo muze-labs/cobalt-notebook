@@ -1,0 +1,65 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:13823e12-5828-4fb6-9e13-03de58636097> cn:actionId <urn:uuid:88c5ca53-fea2-44aa-a935-00c3887e001f> ;
+    cn:buttonLabel "Shorten workshop"^^xsd:string ;
+    cn:destination <urn:uuid:fdf27597-9c07-4f42-8ab6-34dce5e85972> ;
+    cn:fieldLabel "Hours to remove"^^xsd:string ;
+    cn:identity <urn:uuid:da29ecec-5e7e-4b35-941b-c3dd1e98ef57> ;
+    cn:initialAmount "1"^^xsd:string ;
+    cn:kind cn:command ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:56caa633-c23d-4ae2-8825-0fa99a86f7ae> rdf:value "8"^^xsd:string ;
+    cn:identity <urn:uuid:fdf27597-9c07-4f42-8ab6-34dce5e85972> ;
+    cn:name "hours"^^xsd:string ;
+    cn:offset "13"^^xsd:integer ;
+    cn:order "0"^^xsd:integer ;
+    cn:position "0"^^xsd:integer .
+<urn:uuid:5bf7f790-0de1-4c7d-895a-64ead79a008b> rdf:value "Try a day of ￼ hours."^^xsd:string ;
+    cn:annotation <urn:uuid:56caa633-c23d-4ae2-8825-0fa99a86f7ae> ;
+    cn:identity <urn:uuid:470e22c2-da59-41ef-a005-e7859a3279ed> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:abd8b5f6-6f92-48ed-ac4e-12c6a1df6864> rdf:value "return $.hours * 60"^^xsd:string ;
+    cn:identity <urn:uuid:2f57d61b-a10a-4517-8739-f6d25b038c98> ;
+    cn:kind cn:calculation ;
+    cn:position "4"^^xsd:integer ;
+    cn:resultName "minutes"^^xsd:string .
+<urn:uuid:baaca322-198f-43ab-b315-6284ecfe69df> dcterms:creator <https://example.org/studio#me> ;
+    cn:block <urn:uuid:13823e12-5828-4fb6-9e13-03de58636097> ;
+    cn:block <urn:uuid:5bf7f790-0de1-4c7d-895a-64ead79a008b> ;
+    cn:block <urn:uuid:abd8b5f6-6f92-48ed-ac4e-12c6a1df6864> ;
+    cn:block <urn:uuid:ef4d55f1-a2ad-4546-84d2-5583df08f1fc> ;
+    cn:block <urn:uuid:f9982f7e-48f1-4d23-a41f-71a9595f0acc> ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:c73f8029-f370-4ca4-a10f-1ca427810788> rdf:value "$.hours = Math.max(0, $.hours - amount)"^^xsd:string ;
+    cn:identity <urn:uuid:88c5ca53-fea2-44aa-a935-00c3887e001f> ;
+    cn:name "shortenWorkshop"^^xsd:string ;
+    cn:position "1"^^xsd:integer ;
+    cn:slot "hours"^^xsd:string .
+<urn:uuid:cae968c1-8db7-4377-9c2c-6b7a6b0be443> dcterms:creator <https://example.org/studio#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:baaca322-198f-43ab-b315-6284ecfe69df> ;
+    cn:revision <urn:uuid:baaca322-198f-43ab-b315-6284ecfe69df> .
+<urn:uuid:e65eecba-ed02-4f29-8b48-338ca6305f54> rdf:value "$.hours += amount"^^xsd:string ;
+    cn:identity <urn:uuid:94b8f6b4-d151-4620-8baa-05538e3cd609> ;
+    cn:name "addHours"^^xsd:string ;
+    cn:position "0"^^xsd:integer ;
+    cn:slot "hours"^^xsd:string .
+<urn:uuid:ef4d55f1-a2ad-4546-84d2-5583df08f1fc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Open the quotation on this device. Choose + → Button or form, then choose Workshop actions. Use addHours to extend the workshop or shortenWorkshop to remove hours without going below zero."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e242f8d6-e3f8-4deb-a297-235ee85be6e5> ;
+    cn:kind cn:prose ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:f9982f7e-48f1-4d23-a41f-71a9595f0acc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Workshop actions"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:action <urn:uuid:c73f8029-f370-4ca4-a10f-1ca427810788> ;
+    cn:action <urn:uuid:e65eecba-ed02-4f29-8b48-338ca6305f54> ;
+    cn:identity <urn:uuid:766a88ac-2355-43aa-86c7-67e9b122db46> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer .

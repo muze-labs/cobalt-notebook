@@ -102,7 +102,7 @@ export function mapRows(entries, path, redo, describe, colours = new Map()) {
 }
 
 const names = { prose: 'Text', heading: 'Heading', title: 'Title', markdown: 'Markdown',
-  table: 'Table', calculation: 'Calculation' };
+  table: 'Table', calculation: 'Calculation', control: 'Control', command: 'Button' };
 
 function excerpt(text, offset = 0) {
   const start = Math.max(0, offset - 20);
@@ -194,6 +194,16 @@ function describe(timeline, step, kept) {
     const prior = before.order.map(key => before[key]);
     const current = step.document.order.map(key => step.document[key]);
     const title = current[0];
+    const action = title.actions?.find((entry, index) =>
+      !sameValue(entry, prior[0].actions?.[index]));
+    if (action) {
+      return { label: 'Defined action ' + action.name, excerpt: excerpt(action.text) };
+    }
+    const button = current.find(row => row.kind === 'command' && before[row.id] &&
+      !sameValue(before[row.id].value, row.value));
+    if (button) {
+      return { label: 'Edited button', excerpt: excerpt(button.value.text) };
+    }
     const layout = describeLayout(prior[0], title);
     if (layout) {
       return layout;
@@ -221,9 +231,10 @@ function describe(timeline, step, kept) {
       };
     }
     const input = current.find(row => before[row.id] &&
-      row.readerInputs !== before[row.id].readerInputs);
+      (row.readerInputs !== before[row.id].readerInputs ||
+       row.readerInput !== before[row.id].readerInput));
     if (input) {
-      return { label: input.readerInputs ? 'Added reader inputs' : 'Removed reader inputs',
+      return { label: input.readerInputs || input.readerInput ? 'Added reader inputs' : 'Removed reader inputs',
         excerpt: excerpt(input.value.text) };
     }
     const styled = current.find(row => before[row.id] &&

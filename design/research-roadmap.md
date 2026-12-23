@@ -7,6 +7,11 @@
 > At every point along the way, can you stop learning and still have
 > useful, complete software?
 
+**[Learning to ask questions](roadmap/direction.md#learning-to-ask-questions)** ·
+When a writer’s intentions conflict with a tool’s assumptions, can the
+writer see what follows and decide what to do, even if the tool itself
+needs to change?
+
 **[From writing to programming](roadmap/direction.md#from-writing-to-programming)** · The
 gentle slope is a standing design principle. Each small improvement to
 someone’s work should need only a little more knowledge. Someone who
@@ -29,14 +34,16 @@ before treating a proposal as settled.
 
 | When working on | Follow |
 | --- | --- |
-| Writing and editing | [Paragraphs, links and selections](roadmap/editing.md) · [Layout and print](roadmap/layout.md) |
+| Writing and editing | [Paragraphs, links and selections](roadmap/editing.md) · [Forms toolbar](roadmap/editing.md#forms-in-the-floating-toolbar) · [Layout and print](roadmap/layout.md) |
 | JavaScript | [Console, errors and controls](roadmap/console.md) · [Calculations and document access](roadmap/calculations.md) · [Modules and navigation](roadmap/code.md) |
-| Data | [Names and validation](roadmap/values.md) · [Tables and cell explanations](roadmap/tables.md) · [Views and placements](roadmap/views.md) |
+| Data | [Define a type](roadmap/values.md#define-a-type-while-writing) · [Names and validation](roadmap/values.md) · [Tables and cell explanations](roadmap/tables.md) · [Views and placements](roadmap/views.md) |
 | Extending Notebook | [System notebooks and Table](roadmap/systems.md) · [Actions and stale edits](roadmap/development.md) |
+| Private services | [Secrets and APIs](roadmap/secrets.md) · [Stock portfolio](roadmap/demos.md#a-stock-portfolio) · [Certified calculations](roadmap/publishing.md#certified-calculations-as-a-service) |
 | Reusing work | [Linked notebooks and passages](roadmap/links.md) · [Provenance and corrections](roadmap/provenance.md) |
 | History | [Undo, Redo and recovery](roadmap/history.md) · [Compare, branch and merge](roadmap/versions.md) |
 | Exchange | [Files, identity and templates](roadmap/distribution.md) · [Collaboration and review](roadmap/collaboration.md) · [Publishing and commercialisation](roadmap/publishing.md) |
 | Delivery | [Startup, installation and offline use](roadmap/startup.md) · [Workbench and Knowledge Centre](roadmap/workbench.md) |
+| Security | [Sensitive work](roadmap/security.md#when-working-on-a-sensitive-area) · [Independent OWASP architecture review](roadmap/security.md#independent-owasp-architecture-review) |
 | Planning | [Purpose](roadmap/direction.md) · [Demos and architecture](roadmap/demos.md) · [How we decide](roadmap/decisions.md) · [Independent review](independent-design-review.md) |
 
 ## Archive

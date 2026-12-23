@@ -21,10 +21,10 @@ answer the reader’s request, “Only offer the inputs that the calculations
 use.” Paste this expression in **Try this** to repeat the check.
 
 ```js
-from(document.definitions)
+from(notebook.definitions)
   .where({
     kind: "number",
-    id: from(document.dependencies).where({ status: "resolved" }).select(_.toId)
+    id: from(notebook.dependencies).where({ status: "resolved" }).select(_.toId)
   })
   .select({ name: _ })
 ```

@@ -1,6 +1,6 @@
 import styles from './trial.css' with { type: 'text' };
 
-function answer(title, source, result) {
+export function answer(title, source, result) {
   const { table, error, text, number } = result;
   const row = { title, source, value: '', tables: [] };
   if (table?.cells.length && table.columns.length) {
@@ -65,14 +65,14 @@ export const solidCobaltTrial = {
       }
       return this.actions.solidCobaltShowConsole(button);
     },
-    async solidCobaltOpenConsole(button) {
+    async solidCobaltOpenConsole(button, source) {
       if (this.runtime.inspectorFolded) {
         await this.actions.solidCobaltRestoreInspector();
       }
       else if (!this.runtime.inspector) {
         await this.actions.solidCobaltCatalogue();
       }
-      return this.actions.solidCobaltShowConsole(button);
+      return this.actions.solidCobaltShowConsole(button, source);
     },
     solidCobaltTryThis(button) {
       const state = this.runtime;
@@ -202,6 +202,8 @@ export const solidCobaltTrial = {
     },
     solidCobaltLogTrial(row) {
       const trial = this.runtime.trial;
+      row.make = { hidden: row.title === 'Result' &&
+        this.api.solidCobaltControlCall(row.source) ? null : '' };
       row.id = String(trial.entries.length);
       row.code = { 'data-entry': row.id };
       row.more = { hidden: '', 'aria-expanded': 'false' };
@@ -274,6 +276,7 @@ export const solidCobaltTrial = {
       }
       for (const row of trial.entries) {
         if (row.title === 'Result' || row.title === 'Error') {
+          row.make = { hidden: '' };
           row.title = 'Earlier ' + row.title.toLowerCase();
         }
       }

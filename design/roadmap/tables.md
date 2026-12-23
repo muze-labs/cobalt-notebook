@@ -150,8 +150,8 @@ Ordinary JavaScript can produce a number without reporting a problem.
 Compare no checks, a small shared function, the original rules and
 [explicit types](../../.spiral/sources/SRC-20261220-THNM9-1.md). Today a
 numeric cell accepts finite numbers and stores a blank as null.
-Try a required nonnegative integer for attendance and a nonnegative
-money amount for price. Can authors reuse those types in another report
+Try [defining types](values.md#define-a-type-while-writing) for attendance
+(a nonnegative whole count) and price (a nonnegative money amount). Can authors reuse those types in another report
 without writing checks? Can they still enter an incomplete row, save it
 offline and see which totals are waiting on it?
 

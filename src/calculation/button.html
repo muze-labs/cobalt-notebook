@@ -1,0 +1,23 @@
+<div data-simply-list="buttons"><template>
+  <div class="solid-cobalt-command">
+    <form class="solid-cobalt-action-form" autocomplete="off"
+      data-simply-command="solidCobaltInvoke" data-simply-value=":value.id">
+      <label class="solid-label" data-simply-field="field"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <span data-simply-field="prompt" data-simply-transform="escape_html"></span>
+        <input class="solid-control" name="amount" inputmode="decimal"
+          data-simply-field="initial" data-simply-transform="attributes"
+          data-simply-attributes="value">
+      </label>
+      <button class="solid-command" type="submit"><span data-simply-field="label"
+        data-simply-transform="escape_html"></span></button>
+    </form>
+    <div role="status" data-simply-field="message" data-simply-transform="escape_html"></div>
+    <div class="solid-command-bar solid-cobalt-control-tools">
+      <button class="solid-command" data-simply-command="solidCobaltEditButton"
+        data-simply-value=":value.id">Edit button…</button>
+      <button class="solid-command" data-simply-command="solidCobaltRemove"
+        data-simply-value=":value.id">Remove button</button>
+    </div>
+  </div>
+</template></div>

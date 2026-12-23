@@ -1,3 +1,5 @@
+{{include:./control-dialog.html}}
+{{include:./action-dialogs.html}}
 <dialog class="ds-dialog solid-dialog solid-cobalt-name"
   data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-name-title">
   <form class="swb-dialog-form" data-simply-command="solidCobaltConfirmName">
@@ -158,8 +160,15 @@
     <p>Use <strong>Run</strong> or <strong>Stop</strong> for the whole notebook.
       When the page and inspector are side by side, drag the divider or
       focus it and press Left or Right to resize.</p>
+    <p>Use <strong>Console → Define action</strong> to test and name a change
+      such as <code>$.hours += amount</code>. Use <strong>+ → Button or form</strong>
+      on the page to connect it to a number. Choose a kept action from
+      another notebook on this device to reuse it.</p>
+    <p>In the console, run a local function with one text or number argument.
+      Choose <strong>Make control…</strong> under the answer to give readers
+      a choice. Use <strong>Try in console</strong> to edit a call privately.</p>
     <p>Local calculations can read this draft. To list headings, try
-      <code>return from(document.blocks).where({ kind: 'heading' }).select({ title: _.text })</code>.
+      <code>return from(notebook.blocks).where({ kind: 'heading' }).select({ title: _.text })</code>.
       Runs that read the document cannot propose edits or share their results
       with other notebooks.</p>
     <p>For a linked definition, <strong>Open</strong> shows the source’s

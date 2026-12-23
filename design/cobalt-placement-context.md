@@ -15,7 +15,7 @@ This is a proposal. The JavaScript examples describe the interface we want to tr
 | A writer asks | JavaScript | Meaning |
 | --- | --- | --- |
 | What is the rate? | `$.rate` | Read a named value using the existing calculation engine. |
-| Where have I used it? | `document` | Inspect the authored content, definitions and references in this notebook. |
+| Where have I used it? | `notebook` | Inspect the authored content, definitions and references in this notebook. |
 | Which section am I in? | `here` | Inspect the position for which this function was called. |
 
 Keep `_` available for JAQT. An ordinary calculation has one shared result, however many times it appears. Only a call made for a particular placement receives a `here` argument.
@@ -32,18 +32,18 @@ Give author code plain JavaScript data for one consistent snapshot. Keep the edi
 
 | Proposed read | What it returns |
 | --- | --- |
-| `document.blocks` | Body blocks in reading order. Each has an opaque `id` and a `kind`. Headings have a `level`. Textual blocks have `text`. |
-| `document.headings` | The heading blocks in that same order. First try deriving these with `filter`. |
-| `document.definitions` | One descriptor per accessible local definition, with `id`, `name` and `kind`. Distinguish functions from calculations. |
-| `document.placements` | Where definitions appear in the body. Include `blockId`, `definitionId` and a role such as `input`, `result`, `table` or `code`. Include an occurrence ID where available. |
-| `document.dependencies` | Possible direct references found in authored code. Each record identifies its owner, the name used and the target when it can be resolved. |
+| `notebook.blocks` | Body blocks in reading order. Each has an opaque `id` and a `kind`. Headings have a `level`. Textual blocks have `text`. |
+| `notebook.headings` | The heading blocks in that same order. First try deriving these with `filter`. |
+| `notebook.definitions` | One descriptor per accessible local definition, with `id`, `name` and `kind`. Distinguish functions from calculations. |
+| `notebook.placements` | Where definitions appear in the body. Include `blockId`, `definitionId` and a role such as `input`, `result`, `table` or `code`. Include an occurrence ID where available. |
+| `notebook.dependencies` | Possible direct references found in authored code. Each record identifies its owner, the name used and the target when it can be resolved. |
 
 Start with the model needed by each trial. A collection that a template can derive cheaply may never need to become a built-in property. Use native arrays and JAQT to find out which operations recur.
 
 For example, this calculation makes a contents table. Its targets remain useful when two headings have the same title or the author moves a section.
 
 ```js
-return document.blocks
+return notebook.blocks
     .filter(block => block.kind === "heading")
     .map(block => ({
         title: block.text,
@@ -55,7 +55,7 @@ return document.blocks
 The same contents table can be written with jaqt. Here `_` keeps the heading’s level under its original name. The selectors `_.text` and `_.id` copy those fields into the title and target columns.
 
 ```js
-return from(document.blocks)
+return from(notebook.blocks)
     .where({ kind: 'heading' })
     .select({ title: _.text, level: _, target: _.id })
 ```
@@ -113,11 +113,11 @@ Try a function called `readersOf`. It returns a small table of direct readers, w
 
 ```js
 function(definitionId) {
-    const readers = from(document.dependencies)
+    const readers = from(notebook.dependencies)
         .where({ toId: definitionId })
         .select(_.fromId)
 
-    return from(document.definitions)
+    return from(notebook.definitions)
         .where({ id: readers })
         .select({ name: _, kind: _, target: _.id })
 }
@@ -126,7 +126,7 @@ function(definitionId) {
 The array in `where({ id: readers })` matches any of the reader IDs. Each matching definition appears once, in catalogue order. A second calculation in the same notebook can call it.
 
 ```js
-const rates = from(document.definitions).where({ name: 'rate' })
+const rates = from(notebook.definitions).where({ name: 'rate' })
 if (rates.length !== 1) throw new Error("Choose one rate definition.")
 return $.readersOf(rates[0].id)
 ```
@@ -157,7 +157,7 @@ For example, number each table placement in reading order. Place this function a
 
 ```js
 function(here) {
-    const tables = from(document.placements)
+    const tables = from(notebook.placements)
         .where({ role: 'table' })
         .select(_.blockId)
     const index = tables.indexOf(here.blockId)
@@ -209,7 +209,7 @@ This also gives us a way to try a footer before we have twelve pages.
 return $.footer({ pageNr: 7, pageCount: 12, sectionTitle: "Delivery" })
 ```
 
-A local function can read `document` and take `here` as an ordinary argument. A reusable formatter can also work entirely from supplied arguments. Passing one section title is often enough.
+A local function can read `notebook` and take `here` as an ordinary argument. A reusable formatter can also work entirely from supplied arguments. Passing one section title is often enough.
 
 ### Which section is current?
 
@@ -266,7 +266,7 @@ These observations refer to [Cobalt revision 6d78563](https://github.com/muze-la
 
 [Session refresh](https://github.com/muze-labs/cobalt-notebook/blob/6d785635f1aba3e87f8915b56b215ba979b9a97a/src/calculation/session.mjs#L287) can currently skip a prose edit when the calculation plan is unchanged. [Recorded results](https://github.com/muze-labs/cobalt-notebook/blob/6d785635f1aba3e87f8915b56b215ba979b9a97a/src/calculation/records.mjs) also depend on a key derived from the program and inputs. A contents table could otherwise show yesterday's heading even after the writer corrects it.
 
-For the first trial, treat a read of `document` as a dependency on the whole permitted snapshot. Record that read even inside a helper. Refresh readers and their dependants on relevant edits, including moves and changes to placements. Retain the fast path for ordinary calculations. Include the projection and access scope in result validity checks, or skip recording results derived from the document until this works. Reject stale replies.
+For the first trial, treat a read of `notebook` as a dependency on the whole permitted snapshot. Record that read even inside a helper. Refresh readers and their dependants on relevant edits, including moves and changes to placements. Retain the fast path for ordinary calculations. Include the projection and access scope in result validity checks, or skip recording results derived from the document until this works. Reject stale replies.
 
 Build the snapshot once per edit and transfer only permitted data on demand. A guest may sort a local copy without changing the document or another calculation's view. Measure copying, memory and typing latency on a long notebook before adding finer subscriptions. Keep generated views and traces outside the snapshot to prevent a report from retriggering itself.
 

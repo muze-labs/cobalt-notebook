@@ -125,8 +125,9 @@ export const solidCobaltWriting = {
     solidCobaltRemove(element, id) {
       const items = this.runtime.items.slice();
       const index = items.findIndex(item => item.id === id);
-      if (index > 0 && ['markdown', 'calculation'].includes(items[index].kind) &&
-          !this.runtime.editors.get(id)?.readOnly) {
+      if (index > 0 && (['command', 'control'].includes(items[index].kind) ||
+          ['markdown', 'calculation'].includes(items[index].kind) &&
+          !this.runtime.editors.get(id)?.readOnly)) {
         items.splice(index, 1);
         if (this.api.retainMissing(this.runtime.items, items)) {
           this.runtime.host.notify('Kept in More → Show all calculations.');
@@ -364,14 +365,14 @@ export const solidCobaltWriting = {
           ? 'This block type is not installed. Its data is preserved.'
           : 'Editor unavailable. Reconnect and reload to edit this block.';
         return {
-          id, definition: definition ?? id,
+          id, definition: definition ?? id, controls: [], buttons: [],
           readerFields: editor ? this.api.readerControls(item, state.unfinishedNumbers) : [],
           attributes: { 'data-block-id': id, 'data-kind': display },
           codeLabel: { 'aria-label': kind === 'calculation'
             ? 'Calculation · ' + value.name : 'Markdown block' },
           fallback: editor ? '' : value.text,
           message: editor ? '' : message,
-          ...editor?.project?.(value, state.modes.get(id))
+          ...editor?.project?.(value, state.modes.get(id), id)
         };
       });
       this.actions.solidCobaltLayout(focus);
@@ -715,7 +716,7 @@ export const solidCobaltWriting = {
       }
       // A form field owns its caret, selection and clipboard. Only history
       // shortcuts travel through the notebook while typing here.
-      if (element.matches('[data-reader-value]')) {
+      if (element.matches('[data-reader-value]') || element.closest('.solid-cobalt-question, .solid-cobalt-command')) {
         if (event.type === 'focusin') {
           state.timeline.finish();
           this.actions.solidCobaltActive(id);

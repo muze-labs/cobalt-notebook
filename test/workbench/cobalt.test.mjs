@@ -1716,7 +1716,8 @@ test('installed insert choices can depend on the block and its location', async 
   const labels = (kind, index, editable) => choices(entries, {
     block: { kind }, index, editable
   }).map(item => item.label);
-  const common = ['Text', 'Heading', 'Markdown', 'Table', 'Calculation', 'Function'];
+  const common = ['Text', 'Heading', 'Markdown', 'Table',
+    'Button or form', 'Calculation', 'Function'];
   assert.deepEqual(labels('title', 0, false), common);
   assert.deepEqual(labels('prose', 1, true), [...common, 'Insert value', 'Block settings']);
   assert.deepEqual(labels('table', 2, false), [...common, 'Chart']);
@@ -2004,7 +2005,7 @@ test('draft reads cannot publish or restore calculation receipts', async () => {
     assert.fail('Document results must never reach receipt storage');
   }
   const rules = [
-    { id: 'urn:direct', name: 'first', text: 'return document.blocks[0].text' },
+    { id: 'urn:direct', name: 'first', text: 'return notebook.blocks[0].text' },
     { id: 'urn:indirect', name: 'copy', text: 'return $.first' }
   ];
   const plan = { inputs: [], rules, documentData: '{"blocks":[{"text":"private"}]}' };
@@ -2174,4 +2175,41 @@ test('explanations keep block identities through Turtle, local edits and repair'
     '$1 <https://invalid.example/section>');
   assert.notEqual(source, invalid);
   assert.throws(() => openNotebook(invalid, blockFormat), /UUID/);
+});
+
+test('interactive choices preserve order, type and default through Turtle', async () => {
+  const { block, blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const items = [block('title', 'Report'), block('control')];
+  items[1].value = {
+    text: 'Which fee?', fn: 'fee', button: 'Calculate', numeric: true,
+    choices: [{ label: 'Two hours', argument: 2 }, { label: 'One hour', argument: 1 }],
+    initial: 1
+  };
+  const source = await createNotebook({ author: owner, blocks: items }, blockFormat);
+  assert.deepEqual(openNotebook(source, blockFormat).current.blocks, items);
+  assert.throws(() => openNotebook(source.replace('Two hours', 'One hour'), blockFormat),
+    /different label/);
+});
+
+test('button bindings and action definitions survive a revision independently', async () => {
+  const { block, blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const id = () => 'urn:uuid:' + crypto.randomUUID();
+  const action = { id: id(), name: 'addHours', text: '$.hours += amount', slot: 'hours' };
+  const title = { ...block('title', 'Actions'), actions: [action] };
+  const line = { ...block('prose', 'Missing target'), readerInput: id() };
+  const button = { ...block('command'), value: {
+    text: 'Add', actionId: action.id, destination: line.readerInput,
+    prompt: '', initial: '1', argumentId: id()
+  } };
+  const linked = { ...block('command'), value: {
+    text: 'Remove', actionId: id(), destination: line.readerInput,
+    provider: id(), revision: id(), prompt: 'How many?', initial: '2'
+  } };
+  const blocks = [title, line, button, linked];
+  const source = await createNotebook({ author: owner, blocks }, blockFormat);
+  assert.deepEqual(openNotebook(source, blockFormat).current.blocks, blocks);
+  assert.throws(() => openNotebook(source.replace('cn:revision <' + linked.value.revision,
+    'cn:missing <' + linked.value.revision), blockFormat), /Invalid button/);
+  assert.throws(() => openNotebook(source.replace('"addHours"', '"bad name"'), blockFormat),
+    /Invalid action/);
 });

@@ -85,6 +85,9 @@ export const solidCobaltCalculations = {
           id: 'InspectNumber', label: 'Inspect number', icon: 'search',
           command: 'solidCobaltInspectNumber'
         }, {
+          id: 'ReaderField', label: 'Make interactive', icon: 'sliders',
+          command: 'solidCobaltReaderField'
+        }, {
           id: 'InsertValue', label: 'Insert value', icon: 'plus-square',
           command: 'solidCobaltInsertValue'
         }]
@@ -483,7 +486,7 @@ export const solidCobaltCalculations = {
       if (this.runtime.marginEdit?.text === editor && tool.id === 'EditLink') {
         return { disabled: range?.end > range?.start ? null : '' };
       }
-      if (tool.id === 'InspectNumber') {
+      if (tool.id === 'InspectNumber' || tool.id === 'ReaderField') {
         return { disabled: this.api.numberAt(this.runtime, range) ? null : '' };
       }
       if (tool.id === 'InsertValue') {
@@ -600,9 +603,9 @@ export const solidCobaltCalculations = {
       }
       const state = this.runtime;
       const plan = this.api.planFor(state.items);
-      const hasMarkers = plan.inputs.some(input => input.type);
       if (!state.calculations && (plan.rules.length || plan.members.length ||
-          hasMarkers || needsPlacements(state.items))) {
+          plan.inputs.length || state.items[0].actions?.length ||
+          state.items.some(item => item.kind === 'command') || needsPlacements(state.items))) {
         state.calculations = this.api.calculationSession(this);
       }
       if (state.calculations) {

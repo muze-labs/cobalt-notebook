@@ -2,6 +2,14 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## Can a reader follow a wrapped contents entry?
+
+**23 December proposal.** The [reflection demo](../../demos/reflection.ttl)
+adds spaces to the heading text. Let the contents view indent the whole
+entry by heading level instead. Try a long third-level heading on a phone.
+Every line should start under the first word, and copying the heading
+should give the original text.
+
 ## Zoom fixed pages when the window changes
 
 [22 December direction](../../.spiral/sources/SRC-20261222-8K23W-513.md).

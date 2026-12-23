@@ -10,6 +10,7 @@
   <header class="solid-cobalt-console-line">
     <h2 class="solid-side-title">Console</h2>
     <small>Private</small>
+    <button class="solid-command" data-simply-command="solidCobaltDefineAction">Define action…</button>
     <button class="solid-command" data-simply-command="solidCobaltClearConsole">Clear</button>
     <button class="solid-command" data-simply-command="solidCobaltHideConsole">Hide</button>
   </header>
@@ -36,21 +37,11 @@
             data-simply-attributes="hidden aria-expanded"><span data-simply-field="label"
               data-simply-transform="escape_html"></span></button>
           <small data-simply-field="title" data-simply-transform="escape_html"></small>
-          <div class="solid-cobalt-console-value" data-simply-field="value" data-simply-transform="escape_html"></div>
-          <div data-simply-list="tables"><template>
-            <div class="solid-cobalt-trial-scroll" tabindex="0">
-              <table>
-                <thead><tr data-simply-list="columns"><template>
-                  <th scope="col" data-simply-field="label" data-simply-transform="escape_html"></th>
-                </template></tr></thead>
-                <tbody data-simply-list="rows"><template>
-                  <tr data-simply-list="cells"><template>
-                    <td data-simply-field="text" data-simply-transform="escape_html"></td>
-                  </template></tr>
-                </template></tbody>
-              </table>
-            </div>
-          </template></div>
+          {{include:./answer.html}}
+          <button type="button" class="solid-command" hidden
+            data-simply-command="solidCobaltMakeControl" data-simply-value=":value.id"
+            data-simply-field="make" data-simply-transform="attributes"
+            data-simply-attributes="hidden">Make control…</button>
         </section>
       </template>
     </div>

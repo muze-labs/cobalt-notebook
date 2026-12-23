@@ -40,11 +40,28 @@ test('read the draft through jaqt and return only the table projection', () => {
   ] });
   calculate({ ...plan, documentData });
   const result = calculate({ trial: {
-    documentData, text: 'return from(document.uses).where({name: "hours"}).select({section: _})'
+    documentData, text: 'return from(notebook.uses).where({name: "hours"}).select({section: _})'
   } });
   assert.deepEqual(result.table, { columns: ['section'], cells: [['Estimate']] });
   assert.equal(result.bytes, undefined);
   assert.equal(result.changes, undefined);
   calculate({ ...plan, external: new Map([['other', 3]]) });
   assert.throws(() => calculate({ trial: { text: 'return 1' } }), /local calculations/);
+});
+
+test('actions get one binding and amount without changing live values', () => {
+  const calculate = calculations(engine);
+  const original = structuredClone(calculate(plan));
+  function run(text) {
+    return calculate({ trial: { action: { text, slot: 'hours', before: 12, amount: 2 } } });
+  }
+  assert.deepEqual(run('$.hours += amount'), { number: 14 });
+  assert.deepEqual(run('$.hours += 1; $.hours *= 2'), { number: 26 });
+  assert.throws(() => run('$.hours = $.rate'), /only/);
+  assert.throws(() => run('$.hours = 10; $.rate = 1'), /only/);
+  assert.throws(() => run('$.hours = read("rate")'), /only/);
+  assert.throws(() => run('$.hours = notebook.blocks.length'), /JavaScript/);
+  assert.throws(() => run('$.hours = Infinity'), /finite/);
+  assert.throws(() => run('$.hours + 1'), /Assign/);
+  assert.deepEqual(calculate(plan), original);
 });

@@ -25,7 +25,7 @@ const fn = (name, text) => ({ id: name, name, text, isFunction: true });
 test('table labels follow each occurrence through move, removal and repeat evaluation', () => {
   const calculate = calculations(engine);
   const label = fn('label', `function(here) {
-    const ids = from(document.placements).where({ role: 'table' }).select(_.blockId)
+    const ids = from(notebook.placements).where({ role: 'table' }).select(_.blockId)
     return here.blockId + ' · ' + (ids.indexOf(here.blockId) + 1)
   }`);
   calculate({ inputs: [], rules: [label] });

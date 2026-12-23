@@ -46,6 +46,9 @@
     align-items: center;
     gap: .5rem;
   }
+  .solid-cobalt-console header {
+    flex-wrap: wrap;
+  }
   .solid-cobalt-console-line > :first-child {
     min-inline-size: 0;
     flex: 1;
@@ -127,5 +130,68 @@
     white-space: pre-wrap;
     overflow-wrap: normal;
     text-align: start;
+  }
+}
+
+@layer page {
+  .solid-cobalt-question {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    padding-block: .75rem;
+    border-block: 1px solid var(--solid-cobalt-rule);
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-question .solid-command-bar {
+    flex-wrap: wrap;
+  }
+  .solid-cobalt-question select {
+    max-inline-size: 100%;
+  }
+  [data-reader] .solid-cobalt-control-tools {
+    display: none;
+  }
+  @media print {
+    .solid-cobalt-question {
+      display: none;
+    }
+  }
+}
+
+@layer page {
+  .solid-cobalt-action-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-block: .5rem;
+  }
+  .solid-cobalt-action-form .solid-command {
+    border: 1px solid var(--solid-cobalt-blue);
+    color: var(--solid-cobalt-blue);
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-action-form .solid-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-action-form .solid-control {
+    inline-size: 8rem;
+    max-inline-size: 100%;
+  }
+  .solid-cobalt-action-form [hidden], .solid-cobalt-button-dialog [hidden] {
+    display: none;
+  }
+  .solid-cobalt-action-source {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: .9rem monospace;
+  }
+  @media print {
+    .solid-cobalt-command {
+      display: none;
+    }
   }
 }

@@ -43,6 +43,14 @@ export function calculationSession(app) {
       !latest.plan.members.length && !latest.plan.rules.some(rule => rule.link);
   }
 
+  function sendTrial(trial) {
+    pendingTrial?.();
+    return new Promise(resolve => {
+      pendingTrial = resolve;
+      worker.postMessage({ version, trialId: ++trialId, plan: { trial } });
+    });
+  }
+
   function showConsoleButton(available) {
     app.data.solidCobaltConsoleAvailable = {
       hidden: available ? null : '',
@@ -51,6 +59,13 @@ export function calculationSession(app) {
   }
 
   function invalidateTrial(discard) {
+    state.controlRun = null;
+    if (state.controlAnswers) {
+      for (const control of state.controlAnswers) {
+        control.answer = [];
+      }
+      state.controlAnswers.clear();
+    }
     pendingTrial?.();
     pendingTrial = null;
     if (state.trial) {
@@ -112,7 +127,9 @@ export function calculationSession(app) {
     };
     // Keep Stop available even before the first rule in History.
     app.data.solidCobaltHasRules = {
-      hidden: worker || plan.rules.length || needsPlacements(state.items) ? null : '',
+      hidden: worker || plan.rules.length || plan.inputs.some(input => !input.type) ||
+        state.items[0].actions?.length || state.items.some(item => item.kind === 'command') ||
+        needsPlacements(state.items) ? null : '',
       'aria-label': worker ? 'Stop calculations' : 'Run calculations', title: label
     };
     // Numbers are editable in prose. Text and booleans can be empty or
@@ -401,9 +418,10 @@ export function calculationSession(app) {
       access.stopFollowing();
     }
     const placed = needsPlacements(state.items);
+    const hasCommands = state.items.some(item => item.kind === 'command');
     const title = state.items[0];
     const design = placed && [title.tableLabel, title.templateTarget, title.templateRevision];
-    const code = JSON.stringify([plan.rules, hidden, links, design]);
+    const code = JSON.stringify([plan.rules, hidden, links, design, hasCommands]);
     // A changed program may no longer use the document.
     if (reopen || code !== program || plan.members.length) {
       analyseDocument = null;
@@ -457,7 +475,7 @@ export function calculationSession(app) {
     // ends automatic execution until the user reviews the linked run.
     const automatic = mode === 'auto' && !plan.members.length &&
       !plan.rules.some(rule => rule.link) &&
-      (placed || plan.rules.some(rule => !rule.isFunction));
+      (placed || hasCommands || plan.rules.some(rule => !rule.isFunction));
     const enabled = mode === 'run' || automatic;
     if (enabled && !worker) {
       start();
@@ -480,7 +498,7 @@ export function calculationSession(app) {
         return;
       }
     }
-    if (!plan.rules.length && !placed) {
+    if (!plan.rules.length && !placed && !hasCommands) {
       paint(plan, 'Off');
       if (worker) {
         // Drop the previous dependency graph without stopping the session.
@@ -571,12 +589,12 @@ export function calculationSession(app) {
         ? source : 'return (' + expression + '\n)';
       const documentData = latest.plan.documentData ??
         JSON.stringify(documentView(state.items, analyse));
-      pendingTrial?.();
-      return new Promise(resolve => {
-        pendingTrial = resolve;
-        worker.postMessage({ version, trialId: ++trialId,
-          plan: { trial: { text, documentData } } });
-      });
+      return sendTrial({ text, documentData });
+    },
+    tryAction(action) {
+      if (canTry()) {
+        return sendTrial({ action });
+      }
     },
     place(calls) {
       if (!worker) {

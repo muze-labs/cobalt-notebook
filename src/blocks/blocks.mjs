@@ -1,3 +1,4 @@
+import { readActions, writeActions } from './command.mjs';
 import { checkFormats } from '../pages/formats.mjs';
 import { validLayout } from '../pages/styles.mjs';
 import { readLayout, writeLayout } from '../pages/storage.mjs';
@@ -71,6 +72,9 @@ export function writeBlocks(graph, subject, blocks, recovery = false) {
       }
       if (kind === 'calculation' && blocks[position].view === 'table') {
         graph.set(item, cn + 'view', literal('table'));
+      }
+      if (kind === 'title' && blocks[position].actions) {
+        writeActions(graph, item, blocks[position].actions);
       }
       writeLayout(graph, item, blocks[position]);
       if (blocks[position].definition) {
@@ -161,6 +165,10 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
       }
     }
     if (kind === 'title') {
+      const actions = readActions(graph, item);
+      if (actions.length) {
+        blocks[position].actions = actions;
+      }
       const retained = readRetained(graph, item);
       if (retained.length) {
         blocks[position].retained = retained;
