@@ -1,6 +1,6 @@
 # Cobalt Notebook research status
 
-23 December 2026 · [Accepted snapshot c83690c][snapshot] · [Accepted cycle 525][c525] · [Active trial][c543] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+23 December 2026 · [Accepted snapshot 6accb22][snapshot] · [Accepted cycle 543][c543] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
@@ -79,7 +79,7 @@ Questions link to designs. Numbers link to all 42 Spiral cycle records. Answers 
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/c83690c
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/6accb22
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices
