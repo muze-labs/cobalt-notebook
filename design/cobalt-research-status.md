@@ -1,6 +1,6 @@
 # Cobalt Notebook research status
 
-23 December 2026 · [Accepted snapshot 6accb22][snapshot] · [Accepted cycle 543][c543] · [Active trial][c551] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+23 December 2026 · [Accepted snapshot bfce2e8][snapshot] · [Accepted cycle 551][c551] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
@@ -20,7 +20,7 @@ Questions link to designs. Numbers link to all 43 Spiral cycle records. Answers 
 | [Can a table in a document also supply data for calculations?][table] | **Yes.** JavaScript reads rows by index or name. Several views share edits. Hiding a view preserves the data. | Editor | [329][c329] |
 | [Can the working document double as a printed quotation?][print] | **Partial.** The [workshop quotation][quotation] printed on A4 and Letter in Chromium. A two-page PDF kept the formatted header, footer and page numbers. Other browsers and physical printers need checking. | Editor + demo | [306][c306], [400][c400], [422][c422] |
 | [Can I update the design without rewriting the letter?][template] | **Yes.** The client letter kept its chosen template revision until the writer chose to update it. The new design left the wording and fee intact. Undo restored the previous design offline. | Editor + demo | [422][c422] |
-| [Can a notebook supply a working style guide?](../demos/README.md#the-ds-and-the-ticket-report) | **Paired trial.** Two editable local notebooks share a style through a revision link. Valid CSS edits preview in both panes. [Native Buttons](../demos/README.md#author-the-buttons-article-in-cobalt) keeps its layout in both modes. Enter opens the Inspector for HTML, CSS and sample data. Ctrl+Space opens contextual tools. Follow class, variable and command links or show dependency context. Command previews stay inert. Name the HTML in the Inspector to offer a copy. Preferences controls syntax colours and wrapping. [The weekend still loses its tickets in Edit](notebook-views.md#keep-the-page-when-editing). | Editor and study | [551][c551] |
+| [Can a notebook supply a working style guide?](../demos/README.md#the-ds-and-the-ticket-report) | **Yes, in the local trial.** Two editable local notebooks share a style through a revision link. Valid CSS edits preview in both panes. [Native Buttons](../demos/README.md#author-the-buttons-article-in-cobalt) keeps its layout in both modes. Enter opens the Inspector for HTML, CSS and sample data. Ctrl+Space opens contextual tools. Follow class, variable and command links, inspect a folded dependency trail or generate sample JSON from template fields. Command previews stay inert. Name the HTML in the Inspector to offer a copy. Preferences control syntax colours and wrapping. Independent author discovery remains untested. [The weekend still loses its tickets in Edit](notebook-views.md#keep-the-page-when-editing). | Editor and study | [551][c551] |
 | Can a long notebook open quickly and still be editable? | **Local Chrome trial.** Great Library 02 painted prose in 0.95 s and switched to Edit in 0.50 s. Offline edits survived reload. Physical phone performance remains open. | Editor | [543][c543] |
 | [Does a report work as soon as I open it?][startup] | **Yes for local calculations.** In Chrome the weekend opened at €540. Stop survived an offline reload. Mixed notebooks still wait for review. | Editor + demos | [452][c452] |
 
@@ -81,7 +81,7 @@ Questions link to designs. Numbers link to all 43 Spiral cycle records. Answers 
 
 **[Open reader test][next]** — Give a reader the [workshop quotation][quotation] without instructions. Can they try a lower rate, recover the original offer and say exactly what the other person can see? Repeat with a curriculum review, where the disagreement is about words.
 
-[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/6accb22
+[snapshot]: https://github.com/muze-labs/cobalt-notebook/tree/bfce2e8
 [map]: research-roadmap.md
 [reflect]: roadmap/calculations.md#could-a-notebook-read-itself
 [harbour]: ../demos/README.md#harbour-voices

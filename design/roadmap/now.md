@@ -6,9 +6,11 @@
 
 ## Demo priority
 
-[Cycle 551](../../.spiral/cycles/CYC-20261223-8K23W-551.md) ·
+[Accepted cycle 551](../../.spiral/cycles/CYC-20261223-8K23W-551.md) ·
 [Try The DS and the ticket report](../../demos/README.md#the-ds-and-the-ticket-report).
 [Try the native Buttons article](../../demos/README.md#author-the-buttons-article-in-cobalt).
+The [maintainer found the scope had grown](../../.spiral/sources/SRC-20261223-8K23W-646.md).
+Prioritise a short demonstration of the guide changing the weekend report.
 Could the [radius slider exercise a notebook command](views.md#try-the-radius-slider-as-a-command)?
 Can authors find the source from the rendering?
 Can an author discover that naming a component makes it available
