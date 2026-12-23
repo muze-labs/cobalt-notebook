@@ -29,6 +29,8 @@ const study = JSON.parse(await readFile(root + '/package.json'));
 for (const name of ['@lezer/javascript', '@lezer/highlight']) {
   manifest.devDependencies[name] = study.dependencies[name];
 }
+manifest.devDependencies['@muze-labs/simplyflow'] =
+  study.dependencies['@muze-labs/simplyflow'];
 manifest.devDependencies.diff = study.dependencies.diff;
 manifest.devDependencies.marked = '18.4.2';
 manifest.devDependencies['@muze-labs/cobalt-code-note'] =

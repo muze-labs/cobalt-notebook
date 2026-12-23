@@ -1,11 +1,12 @@
 # Cobalt Notebook research status
 
-23 December 2026 · [Accepted snapshot c83690c][snapshot] · [Accepted cycle 525][c525] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
+23 December 2026 · [Accepted snapshot c83690c][snapshot] · [Accepted cycle 525][c525] · [Active trial][c543] · [Research roadmap][map] · [Earlier work][trail] · [Try the examples][examples]
 
 **Can a reader become the author of a tool?** In [The €540 weekend][weekend], two versions of Saturday’s takings both show €240. In one, 60 people pay €4. In the other, 12 get in free and 48 pay €5. Cobalt can show why the total stayed the same. Can a spreadsheet user learn from this report and build a quotation unaided? [That test is still open.][familiar]
 
-Questions link to designs. Numbers link to all 41 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
+Questions link to designs. Numbers link to all 42 Spiral cycle records. Answers apply to the trials described. *Editor* means the [Solid Workbench trial][host], *study* a separate prototype, and *demo* a particular notebook.
 
+[c543]: ../.spiral/cycles/CYC-20261223-8K23W-543.md
 [c525]: ../.spiral/cycles/CYC-20261223-8K23W-525.md
 
 ## Writing and calculating on the same page
@@ -18,6 +19,7 @@ Questions link to designs. Numbers link to all 41 Spiral cycle records. Answers 
 | [Can a table in a document also supply data for calculations?][table] | **Yes.** JavaScript reads rows by index or name. Several views share edits. Hiding a view preserves the data. | Editor | [329][c329] |
 | [Can the working document double as a printed quotation?][print] | **Partial.** The [workshop quotation][quotation] printed on A4 and Letter in Chromium. A two-page PDF kept the formatted header, footer and page numbers. Other browsers and physical printers need checking. | Editor + demo | [306][c306], [400][c400], [422][c422] |
 | [Can I update the design without rewriting the letter?][template] | **Yes.** The client letter kept its chosen template revision until the writer chose to update it. The new design left the wording and fee intact. Undo restored the previous design offline. | Editor + demo | [422][c422] |
+| Can a long notebook open quickly and still be editable? | **Local Chrome trial.** Great Library 02 painted prose in 0.95 s and switched to Edit in 0.50 s. Offline edits survived reload. Physical phone performance remains open. | Editor | [543][c543] |
 | [Does a report work as soon as I open it?][startup] | **Yes for local calculations.** In Chrome the weekend opened at €540. Stop survived an offline reload. Mixed notebooks still wait for review. | Editor + demos | [452][c452] |
 
 ## Understanding a result

@@ -1,3 +1,4 @@
+import { bySubject, recordOwnership } from '../blocks/subjects.mjs';
 import { local } from '@muze-labs/solid-workspace';
 import { DocumentSession } from '@muze-labs/solid-app-data/document-session.mjs';
 import { loadDocument, strongETag } from '@muze-labs/solid-app-data';
@@ -138,19 +139,20 @@ export class Books extends DocumentSession {
     }
     const graph = new StateGraph(await this.store(id).load());
     const copy = named(id);
-    const value = key => graph.one(copy, cache + key, 'string')?.value;
+    const records = bySubject(graph);
+    const value = key => records.one(copy, cache + key, 'string')?.value;
     const owned = new Set();
     for (const quad of graph.quads) {
       if (quad.subject.id === id && quad.predicate.id === cache + 'owns') {
         owned.add(quad.object.id);
       }
     }
-    const draft = owned.size ? readBlocks(graph, copy) : value('draft');
+    const draft = owned.size ? readBlocks(records, copy) : value('draft');
     if (draft === undefined) {
       throw new Error('books: Missing draft. The current copy is retained.');
     }
     const record = {
-      timeline: readHistory(graph, copy, draft),
+      timeline: readHistory(records, copy, draft),
       blocked: value('blocked') || '',
       // Legacy automatic draft requests do not authorise a revision.
       keptForSync: value('keptForSync') || '',
@@ -217,11 +219,7 @@ export class Books extends DocumentSession {
       // identity can also occur in saved revisions and must stay there.
       const working = new StateGraph();
       writeBlocks(working, copy, this.draft, true);
-      const subjects = new Set(working.quads.map(q => q.subject.id));
-      subjects.delete(copy.id);
-      for (const id of subjects) {
-        graph.add(copy, cache + 'owns', named(id));
-      }
+      recordOwnership(graph, copy, working);
       graph.quads.push(...working.quads);
     }
     else {

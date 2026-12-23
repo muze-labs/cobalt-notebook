@@ -19,6 +19,10 @@ Can a new author find the figure toolbar unaided? Could a notebook
 supply [commands and views](links.md#what-can-a-reader-do-with-a-piece-of-content)
 for this interaction?
 
+## Active performance trial
+
+[Cycle 543](../../.spiral/cycles/CYC-20261223-8K23W-543.md) · Can the Great Library reader open notebook 02 and start editing without waiting for the whole notebook twice?
+
 ## Latest accepted experiment
 
 [Cycle 525](../../.spiral/cycles/CYC-20261223-8K23W-525.md) ·

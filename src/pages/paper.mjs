@@ -88,6 +88,7 @@ export function present(app) {
       row.attributes.style = null;
     }
     row.typography = {
+      title: app.runtime.reader ? null : 'Block tools: Ctrl+Space',
       role: heading ? 'heading' : app.runtime.reader ? null : 'textbox',
       'aria-level': heading ? String(item.level) : null,
       'aria-label': heading || app.runtime.reader ? null : 'Rich text block',

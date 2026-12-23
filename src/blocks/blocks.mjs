@@ -1,3 +1,4 @@
+import { bySubject } from './subjects.mjs';
 import { readActions, writeActions } from './command.mjs';
 import { checkFormats } from '../pages/formats.mjs';
 import { validLayout } from '../pages/styles.mjs';
@@ -44,13 +45,16 @@ export function plainText(draft) {
 
 // The block ID survives ordinary edits. Each revision owns separate values
 // so an annotation added today cannot alter yesterday's paragraph.
-export function writeBlocks(graph, subject, blocks, recovery = false) {
+export function writeBlocks(destination, subject, blocks, recovery = false) {
   // Each snapshot owns one set of rows per table. Other placements
   // link to that snapshot's source, never to a prior revision.
   const tables = new Map();
   for (const [position, { id, kind, value }] of blocks.entries()) {
     const item = named('urn:uuid:' + crypto.randomUUID());
     const type = types.get(kind);
+    // Only the new occurrence and its owned subjects are written here.
+    // Keep StateGraph's checks local to this block, even on a long history.
+    const graph = new StateGraph();
     graph.add(subject, cn + 'block', item);
     graph.set(item, cn + 'position', literal(position, xsd + 'integer'));
     graph.set(item, cn + 'identity', named(id));
@@ -85,7 +89,10 @@ export function writeBlocks(graph, subject, blocks, recovery = false) {
       }
     }
     else if (!recovery) {
-      preserveUnknown(graph, subject, item, id, value.type);
+      preserveUnknown(destination, subject, item, id, value.type);
+    }
+    for (const quad of graph.quads) {
+      destination.quads.push(quad);
     }
   }
 }
@@ -198,7 +205,7 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
 
 export const blockFormat = {
   reader(source) {
-    const graph = new StateGraph(source);
+    const graph = bySubject(new StateGraph(source));
     return id => readBlocks(graph, named(id));
   },
   write(source, id, blocks) {

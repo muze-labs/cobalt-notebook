@@ -1,3 +1,4 @@
+import { attributes } from '@muze-labs/simplyflow/bind/transformers';
 import { figureResult, preserveExplanations } from '../pages/explanations.mjs';
 import { marginId } from '../pages/margins.mjs';
 import { readFragmentFromClipboard } from '@muze-labs/cobalt-rich-text-note';
@@ -47,6 +48,16 @@ export const solidCobaltWriting = {
   },
   components: { solidDialog },
   transformers: {
+    // Keep an empty heading truly empty for CSS and arrow navigation.
+    // In Edit the rich text editor owns the contents of the same field.
+    solidCobaltTableText(context, next) {
+      attributes.render.call(this, context);
+      if (context.value?.reading === undefined) {
+        return context;
+      }
+      context.value = context.value.reading;
+      return next(context);
+    },
     solidCobaltCell(context, next) {
       const result = next(context);
       if (!context.value) {
@@ -365,14 +376,15 @@ export const solidCobaltWriting = {
           ? 'This block type is not installed. Its data is preserved.'
           : 'Editor unavailable. Reconnect and reload to edit this block.';
         return {
-          id, definition: definition ?? id, controls: [], buttons: [],
+          id, passage: isPassage(display),
+          definition: definition ?? id, controls: [], buttons: [],
           readerFields: editor ? this.api.readerControls(item, state.unfinishedNumbers) : [],
           attributes: { 'data-block-id': id, 'data-kind': display },
           codeLabel: { 'aria-label': kind === 'calculation'
             ? 'Calculation · ' + value.name : 'Markdown block' },
           fallback: editor ? '' : value.text,
           message: editor ? '' : message,
-          ...editor?.project?.(value, state.modes.get(id), id)
+          ...editor?.project?.(value, state.modes.get(id), id, state.reader)
         };
       });
       this.actions.solidCobaltLayout(focus);
@@ -402,14 +414,18 @@ export const solidCobaltWriting = {
       for (const [index, row] of rows.entries()) {
         const item = items[index];
         const module = state.modules.get(item.kind);
-        const editor = module ? module.mount(row, item, state, this.binding)
-          : this.api.unavailableEditor(row);
+        let editor;
+        if (!module) {
+          editor = this.api.unavailableEditor(row);
+        }
+        else if (state.reader && module.read) {
+          editor = module.read(row, item, state, this.data.solidCobaltBody[index - 1]);
+        }
+        else {
+          editor = module.mount(row, item, state, this.binding);
+        }
         if (module && state.reader) {
           editor.readOnly = true;
-          if (isPassage(item.kind) || item.kind === 'title') {
-            editor.element.contentEditable = 'false';
-            editor.element.removeAttribute('title');
-          }
         }
         if (module && item.kind === 'calculation') {
           editor.element.inert = Boolean(state.reader);

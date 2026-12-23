@@ -1,3 +1,4 @@
+import { recordOwnership } from '../blocks/subjects.mjs';
 import { editHistory, editSession, sameValue } from './edits.mjs';
 import { readBlocks, writeBlocks } from '../blocks/blocks.mjs';
 import { StateGraph, named, literal, xsd }
@@ -83,11 +84,7 @@ export function historyTurtle(copy, timeline) {
         }
       }
     }
-    for (const id of new Set(record.quads.map(quad => quad.subject.id))) {
-      if (id !== copy.id) {
-        record.add(copy, local + 'owns', named(id));
-      }
-    }
+    recordOwnership(record, copy, record);
     const text = record.write();
     serialized.set(step, { copy: copy.id, index, value: step.value,
       document: step.document, revision: step.revision, text });
@@ -96,32 +93,7 @@ export function historyTurtle(copy, timeline) {
   return parts.join('\n');
 }
 
-// StateGraph validates each field. Restrict its scans to the subject
-// being read, since the history contains many independent block values.
-function bySubject(source) {
-  const subjects = new Map();
-  for (const quad of source.quads) {
-    const id = quad.subject.id;
-    if (!subjects.has(id)) {
-      subjects.set(id, new StateGraph());
-    }
-    subjects.get(id).quads.push(quad);
-  }
-  const empty = new StateGraph();
-  return {
-    one(subject, ...args) {
-      const record = subjects.get(subject.id) ?? empty;
-      return record.one(subject, ...args);
-    },
-    values(subject, predicate) {
-      const record = subjects.get(subject.id) ?? empty;
-      return record.values(subject, predicate);
-    }
-  };
-}
-
-export function readHistory(source, copy, draft) {
-  const graph = bySubject(source);
+export function readHistory(graph, copy, draft) {
   const integer = (node, key) =>
     Number(graph.one(node, local + key, 'integer')?.value);
   const reference = (node, key) => graph.one(node, local + key, 'iri')?.id;
