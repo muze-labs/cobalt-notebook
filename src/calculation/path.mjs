@@ -3,7 +3,7 @@ import { exampleStep } from '../tables/computed.mjs';
 
 // Keep only the first route to each definition in this inspection.
 // Receiver paths matter for linked functions and named table rows.
-function key(pane) {
+export function pathKey(pane) {
   return pane.linked || pane.kind === 'table' ? pane.id + '/' + pane.path : pane.id;
 }
 
@@ -11,7 +11,7 @@ export function remember(view, panes) {
   view.visits ??= new Map();
   let parent;
   for (const [i, pane] of panes.entries()) {
-    const id = key(pane);
+    const id = pathKey(pane);
     if (!view.visits.has(id)) {
       const steps = view.steps.slice(0, i + 1);
       const { reverse, explanation } = steps.at(-1);
@@ -95,7 +95,8 @@ function orderSteps(byName) {
   const ready = [...remaining].filter(row => !row.callers.size);
   const rows = [];
   while (remaining.size) {
-    const row = ready.shift() ?? remaining.values().next().value;
+    const row = ready.shift() ?? [...remaining].find(entry => !entry.parent) ??
+      remaining.values().next().value;
     remaining.delete(row);
     row.position = rows.length;
     rows.push(row);
@@ -151,26 +152,38 @@ export function chooseStep(view, visit, action) {
     return;
   }
   if (action === 'fold') {
-    visit.closed = !visit.closed;
-    if (visibleSteps(view).has(key(view.current))) {
+    toggleStep(visit);
+    if (visibleSteps(view).has(pathKey(view.current))) {
       return;
     }
   }
   else {
-    visit.closed = false;
-    // A reference can point into a folded branch. Reveal just one route.
-    const visible = visibleSteps(view);
-    let id = visit.id;
-    while (!visible.has(id)) {
-      const parents = view.parents.get(id);
-      if (!parents?.length) {
-        break;
-      }
-      id = parents.find(parent => visible.has(parent)) ?? parents[0];
-      view.visits.get(id).closed = false;
-    }
+    revealStep(view, visit);
   }
   view.steps = visit.steps.slice();
+}
+
+// An outline hides only the source. A manually closed branch also
+// hides children that are not shared by another open branch.
+export function toggleStep(visit) {
+  visit.closed = !visit.closed && !visit.outline;
+  visit.outline = false;
+}
+
+export function revealStep(view, visit) {
+  visit.outline = false;
+  visit.closed = false;
+  // A reference can point into a folded branch. Reveal just one route.
+  const visible = visibleSteps(view);
+  let id = visit.id;
+  while (!visible.has(id)) {
+    const parents = view.parents.get(id);
+    if (!parents?.length) {
+      break;
+    }
+    id = parents.find(parent => visible.has(parent)) ?? parents[0];
+    view.visits.get(id).closed = false;
+  }
 }
 
 function destination(visits, link) {
@@ -182,45 +195,74 @@ export function visited(view, link) {
   return destination(view.visits, link);
 }
 
+// Inspect only the open part of the trail. The first unvisited or
+// folded input is enough to offer expansion. Cycles add no new stops.
+export function moreContext(view, root, inputs) {
+  const open = new Set(view.routes.filter(row => !row.closed).map(row => row.id));
+  const pending = new Set([root]);
+  for (const id of pending) {
+    for (const link of inputs(id)) {
+      if (!link.id) {
+        continue;
+      }
+      const target = visited(view, link);
+      if (!target || !open.has(target.id)) {
+        return true;
+      }
+      pending.add(target.id);
+    }
+  }
+  return false;
+}
+
+export function pathHeading(row, i, name, relation, selected, count) {
+  const folded = row.closed || row.outline;
+  const style = '--cn-level:' + row.level +
+    ';--cn-track:' + (row.colour ?? trackColour(0));
+  return {
+    index: String(i), relation, rails: row.rails, name,
+    position: { style, 'data-fork': row.fork ? '' : null,
+      'data-current': selected ? '' : null, 'data-closed': folded ? '' : null },
+    toggle: { 'aria-expanded': String(!folded),
+      'aria-label': (folded ? 'Open ' : 'Close ') + name },
+    start: { 'aria-label': 'Start here at ' + name,
+      hidden: count === 1 && !row.closed ? '' : null },
+    selection: { 'aria-current': selected ? 'step' : null, 'aria-label': relation + ' ' + name }
+  };
+}
+
 function readPath(app, panes, previous) {
   const { inspector, computedTables, items, calculations, analyse } = app.runtime;
-  const resolved = new Map(panes.map(pane => [key(pane), pane]));
+  const resolved = new Map(panes.map(pane => [pathKey(pane), pane]));
   const visits = [...inspector.visits.values()];
   // Resolve other visited branches against the current draft and grants.
   for (const visit of visits.toReversed()) {
     if (!resolved.has(visit.id)) {
       for (const pane of app.api.follow(items, visit.steps, calculations, analyse)) {
-        resolved.set(key(pane), pane);
+        resolved.set(pathKey(pane), pane);
       }
     }
   }
   const rows = arrange(inspector, resolved);
   inspector.routes = rows.map(row => inspector.visits.get(row.id));
+  inspector.moreContext = moreContext(inspector, pathKey(inspector.current),
+    id => resolved.get(id)?.links ?? []);
   return rows.map((row, i) => {
-    const { id, parent, steps, reverse, explanation, rails, closed } = row;
+    const { id, parent, steps, reverse, explanation } = row;
     const pane = resolved.get(id);
     const { column } = steps.at(-1);
     const example = column && exampleStep(computedTables?.get(column.block), column);
     const name = example ? example.label + ' · ' + pane.path : pane.path;
-    const selected = id === key(inspector.current);
+    const selected = id === pathKey(inspector.current);
     const from = resolved.get(parent)?.path;
     const relation = !parent ? 'Starting point'
       : explanation ? 'Explanation for ' + from
       : from + (reverse ? ' is used by' : ' uses');
     const text = !pane.available ? pane.outcome
       : pane.kind === 'table' ? 'Source table' : pane.text;
-    const prior = inspector.previous && key(inspector.previous) === id;
-    const style = '--cn-level:' + row.level +
-      ';--cn-track:' + (row.colour ?? trackColour(0));
+    const prior = inspector.previous && pathKey(inspector.previous) === id;
     return {
-      index: String(i), relation, rails, name,
-      position: { style, 'data-fork': row.fork ? '' : null,
-        'data-current': selected ? '' : null, 'data-closed': closed ? '' : null },
-      toggle: { 'aria-expanded': String(!closed),
-        'aria-label': (closed ? 'Open ' : 'Close ') + name },
-      start: { 'aria-label': 'Start here at ' + name,
-        hidden: visits.length === 1 && !closed ? '' : null },
-      selection: { 'aria-current': selected ? 'step' : null, 'aria-label': relation + ' ' + name },
+      ...pathHeading(row, i, name, relation, selected, visits.length),
       context: prior ? {
         class: 'solid-cobalt-body solid-cobalt-caller solid-cobalt-procedure',
         'aria-label': inspector.current.reading ? 'Previous definition' : 'Calling definition'

@@ -1,4 +1,5 @@
-<div class="solid-cobalt solid-cobalt-frame">
+<div class="solid-cobalt solid-cobalt-frame" data-simply-field="solidCobaltWrap"
+  data-simply-transform="attributes" data-simply-attributes="data-wrap data-palette">
   <p data-simply-field="solidCobaltPrompt" data-simply-transform="attributes"
     data-simply-attributes="hidden">Choose a WebID in Account to write a notebook.</p>
   <div hidden class="solid-cobalt-frame" data-simply-field="solidCobaltPage" data-simply-transform="attributes"
@@ -107,12 +108,17 @@
       </dialog>
       <div class="solid-cobalt-frame solid-cobalt-editing" data-simply-field="solidCobaltEditing"
         data-simply-transform="attributes" data-simply-attributes="hidden data-reader">
+        <iframe hidden class="solid-cobalt-linked-view" title="Linked notebook views"
+          data-simply-field="solidCobaltLinkedView" data-simply-transform="attributes"
+          data-simply-attributes="hidden src"></iframe>
         <header class="solid-app-header solid-cobalt-head">
           <div data-simply-field="solidCobaltTitle" data-simply-transform="attributes"
             data-simply-attributes="data-block-id data-kind data-change">
             <h1 class="muze-solid-notebook-editor solid-title solid-cobalt-heading"
               aria-label="Notebook title" spellcheck="true"
               title="Block tools: Ctrl+Space" data-placeholder="Untitled notebook"></h1>
+            <h1 class="solid-title solid-cobalt-heading solid-cobalt-read-heading"
+              data-simply-field="solidCobaltReadTitle" data-simply-transform="escape_html"></h1>
             <section class="solid-cobalt-unavailable" aria-label="Read-only title"
               tabindex="0">
               <p>Title editor unavailable. Reconnect and reload to edit.</p>

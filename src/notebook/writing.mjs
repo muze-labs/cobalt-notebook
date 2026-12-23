@@ -1,5 +1,8 @@
+import { codePreferences, codeStyle, saveCodePreference, wrapKey, paletteKey }
+  from '../code-preferences.mjs';
+import syntaxStyles from '../syntax.css' with { type: 'text' };
 import { attributes } from '@muze-labs/simplyflow/bind/transformers';
-import { figureResult, preserveExplanations } from '../pages/explanations.mjs';
+import { figureResult, preserveExplanations, showFigureTools } from '../pages/explanations.mjs';
 import { marginId } from '../pages/margins.mjs';
 import { readFragmentFromClipboard } from '@muze-labs/cobalt-rich-text-note';
 import { insertMenu, choices } from '../blocks/insert-menu.mjs';
@@ -42,6 +45,7 @@ function unavailableEditor(row) {
 export const solidCobaltWriting = {
   templates: { 'solid-cobalt-writing': template },
   styles: {
+    'solid-cobalt-syntax': syntaxStyles,
     'solid-cobalt-grid': gridStyles,
     'solid-cobalt-writing': styles,
     'solid-cobalt-markdown': markdownStyles
@@ -92,6 +96,13 @@ export const solidCobaltWriting = {
     ...tableEvents,
     muzeSolidNotebookLinkClose: muzeSolidNotebook.events.muzeSolidNotebookLinkClose,
     muzeSolidNotebookSelection: muzeSolidNotebook.events.muzeSolidNotebookSelection,
+    solidCobaltWrapChanged: {
+      subscribe(notify) {
+        window.addEventListener('storage', notify);
+        return () => window.removeEventListener('storage', notify);
+      },
+      action: 'solidCobaltWrapChanged'
+    },
     solidCobaltGesture: {
       subscribe(notify) {
         const types = ['keydown', 'keyup', 'beforeinput', 'copy', 'cut', 'paste',
@@ -137,7 +148,8 @@ export const solidCobaltWriting = {
       const items = this.runtime.items.slice();
       const index = items.findIndex(item => item.id === id);
       if (index > 0 && (['command', 'control'].includes(items[index].kind) ||
-          ['markdown', 'calculation'].includes(items[index].kind) &&
+          ['markdown', 'calculation', 'design']
+            .includes(items[index].kind) &&
           !this.runtime.editors.get(id)?.readOnly)) {
         items.splice(index, 1);
         if (this.api.retainMissing(this.runtime.items, items)) {
@@ -145,6 +157,76 @@ export const solidCobaltWriting = {
         }
         this.actions.solidCobaltStructure(items, items[index - 1].id);
       }
+    },
+    solidCobaltComponentTools(element, id) {
+      const state = this.runtime;
+      const item = state.items.find(entry => entry.id === id);
+      if (item?.kind !== 'design' || state.busy || state.mounting) {
+        return;
+      }
+      if (state.reader) {
+        return state.modules.get('design').inspect(this, item, element);
+      }
+      return showFigureTools(this, item, element);
+    },
+    solidCobaltToggleWrap() {
+      const wrap = this.data.solidCobaltWrap['aria-pressed'] !== 'true';
+      if (!saveCodePreference(wrapKey, String(wrap))) {
+        this.runtime.host.notify('Wrap changed for this session only.');
+      }
+      return this.actions.solidCobaltApplyCodeStyle({
+        wrap, palette: this.data.solidCobaltWrap['data-palette']
+      });
+    },
+    solidCobaltFoldSource(element) {
+      return this.runtime.modules.get('design').foldSource(this, element);
+    },
+    solidCobaltResizeSource(element) {
+      this.runtime.modules.get('design').resizeSource(this, element);
+    },
+    solidCobaltStyleLink(button, index) {
+      return this.runtime.modules.get('design')?.followStyle(this, index);
+    },
+    solidCobaltComponentCommand(button, name) {
+      return this.runtime.modules.get('design')?.openCommand(this, name);
+    },
+    solidCobaltCommandUser(button, id) {
+      const state = this.runtime;
+      const item = state.items.find(entry => entry.id === id);
+      if (item?.kind === 'design' && state.editors.has(id)) {
+        this.actions.solidCobaltActive(id);
+        return state.modules.get('design').inspect(this, item, state.editors.get(id).element);
+      }
+    },
+    solidCobaltGenerateData(button) {
+      return this.runtime.modules.get('design').generateData(this, button);
+    },
+    solidCobaltSampleTable(button) {
+      const state = this.runtime;
+      const index = state.items.findIndex(item => item.id === state.inspector?.block);
+      if (state.reader || state.busy || state.mounting || state.composing ||
+          index < 1 || !state.inspector?.component) {
+        return;
+      }
+      const sample = this.api.block('design');
+      Object.assign(sample.value, state.modules.get('design').example);
+      const items = state.items.slice();
+      items.splice(index + 1, 0, sample);
+      const panel = button.closest('.solid-cobalt-component-inspector');
+      const place = {
+        active: 'data',
+        expanded: this.data.solidCobaltSide['data-expanded'] === '',
+        dataHeading: button.getBoundingClientRect().top - panel.getBoundingClientRect().top
+      };
+      state.componentPlaces.set(state.workingCopy + '/' + sample.id, place);
+      state.inspectNewComponent = sample.id;
+      this.actions.solidCobaltStructure(items, sample.id);
+    },
+    solidCobaltCopyTemplate(element, id) {
+      return this.runtime.modules.get('design')?.copyTemplate(this, id);
+    },
+    solidCobaltAdoptStyles() {
+      return this.runtime.modules.get('design')?.adopt(this);
     },
     solidCobaltEditView(element, id) {
       return this.runtime.modules.get('markdown')?.changeView(this, id, 'edit');
@@ -279,7 +361,7 @@ export const solidCobaltWriting = {
       this.actions.muzeSolidNotebookInitializeTools();
     },
     solidCobaltClear() {
-      this.container.querySelector('.solid-cobalt-figure-bar:popover-open')?.hidePopover();
+      this.runtime.figureTools = null;
       this.actions.solidCobaltEndMargin();
       const state = this.runtime;
       state.controller.clearSelection();
@@ -335,6 +417,7 @@ export const solidCobaltWriting = {
       if (state.workingCopy !== state.documents.id) {
         state.unfinishedNumbers = new Map();
       }
+      state.design = null;
       state.reader = null;
       state.modes = new Map();
       this.actions.solidCobaltReaderMode(Boolean(state.openReader));
@@ -367,7 +450,7 @@ export const solidCobaltWriting = {
         'data-block-id': items[0].id,
         'data-kind': rich ? 'title' : 'unavailable'
       };
-      this.data.solidCobaltReadTitle = rich ? '' : items[0].value.text;
+      this.data.solidCobaltReadTitle = rich && !state.reader ? '' : items[0].value.text;
       this.data.solidCobaltBody = items.slice(1).map(item => {
         const { id, kind, value, definition } = item;
         const editor = state.modules.get(kind);
@@ -377,6 +460,7 @@ export const solidCobaltWriting = {
           : 'Editor unavailable. Reconnect and reload to edit this block.';
         return {
           id, passage: isPassage(display),
+          design: Boolean(editor?.renderDesign),
           definition: definition ?? id, controls: [], buttons: [],
           readerFields: editor ? this.api.readerControls(item, state.unfinishedNumbers) : [],
           attributes: { 'data-block-id': id, 'data-kind': display },
@@ -387,6 +471,7 @@ export const solidCobaltWriting = {
           ...editor?.project?.(value, state.modes.get(id), id, state.reader)
         };
       });
+      state.modules.get('design')?.renderDesign(this);
       this.actions.solidCobaltLayout(focus);
       this.actions.solidCobaltDisclosure();
       this.actions.solidCobaltRefreshResults({ rebuild: true, reopen: Boolean(historyStep) });
@@ -427,16 +512,22 @@ export const solidCobaltWriting = {
         if (module && state.reader) {
           editor.readOnly = true;
         }
-        if (module && item.kind === 'calculation') {
-          editor.element.inert = Boolean(state.reader);
-          if (editor.disclosure) {
-            editor.disclosure.disabled = Boolean(state.reader);
-          }
-        }
         state.editors.set(item.id, editor);
       }
       state.mounting = false;
       this.actions.solidCobaltMeasure();
+      if (state.inspectNewComponent) {
+        const item = items.find(row => row.id === state.inspectNewComponent);
+        state.inspectNewComponent = null;
+        if (item && !state.reader) {
+          this.actions.solidCobaltActive(item.id);
+          return state.modules.get('design').inspect(this, item, state.editors.get(item.id).element);
+        }
+      }
+      if (!state.inspectorFolded && state.inspector?.component && focus === state.inspector.block) {
+        this.actions.solidCobaltActive(focus);
+        return;
+      }
       const fresh = !state.documents.book && !this.api.plainText(items).trim();
       const first = fresh ? items[0] : items[1] ?? items[0];
       const target = focus ?? first.id;
@@ -484,7 +575,7 @@ export const solidCobaltWriting = {
         return;
       }
       state.pendingCaret = null;
-      if (editor.disclosure && state.modes.get(id) !== 'edit') {
+      if (editor.disclosure && (editor.noSource || state.modes.get(id) !== 'edit')) {
         editor.disclosure.focus();
       }
       else if (editor.readOnly) {
@@ -596,6 +687,21 @@ export const solidCobaltWriting = {
       this.actions.muzeSolidNotebookSelectionFeedback();
       return true;
     },
+    solidCobaltWrapChanged(event) {
+      if ([wrapKey, paletteKey, null].includes(event.key)) {
+        return this.actions.solidCobaltApplyCodeStyle(codePreferences());
+      }
+    },
+    async solidCobaltApplyCodeStyle(preferences) {
+      const settings = codeStyle(preferences);
+      this.data.solidCobaltWrap = settings;
+      const state = this.runtime;
+      await this.binding.whenIdle();
+      for (const editor of state.editors.values()) {
+        editor.fit?.();
+      }
+      state.inspector?.sources?.fit();
+    },
     solidCobaltGesture(event) {
       const state = this.runtime;
       if (state.reader && !state.overview) {
@@ -624,15 +730,26 @@ export const solidCobaltWriting = {
       }
       if (event.type === 'keydown' && event.key === 'Enter' &&
           (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
-          !event.isComposing && !event.defaultPrevented && state.inspector &&
+          !event.isComposing && !event.defaultPrevented &&
           this.container.contains(event.target) &&
           !this.container.querySelector('dialog[open], :popover-open')) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (!event.repeat) {
-          this.actions.solidCobaltSwitchInspector(event.target);
+        const field = event.target;
+        const preview = field.matches('.solid-cobalt-select-component');
+        const id = field.closest('[data-kind=design]')?.dataset.blockId;
+        const open = preview && state.inspector?.block !== id;
+        if (open || state.inspector) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (event.repeat) {
+            return;
+          }
+          if (open) {
+            const item = state.items.find(entry => entry.id === id);
+            const button = state.editors.get(id).element;
+            return state.modules.get('design').inspect(this, item, button);
+          }
+          return this.actions.solidCobaltSwitchInspector(field);
         }
-        return;
       }
       // A focused button can send copy to the document body.
       const active = this.container.ownerDocument.activeElement;
@@ -712,10 +829,51 @@ export const solidCobaltWriting = {
         }
         return;
       }
+      if (event.type === 'keydown' && !event.isComposing && !event.altKey &&
+          !event.shiftKey && this.container.contains(element)) {
+        const preview = element.matches('.solid-cobalt-select-component');
+        const plain = !event.ctrlKey && !event.metaKey;
+        const tools = event.ctrlKey && event.code === 'Space';
+        if (preview && (tools || (plain && event.key === 'Enter'))) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (!event.repeat) {
+            const id = element.closest('[data-block-id]').dataset.blockId;
+            if (tools) {
+              this.commands.call('solidCobaltComponentTools', element, id);
+            }
+            else {
+              const item = state.items.find(entry => entry.id === id);
+              return state.modules.get('design').inspect(this, item, element);
+            }
+          }
+          return;
+        }
+        if (plain && event.key.startsWith('Arrow') &&
+            element.closest('.solid-cobalt-component-inspector') &&
+            state.modules.get('design').moveSource(element, event.key)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+      }
       if (this.container.contains(element) &&
           !element.closest?.('[data-table-id]') &&
-          element.matches?.('[data-kind="calculation"] textarea, .solid-cobalt-detail :is(input,textarea)') &&
+          element.matches?.(':is([data-kind="calculation"], .solid-cobalt-design) textarea, .solid-cobalt-detail :is(input,textarea)') &&
           this.actions.solidCobaltCodeKey(event)) {
+        return;
+      }
+      if (element.closest?.('.solid-cobalt-component-inspector textarea')) {
+        if (event.type === 'focusin') {
+          state.timeline.finish();
+        }
+        if (event.type === 'keydown' && (event.ctrlKey || event.metaKey) &&
+            ['z', 'y'].includes(event.key.toLowerCase())) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const redo = event.shiftKey || event.key.toLowerCase() === 'y';
+          this.actions.solidCobaltTravel(redo ? 'redo' : 'undo');
+        }
         return;
       }
       const row = element.closest?.('[data-block-id]');
@@ -815,7 +973,7 @@ export const solidCobaltWriting = {
         }
         return;
       }
-      const editing = element === editor.element;
+      const editing = element === editor.element && !editor.noSource;
       if (editing && row.dataset.kind === 'heading' && event.type === 'keydown' &&
           event.altKey && event.shiftKey && !event.isComposing &&
           ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
@@ -910,7 +1068,7 @@ export const solidCobaltWriting = {
         if (editor.readOnly) {
           return this.api.readOnlyView(editor.element);
         }
-        if (editor.disclosure && (preview || state.modes.get(itemId) !== 'edit')) {
+        if (editor.disclosure && (editor.noSource || preview || state.modes.get(itemId) !== 'edit')) {
           return this.api.readOnlyView(editor.disclosure);
         }
         if (preview || state.modes.get(itemId) === 'preview') {
@@ -1002,6 +1160,9 @@ export const solidCobaltWriting = {
         return this.actions.solidCobaltStructure(next, next[position].id, 0, field.start);
       }
       const inserted = this.api.block(kind);
+      if (kind === 'design') {
+        state.inspectNewComponent = inserted.id;
+      }
       if (kind === 'table') {
         const tableName = nextTableName(this.api.planFor(items));
         inserted.value = freshTable(tableName, table.width, table.height);
@@ -1243,7 +1404,9 @@ export const solidCobaltWriting = {
       if (event.target.closest('[data-table-id], [data-computed] [data-part]')) {
         return this.actions.solidCobaltGridInput(event);
       }
-      const id = event.target.closest('[data-block-id]')?.dataset.blockId;
+      const component = event.target.closest('.solid-cobalt-component-inspector');
+      const id = component ? state.inspector?.block :
+        event.target.closest('[data-block-id]')?.dataset.blockId;
       const item = state.items.find(entry => entry.id === id);
       if (!item) {
         return;
@@ -1251,7 +1414,11 @@ export const solidCobaltWriting = {
       if (item.kind === 'table') {
         return this.actions.solidCobaltGridInput(event);
       }
-      const value = state.editors.get(id).getValue();
+      const editor = component ? state.inspector?.sources : state.editors.get(id);
+      if (!editor || (component && item.kind !== 'design')) {
+        return;
+      }
+      const value = editor.getValue();
       if (this.api.sameValue(item.value, value)) {
         return;
       }
@@ -1273,11 +1440,13 @@ export const solidCobaltWriting = {
       if (soft) {
         state.softBreak.inserted = true;
       }
-      const after = state.editors.get(id).getSelection()?.end;
+      const after = editor.getSelection()?.end;
       const removed = item.value.text.length - value.text.length;
       const deletedResult = isPassage(item.kind) && removed > 0 &&
         item.value.text.slice(after, after + removed).includes(resultMarker);
-      const typing = !soft && !deletedResult && item.value.text !== value.text;
+      const typing = !soft && !deletedResult &&
+        (item.value.text !== value.text || item.value.css !== value.css ||
+          item.value.data !== value.data);
       if (item.kind === 'calculation' || (isPassage(item.kind) &&
           item.value.annotations.some(a => this.api.binding(a.tag)))) {
         const next = state.items.map(row => row === item ? { ...row, value } : row);
@@ -1322,6 +1491,9 @@ export const solidCobaltWriting = {
         this.actions.solidCobaltHeading();
       }
       const module = state.modules.get(item.kind);
+      if (module?.renderDesign) {
+        module.renderDesign(this, id);
+      }
       if (module?.update) {
         const row = this.data.solidCobaltBody.find(entry => entry.id === id);
         module.update(row, value, state.modes.get(id));

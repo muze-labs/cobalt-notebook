@@ -1,3 +1,4 @@
+import { projectPair } from './linked-views.mjs';
 import { displayFragment } from '../pages/explanations.mjs';
 import { binding, numeric } from '../calculation/values.mjs';
 import { isPassage } from '../blocks/sections.mjs';
@@ -103,6 +104,9 @@ function switchMode(app, read) {
   const row = [...scroll.querySelectorAll('li[data-block-id]')].find(element =>
     element.getClientRects().length && element.getBoundingClientRect().bottom > top);
   const position = row?.getBoundingClientRect().top;
+  if (!read && state.inspector?.component) {
+    app.actions.solidCobaltClearInspector();
+  }
   if (read) {
     app.actions.solidCobaltHideComparison();
     app.actions.solidCobaltPanel(null);
@@ -231,10 +235,14 @@ export const solidCobaltReader = {
       }
     },
     solidCobaltReaderMode(read) {
+      projectPair(this, read);
       const state = this.runtime;
       if (read) {
         state.editorModes = state.modes;
-        state.modes = new Map(state.items.map(item => [item.id, 'preview']));
+        state.modes = new Map(state.items.map(item => {
+          const code = ['calculation', 'design'].includes(item.kind);
+          return [item.id, code ? 'edit' : 'preview'];
+        }));
         state.reader = { original: structuredClone(state.items),
           past: [], future: [], hasInputs: state.items.some(item =>
             item.kind === 'command' || controls(item).length) };

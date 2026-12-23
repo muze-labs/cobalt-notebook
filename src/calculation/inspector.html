@@ -1,6 +1,6 @@
 <aside id="solid-cobalt-inspector" class="solid-cobalt-inspector" aria-label="Inspector" aria-keyshortcuts="Control+Enter Meta+Enter"
   hidden data-simply-field="solidCobaltSide" data-simply-transform="attributes"
-  data-simply-attributes="hidden data-expanded style">
+  data-simply-attributes="hidden data-expanded data-component style">
   <div class="solid-side-handle" role="separator" aria-controls="solid-cobalt-inspector"
     aria-label="Inspector width" aria-orientation="vertical" tabindex="0"
     aria-description="Drag or use Left and Right. Hold Shift for larger steps. Home and End set the limits."
@@ -9,6 +9,18 @@
   <div class="solid-cobalt-inspector-content solid-pivot" data-solid-pivot-ready>
     <header class="solid-side-header">
       <h2 class="solid-side-title">Inspector</h2>
+      {{include:../blocks/wrap.html}}
+      <button type="button" class="solid-command solid-cobalt-expand-component"
+        data-simply-command="solidCobaltExpandInspector"
+        data-simply-field="solidCobaltComponentSize" data-simply-transform="attributes"
+        data-simply-attributes="aria-label title aria-expanded">
+        <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+          <use href="../assets/feather-icons.svg#maximize"></use>
+        </svg>
+        <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+          <use href="../assets/feather-icons.svg#minimize"></use>
+        </svg>
+      </button>
       <button class="solid-command" hidden data-simply-command="solidCobaltToggleConsole"
         aria-controls="solid-cobalt-console" aria-expanded="false"
         data-simply-field="solidCobaltConsoleAvailable" data-simply-transform="attributes"
@@ -20,6 +32,7 @@
         </svg>
       </button>
     </header>
+    {{include:../blocks/component-inspector.html}}
     <div class="solid-pivot-headers" data-solid-cobalt-drag-scroll role="tablist" aria-label="Inspect"
       data-simply-list="solidCobaltTabs">
       <template><button class="solid-pivot-header" role="tab"
@@ -68,8 +81,9 @@
                   <div data-simply-field="body" data-simply-transform="attributes"
                     data-simply-attributes="hidden">
                     <code data-simply-field="rule" data-simply-transform="escape_html"></code>
-                    <div class="solid-cobalt-relations" role="group" aria-label="Uses">
-                      <h3>Uses</h3>
+                    <details class="solid-cobalt-relations" aria-label="Uses">
+                      <summary>Uses<span> (<span data-simply-field="usesCount"
+                        data-simply-transform="escape_html"></span>)</span></summary>
                       <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="links">
                         <template><li><button type="button" class="solid-command"
                           data-simply-command="solidCobaltFollowInput" data-simply-value=":value.index">
@@ -77,7 +91,7 @@
                           <span data-simply-field="value" data-simply-transform="escape_html"></span>
                         </button></li></template>
                       </ul>
-                    </div>
+                    </details>
                     <button type="button" class="solid-command" data-simply-command="solidCobaltColumnRules"
                       data-simply-value=":value.definition">Inspect column rules</button>
                   </div>
@@ -151,6 +165,9 @@
                     data-simply-command="solidCobaltEditSourceTable" data-simply-value=":value.id"
                     data-simply-field="editSource" data-simply-transform="attributes"
                     data-simply-attributes="hidden">Edit table</button>
+                  <button type="button" class="solid-command solid-cobalt-show-context"
+      hidden data-simply-field="contextButton" data-simply-transform="attributes"
+      data-simply-attributes="hidden" data-simply-command="solidCobaltContext">Show context</button>
                   {{include:./dependencies.html}}
                 </section>
               </template></div>

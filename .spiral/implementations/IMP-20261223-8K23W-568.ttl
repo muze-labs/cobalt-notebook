@@ -1,0 +1,35 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-568 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-568" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-568.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-567 ;
+    sd:implementationLocation "demos/buttons.ttl",
+        "demos/film-club.ttl",
+        "demos/README.md",
+        "design/notebook-views.md",
+        "design/cobalt-research-status.md",
+        "design/roadmap/now.md",
+        "src/blocks/block-types.mjs",
+        "src/blocks/design-editor.mjs",
+        "src/blocks/design.html",
+        "src/blocks/component-inspector.html",
+        "src/blocks/insert-menu.mjs",
+        "src/calculation/tools.mjs",
+        "src/calculation/inspector.html",
+        "src/calculation/inspector.mjs",
+        "src/index.mjs",
+        "src/history/map.mjs",
+        "src/notebook/linked-views.mjs",
+        "src/notebook/reader.mjs",
+        "src/notebook/writing.mjs",
+        "src/notebook/writing.html",
+        "src/notebook/writing.css",
+        "src/pages/explanations.mjs",
+        "test/buttons-browser.mjs",
+        "test/workbench/cobalt.test.mjs",
+        "test/workbench-browser.mjs" ;
+    sd:status sd:Active .

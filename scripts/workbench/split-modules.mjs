@@ -11,6 +11,15 @@ export async function splitModules(root) {
     throw new Error('split-modules: Review the Workbench chunk rules.');
   }
   const rules = `
+  if (id.endsWith('/apps/notebook/src/blocks/design-editor.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/style-links.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/component-data.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/component-commands.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/css-syntax.mjs') ||
+      id.includes('/node_modules/@lezer/css/') ||
+      id.includes('/node_modules/@lezer/html/')) {
+    return 'notebook/blocks/design';
+  }
   if (id.endsWith('/apps/notebook/src/calculation/syntax.mjs') ||
       id.includes('/node_modules/@lezer/')) {
     return 'notebook/blocks/syntax';

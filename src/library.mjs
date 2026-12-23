@@ -1,3 +1,4 @@
+import { openPair } from './notebook/linked-views.mjs';
 import { muzeSolidNotebookCollections as host } from './collections.mjs';
 import categories from './category-list.html?template' with { type: 'text' };
 import { DocumentCollection }
@@ -372,7 +373,7 @@ export const solidCobaltLibrary = {
       return this.api.writeFragmentRoute(location.href, {
         webid: this.runtime.documents?.owner,
         resource: this.runtime.collectionUrl,
-        view: '', category, document, create: create ? 'notebook' : '', draft: ''
+        example: '', view: '', category, document, create: create ? 'notebook' : '', draft: ''
       });
     },
     muzeSolidNotebookCollectionRoute() {
@@ -394,6 +395,8 @@ export const solidCobaltLibrary = {
           category: '', document: '', create: ''
         });
       this.actions.solidCobaltRoute(this.api.writeFragmentRoute(url, {
+        example: Object.values(this.runtime.linkedCopies ?? {}).includes(documents.id)
+          ? 'linked' : '',
         view: this.runtime.reader ? 'read' : ''
       }), documents.id);
     },
@@ -433,13 +436,17 @@ export const solidCobaltLibrary = {
       const { documents } = state;
       const { webId, resource } = this.api.readLaunchContext(location.href);
       const { values } = this.api.readFragmentRoute(location.href,
-        ['document', 'category', 'draft', 'create']);
+        ['document', 'category', 'draft', 'create', 'example']);
       const selected = history.state?.solidCobaltCopy;
       if (state.host.launchError) {
         throw new Error('library: ' + state.host.launchError);
       }
       if (webId && webId !== documents.owner) {
         throw new Error('library: Switch to the linked account to open this address.');
+      }
+      if (!resource && ['linked', 'buttons', 'club'].includes(values.example)) {
+        await openPair(this, values.draft, values.example);
+        return;
       }
       if (!resource && values.draft) {
         await documents.select(values.draft);

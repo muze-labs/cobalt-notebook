@@ -1,0 +1,47 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-552 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-552" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-552.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-550, project:SRC-20261223-8K23W-553, project:SRC-20261223-8K23W-554, project:SRC-20261223-8K23W-555 ;
+    sd:implementationLocation "build.mjs",
+        "demos/guide-cobalt.ttl",
+        "demos/weekend-cobalt.ttl",
+        "demos/linked.html",
+        "experiments/views/native.mjs",
+        "experiments/views/standalone.mjs",
+        "experiments/views/theme.mjs",
+        "scripts/workbench/offline.mjs",
+        "scripts/workbench/prepare.mjs",
+        "src/index.mjs",
+        "src/library.mjs",
+        "src/notebook/books.mjs",
+        "src/notebook/editor.html",
+        "src/notebook/editor.mjs",
+        "src/notebook/linked-views.mjs",
+        "src/notebook/reader.css",
+        "src/notebook/reader.mjs",
+        "src/shell.js",
+        "test/linked-views-browser.mjs",
+        "demos/README.md",
+        "demos/the-ds.ttl",
+        "demos/weekend-tickets.ttl",
+        "design/cobalt-research-status.md",
+        "design/roadmap/now.md",
+        "experiments/views/build.mjs",
+        "experiments/views/css.mjs",
+        "experiments/views/css-editor.html",
+        "experiments/views/paired-header.html",
+        "experiments/views/source.mjs",
+        "experiments/views/table.html",
+        "experiments/views/ticket.html",
+        "experiments/views/views.css",
+        "experiments/views/views.html",
+        "experiments/views/views.mjs",
+        "package-lock.json",
+        "package.json",
+        "test/views-browser.mjs" ;
+    sd:status sd:Active .

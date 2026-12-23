@@ -2,6 +2,63 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## Keep private notes on any notebook
+
+[Auke’s proposal](../../.spiral/sources/SRC-20261223-8K23W-549.md) ·
+[Margin Notes and Documents study](../notebook-annotations.md).
+
+Try the Programming for Wizards margin interaction on Great Library 02.
+Read a passage, add a private rich text note, close the book and return
+offline. Show the note beside the passage and let the reader find it
+from their own notes. Try a keyboard and a phone panel. The author
+should need no special setup and the reader should need only read access.
+
+Keep notes in the reader’s own store. Start with device-local recovery
+and distinguish it from verified private Pod storage. Check account
+switches, export, copying and [what the source can observe](security.md).
+Source commands must have no access to the reader’s notes.
+
+Record which notebook, revision and block the reader saw. Keep the
+original reference when the text moves or disappears. Can the reader
+still find a note and recognise what it was about?
+
+## Read alongside a personal notebook
+
+Can a reader trace how their answer to a question changes over time?
+Keep a personal notebook open at “What makes me the same person?”
+while reading Locke, then Hume. Let the reader interact with either
+source and write independently. On a phone, switch between the two
+notebooks without losing the reading position, selection or draft.
+
+- Highlight a passage without having to write a note. Try showing a
+  single private note both in the margin and under the reader’s question.
+- Link to a section or collect a quotation. Keep the quoted words fixed
+  and include a reference back to the exact passage and edition.
+- Copy an interactive example into the personal notebook. Show what it
+  needs to run. Change an assumption and keep the result alongside the
+  original prediction without changing the source.
+- Return months later. Can the reader find the passage, their earlier
+  interpretation and the experiment that made them reconsider?
+
+## Use a notebook as an index
+
+[Maintainer proposal](../../.spiral/sources/SRC-20261223-8K23W-542.md).
+Keep the Great Library’s Identity notebook open at “Am I the same person
+I was at five?” Follow a link to Locke in a sidebar or a second pane
+beside the index. Follow Hume in the same pane. Can the reader compare
+their answers without losing the question, scroll position or draft notes?
+
+Try an ordinary link with **Open alongside**. Open a linked notebook in
+Read mode or show a web page in an iframe. Load only the chosen source.
+Keep **Open in new tab** available for [sites that restrict embedding](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors).
+Show where the content comes from. Check [authority and disclosure](security.md#when-working-on-a-sensitive-area)
+before letting either side access the other's data or commands.
+
+On a phone try switching between the index and the current source.
+Test keyboard navigation, returning focus to the originating link and
+reopening offline with only one source cached. Can someone share their
+own annotated index without copying the linked works?
+
 ## What can a reader do with a piece of content?
 
 [Explore HyperCard-style interaction using SimplyFlow](../../.spiral/sources/SRC-20261222-8K23W-518.md).

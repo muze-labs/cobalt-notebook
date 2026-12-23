@@ -11,8 +11,10 @@ import { editorModules, installShell } from './blocks/block-types.mjs';
 import calculationSource from './calculation/editor.mjs?source';
 import engineSource from './calculation/engine.mjs?source';
 import typesSource from './blocks/block-types.mjs?source';
+import designSource from './blocks/design-editor.mjs?source';
 import markdownSource from './blocks/markdown-editor.mjs?source';
 import richSource from './blocks/rich-editor.mjs?source';
+import { codePreferences, codeStyle } from './code-preferences.mjs';
 import { Books } from './notebook/books.mjs';
 import * as components from './features.mjs';
 import sources from './features.mjs?entries';
@@ -43,7 +45,9 @@ const ui = simply.app(prepareDefinition({
     solidCobaltCategoryError: '',
     solidCobaltTabs: [], solidCobaltTabPanel: {}, solidCobaltNotebookTab: { hidden: '' },
     solidCobaltValues: [], solidCobaltValuesHelp: '', solidCobaltHasRules: { hidden: '' },
-    solidCobaltSide: { hidden: '' }, solidCobaltPane: [],
+    solidCobaltWrap: codeStyle(codePreferences()),
+    solidCobaltComponentSize: {},
+    solidCobaltSide: { hidden: '' }, solidCobaltComponent: [], solidCobaltPane: [],
     solidCobaltColumnDetail: [],
     solidCobaltTrialResults: [], solidCobaltTrialMessage: '',
     solidCobaltActionNames: [], solidCobaltActionError: '',
@@ -65,7 +69,7 @@ const ui = simply.app(prepareDefinition({
     solidCobaltHeadingUp: { hidden: '', disabled: '' },
     solidCobaltHeadingDown: { hidden: '', disabled: '' },
     solidCobaltChoices: [], solidCobaltBlockMenu: { hidden: '' },
-    solidCobaltFigureTools: [], solidCobaltFigureBar: {},
+    solidCobaltFigureTools: [],
     solidCobaltLinkExplanation: { hidden: '' },
     solidCobaltRemoveExplanation: { hidden: '' },
     solidCobaltAddExplanation: { hidden: '' }, solidCobaltExplainedFigures: [],
@@ -80,7 +84,7 @@ const ui = simply.app(prepareDefinition({
     solidCobaltPlacementLabel: '', solidCobaltManagement: [],
     solidCobaltHelpButton: {}, solidCobaltMoreButton: { hidden: '' },
     solidCobaltSizes: [], solidCobaltSizeLabel: '',
-    solidCobaltNameTitle: '', solidCobaltNameHint: '',
+    solidCobaltNameTitle: '', solidCobaltNameHint: '', solidCobaltNameInput: { required: '' },
     solidCobaltNumber: '', solidCobaltNameError: '',
     solidCobaltLinkReview: { hidden: '' },
     solidCobaltImports: [], solidCobaltMembers: [],
@@ -88,6 +92,7 @@ const ui = simply.app(prepareDefinition({
     solidCobaltImportError: '', solidCobaltMemberError: '', solidCobaltImportHint: '',
     solidCobaltSources: [], solidCobaltLinkError: '',
     solidCobaltAddress: '', solidCobaltCategories: [],
+    solidCobaltLinkedView: { hidden: '', src: null },
     solidCobaltReaderBar: { hidden: '' },
     solidCobaltReaderUndo: { disabled: '' }, solidCobaltReaderRedo: { disabled: '' },
     solidCobaltOverview: { hidden: '' }, solidCobaltEditing: { hidden: '' },
@@ -154,6 +159,8 @@ ui.definition.modules = {
     origin: 'apps/notebook/src/calculation/engine.mjs' },
   types: { sourceUrl: typesSource,
     origin: 'apps/notebook/src/blocks/block-types.mjs' },
+  design: { sourceUrl: designSource,
+    origin: 'apps/notebook/src/blocks/design-editor.mjs' },
   markdown: { sourceUrl: markdownSource,
     origin: 'apps/notebook/src/blocks/markdown-editor.mjs' },
   rich: { sourceUrl: richSource,

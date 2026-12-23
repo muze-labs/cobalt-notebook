@@ -1,3 +1,5 @@
+import { batch } from '@muze-labs/simplyflow/state';
+import { updateFigureTools } from '../pages/explanations.mjs';
 import { marginId } from '../pages/margins.mjs';
 import { tableToolbar, tableToolState } from '../tables/toolbar.mjs';
 import { muzeSolidNotebookBlockTools as host } from '../block-tools.mjs';
@@ -82,6 +84,9 @@ export const solidCobaltFormatting = {
       this.actions.solidCobaltShowTools('Table');
     },
     muzeSolidNotebookToolsEvent(event) {
+      if (event.type === 'focusin' && event.target.matches('.solid-cobalt-prose')) {
+        this.runtime.figureTools = null;
+      }
       const grid = event.target.closest?.('[data-kind=table] .solid-cobalt-grid');
       if (grid && event.type === 'keydown' && !event.isComposing &&
           event.ctrlKey && event.code === 'Space') {
@@ -108,7 +113,8 @@ export const solidCobaltFormatting = {
       const key = event.key;
       if (key === 'ArrowLeft' || key === 'ArrowRight') {
         event.preventDefault();
-        const buttons = [...row.querySelectorAll('button:enabled:not([hidden])')];
+        const buttons = [...row.querySelectorAll('button:enabled:not([hidden])')]
+          .filter(control => control.getClientRects().length);
         const step = key === 'ArrowRight' ? 1 : -1;
         buttons[buttons.indexOf(button) + step]?.focus();
         return;
@@ -156,7 +162,9 @@ export const solidCobaltFormatting = {
     solidToolbarPlacement(toolbar, anchor) {
       const state = this.runtime;
       const editor = state.editors.get(state.active);
-      const { x, line } = toolbarTarget(editor, anchor, state.active === marginId);
+      const box = state.figureTools?.element.getBoundingClientRect();
+      const { x, line } = box ? { x: box.left + box.width / 2, line: box }
+        : toolbarTarget(editor, anchor, state.active === marginId);
       // Reserve space for a second row before opening a group. Keep the
       // main row next to the selection and expand away from it.
       const viewport = window.visualViewport;
@@ -189,10 +197,15 @@ export const solidCobaltFormatting = {
     },
     muzeSolidNotebookPositionTools() {
       const state = this.runtime;
+      const figure = state.figureTools;
+      const context = figure ? {
+        'aria-label': figure.item.kind === 'design' ? 'Component tools' : 'Figure tools',
+        'data-figure': ''
+      } : { 'data-figure': null };
       if (!state.toolsDocked || !state.toolsContext) {
         this.api.positionBlockTools.call(this);
         this.data.solidCobaltToolbar = {
-          ...this.data.muzeSolidNotebookBlockToolbar, 'data-docked': null,
+          ...this.data.muzeSolidNotebookBlockToolbar, ...context, 'data-docked': null,
           'data-solid-side': state.toolsAbove ? 'above' : null
         };
         return;
@@ -200,7 +213,7 @@ export const solidCobaltFormatting = {
       // The host hides its floating bar on every docked refresh.
       // Binding that transient inert state would drop keyboard focus.
       this.data.solidCobaltToolbar = {
-        ...this.data.muzeSolidNotebookBlockToolbar,
+        ...this.data.muzeSolidNotebookBlockToolbar, ...context,
         'data-solid-side': null, 'data-docked': '', style: 'visibility:visible;',
         inert: null, 'aria-hidden': null
       };
@@ -229,7 +242,15 @@ export const solidCobaltFormatting = {
       if (running) {
         state.toolsRequested = marginId + '\n' + running.text.getType();
       }
-      this.api.refreshBlockTools.call(this);
+      updateFigureTools(this);
+      // Publish only the notebook slot. The host normally mirrors docked
+      // tools into its own header when the focused block changes.
+      batch(() => {
+        this.api.refreshBlockTools.call(this);
+        if (state.toolsDocked) {
+          state.host.view.data.muzeSolidUiAppTools = state.documentTools;
+        }
+      });
       if (table) {
         this.data.solidCobaltSelectToggle = { hidden: null, disabled: null, ...view.selectMode };
         const target = !view.selecting && view.targetColumns.length === 1;
@@ -241,11 +262,6 @@ export const solidCobaltFormatting = {
         };
       }
       if (previous !== state.toolsRows || docked !== state.toolsWasDocked) {
-        // Notebook owns its bottom bar. Avoid a second flat set of
-        // commands in the Workbench shell when docking.
-        if (state.toolsDocked) {
-          state.host.view.data.muzeSolidUiAppTools = state.documentTools;
-        }
         const visible = table ? ['Table'] : running ? runningGroups : writingGroups;
         for (const name of groups) {
           if (name === 'Type') {

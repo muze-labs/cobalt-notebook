@@ -6,6 +6,8 @@ for what actually works. A missing entry cannot override an earlier decision.
 
 ## Before public release
 
+- [During pre-alpha](../../.spiral/sources/SRC-20261223-8K23W-610.md), remove superseded code when replacing an experiment. [One-off demos](../../.spiral/sources/SRC-20261223-8K23W-609.md) do not require migration code.
+
 - [Backward compatibility is optional until Cobalt’s first public release](../../.spiral/sources/SRC-20261223-8K23W-524.md). Revisit compatibility when preparing that release.
 
 ## Writing and calculation
@@ -46,3 +48,13 @@ concern without settling a design choice.
 - [Programming](../independent-design-review.md#the-programmers-task) · Can someone inspect and adapt the example?
 
 [Now](now.md) · [Topic index](../research-roadmap.md) · [Standing instruction](../../AGENTS.md#requests-and-decisions)
+
+## Contextual tools
+
+- [Offer Dock and Inspect](../../.spiral/sources/SRC-20261223-8K23W-588.md)
+  on floating toolbars whenever the actions make sense. A transient list
+  of choices can return to its parent toolbar.
+- [Use one docked toolbar slot](../../.spiral/sources/SRC-20261223-8K23W-589.md).
+  Show the tools Ctrl+Space would offer at the current cursor or selection.
+  When the context changes replace those tools. Clear the slot when there
+  is no applicable toolbar. Docking changes placement only.

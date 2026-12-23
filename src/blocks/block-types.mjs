@@ -3,6 +3,7 @@ import { control } from './control.mjs';
 import { table } from '../tables/storage.mjs';
 import { calculation, readProse, writeProse } from '../calculation/storage.mjs';
 import { cobalt } from '@muze-labs/solid-app-data/cobalt-fragment.mjs';
+import { readSample, writeSample } from './sample-source.mjs';
 import { literal, rdf } from '@muze-labs/solid-app-data/state-rdf.mjs';
 
 // The registry is installed with the app. A document can name a type,
@@ -25,7 +26,7 @@ const markdown = {
   create: text => ({ text }),
   read(graph, item) {
     if (graph.values(item, cobalt + 'annotations').length) {
-      throw new Error('blocks: Cannot edit annotated Markdown.');
+      throw new Error('blocks: Cannot edit annotated source.');
     }
     return { text: graph.one(item, rdf + 'value', 'string', true).value };
   },
@@ -34,8 +35,34 @@ const markdown = {
   }
 };
 
+const cn = 'urn:muze:cobalt:trial:';
+const design = {
+  load: () => import('./design-editor.mjs'),
+  create(text) {
+    return { text, css: '' };
+  },
+  read(graph, item) {
+    const { text } = markdown.read(graph, item);
+    const value = design.create(text);
+    value.css = graph.one(item, cn + 'css', 'string')?.value ?? '';
+    const data = readSample(graph, item);
+    if (data) {
+      value.data = data;
+    }
+    return value;
+  },
+  write(graph, item, value) {
+    markdown.write(graph, item, value);
+    graph.set(item, cn + 'css', literal(value.css));
+    if (value.data) {
+      writeSample(graph, item, value.data);
+    }
+  }
+};
+
 export const types = new Map([
   ['title', rich], ['prose', rich], ['heading', rich], ['markdown', markdown],
+  ['design', design],
   ['control', control], ['command', command],
   ['calculation', calculation], ['table', table]
 ]);

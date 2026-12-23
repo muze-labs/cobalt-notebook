@@ -76,6 +76,7 @@ export const solidCobaltCalculations = {
     selectedNumber, numeric, valueTag, planFor, validName,
     sourceCopy, richToolState: rich.actions.muzeSolidNotebookRichTextToolState,
     muzeSolidNotebookToolbars: {
+      design: { label: 'Component tools', tools: [] },
       table: { ...tableToolbar, tools: [...tableToolbar.tools, ...toolbar.tools] },
       'cobalt.rich-text': {
         ...toolbar, tools: [...toolbar.tools, {
@@ -217,6 +218,10 @@ export const solidCobaltCalculations = {
     },
     solidCobaltRename(element, id) {
       const item = this.runtime.items.find(row => row.id === id);
+      if (item.kind === 'design') {
+        return this.actions.solidCobaltAskName(item.templateName ? 'Rename HTML template' :
+          'Name HTML template', { design: true, item });
+      }
       const title = item.value.isFunction ? 'Rename function' : 'Rename calculation';
       return this.actions.solidCobaltAskName(title, {
         id, definition: item.definition ?? id, value: item.value
@@ -226,6 +231,24 @@ export const solidCobaltCalculations = {
       const state = this.runtime;
       const { field, items } = state.naming;
       const name = form.elements.variable.value.trim();
+      if (field?.design) {
+        await this.actions.solidCloseDialog(form.closest('dialog'));
+        if (state.reader || state.busy || state.items !== items) {
+          return;
+        }
+        if (name === (field.item.templateName ?? '')) {
+          return;
+        }
+        const updated = { ...field.item };
+        if (name) {
+          updated.templateName = name;
+        }
+        else {
+          delete updated.templateName;
+        }
+        const next = items.map(item => item === field.item ? updated : item);
+        return this.actions.solidCobaltStructure(next, updated.id);
+      }
       const plan = this.api.planFor(items);
       if (!this.api.validName(name) ||
           [...plan.inputs, ...plan.rules, ...plan.members].some(item =>
@@ -506,6 +529,7 @@ export const solidCobaltCalculations = {
         if (item.kind !== 'calculation') {
           continue;
         }
+        const row = this.data.solidCobaltBody[index - 1];
         if (!modes.has(item.id)) {
           modes.set(item.id, 'edit');
         }
@@ -514,11 +538,11 @@ export const solidCobaltCalculations = {
         if (open && editor?.disclosure?.getAttribute('aria-expanded') === 'false') {
           opening.push(editor);
         }
-        const kind = item.value.isFunction ? 'function ' : 'calculation ';
-        const label = (open ? 'Collapse ' : 'Show ') + kind + item.value.name;
-        const row = this.data.solidCobaltBody[index - 1];
+        const name = item.value.name;
+        const kind = item.value.isFunction ? 'function' : 'calculation';
+        const label = (open ? 'Collapse ' : 'Show ') + kind + ' ' + name;
         const id = 'solid-cobalt-options-' + item.id.slice(9);
-        const more = 'More options for ' + item.value.name;
+        const more = 'More options for ' + (name || kind);
         row.optionsButton = { popovertarget: id, 'aria-label': more, title: more };
         row.optionsMenu = { id, 'aria-label': more };
         row.disclosure = {
@@ -541,6 +565,10 @@ export const solidCobaltCalculations = {
       if (field?.value) {
         form.elements.variable.value = field.value.name;
       }
+      if (field?.design) {
+        form.elements.variable.value = field.item?.templateName ?? '';
+      }
+      this.data.solidCobaltNameInput = { required: field?.design ? null : '' };
       this.runtime.naming = { field, items: this.runtime.items };
       this.data.solidCobaltNameError = '';
       this.data.solidCobaltNameTitle = title;
@@ -549,9 +577,17 @@ export const solidCobaltCalculations = {
         this.actions.solidCobaltInitialType(form.elements.valueType.value);
       }
       this.data.solidCobaltNameSubmit = field?.createValue ? 'Add value' : 'Use name';
-      this.data.solidCobaltNameHint = field?.createFunction || field?.value?.isFunction
-        ? 'For example, name it cost and call it with $.cost(2).'
-        : 'For example, read hours with $.hours.';
+      if (field?.design) {
+        this.data.solidCobaltNameSubmit = field.item ? 'Save' : 'Add';
+        this.data.solidCobaltNameHint =
+          'Optional. Give this component a name to make its HTML reusable.';
+      }
+      else {
+        const example = field?.createFunction || field?.value?.isFunction
+          ? 'For example, name it cost and call it with $.cost(2).'
+          : 'For example, read hours with $.hours.';
+        this.data.solidCobaltNameHint = 'Use letters A–Z, digits and underscores. ' + example;
+      }
       this.data.solidCobaltNumber = field?.text
         ? 'Selected number · ' + this.api.numeric(field.text) : '';
       return this.actions.solidOpenDialog(dialog);

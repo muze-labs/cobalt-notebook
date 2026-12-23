@@ -219,85 +219,72 @@ function figureActions(state, item) {
   return tools;
 }
 
-export async function showFigureTools(app, item, element, choosing = false) {
+export function updateFigureTools(app) {
   const state = app.runtime;
-  const bar = app.container.querySelector('.solid-cobalt-figure-bar');
-  const target = { item, element };
+  const editor = state.editors?.get(state.active);
+  let target = state.figureTools;
+  if (state.reader || !editor || target?.item.id !== state.active ||
+      !target.element.isConnected) {
+    target = null;
+  }
+  if (!state.reader && editor?.getType() === 'design') {
+    const item = state.items.find(row => row.id === state.active);
+    target = item && { item, element: editor.element };
+  }
   state.figureTools = target;
+  let tools = [];
+  if (target?.item.kind === 'design') {
+    tools = [
+      tool('inspect', 'Inspect', 'sidebar'),
+      tool('name', target.item.templateName ? 'Rename' : 'Name', 'edit-2'),
+      tool('duplicate', 'Duplicate', 'copy'),
+      tool('remove', 'Remove', 'trash-2')
+    ];
+  }
+  else if (target) {
+    tools = target.choices || figureActions(state, target.item);
+  }
+  if (!app.api.sameValue(tools, app.data.solidCobaltFigureTools)) {
+    app.data.solidCobaltFigureTools = tools;
+    app.actions.solidCobaltShowTools(null);
+  }
+}
+
+export function showFigureTools(app, item, element, choosing = false) {
+  const state = app.runtime;
+  const target = { item, element };
   if (choosing) {
     const [options] = explanationOptions(state, item.id, figureResult(item));
     if (!options?.choices.length) {
-      state.figureTools = null;
       state.host.notify('No other suitable section. Add a heading outside this figure’s section.');
       return;
     }
     const choices = options.choices.map(({ pair, label }) => tool(pair, label, 'link'));
-    app.data.solidCobaltFigureTools = [...choices, tool('back', 'Back', 'arrow-left')];
-  }
-  else {
-    app.data.solidCobaltFigureTools = figureActions(state, item);
-  }
-  // Measure the new buttons before exposing a tappable target.
-  app.data.solidCobaltFigureBar = {
-    style: 'visibility:hidden;', 'data-choosing': choosing ? '' : null
-  };
-  await app.binding.whenIdle();
-  if (state.figureTools !== target || !element.isConnected || state.reader) {
-    return;
+    target.choices = [...choices, tool('back', 'Back', 'arrow-left')];
   }
   element.focus({ preventScroll: true });
-  bar.showPopover({ source: element });
-  const listeners = new AbortController();
-  const options = { signal: listeners.signal };
-  function position() {
-    if (!element.isConnected || !bar.matches(':popover-open')) {
-      listeners.abort();
-      return;
-    }
-    const rect = element.getBoundingClientRect();
-    const area = element.closest('.solid-cobalt-draft').getBoundingClientRect();
-    if (rect.bottom < area.top || rect.top > area.bottom) {
-      bar.hidePopover();
-      return;
-    }
-    const width = bar.getBoundingClientRect().width;
-    const center = rect.left + rect.width / 2;
-    const left = Math.max(8, Math.min(center - width / 2, innerWidth - width - 8));
-    const above = rect.bottom + bar.offsetHeight + 16 > area.bottom;
-    const placement = app.api.placeToolbar(bar, {
-      left, top: rect.top, bottom: above ? innerHeight : rect.bottom
-    });
-    const arrow = Math.min(width - 7, Math.max(7, center - left));
-    app.data.solidCobaltFigureBar = {
-      style: placement + '--solid-arrow-x:' + arrow + 'px;',
-      'data-choosing': choosing ? '' : null,
-      'data-solid-side': above ? 'above' : 'below'
-    };
-  }
-  bar.addEventListener('beforetoggle', () => {
-    listeners.abort();
-    if (state.figureTools === target) {
-      state.figureTools = null;
-    }
-  }, options);
-  window.addEventListener('scroll', position, { ...options, capture: true });
-  window.addEventListener('resize', position, options);
-  position();
-  await app.binding.whenIdle();
-  if (state.figureTools === target && bar.matches(':popover-open')) {
-    bar.querySelector('button').focus({ preventScroll: true });
-  }
+  app.actions.solidCobaltActive(item.id);
+  state.figureTools = target;
+  state.toolsRequested = item.id + '\n' + state.editors.get(item.id).getType();
+  state.toolsDismissed = '';
+  state.toolsFocusRequested = true;
+  app.actions.muzeSolidNotebookRefreshTools();
 }
 
 export const explanationCommands = {
   solidCobaltFigureTool(button, action) {
     const state = this.runtime;
     const target = state.figureTools;
-    button.closest(':popover-open')?.hidePopover();
     if (!target || !state.items.includes(target.item) || state.reader) {
       return;
     }
     const { item, element } = target;
+    if (action !== 'link' && action !== 'back') {
+      this.actions.muzeSolidNotebookDismissTools();
+    }
+    if (item.kind === 'design') {
+      return state.modules.get('design').componentAction(this, item, element, action);
+    }
     if (action === 'link' || action === 'back') {
       return showFigureTools(this, item, element, action === 'link');
     }

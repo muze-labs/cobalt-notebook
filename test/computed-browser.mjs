@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
@@ -152,11 +153,13 @@ try {
   assert(!query.includes('.where('));
   assert.equal(query.match(/\.select\(/g)?.length, 1);
   assert(!query.includes('toArray'));
+  await openRelations(uses);
   await uses.getByRole('button', { name: /amount Column calculation/ }).waitFor();
   await uses.getByRole('button', { name: /sales Source table · Ticket sales/ }).tap();
   await inspector.getByRole('heading', { name: 'sales', exact: true }).waitFor();
   await close.tap();
   await explain(/Friday day/).tap();
+  await openRelations(uses);
   await uses.getByRole('button', { name: /sales Source table · Ticket sales/ }).waitFor();
   assert.equal(await readCode(code('payingVisitors')), query);
   assert.deepEqual(await sources(), ['day · row 0']);
@@ -169,14 +172,20 @@ try {
   const sibling = name => caller.getByRole('button',
     { name: new RegExp('^' + name + ' Column calculation') });
   await explain(/Friday amount/).tap();
+  await openRelations(active.locator('details').filter({ hasText: 'payingVisitors' }));
   await active.getByRole('button', { name: /payingVisitors Computed/i }).tap();
   await code('payingVisitors').and(page.locator(':focus')).waitFor();
+  await openRelations(uses);
   await active.getByRole('button', { name: /paid Column calculation/ }).tap();
+  await openRelations(caller.getByRole('group', { name: 'Uses', exact: true }));
   await sibling('amount').tap();
   await code('amount').and(page.locator(':focus')).waitFor();
+  await openRelations(caller.getByRole('group', { name: 'Uses', exact: true }));
   assert.equal(await sibling('amount').getAttribute('aria-current'), 'true');
+  await openRelations(caller.getByRole('group', { name: 'Uses', exact: true }));
   await sibling('paid').tap();
   await code('paid').and(page.locator(':focus')).waitFor();
+  await openRelations(caller.getByRole('group', { name: 'Uses', exact: true }));
   await sibling('amount').press('Enter');
   await code('amount').and(page.locator(':focus')).waitFor();
   assert.equal(await trail.getByRole('button').count(), 2);
@@ -188,10 +197,13 @@ try {
   await button('Inspect').tap();
   await inspector.getByRole('tab', { name: 'Functions' }).tap();
   await inspector.getByRole('button', { name: 'amount', exact: true }).tap();
+  await openRelations(active.locator('details').filter({ hasText: 'payingVisitors' }));
   await active.getByRole('button', { name: /payingVisitors Computed/i }).tap();
   await code('payingVisitors').and(page.locator(':focus')).waitFor();
+  await openRelations(uses);
   await active.getByRole('button', { name: /amount Column calculation/ }).tap();
   await code('amount').and(page.locator(':focus')).waitFor();
+  await openRelations(caller.getByRole('group', { name: 'Uses', exact: true }));
   assert.equal(await sibling('amount').getAttribute('aria-current'), 'true');
   await close.tap();
 
@@ -213,6 +225,7 @@ try {
   await total('€600.00');
   await close.tap();
   await explain(/Saturday amount · 300/).tap();
+  await openRelations(uses);
   await uses.getByRole('button', { name: /paid Column calculation · 60/ }).tap();
   await button('60 · Ticket sales · visits').waitFor();
   assert.deepEqual(await sources(), ['visits · row 1']);
@@ -225,6 +238,7 @@ try {
   await button('48 · Paying visitors · paid').tap();
   await detail.getByRole('paragraph').filter({ hasText: '60 − 12 = 48' }).waitFor();
   assert.deepEqual(await sources(), ['free · row 1', 'visits · row 1']);
+  await openRelations(uses);
   await uses.getByRole('button', { name: /free Ticket sales · 12/ }).tap();
   await input('free', 1).and(page.locator(':focus')).waitFor();
   await button('Inspect').tap();
@@ -248,6 +262,7 @@ try {
   await explain(/Saturday amount · Invalid/).tap();
   await detail.getByText(/Saturday · 61 free · 60 visits/).waitFor();
   assert.equal(await readCode(code('valid')), 'sale => !$.issue(sale)');
+  await openRelations(uses);
   const issue = uses.getByRole('button', { name: /^issue / });
   assert.deepEqual(await sources(), ['free · row 1', 'visits · row 1']);
   await issue.tap();

@@ -207,14 +207,14 @@ export const solidCobaltEditor = {
       }
     },
     solidCobaltEscape(event) {
-      if (event.key !== 'Escape' || event.defaultPrevented ||
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
           event.target.closest('[data-table-id]') ||
           this.container.querySelector('dialog[open], :popover-open')) {
         return;
       }
       if (event.target.closest('.solid-cobalt-inspector')) {
-        // Escape in a code field lets the next Tab leave the editor.
-        if (!event.target.matches('textarea')) {
+        // Other code fields reserve Escape for leaving with Tab.
+        if (this.runtime.inspector?.component || !event.target.matches('textarea')) {
           event.preventDefault();
           this.commands.call('solidCobaltDismissInspector');
         }
@@ -303,11 +303,13 @@ export const solidCobaltEditor = {
         this.runtime.historyFolded = true;
       }
       else {
+        // A later switch cannot read scroll offsets from a hidden editor.
+        this.runtime.componentSources?.remember();
         this.actions.solidCobaltInspectorVisible(false);
         this.runtime.inspectorFolded = true;
       }
       await this.binding.whenIdle();
-      if (focused && panel.hidden) {
+      if (focused && panel.hidden && panel.ownerDocument.activeElement === panel.ownerDocument.body) {
         this.container.querySelector('[data-solid-side-toggle][aria-controls="' +
           panel.id + '"]').focus();
       }
@@ -400,6 +402,8 @@ export const solidCobaltEditor = {
       for (const dialog of this.container.querySelectorAll('dialog[open]')) {
         await this.actions.solidCloseDialog(dialog);
       }
+      this.runtime.linkedCopies = null;
+      this.data.solidCobaltLinkedView = { hidden: '', src: null };
       this.runtime.documents = null;
       this.runtime.focusTarget = null;
       this.runtime.choices = new Map();

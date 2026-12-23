@@ -1718,9 +1718,10 @@ test('installed insert choices can depend on the block and its location', async 
   }).map(item => item.label);
   const common = ['Text', 'Heading', 'Markdown', 'Table',
     'Button or form', 'Calculation', 'Function'];
-  assert.deepEqual(labels('title', 0, false), common);
-  assert.deepEqual(labels('prose', 1, true), [...common, 'Insert value', 'Block settings']);
-  assert.deepEqual(labels('table', 2, false), [...common, 'Chart']);
+  const design = ['Component'];
+  assert.deepEqual(labels('title', 0, false), [...common, ...design]);
+  assert.deepEqual(labels('prose', 1, true), [...common, 'Insert value', ...design, 'Block settings']);
+  assert.deepEqual(labels('table', 2, false), [...common, ...design, 'Chart']);
 });
 
 test('table placements share rows only within their own revision', async () => {
@@ -2212,4 +2213,27 @@ test('button bindings and action definitions survive a revision independently', 
     'cn:missing <' + linked.value.revision), blockFormat), /Invalid button/);
   assert.throws(() => openNotebook(source.replace('"addHours"', '"bad name"'), blockFormat),
     /Invalid action/);
+});
+
+test('design history preserves formatted sample data and incomplete drafts', async () => {
+  const { blockFormat } = await import('../apps/notebook/src/blocks/blocks.mjs');
+  const docs = new Books(owner, device());
+  await docs.refreshIndex();
+  const button = block('design', '<button>Continue</button>');
+  button.value.css = 'button { color: red }';
+  button.value.data = JSON.stringify({
+    label: 'Click "Continue"', prices: [4, 1.5, null], enabled: false
+  }, null, 2);
+  button.templateName = 'Primary button';
+  const items = [block('title', 'Buttons'), button];
+  await docs.start(await createNotebook({ author: owner, blocks: items }, blockFormat));
+  const first = docs.parent;
+  const draft = structuredClone(items);
+  delete draft[1].templateName;
+  draft[1].value.data = '{"label":"Continue", "price":';
+  await docs.edit(draft);
+  await docs.keep();
+  const saved = await docs.read(docs.id);
+  assert.deepEqual(saved.book.revisions.get(first).blocks, items);
+  assert.deepEqual(saved.book.current.blocks, draft);
 });

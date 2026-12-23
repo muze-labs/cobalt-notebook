@@ -74,6 +74,9 @@ export function writeBlocks(destination, subject, blocks, recovery = false) {
           tables.set(definition, { item, value });
         }
       }
+      if (kind === 'design' && blocks[position].templateName) {
+        graph.set(item, cn + 'templateName', literal(blocks[position].templateName));
+      }
       if (kind === 'calculation' && blocks[position].view === 'table') {
         graph.set(item, cn + 'view', literal('table'));
       }
@@ -147,6 +150,12 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
     else {
       block.value = types.get(kind)?.read(graph, item) ??
         { type, text: 'Unavailable block · ' + type };
+      if (kind === 'design') {
+        const label = graph.one(item, cn + 'templateName', 'string')?.value;
+        if (label) {
+          block.templateName = label;
+        }
+      }
       if (kind === 'table') {
         sources.set(item.id, block);
       }

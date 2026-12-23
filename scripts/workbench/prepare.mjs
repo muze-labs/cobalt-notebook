@@ -1,3 +1,4 @@
+import { notebookSettings } from './notebook-settings.mjs';
 import { notebookCorner } from './notebook-corner.mjs';
 import { selectCollectionTemplate } from './collection-template.mjs';
 // Build against a disposable, known Workbench. Never edit the host checkout.
@@ -26,7 +27,7 @@ run('tar', '-xf', 'host.tar');
 const manifest = JSON.parse(await readFile(cwd + '/package.json'));
 delete manifest.overrides['@muze-labs/oldm-shape@0.4.1'];
 const study = JSON.parse(await readFile(root + '/package.json'));
-for (const name of ['@lezer/javascript', '@lezer/highlight']) {
+for (const name of ['@lezer/javascript', '@lezer/highlight', '@lezer/css', '@lezer/html']) {
   manifest.devDependencies[name] = study.dependencies[name];
 }
 manifest.devDependencies['@muze-labs/simplyflow'] =
@@ -43,7 +44,8 @@ run('npm', 'install', '--no-audit', '--no-fund', '--ignore-scripts',
   '@muze-labs/solid-workspace@0.2.4');
 run('npm', 'update', '--ignore-scripts', '--no-audit', '--no-fund',
   '@muze-labs/oldm-shape', '@muze-nl/oldm-n3', 'diff', 'marked',
-  '@muze-labs/cobalt-code-note', '@lezer/javascript', '@lezer/highlight');
+  '@muze-labs/cobalt-code-note', '@lezer/javascript', '@lezer/highlight',
+  '@lezer/css', '@lezer/html');
 
 await cp(appSource, cwd + '/apps/notebook/src', { recursive: true });
 await cp(cwd + '/packages/solid-design/src/confirm.html',
@@ -52,7 +54,9 @@ await cp(root + '/test/workbench', cwd + '/test', { recursive: true });
 await selectRichInteractions(cwd);
 await selectCollectionTemplate(cwd);
 await notebookCorner(cwd);
+await notebookSettings(cwd);
 await splitModules(cwd);
 run('npm', 'run', 'build');
+execFileSync(process.execPath, ['build.mjs'], { cwd: root, stdio: 'inherit' });
 run(process.execPath, here + '/offline.mjs', cwd);
 console.log('Run the trial with: cd ' + cwd + ' && node scripts/serve.mjs');

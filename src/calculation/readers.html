@@ -1,5 +1,11 @@
-<div class="solid-cobalt-relations solid-cobalt-readers" role="group" aria-label="Used by">
-  <h3>Used by</h3>
+<details class="solid-cobalt-relations solid-cobalt-readers" aria-label="Used by">
+  <summary>Used by<span> (<span data-simply-field="readersCount"
+    data-simply-transform="escape_html"></span>)</span></summary>
+  <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="componentUsers">
+    <template><li><button type="button" class="solid-command"
+      data-simply-command="solidCobaltCommandUser" data-simply-value=":value.id"
+      data-simply-field="label" data-simply-transform="escape_html"></button></li></template>
+  </ul>
   <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="callers">
     {{include:./dependency.html}}
   </ul>
@@ -32,4 +38,4 @@
       </li>
     </template>
   </ol>
-</div>
+</details>

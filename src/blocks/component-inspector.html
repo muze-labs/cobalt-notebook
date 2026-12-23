@@ -1,0 +1,168 @@
+<div class="solid-cobalt-component-inspector solid-cobalt-path" data-simply-list="solidCobaltComponent">
+  <template><div class="solid-cobalt-station" data-simply-field="position"
+    data-simply-transform="attributes" data-simply-attributes="style data-fork data-current data-closed">
+    <div data-simply-list="heading"><template>
+      <div>{{include:../calculation/path-heading.html}}</div>
+    </template></div>
+    <div class="solid-cobalt-body" data-simply-list="excerpt"><template>
+      <pre class="solid-cobalt-example" tabindex="-1"
+        data-simply-list="tokens">{{include:../calculation/token.html}}</pre>
+    </template></div>
+    <div class="solid-cobalt-body solid-cobalt-component-fields" data-simply-list="editors">
+    <template><div class="solid-cobalt-design">
+    <div class="solid-cobalt-pocket-preview">
+    <div data-simply-list="samples"><template>
+      <iframe sandbox="" title="HTML example" class="solid-cobalt-specimen"
+        referrerpolicy="no-referrer" data-simply-field="frame"
+        data-simply-transform="attributes" data-simply-attributes="srcdoc"></iframe>
+    </template></div>
+    </div>
+    <div class="solid-cobalt-component-actions" data-simply-field="actions"
+      data-simply-transform="attributes" data-simply-attributes="hidden">
+          <button class="solid-command" hidden
+            data-simply-field="adopt" data-simply-transform="attributes"
+            data-simply-attributes="hidden"
+            data-simply-command="solidCobaltAdoptStyles">Use latest kept styles</button>
+          <div data-simply-list="available"><template>
+            <button class="solid-command"
+              data-simply-command="solidCobaltCopyTemplate" data-simply-value=":value.id">
+              <span data-simply-field="label" data-simply-transform="escape_html"></span>
+            </button>
+          </template></div>
+    </div>
+    <div class="solid-cobalt-design-editors">
+      <section>
+        <div class="solid-cobalt-source-heading">
+          <button type="button" class="solid-command solid-cobalt-fold-source"
+            data-simply-command="solidCobaltFoldSource" data-part="html"
+            data-simply-field="htmlFold" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label">
+            <strong>HTML <span data-simply-field="name"
+            data-simply-transform="escape_html"></span></strong>
+          </button>
+          <button type="button" class="solid-command"
+            data-simply-command="solidCobaltRename" data-simply-value=":value.id"
+            data-simply-field="naming" data-simply-transform="attributes"
+            data-simply-attributes="hidden">
+            <span data-simply-field="nameAction" data-simply-transform="escape_html"></span>
+          </button>
+          <button type="button" class="solid-command" data-source="html"
+            data-simply-command="solidCobaltResizeSource"
+            data-simply-field="htmlSize" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label title">
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#maximize-2"></use>
+            </svg>
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#minimize-2"></use>
+            </svg>
+          </button>
+        </div>
+        {{include:./component-html.html}}
+        <div class="solid-cobalt-sample-actions">
+          <button type="button" class="solid-command" hidden
+            data-simply-command="solidCobaltGenerateData"
+            data-simply-field="generateButton" data-simply-transform="attributes"
+            data-simply-attributes="hidden">Create sample data</button>
+          <button type="button" class="solid-command" hidden
+            data-simply-command="solidCobaltSampleTable"
+            data-simply-field="sampleButton" data-simply-transform="attributes"
+            data-simply-attributes="hidden">Insert sample table</button>
+        </div>
+        <details class="solid-cobalt-relations" aria-label="Uses">
+          <summary>Uses<span> (<span data-simply-field="usesCount"
+            data-simply-transform="escape_html"></span>)</span></summary>
+          <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="commands">
+            <template><li>
+              <button type="button" class="solid-command"
+                data-simply-command="solidCobaltComponentCommand" data-simply-value=":value.name"
+                data-simply-field="attributes" data-simply-transform="attributes"
+                data-simply-attributes="disabled">
+                <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+                <span data-simply-field="label" data-simply-transform="escape_html"></span>
+              </button>
+            </li></template>
+          </ul>
+          <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="classes">
+            {{include:./style-link.html}}
+          </ul>
+        </details>
+      </section>
+      <section>
+        <div class="solid-cobalt-source-heading">
+          <button type="button" class="solid-command solid-cobalt-fold-source"
+            data-simply-command="solidCobaltFoldSource" data-part="css"
+            data-simply-field="cssFold" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label">
+            <strong>CSS</strong>
+          </button>
+          <button type="button" class="solid-command" data-source="css"
+            data-simply-command="solidCobaltResizeSource"
+            data-simply-field="cssSize" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label title">
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#maximize-2"></use>
+            </svg>
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#minimize-2"></use>
+            </svg>
+          </button>
+        </div>
+        {{include:./component-css.html}}
+        <div class="solid-cobalt-style-links">
+          <details class="solid-cobalt-relations" aria-label="CSS Uses">
+            <summary>Uses<span> (<span data-simply-field="variablesCount"
+              data-simply-transform="escape_html"></span>)</span></summary>
+            <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="variables">
+              {{include:./style-link.html}}
+            </ul>
+          </details>
+          <details class="solid-cobalt-relations" aria-label="CSS Used by">
+            <summary>Used by<span> (<span data-simply-field="readersCount"
+              data-simply-transform="escape_html"></span>)</span></summary>
+            <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="readers">
+              {{include:./style-link.html}}
+            </ul>
+          </details>
+        </div>
+      </section>
+      <section hidden data-simply-field="dataSection" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
+        <div class="solid-cobalt-source-heading">
+          <button type="button" class="solid-command solid-cobalt-fold-source"
+            data-simply-command="solidCobaltFoldSource" data-part="data"
+            data-simply-field="dataFold" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label">
+            <strong>Data · JSON</strong>
+          </button>
+          <button type="button" class="solid-command" data-source="data"
+            data-simply-command="solidCobaltResizeSource"
+            data-simply-field="dataSize" data-simply-transform="attributes"
+            data-simply-attributes="aria-expanded aria-label title">
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#maximize-2"></use>
+            </svg>
+            <svg class="ds-icon ds-icon-feather" aria-hidden="true">
+              <use href="../assets/feather-icons.svg#minimize-2"></use>
+            </svg>
+          </button>
+        </div>
+        <div class="solid-cobalt-panes">
+          <pre class="solid-cobalt-ink" aria-hidden="true"
+            data-simply-list="dataTokens">{{include:../calculation/token.html}}</pre>
+          <textarea class="solid-cobalt-source" data-source="data" rows="2"
+            placeholder='{"title": "Film club"}'
+            spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+      </section>
+    </div>
+    <button type="button" class="solid-command solid-cobalt-show-context"
+      hidden data-simply-field="contextButton" data-simply-transform="attributes"
+      data-simply-attributes="hidden" data-simply-command="solidCobaltContext">Show context</button>
+    <div role="status" class="solid-cobalt-design-error"
+      data-simply-field="feedback" data-simply-transform="attributes"
+      data-simply-attributes="title tabindex"><span data-simply-field="issue"
+        data-simply-transform="escape_html"></span></div>
+    </div></template></div>
+  </div></template>
+</div>

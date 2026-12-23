@@ -8,6 +8,7 @@ import { inspectorTools, updateInspectorTools } from '../tables/toolbar.mjs';
 import { tableItem } from '../tables/context.mjs';
 import { grid } from '../tables/view.mjs';
 import { isPassage } from '../blocks/sections.mjs';
+import { expandUses } from './context.mjs';
 import { editDefinition, follow } from './trail.mjs';
 import { binding, resultBinding } from './values.mjs';
 import { indent } from './indent.mjs';
@@ -215,6 +216,41 @@ export const solidCobaltInspector = {
     }
   },
   commands: {
+    async solidCobaltContext() {
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!view?.component && !view?.current) {
+        return;
+      }
+      if (!state.analyse) {
+        try {
+          const syntax = await this.api.loadSyntax();
+          state.analyse = syntax.analyse;
+          state.paintCode = syntax.paintCode;
+        }
+        catch {
+          state.host.notify('Syntax help unavailable. Some dependencies may be missing.');
+        }
+        if (state.inspector !== view) {
+          return;
+        }
+      }
+      if (view.component) {
+        await state.modules.get('design').expandComponent(this);
+      }
+      else {
+        expandUses(state, view.visits, [{ steps: view.steps }]);
+        await this.actions.solidCobaltInspectRefresh();
+      }
+      await this.binding.whenIdle();
+      if (state.inspector === view) {
+        const panel = view.component ? view.panes.get(view.block).element :
+          this.container.querySelector('.solid-cobalt-detail');
+        const next = [...panel.querySelectorAll('.solid-cobalt-relations > summary')]
+          .find(node => node.getClientRects().length && node.parentElement.ariaLabel.includes('Uses'));
+        next?.focus({ preventScroll: true });
+      }
+    },
     solidCobaltInspectorHelp(element) {
       const menu = element.closest(':popover-open');
       if (menu) {
@@ -229,14 +265,26 @@ export const solidCobaltInspector = {
       const expand = side['data-expanded'] !== '';
       side['data-expanded'] = expand ? '' : null;
       this.data.solidCobaltExpandLabel = expand ? 'Side by side' : 'Expand';
+      if (this.runtime.inspector?.component) {
+        this.runtime.inspector.place.expanded = expand;
+        const title = expand ? 'Restore component' : 'Expand component';
+        this.data.solidCobaltComponentSize = {
+          title, 'aria-label': title, 'aria-expanded': String(expand)
+        };
+      }
     },
     async solidCobaltInspectSelection() {
+      const state = this.runtime;
+      const item = state.items.find(row => row.id === state.active);
+      if (item?.kind === 'design' && state.modules.get('design')) {
+        return state.modules.get('design').inspect(this, item, state.editors.get(item.id).element);
+      }
       if (this.runtime.inspectorFolded) {
         await this.actions.solidCobaltRestoreInspector();
         this.actions.solidCobaltFocusInspector();
         return;
       }
-      const id = this.api.selectedDefinition(this.runtime);
+      const id = this.api.selectedDefinition(state);
       if (id) {
         return this.actions.solidCobaltExplore(id);
       }
@@ -287,6 +335,9 @@ export const solidCobaltInspector = {
     },
     async solidCobaltPathStep(element, index) {
       const view = this.runtime.inspector;
+      if (view.component) {
+        return this.runtime.modules.get('design').componentStep(this, element, index);
+      }
       const visit = view.routes?.[index];
       if (!visit) {
         return;
@@ -417,6 +468,17 @@ export const solidCobaltInspector = {
       // An undo behind the overlay can queue a different draft caret.
       // Dismissal restores the inspected result when the draft unlocks.
       state.pendingCaret = null;
+      if (view?.component) {
+        state.timeline.finish();
+        await this.actions.solidCobaltFold('inspector');
+        const active = this.container.ownerDocument.activeElement;
+        if (state.inspector === view && state.inspectorFolded && state.items === items &&
+            (active === this.container.ownerDocument.body ||
+              active?.closest('#solid-cobalt-inspector, .solid-cobalt-inspect-toggle'))) {
+          this.actions.solidCobaltReturnToNotebook(view);
+        }
+        return;
+      }
       this.actions.solidCobaltClearInspector();
       await this.binding.whenIdle();
       const active = this.container.ownerDocument.activeElement;
@@ -577,6 +639,10 @@ export const solidCobaltInspector = {
       this.actions.solidCobaltFocusInspector();
     },
     solidCobaltFocusInspector() {
+      if (this.runtime.inspector?.component) {
+        this.runtime.inspector.sources?.focus();
+        return;
+      }
       const panel = this.container.querySelector('.solid-cobalt-inspector');
       const target = panel.querySelector('[data-current][data-closed] [data-action=fold]') ??
         panel.querySelector('.solid-cobalt-step section:last-child h2') ??
@@ -594,6 +660,13 @@ export const solidCobaltInspector = {
       this.data.solidCobaltUnderInspector = { inert: overlay ? '' : null };
     },
     solidCobaltInspectorVisible(open) {
+      const component = this.runtime.inspector?.component;
+      this.data.solidCobaltSide['data-component'] = component ? '' : null;
+      if (!component && this.data.solidCobaltComponent.length) {
+        this.runtime.componentSources?.destroy();
+        this.runtime.componentSources = null;
+        this.data.solidCobaltComponent = [];
+      }
       if (!this.runtime.inspector?.current || open && !this.runtime.inspectorFolded) {
         showPath(this);
       }
@@ -619,6 +692,10 @@ export const solidCobaltInspector = {
       this.runtime.inspectedTable = null;
     },
     solidCobaltClearInspector() {
+      // Only replacing the Inspector requires a bookmark.
+      if (!this.runtime.inspectorFolded) {
+        this.runtime.componentSources?.remember();
+      }
       this.actions.solidCobaltReleaseTable();
       this.actions.solidCobaltEndLinkReview();
       this.runtime.inspector = null;
@@ -798,6 +875,10 @@ export const solidCobaltInspector = {
     async solidCobaltInspectRefresh(focus = false) {
       const state = this.runtime;
       const view = state.inspector;
+      if (view?.component) {
+        state.modules.get('design').refreshReferences(this);
+        return;
+      }
       if (!view || view.linkReview) {
         return;
       }
@@ -891,13 +972,17 @@ export const solidCobaltInspector = {
         passages: current.reading ? passageRows(prior) : [],
         updates: [...prior.updates.values()].filter(item => !current.updates.has(item.id))
       }] : [];
+      for (const pane of previous) {
+        pane.usesCount = pane.links.length;
+        pane.readersCount = pane.callers.length + pane.passages.length;
+      }
       showPath(this, panes, previous);
       this.actions.solidCobaltToolbar(null, current);
       row.id = id;
       row.name = path;
       const column = tables.find(table => isColumn(table, id));
-      row.origin = { hidden: linked || column ? null : '' };
-      row.detail = column ? 'Column calculation · All rows in ' + column.title
+      row.origin = { hidden: current.command || linked || column ? null : '' };
+      row.detail = current.command ? 'Command' : column ? 'Column calculation · All rows in ' + column.title
         : current.detail;
       this.actions.solidCobaltSourceLink(current);
       row.outcome = outcome;
@@ -971,8 +1056,14 @@ export const solidCobaltInspector = {
         explanations: linksFor(current.explanations),
         links: linksFor(current.links),
         callers: linksFor(current.callers),
+        componentUsers: current.command
+          ? state.modules.get('design')?.commandUsers(state, path) ?? [] : [],
         passages: passageRows(current)
       };
+      row.contextButton = { hidden: view.moreContext ? null : '' };
+      row.usesCount = lists.links.length;
+      row.readersCount = lists.callers.length + lists.componentUsers.length +
+        lists.passages.length;
       for (const [name, rows] of Object.entries(lists)) {
         if (!this.api.sameValue(row[name], rows)) {
           row[name] = rows;
@@ -1036,7 +1127,9 @@ export const solidCobaltInspector = {
         return;
       }
       if (event.key === 'Escape') {
-        state.escapeTab = field;
+        if (!field.closest('.solid-cobalt-component-inspector')) {
+          state.escapeTab = field;
+        }
         return;
       }
       // Shift is part of Shift+Tab when leaving the editor backwards.

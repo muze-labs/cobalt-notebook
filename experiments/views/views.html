@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>The DS · Cobalt Notebook</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  PAIRED_HEADER
+  <main data-simply-field="layout" data-simply-transform="attributes">
+    <div role="alert" data-simply-field="warning" data-simply-transform="escape_html"></div>
+    <article id="guide" data-simply-field="guide" data-simply-transform="attributes">
+      <button class="cn-edit" hidden data-simply-field="nativeOnly" data-simply-transform="attributes" data-simply-command="cnEditGuide">Edit guide</button>
+      <div class="cn-hero">
+        <div>
+          <div class="cn-kicker">Design system &nbsp; / &nbsp; 0.2.9</div>
+          <h1 tabindex="-1" data-simply-field="guideTitle" data-simply-transform="escape_html"></h1>
+          <p data-simply-field="guideIntro" data-simply-transform="escape_html"></p>
+          <a class="cn-jump" href="#weekend">See it in use <span aria-hidden="true">↗</span></a>
+        </div>
+        <svg class="cn-poster" viewBox="0 0 480 288" aria-hidden="true">
+          <defs>
+            <pattern id="cn-lines" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <rect width="6" height="12" fill="#192b39"/>
+            </pattern>
+          </defs>
+          <path fill="#1e40cc" d="M0 0h480v288H0z"/>
+          <path fill="#b8e4ed" d="M0 0h192v144H0z"/>
+          <path fill="#192b39" d="M0 0h72a72 72 0 0 1 0 144H0z"/>
+          <circle cx="72" cy="72" r="36" fill="#b8e4ed"/>
+          <path fill="#b3dc56" d="M144 0h144a144 144 0 0 1-144 144z"/>
+          <path fill="#fffdf5" d="M288 144a144 144 0 0 1 144-144v144z"/>
+          <path fill="url(#cn-lines)" d="M288 144a144 144 0 0 1 144-144v144z"/>
+          <path fill="#ff896d" d="M432 0h48v288h-48zM0 144h144v144H0z"/>
+          <path fill="#192b39" d="M0 288a144 144 0 0 1 144-144v144z"/>
+          <path fill="#b3dc56" d="M72 288a72 72 0 0 1 72-72v72z"/>
+          <circle cx="216" cy="216" r="72" fill="#fffdf5"/>
+          <circle cx="216" cy="216" r="36" fill="#1e40cc"/>
+          <path fill="#b8e4ed" d="M288 144h144v144H288z"/>
+          <path fill="#1e40cc" d="M288 144h144L288 288z"/>
+          <path fill="#192b39" d="M432 144a144 144 0 0 1-144 144h144z"/>
+        </svg>
+      </div>
+      <div class="cn-live">
+        <a class="cn-css-link" href="#source">Edit CSS ↓</a>
+        <fieldset>
+          <legend>Ticket colour</legend>
+          <label><input type="radio" name="cn-colour" value="Cobalt">Cobalt</label>
+          <label><input type="radio" name="cn-colour" value="Pine">Pine</label>
+          <label><input type="radio" name="cn-colour" value="Plum">Plum</label>
+          <label><input type="radio" name="cn-colour" value="Ember">Ember</label>
+        </fieldset>
+        <label>Headings
+          <select id="cn-font">
+            <option value="Alegreya">Alegreya Sans</option>
+            <option>Quicksand</option>
+            <option>Georgia</option>
+            <option value="custom" disabled>Custom CSS</option>
+          </select>
+        </label>
+        <label for="cn-live-radius">Button radius
+          <output for="cn-live-radius" data-simply-field="radiusLabel"></output>
+        </label>
+        <input id="cn-live-radius" type="range" min="0" max="24">
+        <div class="cn-tools">
+          <button class="ds-button ds-button-primary" data-simply-command="cnApply" data-simply-field="applyState" data-simply-transform="attributes">Apply to weekend</button>
+          <button data-simply-command="cnUndo" data-simply-field="undoState" data-simply-transform="attributes">Undo</button>
+          <button data-simply-command="cnDefaults">Defaults</button>
+        </div>
+        <div role="status" data-simply-field="liveStatus" data-simply-transform="escape_html"></div>
+      </div>
+      <nav class="cn-index" aria-label="Guide sections">
+        <a href="#colour">01 Colour</a><a href="#type">02 Type</a>
+        <a href="#spacing">03 Spacing</a><a href="#buttons">04 Buttons</a>
+        <a href="#forms">05 Forms</a><a href="#tables">06 Tables</a>
+        <a href="#source">07 Source</a>
+      </nav>
+      <section id="colour">
+        <h2><small>01</small> Colour</h2>
+        <p>Two accents carry the primary and supporting actions. A cool grey scale holds the page together.</p>
+        <div class="cn-swatches" data-simply-list="swatches">
+          <template><div>
+            <div class="cn-paint" data-simply-field="paint" data-simply-transform="attributes"></div>
+            <strong data-simply-field="label" data-simply-transform="escape_html"></strong>
+            <code data-simply-field="token" data-simply-transform="escape_html"></code>
+          </div></template>
+        </div>
+        CSS_EDITOR(colors, Colour CSS)
+      </section>
+      <section id="type">
+        <h2><small>02</small> Type</h2>
+        <div class="cn-pair">
+          <div class="cn-sample"><code>--ds-font-heading</code><b>Alegreya Sans</b><span>Saturday at the cinema</span></div>
+          <div class="cn-sample"><code>--ds-font-body</code><b>Quicksand</b><span>Two nights. One full house.</span></div>
+        </div>
+        CSS_EDITOR(typography, Typography CSS)
+      </section>
+      <section id="spacing">
+        <h2><small>03</small> Spacing</h2>
+        <p>Start with one line of text. Halve it for close neighbours or double it to separate groups.</p>
+        <div class="cn-measure" data-simply-list="steps">
+          <template><div><code data-simply-field="token" data-simply-transform="escape_html"></code>
+            <i data-simply-field="bar" data-simply-transform="attributes"></i></div></template>
+        </div>
+        CSS_EDITOR(space, Spacing CSS)
+      </section>
+      <section id="buttons">
+        <h2><small>04</small> Buttons</h2>
+        <p>Change the corners here. The weekend keeps its own edition until you apply the change.</p>
+        <div class="cn-studio">
+          <div class="cn-specimen">
+            <a class="ds-button ds-button-primary" href="#weekend">Open report</a>
+            <a class="ds-button ds-button-support" href="#source">View CSS</a>
+            <button disabled class="ds-button">Sold out</button>
+          </div>
+          <div>
+            <label for="cn-radius">Button radius <output for="cn-radius" data-simply-field="radiusLabel"></output></label>
+            <input id="cn-radius" type="range" min="0" max="24" step="1">
+            <code data-simply-field="rule" data-simply-transform="escape_html"></code>
+          </div>
+        </div>
+        <div class="cn-tools cn-adopt">
+          <button data-simply-command="cnApply" data-simply-field="applyState" data-simply-transform="attributes">Apply to weekend</button>
+          <button data-simply-command="cnUndo" data-simply-field="undoState" data-simply-transform="attributes">Undo application</button>
+          <button data-simply-command="cnOriginal">Restore 2 px</button>
+        </div>
+        <p role="status"><span data-simply-field="edition" data-simply-transform="escape_html"></span>
+          <a href="#weekend">See the weekend →</a></p>
+        CSS_EDITOR(buttons, Button CSS)
+      </section>
+      <section id="forms">
+        <h2><small>05</small> Forms</h2>
+        <p>Try the same guest count that drives Saturday’s ticket. Your changes stay on this device.</p>
+        <label for="cn-guests">Free guests on Saturday</label>
+        <input id="cn-guests" type="number" min="0" max="60" required aria-describedby="cn-check">
+        <span id="cn-check" role="status" data-simply-field="feedback" data-simply-transform="escape_html"></span>
+        CSS_EDITOR(forms, Form CSS)
+      </section>
+      <section id="tables">
+        <h2><small>06</small> Tables</h2>
+        <p>These are the weekend’s live figures. Edit the second heading here, then compare it with the <a href="#accounts">box office</a>.</p>
+        <label>Column heading <input id="cn-heading" maxlength="32"></label>
+        <div data-simply-list="sampleTables" class="cn-ledger">TABLE_TEMPLATE</div>
+        CSS_EDITOR(tables, Table CSS)
+      </section>
+      <section id="source">
+        <h2><small>07</small> Source</h2>
+        <p>The examples use the CSS in this notebook, including a Cobalt extension for tables. This offline edition bundles the fonts locally and leaves out the remote font import.</p>
+        <div class="cn-tools">
+          <button data-simply-command="cnCSS">Download CSS ↓</button>
+          <button data-simply-command="cnGuide">Download notebook ↓</button>
+        </div>
+        CSS_EDITOR(sheet, Full stylesheet)
+      </section>
+    </article>
+    <article id="weekend" hidden data-simply-field="report" data-simply-transform="attributes">
+      <button class="cn-edit" hidden data-simply-field="nativeOnly" data-simply-transform="attributes" data-simply-command="cnEditWeekend">Edit weekend</button>
+      <div class="cn-kicker">Film club &nbsp; / &nbsp; Box office</div>
+      <h1 tabindex="-1" data-simply-field="title" data-simply-transform="escape_html"></h1>
+      <p class="cn-lead" data-simply-field="intro" data-simply-transform="escape_html"></p>
+      <div class="cn-pair" data-simply-list="tickets">
+        TICKET_TEMPLATE
+      </div>
+      <div class="cn-tools">
+        <button class="ds-button ds-button-primary" data-simply-command="cnInvite" data-simply-field="inviteState" data-simply-transform="attributes">Invite one more guest</button>
+        <button data-simply-command="cnRemove" data-simply-field="removeState" data-simply-transform="attributes">One fewer</button>
+        <button data-simply-command="cnReset">Reset</button>
+      </div>
+      <p class="cn-result" role="status" data-simply-field="story" data-simply-transform="escape_html"></p>
+      <section id="accounts">
+        <h2>Box office</h2>
+        <div data-simply-list="reportTables" class="cn-ledger">TABLE_TEMPLATE</div>
+        <details><summary>How the views work</summary>
+          <p>Each solid circle is a paid admission. Rings are free places. The estimate stays fixed. The second ticket, table and sentence all use the same trial.</p>
+          <pre data-simply-field="calculation" data-simply-transform="escape_html"></pre>
+          <details><summary>Ticket template</summary>
+            <pre data-simply-field="ticketSource" data-simply-transform="escape_html"></pre>
+          </details>
+          <details><summary>Table template</summary>
+            <pre data-simply-field="tableSource" data-simply-transform="escape_html"></pre>
+          </details>
+          <a href="#tables">Compare table headings →</a>
+          <div class="cn-tools">
+            <button data-simply-command="cnReport">Download report source ↓</button>
+            <button data-simply-command="cnPinned">Download linked style guide ↓</button>
+          </div>
+          <p>These Cobalt files keep the style reference. The private guest trial stays here.</p>
+        </details>
+        <p><a href="#buttons">The DS · button style <span data-simply-field="pin"></span> →</a></p>
+      </section>
+    </article>
+  </main>
+  <footer><span>Cobalt Notebook</span><a href="#guide">The DS ↑</a></footer>
+  <script>/* script */</script>
+</body>
+</html>

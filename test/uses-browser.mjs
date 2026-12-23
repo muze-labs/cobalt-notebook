@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 
 export async function trial({ page, button, prose, insert, more, checkWidth,
@@ -51,10 +52,12 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await result.nth(1).waitFor();
   await waitForDraft();
   await inspectRate();
+  await openRelations(readers);
   const cost = readers.getByRole('button', {name: /cost Function/});
   await cost.getByText('Function · In code').waitFor();
   await checkWidth();
   await page.screenshot({path: root + '/../uses-rate.png'});
+  await openRelations(readers);
   await readers.getByRole('button', {name: /150/}).press('Enter');
   await panel.waitFor({state: 'hidden'});
   await prose().and(page.locator(':focus')).waitFor();
@@ -62,7 +65,9 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await button('Inspect').press('Enter');
   await cost.tap();
   await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
+  await openRelations(uses);
   await uses.getByRole('button', {name: /rate/}).waitFor();
+  await openRelations(previous.getByRole('group', {name: 'Used by'}));
   await previous.getByRole('button', {name: /cost Function/}).waitFor();
   assert.equal(await ratePassage.count(), 1);
   await ratePassage.tap();
@@ -72,6 +77,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await button('Inspect').tap();
   await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
   await trail.getByText('rate').waitFor();
+  await openRelations(readers);
   await readers.getByRole('button', {name: /total Computed/}).press('Enter');
   await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
   assert.equal(await trail.getByRole('button').count(), 2);
@@ -86,6 +92,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await button('Inspect').tap();
   await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
   assert.equal(await trail.getByRole('button').count(), 2);
+  await openRelations(uses);
   await uses.getByRole('button', {name: /cost/}).tap();
   await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
   assert.equal(await trail.getByRole('button').count(), 1);
@@ -95,14 +102,17 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await page.context().setOffline(true);
   await page.reload();
   await inspectRate();
+  await openRelations(readers);
   await cost.tap();
   await page.setViewportSize({width: 1280, height: 800});
   await page.waitForFunction(() => !solidCobaltApp.runtime.narrow);
+  await openRelations(previous.getByRole('group', {name: 'Used by'}));
   await ratePassage.press('Enter');
   await prose().and(page.locator(':focus')).waitFor();
   assert.equal(await page.evaluate(() => getSelection().toString()), '150');
   await detail.getByRole('textbox', {name: 'Code for cost'}).waitFor();
   await page.screenshot({path: root + '/../uses-siblings.png'});
+  await openRelations(readers);
   await readers.getByRole('button', {name: /total Computed/}).tap();
   await detail.getByRole('textbox', {name: 'Code for total'}).waitFor();
   await passages.first().press('Enter');

@@ -121,6 +121,7 @@ export const solidCobaltReview = {
       const field = event.target;
       if (field.matches?.('textarea.solid-cobalt-source')) {
         field.previousElementSibling.scrollTop = field.scrollTop;
+        field.previousElementSibling.scrollLeft = field.scrollLeft;
       }
     },
     solidCobaltHistoryModel() {

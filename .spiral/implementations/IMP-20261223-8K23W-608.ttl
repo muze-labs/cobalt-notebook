@@ -1,0 +1,30 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-608 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-608" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-608.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-607, project:SRC-20261223-8K23W-609, project:SRC-20261223-8K23W-610 ;
+    sd:implementationLocation "AGENTS.md",
+        "demos/README.md",
+        "demos/buttons.ttl",
+        "demos/film-club.ttl",
+        "design/notebook-views.md",
+        "design/roadmap/constraints.md",
+        "src/blocks/block-types.mjs",
+        "src/blocks/blocks.mjs",
+        "src/blocks/component-data.mjs",
+        "src/blocks/component-inspector.html",
+        "src/blocks/design-editor.mjs",
+        "src/blocks/design.html",
+        "src/blocks/sample-source.mjs",
+        "src/notebook/linked-views.mjs",
+        "src/notebook/writing.css",
+        "src/pages/paper.mjs",
+        "src/pages/styles.mjs",
+        "test/component-data-browser.mjs",
+        "test/context.test.mjs",
+        "test/workbench/cobalt.test.mjs" ;
+    sd:status sd:Active .

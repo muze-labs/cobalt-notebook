@@ -480,6 +480,25 @@
   .solid-cobalt-relations:not(:has(button)) {
     display: none;
   }
+  details.solid-cobalt-relations {
+    --cn-link-height: 1.875rem;
+    margin-block: .25rem;
+  }
+  @media (pointer: coarse) {
+    details.solid-cobalt-relations { --cn-link-height: 2.25rem }
+  }
+  .solid-cobalt-relations > summary {
+    cursor: pointer;
+    font-weight: 600;
+    line-height: var(--cn-link-height);
+  }
+  .solid-cobalt-relations[open] > summary > span { display: none }
+  details.solid-cobalt-relations > .solid-cobalt-list > li > .solid-command {
+    min-block-size: var(--cn-link-height);
+    padding: .125rem .375rem;
+    gap: .125rem .5rem;
+    text-align: start;
+  }
   .solid-cobalt-relations h3 {
     font-size: 1rem;
     margin-block: 1rem .25rem;
@@ -528,13 +547,13 @@
   .solid-cobalt-procedure {
     margin-block-start: .5rem;
   }
-  :is([data-kind="calculation"], .solid-cobalt-procedure) .solid-cobalt-panes {
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) .solid-cobalt-panes {
     --solid-cobalt-gutter: 1.5rem;
     background: color-mix(in srgb, currentColor 4%, var(--solid-surface));
   }
   /* Share the editor grid cell so the gutter fits wrapped lines, even
      when syntax highlighting is unavailable. */
-  :is([data-kind="calculation"], .solid-cobalt-procedure) .solid-cobalt-panes::before {
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) .solid-cobalt-panes::before {
     content: "";
     grid-area: 1 / 1;
     align-self: stretch;
@@ -542,7 +561,7 @@
     background: color-mix(in srgb, currentColor 6%, transparent);
     pointer-events: none;
   }
-  :is([data-kind="calculation"], .solid-cobalt-procedure)
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure)
       .solid-cobalt-panes:has(textarea:focus)::before {
     background: color-mix(in srgb, var(--solid-cobalt-blue) 30%, transparent);
   }
@@ -566,7 +585,7 @@
   textarea[readonly] ~ .solid-cobalt-issue {
     display: none;
   }
-  :is([data-kind="calculation"], .solid-cobalt-procedure) .solid-cobalt-panes
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) .solid-cobalt-panes
       :is(.solid-cobalt-source, .solid-cobalt-ink, .solid-cobalt-example) {
     grid-area: 1 / 1;
     box-sizing: border-box;
@@ -584,13 +603,13 @@
     resize: none;
     background: transparent;
   }
-  :is([data-kind="calculation"], .solid-cobalt-procedure) textarea.solid-cobalt-source {
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) textarea.solid-cobalt-source {
     field-sizing: content;
     box-shadow: none;
     outline: none;
   }
   @media (forced-colors: active), (prefers-contrast: more) {
-    :is([data-kind="calculation"], .solid-cobalt-procedure)
+    :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure)
         textarea.solid-cobalt-source:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: -2px;

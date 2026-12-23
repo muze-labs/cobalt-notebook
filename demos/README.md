@@ -25,6 +25,147 @@ to 12, then lower **visits** to 11. The upper limit follows visits.
 The **checks** calculation keeps invalid counts out of receipts while
 leaving them editable. The link opens the whole source table.
 
+## Author the Buttons article in Cobalt
+
+[Prepare the local trial](#run-locally). Open [Buttons](http://127.0.0.1:4174/buttons.html)
+and [Film club](http://127.0.0.1:4174/film-club.html) on the same origin
+and account. Each launch selects a local copy. The files are
+[buttons.ttl](buttons.ttl) and [film-club.ttl](film-club.ttl).
+
+1. In **Read**, select a group of buttons to inspect its HTML and CSS.
+   Close the Inspector and switch to **Edit**. Change the article heading
+   or introduction directly.
+2. Focus the same group and press **Enter** to edit in the Inspector.
+   **Tab** indents and **Shift+Tab** outdents. Use **Ctrl+End** then
+   **Down** to go from HTML to CSS, or **Ctrl+Home** then **Up** to
+   return. On Mac use **Command+Down** and **Command+Up** for the
+   document edges. **Escape** keeps changes and returns to the rendering.
+   Press **Enter** again to resume. **Ctrl+Enter** switches focus. You can also
+   click, tap or press **Ctrl+Space** and choose **Inspect**.
+   Change “Reserve seats” to “Choose seats” and try
+   `--ds-button-radius: 24px;`. The article updates as you type. On a
+   phone the Inspector includes a preview. An incomplete edit leaves the
+   last valid preview in place. The editors grow from two lines until
+   they reach their scroll limit. Choose **Full** beside any source to
+   fill the Inspector with that editor. Choose **Minimize** to return.
+3. Choose **Expand component** to keep the preview with the editors.
+   In HTML, follow **.ds-button** under **Uses**. CSS **Used by** points
+   back to the HTML. CSS **Uses** lists variables from other blocks and
+   missing variables. Variables defined in the same block stay off that list.
+4. Close the Inspector. Leave the group unnamed. Select the single
+   Continue button and choose **Rename** to see its name, **Primary button**.
+   Keep the name so Film club can copy it. Use **History → Keep revision**.
+5. Open or reload Film club. Select its buttons and choose **Inspect**
+   then **Use latest kept styles**. Return to the Inspector and choose
+   **Insert copy · Primary button**. The unnamed group is absent. Edit
+   the new local example independently.
+6. Use **+ → Component** to open a new example in the Inspector.
+   Give it a heading with ordinary notebook prose. Choose **Name template**
+   beside HTML to make that markup reusable. The name appears in the HTML
+   heading, including in Full. Use **Rename** and clear the name to stop
+   offering it. The floating toolbar also lets you name a component.
+
+Try four more authoring paths in Edit.
+
+- Press **Ctrl+Space** on a component and choose **Dock**. Focus the
+  introduction, then the component. The same toolbar changes with your
+  selection. Choose **Float** to return it to the selection.
+- Inspect **Primary button**. Open **Uses** and follow `.ds-button-primary`.
+  The Inspector keeps both editors open and selects the rule. **Here**
+  stays in the same component. **Uses** and **Used by** start folded with counts.
+  Try **Show context** first to see the whole trail. New editors appear
+  as headings. Open one to read its source. The button disappears when
+  the trail is complete. Select an HTML or CSS heading to fold its source.
+  In the button group, select **.ds-button-default Missing** and type
+  `background: lavender;` inside the new rule. Watch **See dates** change.
+- In an empty component, choose **Insert sample table** below HTML.
+  It adds a separate component below this one and focuses Data. Edit the times,
+  or append `{"film":"Metropolis","time":"21:30"}` to the `screenings`
+  array. Field names in the HTML match properties in each object.
+  Remove the second time property to see the error for `screenings[1].time`.
+  Clear Data and choose **Create sample data** below HTML to get one editable row with
+  both properties. Undo restores the previous edit one step at a time.
+- In a new component, write `<button data-simply-command="x">Book</button>`.
+  Under **Uses**, select **x Missing** to define a command. **Used by**
+  takes you back. The example stays inert, including in Read.
+
+Open **Preferences → Applications → Cobalt Notebook** to try Cobalt,
+Ocean, Classic or Monochrome syntax colours. Choose wrapping or horizontal
+scrolling for long lines. The wrap icon in the Inspector updates the same preference. Both choices apply across tabs in this
+browser on the same origin. Other readers keep their own settings.
+
+CSS applies to specimens in notebook order. Film club uses a first-line
+import to select one kept revision of a guide on the local shelf.
+This trial supports one guide and no nested imports.
+
+The previews are isolated button specimens. They accept simple button
+markup and local CSS. They do not execute actions, make bookings or
+load scripts. A template is copied once. The CSS link is retained.
+An example is still visible to people reading the guide. Naming it
+makes it reusable without changing who can read it. Reopen the Notebook address
+after first use for offline work. Keep unfinished changes on the device
+and correct errors before keeping a revision.
+
+## The DS and the ticket report
+
+### Open two editable notebooks
+
+[Run the Workbench trial](#run-locally) and open
+[The DS beside The €540 weekend](http://127.0.0.1:4174/linked.html).
+The first visit creates two local copies. Bookmark the resulting
+Notebook address for offline use after the view has loaded.
+
+1. Choose Pine, pick Georgia and slide **Button radius** to the right.
+   Look at the second ticket, title and invite button as you go.
+2. Open **Button CSS** under Buttons, or choose **Edit CSS** for the
+   full stylesheet. Try changing `--ds-button-radius: 2px;` to `16px`.
+   Append `.cn-ticket, .cn-specimen { border: 4px solid tomato; }`.
+   Remove a closing brace and check the last valid preview remains.
+   Fix the rule and leave the changes in preview. Keep the file
+   heading comments so Cobalt can identify each source block.
+   **Pause CSS** in the header temporarily restores built-in styling.
+3. Switch to **The €540 weekend** to see the saved edition alone.
+   Return to **Side by side** and choose **Apply to weekend**.
+   Cobalt keeps a guide revision and updates the weekend’s link.
+   **Undo** restores the previous link. The newer guide stays available.
+4. Choose **Edit guide** or **Edit weekend**. Try changing the title.
+   Choose **Read** in the account corner to see it in the pair.
+   Keep weekend edits before applying a style. Invitations in the
+   presentation are private experiments. Edit the sales table in the
+   notebook to change its starting figures.
+
+[The DS source](guide-cobalt.ttl) and [the weekend source](weekend-cobalt.ttl)
+use Cobalt blocks. This installed view understands this pair and two
+nights of 60 seats. Use local CSS in a current Chrome browser. Imports,
+external resources and CSS escapes are excluded in this trial. On a phone the guide scrolls
+above the report. Each pane scrolls independently.
+
+### Open the standalone study
+
+Run `npm run build` and open `dist/views.html` directly. The complete
+demonstration travels in this one file. For a local web address run
+`npm run dev` and [open the guide](http://127.0.0.1:4186/views.html).
+
+1. Open **The €540 weekend**. Compare the solid paid places and outlined
+   free places. How can both Saturday tickets bring in €240?
+2. **Invite one more guest**. Look for €235 on the ticket, €535 in
+   the sentence and matching numbers in the table. Reset the trial.
+3. Open **How the views work**. Inspect the actual templates. Follow
+   **Compare table headings** and rename *Paying visitors*. The report
+   keeps *Tickets*.
+4. In **The DS → Buttons**, move the radius to 24 px. Open the report
+   before applying. Return via the button style link, choose **Apply to
+   weekend** and look at the invite button again. Undo the application
+   or restore the original 2 px. The trial remembers choices on this device.
+5. Under **Source** download the CSS or the guide. The report's disclosure
+   offers its own source and the pinned guide. Keep [the sales notebook](the-540-weekend.ttl)
+   alongside the pair. The private count and sample heading stay local.
+
+[The DS](the-ds.ttl) and the [ticket report](weekend-tickets.ttl) are
+native Cobalt sources. The standalone reader supplies the interactive
+templates, fonts and controls. Opening the Turtle alone in another
+reader does not install these capabilities.
+
 ## Run locally
 
 Prepare the [Workbench trial](../README.md#try-a-cobalt-notebook-in-solid-workbench).
