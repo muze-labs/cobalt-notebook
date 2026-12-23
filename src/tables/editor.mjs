@@ -1,4 +1,5 @@
-import { edit } from '@muze-labs/cobalt-rich-text-note';
+import { mountTextEditor } from '../blocks/text-editor.mjs';
+import { render } from '@muze-labs/cobalt-rich-text-note';
 import { columnHeading } from './data.mjs';
 import { navigation } from './navigation.mjs';
 import { grid } from './view.mjs';
@@ -10,7 +11,7 @@ export function editTableText(field, fragment, reader) {
     field.setAttribute('readonly', '');
     field.setAttribute('aria-readonly', 'true');
   }
-  const editor = edit(field, structuredClone(fragment));
+  const editor = mountTextEditor(field, structuredClone(fragment));
   if (reader) {
     field.contentEditable = 'false';
     field.setAttribute('aria-readonly', 'true');
@@ -18,8 +19,23 @@ export function editTableText(field, fragment, reader) {
   return editor;
 }
 
-export function project({ name, columns, rows }) {
-  return grid(name, columns, rows, true);
+export function project({ name, columns, rows, caption }, mode, id, reader) {
+  const view = grid(name, columns, rows, true);
+  if (reader) {
+    view.captionField.reading = render(caption);
+    // The first cell in each row is the row selector.
+    for (const [j, column] of columns.entries()) {
+      view.gridColumns[j + 1].heading.reading = render(columnHeading(column));
+      if (column.type === 'text') {
+        for (const [i, row] of rows.entries()) {
+          view.gridRows[i].cells[j + 1].rich.reading = render({
+            text: row.cells[j] ?? '', annotations: row.marks?.[column.id] ?? []
+          });
+        }
+      }
+    }
+  }
+  return view;
 }
 
 export function mount(row, item, state, binding) {
@@ -28,7 +44,7 @@ export function mount(row, item, state, binding) {
   // The caption is in the static template. Reverse navigation can
   // reach it before the nested lists have finished binding.
   const caption = element.querySelector('.solid-cobalt-table-caption');
-  if (!element.hasAttribute('data-table-id')) {
+  if (!state.reader && !element.hasAttribute('data-table-id')) {
     cells.set(caption, editTableText(caption, item.value.caption, state.reader));
   }
   let destroyed = false;
@@ -40,6 +56,7 @@ export function mount(row, item, state, binding) {
       for (const input of element.querySelectorAll('input')) {
         input.disabled = true;
       }
+      return;
     }
     for (const field of element.querySelectorAll('[data-part=column]')) {
       const column = item.value.columns[field.dataset.column];

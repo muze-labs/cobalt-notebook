@@ -6,14 +6,14 @@
         <span data-simply-field="gridName" data-simply-transform="escape_html"></span>
         <div class="solid-cobalt-table-caption" hidden data-part="table" role="textbox"
           aria-label="Table caption" aria-multiline="true"
-          data-simply-field="captionField" data-simply-transform="attributes"
+          data-simply-field="captionField" data-simply-transform="solidCobaltTableText"
           data-simply-attributes="hidden data-placeholder"></div>
       </caption>
       <thead><tr data-simply-list="gridColumns">
         <template><th scope="col">
           <span data-simply-field="label" data-simply-transform="escape_html"></span>
           <div class="solid-cobalt-column" hidden role="textbox"
-            data-simply-field="heading" data-simply-transform="attributes"
+            data-simply-field="heading" data-simply-transform="solidCobaltTableText"
             data-simply-attributes="hidden data-placeholder aria-label data-column data-part"></div>
           <button type="button" class="solid-cobalt-pick"
             data-simply-command="solidCobaltPickColumn" data-simply-value=":value.pickIndex"
@@ -35,7 +35,7 @@
             </button>
             <div class="solid-cobalt-cell" hidden tabindex="0" role="textbox"
               aria-multiline="true" data-simply-field="rich"
-              data-simply-transform="attributes"
+              data-simply-transform="solidCobaltTableText"
               data-simply-attributes="hidden aria-label data-column data-part data-row"></div>
             <textarea rows="1" cols="1" hidden autocomplete="off" autocapitalize="off"
               data-simply-field="textField" data-simply-transform="attributes solidCobaltCell"

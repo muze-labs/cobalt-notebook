@@ -115,7 +115,7 @@ export async function trial({ page, button, prose, insert, checkWidth, waitForDr
   await page.emulateMedia({colorScheme: 'light'});
   const values = page.getByRole('group', {name: 'Inline values'});
   const labels = await values.getByRole('button').allTextContents();
-  assert.deepEqual(labels.map(label => label.trim()), ['Name', 'Inspect', 'Insert']);
+  assert.deepEqual(labels.map(label => label.trim()), ['Name', 'Inspect', 'Interactive', 'Insert']);
   await checkWidth();
   await page.screenshot({path: root + '/../phone-docked.png'});
   await page.setViewportSize({width: 1152, height: 800});

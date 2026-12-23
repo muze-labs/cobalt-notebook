@@ -21,6 +21,10 @@ for this interaction?
 
 ## Latest accepted experiment
 
+[Cycle 543](../../.spiral/cycles/CYC-20261223-8K23W-543.md) · Great Library 02 painted prose in 0.95 s and switched to Edit in 0.50 s in local Chrome.
+
+## Earlier authoring experiment
+
 [Cycle 525](../../.spiral/cycles/CYC-20261223-8K23W-525.md) ·
 [Give the quotation a button](../../demos/README.md#give-the-quotation-a-button).
 Auke tested enhancing an existing notebook. The console defines actions

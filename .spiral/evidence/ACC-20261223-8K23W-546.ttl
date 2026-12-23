@@ -1,0 +1,14 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:ACC-20261223-8K23W-546 a sd:AcceptanceEvidence ;
+    dcterms:identifier "ACC-20261223-8K23W-546" ;
+    sd:repositoryPath ".spiral/evidence/ACC-20261223-8K23W-546.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-543 ;
+    dcterms:references project:SRC-20261223-8K23W-547 ;
+    sd:accepts [ a sd:ArtifactReference ; sd:artifact project:CYC-20261223-8K23W-543 ;
+        sd:gitCommit "6accb220e4dacfb2d0137a724e66b3cc2c8031aa" ] ;
+    sd:derivedFrom [ a sd:ArtifactReference ; sd:artifact project:EVD-20261223-8K23W-548 ;
+        sd:gitCommit "6accb220e4dacfb2d0137a724e66b3cc2c8031aa" ] ;
+    sd:status sd:Accepted .
