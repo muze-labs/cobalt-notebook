@@ -325,7 +325,8 @@ function columnDetail(projectionView, step, depth) {
     title: step.label + ' · ' + step.key,
     ...equation(step, links, projectionView.settings),
     body: { hidden: current && !step.fn ? null : '' },
-    rule: step.fn ? '' : step.rule, links, definition: projectionView.definition
+    rule: step.fn ? '' : step.rule, links, usesCount: links.length,
+    definition: projectionView.definition
   };
 }
 

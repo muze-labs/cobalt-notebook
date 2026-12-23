@@ -1,0 +1,18 @@
+@base <urn:muze:cobalt:file> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<urn:uuid:bb227d08-f2cb-45dc-9f87-21b265e1cc08> a cn:Notebook ;
+	dcterms:creator <https://ada.example/profile#me> ;
+	cn:revision <urn:uuid:ec0b4410-63e1-41d6-ac18-417d9c0a7fc2> ;
+	cn:current <urn:uuid:ec0b4410-63e1-41d6-ac18-417d9c0a7fc2> .
+
+<urn:uuid:ec0b4410-63e1-41d6-ac18-417d9c0a7fc2> dcterms:creator <https://ada.example/profile#me> ;
+	cn:markdown "# The €540 weekend\n\nCan twelve guests come for free?\n\nCompare the original Saturday estimate with the youth club offer. Keep the Friday takings fixed.\n\n## Admissions\n\n## Box office" ;
+	cn:link <urn:uuid:6169468d-3917-42dc-abde-847901ceef8b>, <urn:uuid:8588d4f7-f6ec-4e39-a6d2-660cd65f3371> .
+
+<urn:uuid:6169468d-3917-42dc-abde-847901ceef8b> cn:target <urn:uuid:db87615c-e0a0-4d1e-96ce-b813650044b1> ;
+	cn:at <urn:uuid:7c80fb4b-6923-4a8f-b40e-2f88acb309f5> .
+
+<urn:uuid:8588d4f7-f6ec-4e39-a6d2-660cd65f3371> cn:target <urn:uuid:75b0621b-c935-46a6-8594-39a602ebdf4d> ;
+	cn:at <urn:uuid:3c9604d3-1236-4af2-8e2d-e5afa622c10f> .

@@ -6,6 +6,34 @@
 
 ## Demo priority
 
+[Cycle 551](../../.spiral/cycles/CYC-20261223-8K23W-551.md) ·
+[Try The DS and the ticket report](../../demos/README.md#the-ds-and-the-ticket-report).
+[Try the native Buttons article](../../demos/README.md#author-the-buttons-article-in-cobalt).
+Could the [radius slider exercise a notebook command](views.md#try-the-radius-slider-as-a-command)?
+Can authors find the source from the rendering?
+Can an author discover that naming a component makes it available
+for the film club to copy?
+Can a reader preview changes side by side, tell which style is saved
+and follow it back to the
+[notebook that supplies it](../notebook-views.md)?
+The next design question is [how to keep the page when editing](../notebook-views.md#keep-the-page-when-editing).
+Can an author [reuse the paired header](views.md#let-anyone-pair-two-notebooks)?
+Keep [active reading](links.md#keep-private-notes-on-any-notebook) on the roadmap.
+
+## Investigate intermittent Shift-reload delays
+
+After [Shift-reload](../../.spiral/sources/SRC-20261223-8K23W-635.md), the
+[“Opening notebooks...” toast](../../.spiral/sources/SRC-20261223-8K23W-640.md)
+sometimes stays on screen for a long time.
+Compare repeated normal and forced reloads of the same notebook in the same
+profile. Capture a fast run and a slow one. Record when the toast appears
+and clears, the first readable content, and when editing responds. Separate
+network and service worker timing from local storage, parsing, rendering and
+editor startup before assigning a cause. Check whether a background task
+can keep the toast visible after the notebook is already usable.
+
+## Workbench handoff
+
 Can someone new to Solid open the quotation, try a rate and take their
 own copy into [Workbench](workbench.md#can-a-notebook-introduce-someone-to-solid-and-workbench)?
 The standalone file opens without an account. Its Workbench link opens

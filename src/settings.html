@@ -1,0 +1,35 @@
+<section hidden data-simply-field="swb_panels.cobalt-code"
+  data-simply-transform="attributes" data-simply-attributes="hidden">
+  <fieldset class="solid-form-group solid-cobalt-settings">
+    <legend class="solid-form-title">Code editors</legend>
+    <p class="solid-caption">Applies to all notebooks in this browser.</p>
+    <label class="solid-label">Syntax colours
+      <select class="solid-select solid-control" name="palette"
+        data-simply-field="solidCobaltPalette" data-simply-command="solidCobaltChangeCode">
+        <option value="cobalt">Cobalt</option>
+        <option value="ocean">Ocean</option>
+        <option value="classic">Classic</option>
+        <option value="plain">Monochrome</option>
+      </select>
+    </label>
+    <label class="solid-label">Long lines
+      <select class="solid-select solid-control" name="wrap"
+        data-simply-field="solidCobaltLineWrap" data-simply-command="solidCobaltChangeCode">
+        <option value="true">Wrap lines</option>
+        <option value="false">Scroll horizontally</option>
+      </select>
+    </label>
+    <p class="solid-caption" role="status" data-simply-field="solidCobaltStorageIssue"
+      data-simply-transform="escape_html"></p>
+    <div data-simply-field="solidCobaltSample" data-simply-transform="attributes"
+      data-simply-attributes="data-palette data-wrap">
+      <pre class="solid-cobalt-ink" tabindex="0" aria-label="Syntax preview"><code><span data-token="tok-keyword">@layer</span> <span data-token="tok-layer">theme.buttons</span> {
+  .<span data-token="tok-className">button</span> {
+    <span data-token="tok-variableName">--accent</span>: <span data-token="tok-literal">#124cb2</span>;
+    <span data-token="tok-propertyName">color</span>: <span data-token="tok-keyword">var</span>(<span data-token="tok-variableName">--accent</span>);
+    <span data-token="tok-propertyName">font-family</span>: <span data-token="tok-string">"Source Sans"</span>, <span data-token="tok-atom">sans-serif</span>;
+  }
+}</code></pre>
+    </div>
+  </fieldset>
+</section>

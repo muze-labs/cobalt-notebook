@@ -102,7 +102,7 @@ export function mapRows(entries, path, redo, describe, colours = new Map()) {
 }
 
 const names = { prose: 'Text', heading: 'Heading', title: 'Title', markdown: 'Markdown',
-  table: 'Table', calculation: 'Calculation', control: 'Control', command: 'Button' };
+  design: 'Component', table: 'Table', calculation: 'Calculation', control: 'Control', command: 'Button' };
 
 function excerpt(text, offset = 0) {
   const start = Math.max(0, offset - 20);
@@ -154,6 +154,12 @@ function describe(timeline, step, kept) {
     if (definition) {
       return definition;
     }
+    if (step.value.kind === 'design' && previous.value.data !== step.value.value.data) {
+      return { label: 'Sample data edited', excerpt: excerpt(step.value.value.data ?? '') };
+    }
+    if (step.value.kind === 'design' && previous.value.css !== step.value.value.css) {
+      return { label: 'CSS edited', excerpt: excerpt(step.value.value.css) };
+    }
     const caption = step.value.kind === 'table' &&
       !sameValue(previous.value.caption, step.value.value.caption);
     const before = caption ? previous.value.caption?.text ?? '' : previous.value.text;
@@ -198,6 +204,13 @@ function describe(timeline, step, kept) {
       !sameValue(entry, prior[0].actions?.[index]));
     if (action) {
       return { label: 'Defined action ' + action.name, excerpt: excerpt(action.text) };
+    }
+    const design = current.find(row => row.kind === 'design' && before[row.id] &&
+      !sameValue(before[row.id], row));
+    if (design && !added && !removed) {
+      const renamed = design.templateName !== before[design.id].templateName;
+      return { label: renamed ? 'Component name' : 'Component visibility',
+        excerpt: design.templateName || excerpt(design.value.text) };
     }
     const button = current.find(row => row.kind === 'command' && before[row.id] &&
       !sameValue(before[row.id].value, row.value));

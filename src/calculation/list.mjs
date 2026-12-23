@@ -39,7 +39,7 @@ function definitionRows(items, calculations, review) {
     const fn = value.isFunction || kind === 'reference' || value.role === 'function';
     const role = value.role ?? kind;
     const input = kind === 'table' || inputKinds.includes(role);
-    const type = kind === 'table' ? 'Table' : fn ? 'Function' : role === 'text' ? 'Text'
+    const type = value.isCommand ? 'Command' : kind === 'table' ? 'Table' : fn ? 'Function' : role === 'text' ? 'Text'
       : role === 'boolean' ? 'True/false' : input ? 'Number' : 'Calculation';
     const figure = calculations?.figures.get(id);
     const result = kind === 'table' ? value.rows.length + ' rows'

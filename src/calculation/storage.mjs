@@ -160,10 +160,10 @@ export const importFields = ['alias', 'input', 'target', 'at', 'location',
 export const calculation = {
   load: () => import('./editor.mjs'),
   create: () => ({ text: '', name: '', link: null }),
-  write(graph, item, { text, name, link, isFunction, columnLabel, caption }) {
+  write(graph, item, { text, name, link, isFunction, isCommand, columnLabel, caption }) {
     if (isFunction) {
       check(!link);
-      graph.set(item, cn + 'role', literal('function'));
+      graph.set(item, cn + 'role', literal(isCommand ? 'command' : 'function'));
     }
     if (columnLabel) {
       writeText(graph, item, cn + 'columnLabel', columnLabel);
@@ -202,7 +202,7 @@ export const calculation = {
     const params = graph.one(item, cn + 'parameters', 'string')?.value;
     const role = graph.one(item, cn + 'role', 'string')?.value;
     if (role !== undefined) {
-      check(role === 'function' && params === undefined && !link);
+      check(['function', 'command'].includes(role) && params === undefined && !link);
     }
     // The first trial stored the parameter names separately from the body.
     if (params !== undefined) {
@@ -216,8 +216,11 @@ export const calculation = {
     if (label) {
       value.columnLabel = readText(graph, label);
     }
-    if (role === 'function') {
+    if (role === 'function' || role === 'command') {
       value.isFunction = true;
+      if (role === 'command') {
+        value.isCommand = true;
+      }
       return value;
     }
     const caption = graph.one(item, cn + 'caption', 'iri');

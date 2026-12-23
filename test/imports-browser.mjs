@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 
 export async function trial({ page, button, prose, insert, more, checkWidth,
@@ -276,6 +277,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   ]) {
     await button('More options for ' + rule).tap();
     await page.locator('.solid-cobalt-options:popover-open').getByText('Inspect').tap();
+    await openRelations(panel.getByRole('group', {name: 'Uses', exact: true}));
     await panel.getByRole('button', { name: fn + ' Used in this run' }).tap();
     const code = panel.getByRole('textbox', { name: 'Code for ' + fn });
     await panel.getByRole('button', { name: name + ' Used in this run' }).waitFor();
@@ -306,6 +308,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
       await panel.getByRole('navigation').getByText(rule).waitFor();
       console.log('Opened the linked notebook in a new tab and kept the trail');
     }
+    await openRelations(panel.locator('.solid-cobalt-detail').getByRole('group', {name: 'Uses', exact: true}));
     await panel.getByRole('button', { name: name + ' Used in this run' }).tap();
     const value = panel.getByRole('textbox', { name: 'Value of ' + name });
     await page.waitForFunction(text =>
@@ -327,6 +330,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
     const other = fn === 'bar' ? 'foo.bar' : 'bar';
     const caller = path => readers.getByRole('button',
       {name: path + ' Function · Used in this run', exact: true});
+    await openRelations(readers);
     await caller(fn).waitFor();
     assert.equal(await caller(other).count(), 0);
     await caller(fn).press('Enter');
@@ -344,6 +348,7 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await source.evaluate(() => solidCobaltApp.runtime.documents.pending);
   await page.bringToFront();
   await update.waitFor();
+  await openRelations(panel.getByRole('group', {name: 'Uses', exact: true}));
   await panel.getByRole('button', { name: 'foo.bar Used in this run' }).tap();
   const preview = panel.getByRole('textbox', { name: 'Code for foo.bar' });
   assert.doesNotMatch(await preview.inputValue(), /[+] 5/);
@@ -415,6 +420,8 @@ export async function trial({ page, button, prose, insert, more, checkWidth,
   await result('220');
   await result('320');
   await following.waitFor();
+  await openRelations(panel.locator('.solid-cobalt-detail')
+    .getByRole('group', {name: 'Uses', exact: true}));
   // Watch every bound change, including intermediate checking states.
   const steady = await preview.evaluateHandle(editor => {
     const panel = editor.closest('aside');

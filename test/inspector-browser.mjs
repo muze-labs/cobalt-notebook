@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 
@@ -111,16 +112,43 @@ export async function trial({ page, button, prose, insert, checkWidth,
   assert.equal(await code.inputValue(), formula);
   await code.press('Escape');
   await page.keyboard.press('Shift+Tab');
-  await panel.getByRole('group', {name: 'Used by'}).getByRole('button', {name: /Total/})
+  const readerGroup = panel.locator('.solid-cobalt-detail').getByRole('group',
+    { name: 'Used by', exact: true });
+  await readerGroup.locator('summary').and(page.locator(':focus')).waitFor();
+  await openRelations(readerGroup);
+  await page.keyboard.press('Tab');
+  await readerGroup.getByRole('button', {name: /Total/})
     .and(page.locator(':focus')).waitFor();
   await page.keyboard.press('Tab');
   await code.and(page.locator(':focus')).waitFor();
   await code.press('Escape');
   await page.keyboard.press('Tab');
   assert(await issue.isHidden());
+  const showContext = panel.getByRole('button', { name: 'Show context' });
+  await showContext.and(page.locator(':focus')).waitFor();
+  await showContext.press('Enter');
+  const below = panel.locator('[data-simply-list=solidCobaltBelow]');
+  await below.locator('[data-joint=end]').waitFor();
+  assert(await below.locator('.solid-cobalt-example').isHidden());
+  assert.equal(await below.locator('.solid-cobalt-example').textContent(), '150');
+  assert(await showContext.isHidden());
+  assert.equal(await code.inputValue(), formula);
+  assert.equal(await page.getByRole('dialog').count(), 0);
+  const uses = panel.locator('.solid-cobalt-detail')
+    .getByRole('group', { name: 'Uses', exact: true });
+  const usesSummary = uses.locator('summary');
+  await usesSummary.and(page.locator(':focus')).waitFor();
+  assert.equal(await usesSummary.innerText(), 'Uses (1)');
+  await usesSummary.press('Space');
+  await usesSummary.getByText('(1)').waitFor({ state: 'hidden' });
+  await page.keyboard.press('Tab');
   await panel.getByRole('button', { name: /rate.*In code/ })
     .and(page.locator(':focus')).waitFor();
   await page.keyboard.press('Tab');
+  for (const action of ['[data-action=fold]', 'button:not([data-action])', '[data-action=start]']) {
+    await below.locator(action).and(page.locator(':focus')).waitFor();
+    await page.keyboard.press('Tab');
+  }
   await actions.getByRole('button', { name: 'Include code block' })
     .and(page.locator(':focus')).waitFor();
   const more = actions.getByRole('button', { name: 'More inspector actions' });
@@ -158,6 +186,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   assert.equal(await dialog.count(), 0);
   await actions.getByRole('button', { name: 'Run calculations' }).tap();
   await figure('300');
+  await openRelations(uses);
   await panel.getByRole('button', { name: /rate.*Used in this run/ }).tap();
   const number = panel.getByRole('textbox', { name: 'Value of rate' });
   assert.equal(await panel.getByText('Value', { exact: true }).count(), 0);
@@ -284,6 +313,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await button('Side by side').tap();
   await prose().waitFor();
   const beforeFollow = (await panel.boundingBox()).width;
+  await openRelations(uses);
   await panel.getByRole('button', { name: /rate.*Used in this run/ }).tap();
   await number.waitFor();
   assert.equal((await panel.boundingBox()).width, beforeFollow);
@@ -373,11 +403,13 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await button('Inspect').press('Enter');
   await code.waitFor();
   assert.equal(await code.inputValue(), 'return $.cost(3) + $.rate');
+  await openRelations(uses);
   await panel.getByRole('button', { name: /cost.*Used in this run/ }).tap();
   const parent = panel.getByRole('region', { name: 'Calling definition' });
   const sibling = name => parent.getByRole('button', { name: name + ' Used in this run' });
   const current = parent.locator('[aria-current=true]');
   const trail = panel.getByRole('navigation');
+  await openRelations(parent.getByRole('group', { name: 'Uses', exact: true }));
   await current.getByText('cost', { exact: true }).waitFor();
   await checkPanes();
   const starts = await panel.locator('.solid-cobalt-caller .solid-cobalt-example, .solid-cobalt-detail textarea.solid-cobalt-source')
@@ -388,6 +420,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await page.screenshot({ path: resolve(root, '../inspector-aligned.png') });
   await sibling('rate').tap();
   await number.and(page.locator(':focus')).waitFor();
+  await openRelations(parent.getByRole('group', { name: 'Uses', exact: true }));
   await current.getByText('rate', { exact: true }).waitFor();
   assert.equal(await trail.getByRole('button').count(), 1);
   await page.screenshot({ path: resolve(root, '../inspector-siblings.png') });
@@ -407,6 +440,7 @@ export async function trial({ page, button, prose, insert, checkWidth,
   console.log('Sibling touch, keyboard, depth and direct return passed');
   await code.fill('return $.cost(3)');
   await figure('450');
+  await openRelations(uses);
   await panel.getByRole('button', { name: /cost.*Used in this run/ }).tap();
   await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-uses')]
     .some(range => range.toString() === '$.cost'));
@@ -423,10 +457,12 @@ export async function trial({ page, button, prose, insert, checkWidth,
   await implementation.fill('function(n) { return n * $.rate + 1 }');
   await figure('451');
   assert.match(await fn.inputValue(), /[+] 1/);
+  await openRelations(uses);
   await panel.getByRole('button', { name: /rate.*Used in this run/ }).tap();
   await page.waitForFunction(() => [...CSS.highlights.get('solid-cobalt-uses')]
     .filter(range => range.toString() === '$.rate').length === 2);
-  await panel.locator('.solid-cobalt-detail').getByRole('group', {name: 'Used by'})
+  await openRelations(readerGroup);
+  await readerGroup
     .getByRole('button', {name: 'cost Function · Used in this run'}).waitFor();
   await number.fill('100');
   await figure('301');

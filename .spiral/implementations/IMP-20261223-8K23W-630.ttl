@@ -1,0 +1,35 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-630 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-630" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-630.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-629, project:SRC-20261223-8K23W-631, project:SRC-20261223-8K23W-632, project:SRC-20261223-8K23W-633, project:SRC-20261223-8K23W-634 ;
+    sd:implementationLocation "demos/README.md",
+        "design/notebook-views.md",
+        "src/blocks/component-inspector.html",
+        "src/blocks/design-editor.mjs",
+        "src/calculation/context.mjs",
+        "src/calculation/dependencies.html",
+        "src/calculation/inspector.html",
+        "src/calculation/inspector.mjs",
+        "src/calculation/path.mjs",
+        "src/calculation/readers.html",
+        "src/notebook/writing.css",
+        "src/notebook/writing.mjs",
+        "test/analyser-browser.mjs",
+        "test/buttons-browser.mjs",
+        "test/code-path-browser.mjs",
+        "test/component-commands-browser.mjs",
+        "test/component-data-browser.mjs",
+        "test/computed-browser.mjs",
+        "test/context.test.mjs",
+        "test/imports-browser.mjs",
+        "test/inspector-browser.mjs",
+        "test/open-relations.mjs",
+        "test/placement-browser.mjs",
+        "test/style-links-browser.mjs",
+        "test/uses-browser.mjs" ;
+    sd:status sd:Active .

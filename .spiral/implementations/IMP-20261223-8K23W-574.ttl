@@ -1,0 +1,43 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-574 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-574" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-574.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-573,
+        project:SRC-20261223-8K23W-575,
+        project:SRC-20261223-8K23W-576,
+        project:SRC-20261223-8K23W-577,
+        project:SRC-20261223-8K23W-578,
+        project:SRC-20261223-8K23W-579,
+        project:SRC-20261223-8K23W-580 ;
+    sd:implementationLocation "demos/README.md",
+        "design/notebook-views.md",
+        "design/cobalt-research-status.md",
+        "design/roadmap/now.md",
+        "design/roadmap/views.md",
+        "scripts/workbench/prepare.mjs",
+        "scripts/workbench/notebook-settings.mjs",
+        "src/blocks/component-inspector.html",
+        "src/blocks/component-css.html",
+        "src/blocks/component-html.html",
+        "src/blocks/design.html",
+        "src/blocks/design-editor.mjs",
+        "src/blocks/css-syntax.mjs",
+        "src/blocks/wrap.html",
+        "src/calculation/inspector.html",
+        "src/calculation/inspector.css",
+        "src/code-preferences.mjs",
+        "src/index.mjs",
+        "src/notebook/editor.html",
+        "src/notebook/review.mjs",
+        "src/notebook/writing.mjs",
+        "src/notebook/writing.css",
+        "src/settings-sections.mjs",
+        "src/settings.html",
+        "src/syntax.css",
+        "test/buttons-browser.mjs",
+        "test/code-preferences-browser.mjs" ;
+    sd:status sd:Active .

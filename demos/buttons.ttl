@@ -1,0 +1,86 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:00f7cc6a-065e-426e-9f8a-55b8b6c6955a> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Give the main action the strongest colour. Keep a second choice close by, and use a quiet button for the way back."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5ccad20d-477b-4e84-99db-299172e52881> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:35986a5b-3adb-4211-b7ba-b441ed3cd23a> dcterms:creator <https://ada.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:956dc470-be23-4098-81cd-42b72ad890b2> ;
+    cn:revision <urn:uuid:956dc470-be23-4098-81cd-42b72ad890b2> .
+<urn:uuid:3c13ba33-7d00-48de-a40d-5ce96bb6c692> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The DS · Buttons"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:2651d630-46a1-4d1f-a6c9-7a7088c04719> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:stylesheet "@page {\u000a  size: auto;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: system-ui;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: system-ui;\u000a  font-size: 33pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 6pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: serif;\u000a  font-size: 16pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: system-ui;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #475569;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  letter-spacing: 1pt;\u000a}"^^xsd:string .
+<urn:uuid:423bcbef-8f71-4d65-b8a9-769fef4110f2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Primary action"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6c926782-26ca-48d6-b6b0-634b50148b95> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:544fb490-4bae-4c76-a275-a69ab6783532> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Select the buttons and choose Inspect. Try changing the corner radius from 4px to 24px."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:52d2cf7e-f4b0-4134-93d1-51963bb44a25> ;
+    cn:kind cn:prose ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:735ea6ec-ba5a-473c-868a-3cfd5cdfea59> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Buttons"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:a438a004-7c67-4f06-a1e5-4d779754cb18> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:74041e8f-b01a-4d5f-b907-5fa27bd41957> rdf:value "<button class=\"ds-button ds-button-primary\">Continue</button>"^^xsd:string ;
+    cn:css ""^^xsd:string ;
+    cn:identity <urn:uuid:ead73da9-640d-4151-bcd1-fd8f0c5e1448> ;
+    cn:kind cn:design ;
+    cn:position "9"^^xsd:integer ;
+    cn:templateName "Primary button"^^xsd:string .
+<urn:uuid:956dc470-be23-4098-81cd-42b72ad890b2> dcterms:creator <https://ada.example/profile#me> ;
+    cn:block <urn:uuid:00f7cc6a-065e-426e-9f8a-55b8b6c6955a> ;
+    cn:block <urn:uuid:3c13ba33-7d00-48de-a40d-5ce96bb6c692> ;
+    cn:block <urn:uuid:423bcbef-8f71-4d65-b8a9-769fef4110f2> ;
+    cn:block <urn:uuid:544fb490-4bae-4c76-a275-a69ab6783532> ;
+    cn:block <urn:uuid:735ea6ec-ba5a-473c-868a-3cfd5cdfea59> ;
+    cn:block <urn:uuid:74041e8f-b01a-4d5f-b907-5fa27bd41957> ;
+    cn:block <urn:uuid:9cdfe8d5-f9bb-4a95-9947-ed64e126bc9f> ;
+    cn:block <urn:uuid:d04c9958-283d-46de-831e-9c4b83b4f8fa> ;
+    cn:block <urn:uuid:e285bdd4-0433-4810-8d53-528411b94dc2> ;
+    cn:block <urn:uuid:f5c1dfef-b81c-4a5d-8c25-62a19feeb419> ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:9cdfe8d5-f9bb-4a95-9947-ed64e126bc9f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The film club uses this stylesheet. Keep a revision to offer your changes to the club."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:de73f7bc-6e81-4c57-bff1-3492da5f600e> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:d04c9958-283d-46de-831e-9c4b83b4f8fa> rdf:value "<div class=\"ds-button-group\">\u000a  <button class=\"ds-button ds-button-primary\">Reserve seats</button>\u000a  <button class=\"ds-button ds-button-default\">See dates</button>\u000a  <button class=\"ds-button ds-button-naked\">Cancel</button>\u000a  <button class=\"ds-button\" disabled>Sold out</button>\u000a</div>"^^xsd:string ;
+    cn:css ":root {\u000a  --ds-primary: #b6ed54;\u000a  --ds-ink: #192b39;\u000a  --ds-button-radius: 4px;\u000a}\u000a\u000a.ds-button-group {\u000a  display: flex;\u000a  flex-wrap: wrap;\u000a  gap: 12px;\u000a}\u000a.ds-button {\u000a  font: 600 16px/1.4 system-ui;\u000a  color: var(--ds-ink);\u000a  background: white;\u000a  padding: 11px 16px;\u000a  border: 1px solid #b1bfce;\u000a  border-radius: var(--ds-button-radius);\u000a}\u000a.ds-button-primary {\u000a  background: var(--ds-primary);\u000a  border-color: transparent;\u000a}\u000a.ds-button-naked {\u000a  background: transparent;\u000a  border-color: transparent;\u000a}\u000a.ds-button:disabled { opacity: .48 }\u000a.ds-button:enabled:hover {\u000a  box-shadow: 0 2px 6px #192b3933;\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:20d6bcc6-da9e-4212-8a2d-aaa25a02b2e3> ;
+    cn:kind cn:design ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:e285bdd4-0433-4810-8d53-528411b94dc2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Use this single button as a starting point. The examples above stay in the guide."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:a5e43ac7-64fa-469e-9d85-86662ceafa24> ;
+    cn:kind cn:prose ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:f5c1dfef-b81c-4a5d-8c25-62a19feeb419> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "THE DS    /    01     CONTROLS"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:3b48827e-6499-4005-9584-21af1cce1750> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "1"^^xsd:integer .

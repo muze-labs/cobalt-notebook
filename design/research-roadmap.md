@@ -36,10 +36,12 @@ before treating a proposal as settled.
 | --- | --- |
 | Writing and editing | [Paragraphs, links and selections](roadmap/editing.md) · [Forms toolbar](roadmap/editing.md#forms-in-the-floating-toolbar) · [Layout and print](roadmap/layout.md) |
 | JavaScript | [Console, errors and controls](roadmap/console.md) · [Calculations and document access](roadmap/calculations.md) · [Modules and navigation](roadmap/code.md) |
+| Presentation | [View architecture and The DS style guide](notebook-views.md) |
 | Data | [Define a type](roadmap/values.md#define-a-type-while-writing) · [Names and validation](roadmap/values.md) · [Tables and cell explanations](roadmap/tables.md) · [Views and placements](roadmap/views.md) |
 | Extending Notebook | [System notebooks and Table](roadmap/systems.md) · [Actions and stale edits](roadmap/development.md) |
 | Private services | [Secrets and APIs](roadmap/secrets.md) · [Stock portfolio](roadmap/demos.md#a-stock-portfolio) · [Certified calculations](roadmap/publishing.md#certified-calculations-as-a-service) |
-| Reusing work | [Linked notebooks and passages](roadmap/links.md) · [Provenance and corrections](roadmap/provenance.md) |
+| Active reading | [Private margin notes](roadmap/links.md#keep-private-notes-on-any-notebook) · [Reading alongside a personal notebook](roadmap/links.md#read-alongside-a-personal-notebook) |
+| Reusing work | [Notebook as an index](roadmap/links.md#use-a-notebook-as-an-index) · [Linked notebooks and passages](roadmap/links.md) · [Provenance and corrections](roadmap/provenance.md) |
 | History | [Undo, Redo and recovery](roadmap/history.md) · [Compare, branch and merge](roadmap/versions.md) |
 | Exchange | [Files, identity and templates](roadmap/distribution.md) · [Collaboration and review](roadmap/collaboration.md) · [Publishing and commercialisation](roadmap/publishing.md) |
 | Delivery | [Startup, installation and offline use](roadmap/startup.md) · [Workbench and Knowledge Centre](roadmap/workbench.md) |
@@ -241,6 +243,8 @@ a decision, with a link to the source.
 #### [What can this notebook do and can I build on it?](roadmap/code.md#what-can-this-notebook-do-and-can-i-build-on-it)
 
 #### [Where is this definition used?](roadmap/code.md#where-is-this-definition-used)
+
+#### [Is anything missing or unused?](roadmap/code.md#is-anything-missing-or-unused)
 
 #### [Can I review just the code that changed in a linked notebook?](roadmap/code.md#can-i-review-just-the-code-that-changed-in-a-linked-notebook)
 

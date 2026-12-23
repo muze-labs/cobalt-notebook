@@ -340,8 +340,8 @@ export class Books extends DocumentSession {
     return this.persist(notice);
   }
 
-  async keep({ link, description = '' } = {}) {
-    await this.checkpoint(false, { link, description: description.trim() });
+  async keep({ link, links, description = '' } = {}) {
+    await this.checkpoint(false, { link, links, description: description.trim() });
     this.keptForSync = this.dirty && (this.url || this.target)
       ? this.book.current.id : '';
     if (this.timeline) {
@@ -354,7 +354,7 @@ export class Books extends DocumentSession {
     this.onShelfChange?.({ type: 'kept', copy: this.id });
   }
 
-  async checkpoint(working, { link, description } = {}) {
+  async checkpoint(working, { link, links, description } = {}) {
     const from = selectedParent(this);
     const parent = this.book?.revisions.get(from);
     const draft = this.draft;
@@ -363,20 +363,21 @@ export class Books extends DocumentSession {
     // A different description needs its own revision. Previously
     // kept snapshots may already be cited by other notebooks.
     const described = description && description !== parent?.description;
-    if (!link && unchanged && (working || (!this.book.working && !described))) {
+    if (!link && !links && unchanged && (working || (!this.book.working && !described))) {
       return;
     }
     if (!this.owner) {
       throw new Error('books: Select a WebID to attribute the revision.');
     }
     let source;
-    if (unchanged && this.book.working && !link) {
+    if (unchanged && this.book.working && !link && !links) {
       source = retainWorking(this.source, this.book, description);
     }
     else {
       const changes = Array.isArray(draft) ? { blocks: draft } : { markdown: draft };
       changes.working = working;
       changes.addLink = link;
+      changes.links = links;
       changes.description = description;
       source = this.book
         ? await revise(this.source, this.owner, changes, from,

@@ -12,9 +12,11 @@
       <span data-simply-field="solidCobaltNumber" data-simply-transform="escape_html"></span>
       <label class="solid-label">Name
         <input class="solid-control" name="variable" required maxlength="64"
+          data-simply-field="solidCobaltNameInput" data-simply-transform="attributes"
+          data-simply-attributes="required"
           autocapitalize="off" autocomplete="off" autofocus aria-describedby="solid-cobalt-name-help">
       </label>
-      <p id="solid-cobalt-name-help">Use letters A–Z, digits and underscores.
+      <p id="solid-cobalt-name-help">
         <span data-simply-field="solidCobaltNameHint" data-simply-transform="escape_html"></span>
       </p>
       <div class="solid-cobalt-initial" hidden data-simply-field="solidCobaltInitialValue"

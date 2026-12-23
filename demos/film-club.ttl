@@ -1,0 +1,60 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:029e014a-5808-452e-a99d-12293c8a249e> rdf:value "<div class=\"ds-button-group\">\u000a  <button class=\"ds-button ds-button-primary\">Book two seats · €10</button>\u000a  <button class=\"ds-button ds-button-default\">Change seats</button>\u000a</div>"^^xsd:string ;
+    cn:css "@import \"urn:uuid:35986a5b-3adb-4211-b7ba-b441ed3cd23a\";"^^xsd:string ;
+    cn:identity <urn:uuid:75fc63f2-24a4-479f-b53e-1ebaa7c4fe89> ;
+    cn:kind cn:design ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:305600af-7db9-4d20-ad94-be472a51462e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "These buttons use a kept edition of The DS. The film club writes its own labels."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:72deebbe-c07f-418b-b735-ec29bb558686> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:3659377e-4a71-493a-9343-ff3744cb0770> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Two seats for Saturday’s screening. Doors open at 19:30 and the film starts at 20:00."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:22c3f73e-ee01-4e6c-ae31-debeb1e47183> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:5113de77-b9ed-45e9-a14f-83dbe99ac6c4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Film club · Reservations"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b1ccd615-79ba-453d-adca-3085e2f31315> ;
+    cn:kind cn:title ;
+    cn:position "0"^^xsd:integer ;
+    cn:stylesheet "@page {\u000a  size: auto;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: system-ui;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #283b50;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: system-ui;\u000a  font-size: 33pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 6pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: serif;\u000a  font-size: 16pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: system-ui;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #2346d6;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  letter-spacing: 1pt;\u000a}"^^xsd:string .
+<urn:uuid:87b843a9-1ad0-47c2-af19-a14f5b0e5948> dcterms:creator <https://ada.example/profile#me> ;
+    cn:block <urn:uuid:029e014a-5808-452e-a99d-12293c8a249e> ;
+    cn:block <urn:uuid:305600af-7db9-4d20-ad94-be472a51462e> ;
+    cn:block <urn:uuid:3659377e-4a71-493a-9343-ff3744cb0770> ;
+    cn:block <urn:uuid:5113de77-b9ed-45e9-a14f-83dbe99ac6c4> ;
+    cn:block <urn:uuid:95605f7b-5ece-4dbb-a025-24b99b8cea01> ;
+    cn:block <urn:uuid:c43c7dd5-c48c-416f-b189-fcc4055ed228> ;
+    cn:link <urn:uuid:fba10321-400b-4347-870f-d37b76398343> ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:95605f7b-5ece-4dbb-a025-24b99b8cea01> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "An evening at the cinema"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:95b9b927-db5d-44d7-8726-6e60a3bd05dc> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:c43c7dd5-c48c-416f-b189-fcc4055ed228> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "HARBOUR FILM CLUB    /    SATURDAY"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:49f01640-f874-4671-b8d9-a4f29fc56465> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "1"^^xsd:integer .
+<urn:uuid:c88cfb2c-5a73-41bf-b7e4-ef0e48daac91> dcterms:creator <https://ada.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:87b843a9-1ad0-47c2-af19-a14f5b0e5948> ;
+    cn:revision <urn:uuid:87b843a9-1ad0-47c2-af19-a14f5b0e5948> .
+<urn:uuid:fba10321-400b-4347-870f-d37b76398343> cn:at <urn:uuid:956dc470-be23-4098-81cd-42b72ad890b2> ;
+    cn:target <urn:uuid:35986a5b-3adb-4211-b7ba-b441ed3cd23a> .

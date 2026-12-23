@@ -3,9 +3,20 @@
   role="group"
   data-simply-field="solidCobaltToolbar"
   data-simply-transform="attributes"
-  data-simply-attributes="style aria-label aria-hidden inert data-solid-side data-docked data-muze-solid-notebook-tool-block"
+  data-simply-attributes="style aria-label aria-hidden inert data-solid-side data-docked data-figure data-muze-solid-notebook-tool-block"
 >
   <div class="solid-command-bar solid-cobalt-tool-row" data-solid-cobalt-drag-scroll>
+    <div style="display: contents" data-simply-list="solidCobaltFigureTools">
+      <template><button type="button" class="solid-command"
+        data-muze-solid-action="muzeSolidNotebookBlockFigure"
+        data-simply-command="solidCobaltFigureTool" data-simply-value=":value.action">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use data-simply-field="icon" data-simply-transform="attributes"
+            data-simply-attributes="href"></use>
+        </svg>
+        <span data-simply-field="label" data-simply-transform="escape_html"></span>
+      </button></template>
+    </div>
     <button type="button" class="solid-command" aria-controls="solid-cobalt-table-tools"
       data-muze-solid-action="muzeSolidNotebookBlockTable" hidden disabled
       data-simply-command="solidCobaltToggleTools" data-simply-value="Table"

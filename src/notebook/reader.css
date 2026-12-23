@@ -4,8 +4,15 @@
         .muze-solid-ui-app-toolbar, .solid-app-context) {
     display: none;
   }
-  [data-reader] .solid-cobalt-head {
+  [data-reader]:not(:has(.solid-cobalt-design)) .solid-cobalt-head {
     display: none;
+  }
+  .solid-cobalt-read-heading,
+  [data-reader] .solid-cobalt-head .muze-solid-notebook-editor {
+    display: none;
+  }
+  [data-reader] .solid-cobalt-head [data-kind="title"] .solid-cobalt-read-heading {
+    display: block;
   }
   .solid-cobalt-corner[hidden] {
     display: none;
@@ -127,7 +134,7 @@
       [data-reader] .solid-cobalt-paper {
         padding-inline: 1rem;
       }
-      [data-reader] .solid-cobalt-draft {
+      [data-reader] .solid-cobalt-draft:not(:has(.solid-cobalt-design)) {
         padding-inline: .5rem;
       }
       [data-reader] .solid-cobalt-prose {
@@ -139,5 +146,16 @@
     .solid-cobalt-reader-bar, .solid-cobalt-reader-fields {
       display: none;
     }
+  }
+}
+@layer page {
+  .solid-cobalt-linked-view:not([hidden]) {
+    inline-size: 100%;
+    flex: 1;
+    min-block-size: 0;
+    border: 0;
+  }
+  .solid-cobalt-linked-view:not([hidden]) ~ .solid-cobalt-workspace {
+    display: none;
   }
 }

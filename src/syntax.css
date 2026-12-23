@@ -1,0 +1,60 @@
+@layer page {
+  .solid-cobalt-settings { min-inline-size: 0 }
+  .solid-cobalt-settings .solid-cobalt-ink {
+    max-inline-size: 100%;
+    overflow: auto;
+    background: color-mix(in srgb, currentColor 4%, var(--solid-surface));
+    padding: .75rem;
+    font: .9375rem/1.5 ui-monospace, monospace;
+  }
+  .solid-cobalt-settings [data-wrap=true] pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  :is(.solid-cobalt, .solid-cobalt-settings) {
+    [data-palette=cobalt], &[data-palette=cobalt] {
+      --solid-syntax-tag: light-dark(#922045, #ffabc7);
+      --solid-syntax-name: light-dark(#69329a, #dea6ff);
+      --solid-syntax-value: light-dark(#904000, #ffc383);
+      --solid-syntax-key: light-dark(#124cb2, #84ceff);
+      --solid-syntax-string: light-dark(#006348, #8ee3bd);
+    }
+    [data-palette=classic], &[data-palette=classic] {
+      --solid-syntax-tag: currentColor;
+      --solid-syntax-name: currentColor;
+      --solid-syntax-value: currentColor;
+      --solid-syntax-key: var(--solid-accent-text, LinkText);
+      --solid-syntax-string: light-dark(#176b49, #8ee3bd);
+    }
+    [data-palette=ocean], &[data-palette=ocean] {
+      --solid-syntax-tag: light-dark(#005e62, #62e2d9);
+      --solid-syntax-name: light-dark(#143a9b, #94bbff);
+      --solid-syntax-value: light-dark(#952849, #ffa0ba);
+      --solid-syntax-key: light-dark(#5933ae, #c0adff);
+      --solid-syntax-string: light-dark(#805000, #ffce82);
+    }
+    [data-palette=plain], &[data-palette=plain] {
+      --solid-syntax-tag: currentColor;
+      --solid-syntax-name: currentColor;
+      --solid-syntax-value: currentColor;
+      --solid-syntax-key: currentColor;
+      --solid-syntax-string: currentColor;
+    }
+  }
+  :is(.solid-cobalt[data-palette], .solid-cobalt-settings [data-palette]) .solid-cobalt-ink {
+    :is([data-token~="tok-typeName"], [data-token~="tok-className"]) {
+      color: var(--solid-syntax-tag);
+    }
+    [data-token~="tok-layer"] { color: var(--solid-syntax-tag) }
+    :is([data-token~="tok-variableName"], [data-token~="tok-keyword"]) {
+      color: var(--solid-syntax-name);
+    }
+    :is([data-token~="tok-literal"], [data-token~="tok-atom"], [data-token~="tok-number"]) {
+      color: var(--solid-syntax-value);
+    }
+    [data-token~="tok-propertyName"] { color: var(--solid-syntax-key) }
+    :is([data-token~="tok-string"], [data-token~="tok-comment"]) {
+      color: var(--solid-syntax-string);
+    }
+  }
+}

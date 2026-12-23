@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="UTF-8">
+<title>The DS · Buttons · Cobalt Notebook</title>
+<script>
+  if (!localStorage.getItem('solid-apps.webId')) {
+    const reader = new URL('demo-reader.ttl#me', location.href);
+    localStorage.setItem('solid-apps.webId', reader.href);
+  }
+  location.replace('/notebook/#example=buttons');
+</script>

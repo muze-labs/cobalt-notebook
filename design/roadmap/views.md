@@ -2,6 +2,61 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+[View architecture and The DS style guide](../notebook-views.md) ·
+[Demo direction](../../.spiral/sources/SRC-20261223-8K23W-550.md)
+
+## Separate source placements
+
+[Source as its own block](../../.spiral/sources/SRC-20261223-8K23W-596.md).
+Try placing HTML or CSS as a separate reference to the original source.
+Follow Uses and Used by between placements and definitions. Check what
+happens to descriptions, names and the rendering when a placement moves
+or disappears. Keep component editing in one Inspector.
+
+## Start a template from data
+
+[Later, generate bare HTML from a JSON dataset](../../.spiral/sources/SRC-20261223-8K23W-622.md).
+Offer an editable starting point in the component Inspector. Map object fields
+to SimplyFlow fields and arrays to list templates. Try dotted names for
+nested properties and `:value` for scalar rows. Keep existing HTML and
+data intact. Show where an empty list gives no evidence about the row
+or where records disagree. Check the generated bindings against the same
+data and preview them before the author adds layout and CSS.
+
+## Try the radius slider as a command
+
+[The proposed experiment](../../.spiral/sources/SRC-20261223-8K23W-580.md)
+starts with a working button and its existing CSS. Offer a range control
+for a notebook value called radius. The old demo used 0 to 24 pixels in
+whole steps. Its direct preview handler is the behaviour to compare.
+
+A command should pass the chosen number to a selected notebook action.
+The current action runner can already assign one numeric binding. The gaps
+are a range placement and a link from that binding to a CSS custom property
+with a unit. Project radius as pixels into `--ds-button-radius` without
+giving the action general stylesheet access. Try the same action from a
+reset button. Keep the rendering sandboxed.
+
+Test keyboard steps and dragging. One gesture should make one undo step.
+Check how authors move from a literal CSS value to this link and back.
+Reader experiments should stay private. A linked notebook should only
+adopt a kept style through the existing explicit revision choice.
+
+## Let anyone pair two notebooks
+
+[The tabbed header in the style guide](../../.spiral/sources/SRC-20261223-8K23W-555.md)
+should be a reusable view. Try starting from two ordinary notebook links.
+Let the author choose their order and labels. Offer a tab for each title
+and **Side by side**. Preserve position, selection and unfinished work
+in each pane. Let readers choose Read or Edit independently where allowed.
+
+Test the same header with [a book and personal notes](links.md#read-alongside-a-personal-notebook)
+and with The DS and a report. On a phone, can someone consult one pane,
+write in the other and return to the same passage? Pairing must confer
+no permission to change the other notebook or publish a private destination.
+The style guide already uses a separate header template. Choosing a pair
+inside Cobalt and two independent editors remain future work.
+
 ## How should a value appear?
 
 Try [the same definition in prose, a table and a code block](code.md#code-blocks-are-optional).

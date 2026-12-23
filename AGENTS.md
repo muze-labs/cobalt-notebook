@@ -6,6 +6,13 @@ Use [Spiral Developer](.spiral-core/AGENTS.md). Read the
 Agree its goal, verify the dedicated `spiral/<CYC-id>-<short-goal>` branch
 and record the work, evidence and maintainer evaluation in `.spiral/`.
 
+## Pre-alpha development
+
+[While Cobalt is pre-alpha](.spiral/sources/SRC-20261223-8K23W-610.md),
+remove superseded code, compatibility paths and obsolete fixtures when
+replacing an experiment. A previous demo alone is no reason to retain a
+reader or migration. Keep the current examples and tests up to date.
+
 ## Requests and decisions
 
 Before acting on each request or decision, including during a cycle,

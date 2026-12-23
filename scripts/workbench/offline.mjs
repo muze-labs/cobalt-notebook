@@ -1,14 +1,30 @@
 import { buildCalculations } from './calculations.mjs';
 // Package only this trial's public, static assets. Verify bytes on install
 // so a partially updated distribution cannot mix two builds.
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
 const root = resolve(process.argv[2], 'www');
 await buildCalculations(resolve(process.argv[2]));
 const { apps } = JSON.parse(await readFile(root + '/size-report.json'));
+await writeFile(root + '/demo-reader.ttl',
+  '<#me> <http://www.w3.org/ns/pim/space#storage> <./> .\n', { flag: 'wx' })
+  .catch(error => {
+    if (error.code !== 'EEXIST') {
+      throw error;
+    }
+  });
+const examples = ['guide-cobalt.ttl', 'weekend-cobalt.ttl', 'buttons.ttl', 'film-club.ttl'];
+for (const name of examples) {
+  await copyFile(new URL('../../demos/' + name, import.meta.url), root + '/notebook/' + name);
+}
+for (const name of ['linked.html', 'buttons.html', 'film-club.html']) {
+  await copyFile(new URL('../../demos/' + name, import.meta.url), root + '/' + name);
+}
+await copyFile(new URL('../../dist/views.html', import.meta.url), root + '/notebook/views.html');
 const files = [
+  'notebook/views.html',
   'notebook/calculate.js', 'notebook/emscripten-module.wasm',
   'notebook/index.html', 'assets/theds.css', 'assets/solid-design.css',
   'assets/feather-icons.svg', 'notebook/favicon.ico',
@@ -24,7 +40,7 @@ for (const path of files) {
 const manifest = JSON.stringify(assets, null, 2);
 const modules = Object.keys(assets).filter(path =>
   path.startsWith('../assets/notebook/blocks/') ||
-  path.endsWith('/calculate.js') || path.endsWith('.wasm'));
+  path.endsWith('/views.html') || path.endsWith('/calculate.js') || path.endsWith('.wasm'));
 if (!modules.includes('../assets/notebook/blocks/markdown.min.js')) {
   throw new Error('offline: Expected a separate Markdown module.');
 }

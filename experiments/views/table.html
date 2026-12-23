@@ -1,0 +1,18 @@
+<template>
+  <table class="cn-accounts">
+    <caption data-simply-field="caption" data-simply-transform="escape_html"></caption>
+    <thead><tr>
+      <th>Day</th>
+      <th data-simply-field="heading" data-simply-transform="escape_html"></th>
+      <th>Free</th><th>Price</th><th>Sales</th>
+    </tr></thead>
+    <tbody data-simply-list="rows">
+      <template><tr>
+        <th scope="row" data-simply-field="day" data-simply-transform="escape_html"></th>
+        <td data-simply-field="paid"></td><td data-simply-field="free"></td>
+        <td data-simply-field="price"></td><td data-simply-field="total"></td>
+      </tr></template>
+    </tbody>
+    <tfoot><tr><th colspan="4" scope="row">Weekend</th><td data-simply-field="total"></td></tr></tfoot>
+  </table>
+</template>

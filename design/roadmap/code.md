@@ -130,6 +130,28 @@ Try a branch that did not run and a name constructed at runtime.
 Keep inspection available offline without running code, changing
 permissions or claiming that all possible uses have been found.
 
+## Is anything missing or unused?
+
+[Notebook checks](../../.spiral/sources/SRC-20261223-8K23W-628.md).
+Try an on-demand review from the Inspector. Use the same relationships
+as Uses and Used by. Select a finding to open the exact occurrence on the
+existing trail. Keep the review separate from creating a definition.
+
+- **Missing** means a named reference has no matching definition in the
+  available scope. Try classes, custom properties, commands, values,
+  calculations and functions. A class can be an intentional marker and
+  a CSS variable can have a fallback. Explain the finding in context.
+- **No local uses found** means no consumer was found here. Include displayed
+  results, controls and commands as consumers. Distinguish shared definitions
+  that other notebooks may use. A pair of functions can call each other yet
+  have no path from any displayed result or command.
+- **Could not check** covers unavailable linked sources, parse errors and
+  dynamic lookups. Keep the existing distinction between code references
+  and observed uses. Do not execute code or fetch private sources to fill gaps.
+
+Try the Buttons guide with and without Film club. Does the review help
+the author find a typo without encouraging removal of a published style?
+
 ## Can I review just the code that changed in a linked notebook?
 
 [Cycle 295](../../.spiral/cycles/CYC-20261217-8K23W-295.md) uses the same

@@ -6,10 +6,10 @@ import { definitions, replaceNumber } from './catalogue.mjs';
 
 // Resolve each step against the current draft. An approved function may
 // run under a local name even before the proposed alias has been saved.
-export function follow(items, steps, session, analyse) {
-  const entries = definitions(items);
+export function follow(items, steps, session, analyse, contextEntries) {
+  const entries = contextEntries ?? definitions(items);
   const inspection = session?.inspection;
-  const callers = callersByName(entries, inspection, analyse);
+  const callers = contextEntries ? new Map() : callersByName(entries, inspection, analyse);
   let observed;
   let trace;
   let previous;
@@ -96,7 +96,7 @@ export function follow(items, steps, session, analyse) {
       available: !linked || Boolean(approved),
       callers: [...(callers.get(path)?.values() ?? [])],
       reading: step.reverse ? previous?.path : undefined,
-      detail, outcome, code, linked, fn,
+      detail, outcome, code, linked, fn, command: value.isCommand,
       provider: linked && source?.kind === 'import' ? source : null,
       visible: kind === 'calculation' && items.some(item =>
         (item.definition ?? item.id) === id) };

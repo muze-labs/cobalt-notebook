@@ -40,6 +40,7 @@
     <button class="solid-tool solid-cobalt-empty" popovertarget="solid-cobalt-insert"
       aria-label="Insert block" title="Insert block">+ Add a block</button>
     <ol class="solid-cobalt-blocks" role="list" data-simply-list="solidCobaltBody">
+      {{include:../blocks/design.html}}
       <template data-simply-field="passage" data-simply-match="true">
         <li data-simply-field="attributes" data-simply-transform="attributes"
           data-simply-attributes="data-block-id data-kind data-active data-change style data-paragraph data-page-break data-page-start data-folded">
@@ -106,13 +107,7 @@
             data-simply-transform="attributes" data-simply-attributes="aria-label">
             <div class="solid-cobalt-rule-head">
               <div class="solid-cobalt-equation">
-                <button class="solid-cobalt-disclosure"
-                  data-simply-command="solidCobaltToggleCalculation" data-simply-value=":value.id"
-                  data-simply-field="disclosure" data-simply-transform="attributes"
-                  data-simply-attributes="aria-label aria-expanded title">
-                  <strong class="solid-cobalt-rule-name" data-simply-field="resultName"
-                    data-simply-transform="escape_html"></strong>
-                </button>
+                {{include:../calculation/disclosure.html}}
                 <button class="solid-command" data-simply-command="solidCobaltReviewChanges"
                   data-simply-value=":value.definition" data-simply-field="proposed"
                   data-simply-transform="attributes" data-simply-attributes="hidden"
@@ -195,20 +190,6 @@
           </button>
         </li></template>
       </ul>
-    </div>
-  </div>
-  <div class="solid-floating-bar solid-cobalt-figure-bar" popover="auto"
-    role="group" aria-label="Figure tools" data-simply-field="solidCobaltFigureBar"
-    data-simply-transform="attributes" data-simply-attributes="style data-solid-side data-choosing">
-    <div class="solid-command-bar" data-simply-list="solidCobaltFigureTools">
-      <template><button type="button" class="solid-command"
-        data-simply-command="solidCobaltFigureTool" data-simply-value=":value.action">
-        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
-          <use data-simply-field="icon" data-simply-transform="attributes"
-            data-simply-attributes="href"></use>
-        </svg>
-        <span data-simply-field="label" data-simply-transform="escape_html"></span>
-      </button></template>
     </div>
   </div>
   {{include:../pages/block.html}}

@@ -1,0 +1,49 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261223-8K23W-558 a sd:Implementation ;
+    dcterms:identifier "IMP-20261223-8K23W-558" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261223-8K23W-558.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:SRC-20261223-8K23W-556, project:SRC-20261223-8K23W-557, project:SRC-20261223-8K23W-559, project:SRC-20261223-8K23W-560, project:SRC-20261223-8K23W-561, project:SRC-20261223-8K23W-562, project:SRC-20261223-8K23W-563 ;
+    sd:implementationLocation "demos/buttons.html",
+        "demos/buttons.ttl",
+        "demos/film-club.html",
+        "demos/film-club.ttl",
+        "demos/README.md",
+        "design/notebook-views.md",
+        "design/cobalt-research-status.md",
+        "design/roadmap/now.md",
+        "experiments/views/css.mjs",
+        "package.json",
+        "package-lock.json",
+        "scripts/workbench/prepare.mjs",
+        "scripts/workbench/offline.mjs",
+        "scripts/workbench/split-modules.mjs",
+        "src/blocks/block-types.mjs",
+        "src/blocks/blocks.mjs",
+        "src/blocks/css-syntax.mjs",
+        "src/blocks/design-editor.mjs",
+        "src/blocks/insert-menu.mjs",
+        "src/blocks/design.html",
+        "src/calculation/inspector.css",
+        "src/calculation/dialogs.html",
+        "src/calculation/disclosure.html",
+        "src/calculation/more.html",
+        "src/calculation/result.html",
+        "src/calculation/editor.mjs",
+        "src/calculation/tools.css",
+        "src/calculation/tools.mjs",
+        "src/notebook/reader.mjs",
+        "src/index.mjs",
+        "src/library.mjs",
+        "src/notebook/editor.html",
+        "src/notebook/linked-views.mjs",
+        "src/notebook/reader.css",
+        "src/notebook/writing.css",
+        "src/notebook/writing.html",
+        "src/notebook/writing.mjs",
+        "test/buttons-browser.mjs",
+        "test/workbench/cobalt.test.mjs" ;
+    sd:status sd:Active .

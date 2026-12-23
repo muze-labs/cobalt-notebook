@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
@@ -17,7 +18,7 @@ try {
 
   await page.goto(process.argv[2] ?? 'http://127.0.0.1:4196/computed.html');
   const inspector = page.locator('.solid-cobalt-inspector');
-  const path = inspector.locator('.solid-cobalt-path');
+  const path = inspector.locator('.solid-cobalt-tab-panel .solid-cobalt-path');
   const head = path.locator('.solid-cobalt-path-head');
   const names = () => head.locator('strong').allTextContents();
   const current = name => head.locator('[aria-current=step]').filter({ hasText: name }).waitFor();
@@ -32,9 +33,10 @@ try {
   await friday.tap();
   await current(amount);
   const caller = usedBy('payingVisitors');
+  await openRelations(group('Used by'));
   await caller.waitFor();
   const order = [
-    group('Used by').getByRole('heading'), caller,
+    group('Used by').locator('summary'), caller,
     detail.getByRole('heading', { name: amount }),
     detail.getByRole('paragraph'), active.getByRole('textbox')
   ];
@@ -52,6 +54,7 @@ try {
   await path.locator('[aria-current=step]').tap();
   await page.evaluate(() => solidCobaltApp.binding.whenIdle());
   assert.deepEqual(await names(), ['weekend', 'payingVisitors', amount]);
+  await openRelations(group('Uses'));
   await input('payingVisitors').tap();
   await current('payingVisitors');
   await input('paid').tap();
@@ -104,9 +107,11 @@ try {
   await friday.press('Enter');
   await current(amount);
   assert.deepEqual(await names(), [amount]);
+  await openRelations(group('Uses'));
   await input('paid').press('Enter');
   await current('Friday · paid');
   assert.deepEqual(await names(), [amount, 'Friday · paid']);
+  await openRelations(group('Used by'));
   await usedBy('payingVisitors').press('Enter');
   await current('payingVisitors');
   assert.deepEqual(await names(), ['payingVisitors', amount, 'Friday · paid']);

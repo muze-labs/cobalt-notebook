@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
@@ -32,8 +33,10 @@ try {
   const type = explanation.getByRole('button', { name: /^arithmetic / });
   await first.tap();
   await equation('3 × 4 min = 12 min');
+  await openRelations(uses);
   await uses.getByRole('button', { name: /^duration / }).waitFor();
   const callers = inspector.getByRole('group', { name: 'Used by', exact: true });
+  await openRelations(callers);
   await callers.getByRole('button', { name: /^practice / }).waitFor();
   for (const group of [uses, callers]) {
     assert.doesNotMatch(await group.innerText(), /arithmetic|practiceView/);

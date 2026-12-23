@@ -3,12 +3,13 @@
     data-simply-value=":value.id" data-simply-field="label"
     data-simply-transform="escape_html"></button></template>
 </div>
-<div class="solid-cobalt-relations" role="group" aria-label="Uses">
-  <h3>Uses</h3>
+<details class="solid-cobalt-relations" aria-label="Uses">
+  <summary>Uses<span> (<span data-simply-field="usesCount"
+    data-simply-transform="escape_html"></span>)</span></summary>
   <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="links">
     {{include:./dependency.html}}
   </ul>
-</div>
+</details>
 <div class="solid-cobalt-relations solid-cobalt-explanations" role="group" aria-label="Explanation">
   <h3>Explanation</h3>
   <ul class="solid-cobalt-list solid-cobalt-inspector-links" data-simply-list="explanations">

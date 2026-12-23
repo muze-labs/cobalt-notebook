@@ -1,3 +1,4 @@
+import { openRelations } from './open-relations.mjs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -90,9 +91,11 @@ async function followLabels() {
   const uses = panel.getByRole('group', { name: 'Used by' });
   await panel.getByRole('tab', { name: 'Functions' }).press('Enter');
   await panel.getByText('tableLabel', { exact: true }).tap();
+  await openRelations(uses);
   await uses.getByRole('button', { name: 'Table 1 · stops' }).waitFor();
   await button('Stop calculations').press('Space');
   await page.getByText('[tableLabel]', { exact: true }).first().waitFor();
+  await openRelations(uses);
   await uses.getByRole('button', { name: 'Table 2 · stops' }).press('Enter');
   const focused = page.locator('[data-kind=table]').nth(1).locator(':focus');
   await focused.waitFor();
@@ -107,6 +110,7 @@ async function followLabels() {
   await button('Inspect').tap();
   await panel.getByRole('tab', { name: 'Functions' }).press('Enter');
   await panel.getByText('footer', { exact: true }).tap();
+  await openRelations(uses);
   await uses.getByRole('button', { name: 'Footer · All pages' }).press('Enter');
   await button('Edit footer on page 1').and(page.locator(':focus')).waitFor();
   console.log('Used by reaches the second table while stopped and the shared footer');

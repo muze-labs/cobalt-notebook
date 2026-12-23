@@ -1149,14 +1149,14 @@ async function exerciseEditor() {
   await button('Edit').tap();
   await page.keyboard.press('Control+z');
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea')?.value.includes('First'));
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]')?.value.includes('First'));
   assert.equal(await editor().inputValue(), '## Birds\nFirst **draft** <b>test</b>');
   await more('Redo');
   await button('Undo').and(page.locator(':focus')).waitFor();
   await page.keyboard.press('Escape');
   await editor().focus();
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea')?.value.includes('A First'));
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]')?.value.includes('A First'));
   await page.keyboard.press('Control+End');
   await page.keyboard.press('ArrowRight');
   await page.locator('[data-kind=prose] [contenteditable]:focus').waitFor();
@@ -1174,7 +1174,7 @@ async function exerciseEditor() {
   await page.locator('.solid-cobalt-map > li').filter({ hasText: 'Kept revision 1' })
     .getByRole('button', { name: 'Continue' }).tap();
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea').value.startsWith('First'));
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]').value.startsWith('First'));
   await page.locator('[data-cobalt-app] [contenteditable]:focus').waitFor({ timeout: 1800 });
   await editor().fill('Another path');
   await keep();
@@ -1201,7 +1201,7 @@ async function exerciseEditor() {
   await fixed.locator('[data-change=removed]').getByText('Second').waitFor();
   await page.screenshot({ path: resolve(root, '../phone.png'), fullPage: true });
   await button('Editing').tap();
-  await page.locator('[data-change=added] textarea').waitFor();
+  await page.locator('[data-change=added] textarea[aria-label="Markdown source"]').waitFor();
   await page.screenshot({ path: resolve(root, '../draft-change.png') });
   assert.equal(await editor().inputValue(), 'Another path');
   await button('Read-only').tap();
@@ -1281,13 +1281,13 @@ async function exerciseEditor() {
   assert.equal(await page.evaluate(() => window.opener), null);
   assert.match(page.url(), /draft=urn/);
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea')?.value === 'First <b>draft</b>');
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]')?.value === 'First <b>draft</b>');
   assert.equal(await editor().inputValue(), 'First <b>draft</b>');
   assert.equal(await copies(), count + 1);
   assert.equal(source.url(), before);
   await source.locator('[data-simply-command=solidCobaltBorrow]:focus').waitFor();
   assert.equal(await source.getByRole('button', { name: 'Borrow' }).count(), 4);
-  assert.equal(await source.locator('[data-kind=markdown] textarea').inputValue(),
+  assert.equal(await source.locator('[data-kind=markdown] textarea[aria-label="Markdown source"]').inputValue(),
     'Working offline');
   await more('Local copies');
   const original = page.locator('li').filter({ hasText: url })
@@ -1378,7 +1378,7 @@ async function exerciseEditor() {
   assert.equal(await editor().inputValue(), '## Local');
   await button('Undo').click();
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea')?.value === '');
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]')?.value === '');
   await waitForDraft();
   await page.reload();
   await editor().waitFor();
@@ -1387,11 +1387,11 @@ async function exerciseEditor() {
   assert.equal(await editing.getByText('Redo', {exact: true}).count(), 2);
   const previous = editing.getByRole('button', { name: /Redo.*Markdown edited.*Local/ });
   await previous.focus();
-  assert.equal(await page.locator('[data-kind=markdown] textarea').inputValue(), '');
+  assert.equal(await page.locator('[data-kind=markdown] textarea[aria-label="Markdown source"]').inputValue(), '');
   await page.keyboard.press('Enter');
   await editing.locator('[aria-current=step]:focus').filter({ hasText: 'Local' }).waitFor();
   await page.waitForFunction(() =>
-    document.querySelector('[data-kind=markdown] textarea')?.value === '## Local');
+    document.querySelector('[data-kind=markdown] textarea[aria-label="Markdown source"]')?.value === '## Local');
   await page.keyboard.press('Escape');
   await button('Close history').waitFor({ state: 'hidden' });
   await more('Redo');

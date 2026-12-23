@@ -54,7 +54,8 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     const page = new URL(request.url);
     page.hash = '';
-    if (page.href === self.registration.scope) {
+    if (page.href === self.registration.scope ||
+        (page.pathname.endsWith('/views.html') && files.has(page.href))) {
       event.respondWith(serve(asset(page.href)));
       return;
     }
