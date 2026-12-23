@@ -1,0 +1,95 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:EVD-20261223-8K23W-647 a sd:VerificationEvidence ;
+    dcterms:identifier "EVD-20261223-8K23W-647" ;
+    sd:repositoryPath ".spiral/evidence/EVD-20261223-8K23W-647.md" ;
+    dcterms:isPartOf project:CYC-20261223-8K23W-551 ;
+    dcterms:references project:IMP-20261223-8K23W-552,
+        project:IMP-20261223-8K23W-558,
+        project:IMP-20261223-8K23W-565,
+        project:IMP-20261223-8K23W-568,
+        project:IMP-20261223-8K23W-570,
+        project:IMP-20261223-8K23W-574,
+        project:IMP-20261223-8K23W-582,
+        project:IMP-20261223-8K23W-584,
+        project:IMP-20261223-8K23W-587,
+        project:IMP-20261223-8K23W-590,
+        project:IMP-20261223-8K23W-595,
+        project:IMP-20261223-8K23W-598,
+        project:IMP-20261223-8K23W-600,
+        project:IMP-20261223-8K23W-602,
+        project:IMP-20261223-8K23W-604,
+        project:IMP-20261223-8K23W-606,
+        project:IMP-20261223-8K23W-608,
+        project:IMP-20261223-8K23W-612,
+        project:IMP-20261223-8K23W-614,
+        project:IMP-20261223-8K23W-616,
+        project:IMP-20261223-8K23W-618,
+        project:IMP-20261223-8K23W-621,
+        project:IMP-20261223-8K23W-624,
+        project:IMP-20261223-8K23W-626,
+        project:IMP-20261223-8K23W-630,
+        project:IMP-20261223-8K23W-637,
+        project:IMP-20261223-8K23W-642,
+        project:IMP-20261223-8K23W-644 ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:SRC-20261223-8K23W-550 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-552 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-558 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-565 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-568 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-570 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-574 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-582 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-584 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-587 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-590 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-595 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-598 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-600 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-602 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-604 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-606 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-608 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-612 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-614 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-616 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-618 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-621 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-624 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-626 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-630 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-637 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-642 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:verifies [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-644 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:status sd:Active .
