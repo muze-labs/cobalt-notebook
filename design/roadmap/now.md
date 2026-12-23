@@ -19,14 +19,14 @@ Can a new author find the figure toolbar unaided? Could a notebook
 supply [commands and views](links.md#what-can-a-reader-do-with-a-piece-of-content)
 for this interaction?
 
-## Active experiment
+## Latest accepted experiment
 
-[Cycle 525](../../.spiral/cycles/CYC-20261223-8K23W-525.md) is open.
+[Cycle 525](../../.spiral/cycles/CYC-20261223-8K23W-525.md) ·
 [Give the quotation a button](../../demos/README.md#give-the-quotation-a-button).
-Can a writer add a field and reuse a linked action without programming?
-Can a programmer define an action in the console and reuse it from
-different commands? Compare with the [first console experiment](../../demos/README.md#make-a-control-from-a-call).
-Calculations now read the open notebook through `notebook`.
+Auke tested enhancing an existing notebook. The console defines actions
+and the writer selects them on the page. Adding a button still feels
+clunky. Revisit [Forms in the floating toolbar](editing.md#forms-in-the-floating-toolbar)
+later. Calculations now read the open notebook through `notebook`.
 
 ## Diagnostics to revisit
 
@@ -37,9 +37,8 @@ and try an optional trace. Keep the report local and the code easy to retry.
 
 ## Experiments to revisit in order
 
-1. [Make an existing value interactive](console.md#interactive-functions) while writing.
-2. Reuse an [ordinary view](views.md#one-value-several-views) in another placement. Test the weekend table after a query comment or filter. Its caption and headings should survive.
-3. Try editing the [Table view in a system notebook](systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself).
+1. Reuse an [ordinary view](views.md#one-value-several-views) in another placement. Test the weekend table after a query comment or filter. Its caption and headings should survive.
+2. Try editing the [Table view in a system notebook](systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself).
 
 [Reconsider the sequence](../../.spiral/sources/SRC-20261221-8K23W-472.md)
 after each trial. [AI conversation](../../.spiral/sources/SRC-20261221-8K23W-479.md)
