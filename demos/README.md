@@ -25,6 +25,198 @@ to 12, then lower **visits** to 11. The upper limit follows visits.
 The **checks** calculation keeps invalid counts out of receipts while
 leaving them editable. The link opens the whole source table.
 
+## Edit The DS and make a proposal
+
+[Prepare the Workbench trial](#run-locally). On that server open
+[Style guide](http://127.0.0.1:4174/styleguide.html),
+[The DS](http://127.0.0.1:4174/studio.html) and
+[Muze · Project proposal](http://127.0.0.1:4174/muze.html) in the same
+browser profile. The links create local copies once. Bookmark the resulting
+Notebook addresses for offline use.
+
+### Change the Component Inspector
+
+In Style Guide, inspect the cover and open **Documentation**. Write a few
+lines. Plain text fields grow with the text. Empty fields start folded,
+and saved notes open when you return to the component.
+Close the Inspector. Open **Inspect → Values → Component** and change
+**Documentation** to **Purpose** in the Name column. Inspect the cover again. Your text follows the row. Open the table
+tools and choose **+ Row**. Enter **Notes** under Name and **Text** under
+Type. Inspect the cover and the palette. Each has its own Notes.
+
+HTML, CSS and JSON each expose one existing source. A field, list or map
+binding in HTML reveals Data. Enter JSON or choose **Create sample data**
+in the Data heading.
+Removing the last binding hides Data and preserves the JSON.
+Removing a row hides the editor and keeps its value. Undo restores the original row. Adding a new Text row with the
+same name creates a separate field. The guide and direct copies have
+editable tables. The DS and Muze use the installed version.
+
+### Choose a type or introduce one
+
+Open **Inspect → Values → Component** and type in the **Type** column. The toolbar shows the linked column,
+**Types.Name**. Enter **te**, then use the down arrow and Enter to choose
+**Text** or tap the suggestion. Escape dismisses suggestions and keeps
+your spelling. Alt+Down shows the whole list. An empty cell also offers
+the list when tapped.
+
+Try **Instructions**. Choose **Add “Instructions” to Types** to create a
+row and move to its Editor cell in **Values → Types**. Use **Text** there. The **Editors** list
+offers the installed Component editors. It cannot install new ones.
+A name must be unique in Types for the Component Inspector to resolve it.
+
+Try this in two ordinary tables. Select a text cell and open **Table
+tools → Type → Choices**. Pick a text column from another table
+in this notebook, including a table kept only in Values. The link follows the column when its heading changes.
+The toolbar now shows the source in place of Type. Select it to change
+the link. **Text** returns to unrestricted text. The Inspector offers
+the source alongside the other column types.
+
+Cell values are still text. A renamed source value leaves the old spelling
+in place. A missing source leaves cells editable. This trial has no
+automatic rename or cross-notebook lookup.
+
+### Edit the page designs
+
+In Muze open **Inspect → Sources → A4 · Page CSS · Current**. Edit
+`margin: 20mm` in the `@page` rule and watch the proposal reflow.
+Letter has its own source. Editing it leaves A4 selected. Switch between
+them in **More → Document settings → Template format**. The Sources
+pivot edits the existing page rules and accepts the same supported CSS
+as Document settings. Invalid text remains a temporary draft until
+corrected. Reload restores the last valid CSS.
+
+In the invoice, inherited CSS is read-only. Follow **Notebooks → Muze**
+to edit the template. An existing invoice keeps its pinned design.
+
+### Try the Component boundary
+
+In Muze open **History → Create invoice** on the kept revision. The new
+tab has a local copy of the signature and editable invoice paragraphs.
+Change the signature colour in Muze, keep another revision and create
+another invoice. Compare both tabs. **Use as template** still creates
+the proposal. [Invoice](http://127.0.0.1:4174/invoice.html) opens the
+initial result on its own without installing the guides. Amounts are
+sample text and do not recalculate.
+
+In the invoice choose **Inspect → Notebooks** to open Muze. The link
+opens your local copy when available. The standalone example can also
+open the matching demo explicitly. Opening the invoice itself never
+downloads the guides. In Muze this pivot shows both Style Guide and
+The DS. Select **Component** to return to the specimen.
+
+In Style Guide open **Inspect → Sources → rename-label**. Change
+`Rename` to `Rename HTML`, close the Inspector and keep a revision.
+In Muze choose **More → Document settings → Update Inspector label**.
+Inspect the signature. The DS can make its own choice.
+
+Open a JavaScript or HTML file under **Sources** to use the shared
+code editor. Tab indents, Shift+Tab outdents, Escape then Tab leaves
+the field. The Style Guide title links each file with `cn:sourceFile`.
+Each entry has a `cn:filename` and `cn:sourceText`. This trial exposes
+editing the contents only. CSS specimen filenames still come from a
+leading comment such as `/* layers.css */`.
+
+The six source files in **Sources** are editable even if the Component
+editor fails. Only the label can be adopted while running. The Workbench
+build extracts the module and templates from the pinned Style Guide after
+checking every byte against the [review files](styleguide/). A change to
+the code needs review, matching files, a new pinned revision and a build.
+Using the guide as a template leaves those files behind.
+
+### Start an independent design system
+
+Open [Style guide](styleguide.ttl) on its own and choose **History →
+Use as template**. Only this template is installed on first open. Its
+cover and palette are ordinary Cobalt Component blocks. The cover
+defines all the `--guide-` defaults in `guide.css`. It uses no The DS tokens.
+
+For example, add a Component and give it the following CSS.
+
+```css
+/* orchard.css */
+:root { --orchard-plum: #732153; }
+.orchard-button { color: white; background: var(--orchard-plum); }
+```
+
+Try `<button class="orchard-button">Pick fruit</button>` in HTML.
+Inspect the palette. Put `:root { --guide-primary: var(--orchard-plum); }`
+in its CSS. The cover and swatch now use plum. The palette stays
+guide-only, so downloading the shared CSS gives you just the Orchard rules.
+The DS has its own mapping in the **Guide theme** specimen at the end of
+the notebook. Its 24 original files stay independent of the guide.
+
+### Change the presentation
+
+The [Style guide](styleguide.ttl) template offers Continuous and A4.
+Inspect its cover and change a colour in `guide.css`. Keep a revision.
+In [The DS](studio.ttl) choose **More → Document settings → Update
+template**. The cover changes while The DS keeps its own title, Data,
+examples and shared stylesheet. The trial follows the HTML and CSS of
+matching guide-only blocks. It leaves local additions and deletions alone.
+If both sources edited the same field differently, the update stops.
+
+**Template format** chooses the current layout. **Offer this format to
+new notebooks** controls each format independently. Keep a revision
+and choose **History → Use as template** to try the result. If the
+current format is excluded, the new notebook uses the first offered
+format. In The DS neither format is offered. A new notebook gets a
+link to the kept styles and an empty paragraph. Inspect the empty
+component to insert a named example. The [Muze proposal](muze.ttl)
+already uses that link and offers its own A4 and Letter layouts.
+
+To keep a component’s rules and markup in the guide, select it and
+choose **More → Use only in this guide**. Its CSS still applies to
+specimens here. Shared CSS and the list of insertable examples omit it.
+**Include in shared styles** makes it available again. Individual CSS
+files remain downloadable in both cases.
+
+1. Find **Buttons** in The DS. Select the group and choose **Inspect**,
+   or focus it and press **Enter**. Change `--ds-button-radius: 2px` to
+   `16px`. Check the Invite button in Navigation. Follow **Uses** under
+   CSS to inspect the shared colour. Press **Escape** to return.
+2. Use **+ → Heading**, **Text** and **Component** to add to the guide.
+   **Name template** on HTML offers an example for copying. Clearing the
+   name stops offering it. Close the Inspector. **More → Download all CSS**
+   saves the shared stylesheet, including linked styles and local
+   overrides, with guide-only rules omitted. It is unavailable during a CSS error. Naming controls
+   the copy list only. CSS is in notebook order.
+3. In **History**, keep a revision. Open Muze and inspect the red
+   signature. Its first CSS line points to the guide. Try **Use latest
+   kept styles** before editing the proposal. Muze overrides the radius
+   with 6px. Remove that one declaration to see the guide's value.
+   **Insert copy · Project actions** copies just the markup into Muze.
+4. Keep any edits. Choose **History → Use as template** on the current
+   Muze revision. In the new tab replace the cinema proposal with your
+   own prose. The new notebook carries A4 and Letter designs, a page
+   template reference to Muze and a separate pinned CSS link to The DS.
+   The page template update and the linked stylesheet update are separate.
+   Local copies of the sources are needed to follow those links.
+
+To work with a single file, select the Buttons specimen and choose
+**More → Download buttons.css** after closing the Inspector. The first
+CSS comment, such as `/* buttons.css */`, names the file. Edit it directly
+to change the name. The download omits that one comment. A name on HTML
+only offers the example for copying. **Show context** follows the named
+sources even when their HTML has no name. The 24 original CSS files
+correspond to The DS `src/` at a6c68ea. Guide illustrations live in
+`guide.css`. Compare upstream files manually before replacing local CSS.
+
+The cover is itself a component. Inspect it to change the artwork or title.
+In Colour, each swatch pairs a name with its live CSS property. To reserve
+extra height for a large specimen, set `data-cobalt-height="16rem"`
+on its outer HTML element. The notebook reads whole rem values up to 40.
+
+The guide uses the standalone study’s 0.2.9 CSS and adds a Cobalt accounts
+table. Alegreya Sans and Quicksand load locally on first use and travel
+with the downloaded CSS. The guide’s paragraph styles and component CSS
+have separate scopes. Changing a font in the Fonts specimen changes the
+examples. The template supplies the surrounding prose and heading styles.
+Specimens are inert, including
+the disabled text input. The gallery demonstrates appearance. It does
+not execute a dialog, menu or application. No nested imports, automatic
+theme merging or selection of a CSS subset.
+
 ## Author the Buttons article in Cobalt
 
 [Prepare the local trial](#run-locally). Open [Buttons](http://127.0.0.1:4174/buttons.html)
@@ -78,13 +270,11 @@ Try four more authoring paths in Edit.
   the trail is complete. Select an HTML or CSS heading to fold its source.
   In the button group, select **.ds-button-default Missing** and type
   `background: lavender;` inside the new rule. Watch **See dates** change.
-- In an empty component, choose **Insert sample table** below HTML.
-  It adds a separate component below this one and focuses Data. Edit the times,
-  or append `{"film":"Metropolis","time":"21:30"}` to the `screenings`
-  array. Field names in the HTML match properties in each object.
-  Remove the second time property to see the error for `screenings[1].time`.
-  Clear Data and choose **Create sample data** below HTML to get one editable row with
-  both properties. Undo restores the previous edit one step at a time.
+- Add a component and enter `<p class="notice">Doors open at six</p>`
+  in HTML. Open **CSS** below HTML. Enter `/* notice.css */` on the first line of
+  CSS and `.notice { padding: 1rem; }` on the next. Inspect the preview.
+  For HTML with a `data-simply-field`, choose **Create sample data**
+  to generate editable JSON from the field names.
 - In a new component, write `<button data-simply-command="x">Book</button>`.
   Under **Uses**, select **x Missing** to define a command. **Used by**
   takes you back. The example stays inert, including in Read.

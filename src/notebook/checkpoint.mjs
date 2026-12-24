@@ -62,7 +62,7 @@ export function withoutWorking(source, book) {
     }
     const shared = [cn + 'position', cn + 'identity'];
     const cells = graph.values(item, cn + 'column').map(column => {
-      own(column, [...shared, cn + 'key', cn + 'cellType', cn + 'heading']);
+      own(column, [...shared, cn + 'key', cn + 'cellType', cn + 'heading', cn + 'choicesFrom']);
       const heading = graph.one(column, cn + 'heading', 'iri');
       if (heading) {
         ownText(heading);
@@ -92,7 +92,11 @@ export function withoutWorking(source, book) {
       fields.push(...Object.keys(layout).map(key => cn + key));
     }
     if (kind === cn + 'title') {
-      fields.push(cn + 'retained', cn + 'pageDesign');
+      fields.push(cn + 'retained', cn + 'pageDesign', cn + 'localFormat',
+        cn + 'sourceFile');
+      for (const file of graph.values(item, cn + 'sourceFile')) {
+        own(file, [cn + 'filename', cn + 'sourceText']);
+      }
       for (const key of ['headerCell', 'footerCell']) {
         fields.push(cn + key);
         for (const cell of graph.values(item, cn + key)) {
@@ -116,6 +120,18 @@ export function withoutWorking(source, book) {
         const hasText = type === cn + 'number' || type === cn + 'calculation';
         own(node, [cn + 'position', cn + 'identity', cn + 'kind',
           ...(hasText ? [rdf + 'value'] : []), ...keys.map(key => cn + key)]);
+      }
+    }
+    if (kind === cn + 'design') {
+      fields.push(cn + 'componentField');
+      for (const field of graph.values(item, cn + 'componentField')) {
+        own(field, [cn + 'fieldDefinition', rdf + 'value']);
+      }
+      fields.push(cn + 'css', cn + 'templateName', cn + 'sampleSource');
+      let cell = graph.one(item, cn + 'sampleSource', 'node');
+      while (cell && cell.id !== rdf + 'nil') {
+        own(cell, [rdf + 'first', rdf + 'rest']);
+        cell = graph.one(cell, rdf + 'rest', 'node', true);
       }
     }
     if (kind === cn + 'calculation') {

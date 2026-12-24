@@ -12,12 +12,12 @@ export function mount(row, item, state) {
   return editor;
 }
 
-export function mountSource(field, text, state, id) {
+export function mountSource(field, text, state, id, readOnly = state.reader) {
   const editor = editCodeNote(field, { text },
     { className: 'solid-cobalt-source' });
-  field.readOnly = Boolean(state.reader);
+  field.readOnly = Boolean(readOnly);
   field.wrap = 'soft';
-  if (!state.reader) {
+  if (!readOnly) {
     field.setAttribute('aria-description',
       'Tab indents. Shift+Tab outdents. Press Escape then Tab or Shift+Tab to leave.');
   }

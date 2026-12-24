@@ -262,7 +262,11 @@ export const solidCobaltInspector = {
     },
     solidCobaltExpandInspector() {
       const side = this.data.solidCobaltSide;
-      const expand = side['data-expanded'] !== '';
+      const view = this.runtime.inspector;
+      // Before its sources mount, Component calls this command to restore
+      // its saved width. A return from another pivot can already be full.
+      const restoring = view?.component && !view.sources && view.place?.expanded;
+      const expand = restoring || side['data-expanded'] !== '';
       side['data-expanded'] = expand ? '' : null;
       this.data.solidCobaltExpandLabel = expand ? 'Side by side' : 'Expand';
       if (this.runtime.inspector?.component) {
@@ -662,6 +666,9 @@ export const solidCobaltInspector = {
     solidCobaltInspectorVisible(open) {
       const component = this.runtime.inspector?.component;
       this.data.solidCobaltSide['data-component'] = component ? '' : null;
+      if (component && open) {
+        this.actions.solidCobaltOrient('Component');
+      }
       if (!component && this.data.solidCobaltComponent.length) {
         this.runtime.componentSources?.destroy();
         this.runtime.componentSources = null;
@@ -692,6 +699,7 @@ export const solidCobaltInspector = {
       this.runtime.inspectedTable = null;
     },
     solidCobaltClearInspector() {
+      const switchingPivot = this.runtime.inspector?.switchingPivot;
       // Only replacing the Inspector requires a bookmark.
       if (!this.runtime.inspectorFolded) {
         this.runtime.componentSources?.remember();
@@ -702,11 +710,16 @@ export const solidCobaltInspector = {
       this.runtime.historyFolded = false;
       this.actions.solidCobaltSourceLink(null);
       this.actions.solidCobaltHighlight();
-      this.actions.solidCobaltInspectorVisible(false);
-      this.data.solidCobaltSide['data-expanded'] = null;
+      if (!switchingPivot) {
+        this.actions.solidCobaltInspectorVisible(false);
+        this.data.solidCobaltSide['data-expanded'] = null;
+        this.data.solidCobaltExpandLabel = 'Expand';
+      }
       this.data.solidCobaltCatalogue = { hidden: '' };
-      this.data.solidCobaltExpandLabel = 'Expand';
       this.data.solidCobaltValues = [];
+      this.actions.solidCobaltReleaseFiles();
+      this.data.solidCobaltFiles = [];
+      this.data.solidCobaltDesignSources = [];
       this.data.solidCobaltProviders = [];
       this.data.solidCobaltPane = [];
       this.data.solidCobaltTrail = [];
@@ -1006,7 +1019,7 @@ export const solidCobaltInspector = {
         }
         const module = source && index < 0 && state.modules.get('table');
         if (module) {
-          const projection = module.project(entry.value);
+          const projection = module.project(entry.value, null, id, state.reader, state.items);
           projection.gridState['data-table-id'] = id;
           projection.captionField.hidden = '';
           projection.tableTools = structuredClone(inspectorTools);
@@ -1216,8 +1229,11 @@ export const solidCobaltInspector = {
       const view = state.inspector;
       if (changed.length === 1) {
         const now = performance.now();
-        state.timeline.record(changed[0].id, changed[0], now - view.typedAt < 1200);
-        view.typedAt = now;
+        const typing = Boolean(view && now - view.typedAt < 1200);
+        state.timeline.record(changed[0].id, changed[0], typing);
+        if (view) {
+          view.typedAt = now;
+        }
       }
       else {
         state.timeline.append({ document: this.api.snapshot(state.items),

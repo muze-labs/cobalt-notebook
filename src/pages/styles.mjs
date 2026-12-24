@@ -75,7 +75,7 @@ function range(value, unit, min, max) {
 
 const checks = {
   'font-family': value => ['serif', 'sans-serif', 'system-ui', 'monospace',
-    'Georgia', 'Arial', 'Verdana', 'Times New Roman'].includes(value),
+    'Georgia', 'Arial', 'Verdana', 'Times New Roman', 'Alegreya Sans', 'Quicksand'].includes(value),
   'font-size': value => range(value, 'pt', 8, 72),
   'font-weight': value => ['normal', 'bold', '400', '700'].includes(value),
   'font-style': value => ['normal', 'italic'].includes(value),

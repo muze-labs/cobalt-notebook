@@ -8,3 +8,26 @@
       data-simply-command="solidCobaltChooseSize" data-simply-value=":value.id"></button></template>
   </div>
 </div>
+<dialog class="ds-dialog solid-dialog solid-cobalt-column-choices"
+  data-simply-behavior="solidDialog" aria-labelledby="solid-cobalt-column-choices-title">
+  <header class="solid-dialog-header">
+    <h2 class="swb-dialog-title" id="solid-cobalt-column-choices-title"
+      data-simply-field="solidCobaltColumnChoiceTitle" data-simply-transform="escape_html"></h2>
+    {{include:../calculation/close.html}}
+  </header>
+  <div class="solid-dialog-content" data-simply-list="solidCobaltColumnChoices">
+    <template><button class="solid-command" type="button"
+      data-simply-command="solidCobaltUseChoice" data-simply-value=":value.id">
+      <span data-simply-field="label" data-simply-transform="escape_html"></span>
+    </button></template>
+  </div>
+</dialog>
+<div id="solid-cobalt-suggestions" popover="manual" role="listbox"
+  aria-label="Cell suggestions" data-simply-list="solidCobaltSuggestions">
+  <template><button type="button" class="solid-command" role="option" tabindex="-1"
+    data-simply-command="solidCobaltCompleteCell" data-simply-value=":value.id"
+    data-simply-field="attributes" data-simply-transform="attributes"
+    data-simply-attributes="id aria-selected">
+    <span data-simply-field="label" data-simply-transform="escape_html"></span>
+  </button></template>
+</div>

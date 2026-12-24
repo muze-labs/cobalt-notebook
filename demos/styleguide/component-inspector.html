@@ -30,14 +30,30 @@
             </button>
           </template></div>
     </div>
+    <div role="status" class="solid-cobalt-meta" data-simply-field="definitionWarning"
+      data-simply-transform="escape_html"></div>
+    <div data-simply-list="notes"><template>
+      <details class="solid-cobalt-component-note" data-simply-field="disclosure"
+        data-simply-transform="attributes" data-simply-attributes="open">
+        <summary class="solid-cobalt-source-heading solid-cobalt-fold-source">
+          <strong data-simply-field="name" data-simply-transform="escape_html"></strong>
+        </summary>
+        <div class="solid-cobalt-panes">
+          <textarea class="solid-cobalt-source" rows="2" data-simply-field="field"
+            data-simply-transform="attributes solidCobaltSourceText"
+            data-simply-attributes="aria-label data-component-field readonly placeholder"></textarea>
+        </div>
+      </details>
+    </template></div>
     <div class="solid-cobalt-design-editors">
-      <section>
+      <section data-simply-field="htmlSection" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
         <div class="solid-cobalt-source-heading">
           <button type="button" class="solid-command solid-cobalt-fold-source"
             data-simply-command="solidCobaltFoldSource" data-part="html"
             data-simply-field="htmlFold" data-simply-transform="attributes"
             data-simply-attributes="aria-expanded aria-label">
-            <strong>HTML <span data-simply-field="name"
+            <strong><b data-simply-field="htmlLabel" data-simply-transform="escape_html"></b> <span data-simply-field="name"
             data-simply-transform="escape_html"></span></strong>
           </button>
           <button type="button" class="solid-command"
@@ -59,16 +75,6 @@
           </button>
         </div>
         {{include:./component-html.html}}
-        <div class="solid-cobalt-sample-actions">
-          <button type="button" class="solid-command" hidden
-            data-simply-command="solidCobaltGenerateData"
-            data-simply-field="generateButton" data-simply-transform="attributes"
-            data-simply-attributes="hidden">Create sample data</button>
-          <button type="button" class="solid-command" hidden
-            data-simply-command="solidCobaltSampleTable"
-            data-simply-field="sampleButton" data-simply-transform="attributes"
-            data-simply-attributes="hidden">Insert sample table</button>
-        </div>
         <details class="solid-cobalt-relations" aria-label="Uses">
           <summary>Uses<span> (<span data-simply-field="usesCount"
             data-simply-transform="escape_html"></span>)</span></summary>
@@ -88,13 +94,16 @@
           </ul>
         </details>
       </section>
-      <section>
+      <section data-simply-field="cssSection" data-simply-transform="attributes"
+        data-simply-attributes="hidden">
         <div class="solid-cobalt-source-heading">
           <button type="button" class="solid-command solid-cobalt-fold-source"
             data-simply-command="solidCobaltFoldSource" data-part="css"
             data-simply-field="cssFold" data-simply-transform="attributes"
             data-simply-attributes="aria-expanded aria-label">
-            <strong>CSS</strong>
+            <strong><b data-simply-field="cssLabel" data-simply-transform="escape_html"></b> <span data-simply-field="filename"
+              data-simply-transform="escape_html"></span>
+              <small data-simply-field="scope" data-simply-transform="escape_html"></small></strong>
           </button>
           <button type="button" class="solid-command" data-source="css"
             data-simply-command="solidCobaltResizeSource"
@@ -133,8 +142,12 @@
             data-simply-command="solidCobaltFoldSource" data-part="data"
             data-simply-field="dataFold" data-simply-transform="attributes"
             data-simply-attributes="aria-expanded aria-label">
-            <strong>Data · JSON</strong>
+            <strong data-simply-field="dataLabel" data-simply-transform="escape_html"></strong>
           </button>
+          <button type="button" class="solid-command solid-cobalt-generate-data" hidden
+            data-simply-command="solidCobaltGenerateData"
+            data-simply-field="generateButton" data-simply-transform="attributes"
+            data-simply-attributes="hidden">Create sample data</button>
           <button type="button" class="solid-command" data-source="data"
             data-simply-command="solidCobaltResizeSource"
             data-simply-field="dataSize" data-simply-transform="attributes"
@@ -151,7 +164,7 @@
           <pre class="solid-cobalt-ink" aria-hidden="true"
             data-simply-list="dataTokens">{{include:../calculation/token.html}}</pre>
           <textarea class="solid-cobalt-source" data-source="data" rows="2"
-            placeholder='{"title": "Film club"}'
+            placeholder="Write JSON here"
             spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
         </div>
       </section>

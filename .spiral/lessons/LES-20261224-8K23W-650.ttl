@@ -1,0 +1,10 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:LES-20261224-8K23W-650 a sd:Lesson ;
+    dcterms:identifier "LES-20261224-8K23W-650" ;
+    sd:repositoryPath ".spiral/lessons/LES-20261224-8K23W-650.md" ;
+    dcterms:references project:SRC-20261224-8K23W-649 ;
+    sd:provenanceConfidence sd:Explicit ;
+    sd:status sd:Active .

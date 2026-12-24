@@ -434,7 +434,11 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await closeSettings();
   await pages.first().waitFor({ state: 'detached' });
 
-  assert.deepEqual(await appearance(), continuousTheme);
+  // Unlike the unstyled draft, the quotation still has authored ink
+  // after switching from a fixed page to continuous paper.
+  assert.deepEqual(await appearance(), {
+    scheme: 'light', background: 'rgb(255, 255, 255)', ink: 'rgb(32, 39, 51)'
+  });
   await page.emulateMedia({ colorScheme: 'light' });
   assert.equal((await appearance()).scheme, 'light');
 

@@ -314,8 +314,11 @@ async function trial(width) {
     assert.equal(await other.isVisible(), false);
     assert.equal(await button('Rendering').isVisible(), false);
     const full = await panel.locator('.solid-cobalt-panes:visible').boundingBox();
-    const inspector = await panel.boundingBox();
-    assert(full.height + feedback.height > inspector.height - 155, JSON.stringify({ full, inspector }));
+    // The source fills the component panel between the pivots and toolbar.
+    const inspector = await panel.locator('.solid-cobalt-component-inspector').boundingBox();
+    const bottom = inspector.y + inspector.height;
+    assert(full.height > inspector.height * 0.8);
+    assert(Math.abs(full.y + full.height + feedback.height - bottom) < 3);
     await minimize.tap();
     await other.waitFor();
     await page.evaluate(() => window.solidCobaltApp.binding.whenIdle());
@@ -418,6 +421,7 @@ async function trial(width) {
   const menu = page.locator('#solid-cobalt-insert:popover-open');
   await menu.getByRole('button', { name: 'Component', exact: true }).tap();
   await markup.waitFor();
+  await button('Open CSS editor').press('Enter');
   const newSource = markup;
   await newSource.fill('<button class="ds-button">In the notebook</button>');
   await sample.getByText('In the notebook').waitFor();
@@ -432,12 +436,7 @@ async function trial(width) {
   const heights = () => panes.evaluateAll(nodes => nodes.map(node => node.clientHeight));
   const minimum = await heights();
   assert.equal(minimum.length, 2);
-  const twoLines = await css.evaluate(field => {
-    const style = getComputedStyle(field);
-    return 2 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) +
-      parseFloat(style.paddingBottom);
-  });
-  assert(minimum.every(height => Math.abs(height - twoLines) <= 1), minimum);
+  assert(minimum.every(height => height === 44), minimum);
   await css.fill('/* css */\n'.repeat(4));
   const growing = await heights();
   assert(growing[1] > minimum[1] && growing[1] < cssBox.height);

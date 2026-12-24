@@ -44,16 +44,23 @@ function resolveField(scope, name, prefix) {
   return { node, path };
 }
 
-function describe(scope, shape, prefix = '') {
-  const selector = '[data-simply-field],[data-simply-list],[data-simply-transform]';
+function describe(scope, shape, prefix = '', keyed = false) {
+  const selector = '[data-simply-field],[data-simply-list],[data-simply-map],' +
+    '[data-simply-transform]';
   for (const element of scope.querySelectorAll(selector)) {
-    const { simplyField, simplyList, simplyTransform } = element.dataset;
+    const { simplyField, simplyList, simplyMap, simplyTransform } = element.dataset;
     const field = simplyField !== undefined;
-    if (element.localName === 'template' || field === (simplyList !== undefined) ||
+    const bindings = [simplyField, simplyList, simplyMap].filter(name => name !== undefined);
+    if (element.localName === 'template' || bindings.length !== 1 ||
         (simplyTransform !== undefined && (!field || simplyTransform !== 'escape_html'))) {
-      throw new Error('Use a plain text field or list per element.');
+      throw new Error('Use one plain text field, list or map per element.');
     }
-    const { node, path } = resolveField(shape, simplyField ?? simplyList, prefix);
+    if (keyed && simplyField === ':key') {
+      element.setAttribute('data-simply-transform', 'escape_html');
+      shape.keys = (shape.keys ?? 0) + 1;
+      continue;
+    }
+    const { node, path } = resolveField(shape, bindings[0], prefix);
     if (field) {
       if (!path) {
         throw new Error('Give the top-level field a name.');
@@ -63,20 +70,24 @@ function describe(scope, shape, prefix = '') {
       element.setAttribute('data-simply-transform', 'escape_html');
       continue;
     }
-    requireKind(node, 'list', path);
+    const map = simplyMap !== undefined;
+    requireKind(node, map ? 'map' : 'list', path);
     const template = element.firstElementChild;
     if (element.children.length !== 1 || template?.localName !== 'template' ||
         template.content.childElementCount !== 1) {
-      throw new Error('Use one template with one root element for “' + simplyList + '”.');
+      throw new Error('Use one template with one root element for “' + bindings[0] + '”.');
     }
     node.uses = (node.uses ?? 0) + 1;
     node.size = (node.size ?? 0) + template.innerHTML.length;
     node.row ??= {};
-    describe(template.content, node.row, path + '[]');
+    describe(template.content, node.row, path + '[]', map);
   }
 }
 
 function starter(shape) {
+  if (shape.kind === 'map') {
+    return { item: starter(shape.row) };
+  }
   if (shape.kind === 'list') {
     return [starter(shape.row)];
   }
@@ -104,14 +115,26 @@ function validate(shape, value, path, budget) {
       const field = path ? path + '.' + key : key;
       if (!Object.hasOwn(value, key)) {
         const expected = child.kind === 'list' ? 'an array' :
-          child.kind === 'group' ? 'an object' : 'a single value';
+          child.kind === 'group' || child.kind === 'map' ? 'an object' : 'a single value';
         throw new Error('Missing ' + field + '. Add ' + expected + '.');
       }
       validate(child, value[key], field, budget);
     }
     return;
   }
-  if (shape.kind === 'list') {
+  if (shape.kind === 'map') {
+    if (!object) {
+      throw new Error(where + ' needs a keyed object. Found ' + actual + '.');
+    }
+    const keys = Object.keys(value);
+    budget.rows += keys.length * shape.uses;
+    budget.size += keys.length * shape.size;
+    for (const key of keys) {
+      budget.fields += shape.row.keys ?? 0;
+      budget.size += key.length * (shape.row.keys ?? 0);
+    }
+  }
+  else if (shape.kind === 'list') {
     if (!array) {
       throw new Error(where + ' needs an array of rows. Found ' + actual + '.');
     }
@@ -128,7 +151,12 @@ function validate(shape, value, path, budget) {
   if (budget.rows > 200 || budget.fields > 2000 || budget.size > 500000) {
     throw new Error('Use a smaller sample for the preview.');
   }
-  if (array) {
+  if (shape.kind === 'map') {
+    for (const [key, row] of Object.entries(value)) {
+      validate(shape.row, row, where + '.' + key, budget);
+    }
+  }
+  else if (array) {
     value.forEach((row, i) => validate(shape.row, row, path + '[' + i + ']', budget));
   }
 }
@@ -160,34 +188,3 @@ export function sampleTemplate(text) {
     }
   };
 }
-
-export const example = {
-  text: `<table class="ds-screenings">
-  <thead>
-    <tr><th>Film</th><th>Starts</th></tr>
-  </thead>
-  <tbody data-simply-list="screenings">
-    <template>
-      <tr>
-        <td data-simply-field="film"></td>
-        <td data-simply-field="time"></td>
-      </tr>
-    </template>
-  </tbody>
-</table>`,
-  css: `.ds-screenings {
-  width: 100%;
-  border-collapse: collapse;
-  color: #192b39;
-  text-align: left;
-}
-.ds-screenings th { background: #b6ed54 }
-.ds-screenings :is(td, th) { padding: 3px 8px }
-.ds-screenings tr + tr { border-top: 1px solid #ddd }`,
-  data: JSON.stringify({
-    screenings: [
-      { film: 'The General', time: '18:30' },
-      { film: 'City Lights', time: '20:15' }
-    ]
-  }, null, 2)
-};

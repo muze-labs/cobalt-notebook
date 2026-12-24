@@ -270,6 +270,20 @@
                         Document settings</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltPrint">
                         Print or save PDF</button></li>
+                      <li><button class="solid-menu-item" hidden
+                        data-simply-command="solidCobaltGuideScope"
+                        data-simply-field="solidCobaltScopeOption" data-simply-transform="attributes"
+                        data-simply-attributes="hidden"><span data-simply-field="solidCobaltScopeLabel"
+                          data-simply-transform="escape_html"></span></button></li>
+                      <li><button class="solid-menu-item" hidden data-selected-source
+                        data-simply-command="solidCobaltDownloadStyles"
+                        data-simply-field="solidCobaltFileOption" data-simply-transform="attributes"
+                        data-simply-attributes="hidden">Download <span data-simply-field="solidCobaltFilename"
+                          data-simply-transform="escape_html"></span></button></li>
+                      <li><button class="solid-menu-item" hidden
+                        data-simply-command="solidCobaltDownloadStyles"
+                        data-simply-field="solidCobaltDownload" data-simply-transform="attributes"
+                        data-simply-attributes="hidden disabled">Download all CSS</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltListValues">
                         Show all calculations</button></li>
                       <li><button class="solid-menu-item" data-simply-command="solidCobaltLinked">
@@ -372,6 +386,10 @@
                     data-simply-attributes="hidden title data-revision" hidden>
                     <button class="solid-command" data-simply-command="solidCobaltBranch"
                       data-simply-value=":value.revision">Continue</button>
+                    <button class="solid-command" hidden data-invoice
+                      data-simply-field="invoiceAction" data-simply-transform="attributes"
+                      data-simply-attributes="hidden" data-simply-command="solidCobaltBorrow"
+                      data-simply-value=":value.revision">Create invoice</button>
                     <button class="solid-command" hidden data-solid-cobalt-template
                       data-simply-field="templateAction" data-simply-transform="attributes"
                       data-simply-attributes="hidden" data-simply-command="solidCobaltBorrow"

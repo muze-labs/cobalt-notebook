@@ -201,6 +201,16 @@
   .solid-cobalt-block-menu {
     position-anchor: --solid-cobalt-insert;
   }
+  /* Leave room on one side of the insertion point for a scrolling
+     phone menu, even when the paragraph is halfway down the screen. */
+  @media (max-width: 480px) {
+    .solid-cobalt-block-menu {
+      max-block-size: calc(50dvh - 2rem);
+    }
+  }
+  [data-muze-solid-action="muzeSolidNotebookBlockType"] span {
+    text-transform: none;
+  }
   /* The host measures this bar before revealing it. Its placement and
      visibility belong to the existing selection controller. */
   .muze-solid-notebook-block-tools.solid-floating-bar {
@@ -209,13 +219,23 @@
     gap: 0;
     padding: 0;
   }
+  /* Keep the accent edge and arrow facing the selection. */
+  .muze-solid-notebook-block-tools:not([data-docked]) {
+    border-inline: 1px solid var(--solid-border);
+    border-block-end: 1px solid var(--solid-border);
+    box-shadow: none;
+  }
+  .muze-solid-notebook-block-tools[data-solid-side="above"]:not([data-docked]) {
+    border-block-start: 1px solid var(--solid-border);
+    border-block-end: var(--solid-bar-edge) solid var(--solid-accent);
+  }
   /* Only the main row participates in floating placement. */
   .muze-solid-notebook-block-tools:not([data-docked]) >
     .solid-cobalt-tool-row[role="group"] {
     position: absolute;
-    inset-inline: 0;
+    inset-inline: -1px;
     inset-block-start: 100%;
-    box-shadow: 0 2px 4px #0002;
+    border: 1px solid var(--solid-border);
   }
   .muze-solid-notebook-block-tools[data-solid-side="above"] >
     .solid-cobalt-tool-row[role="group"] {

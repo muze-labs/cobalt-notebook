@@ -1,3 +1,4 @@
+import { loadFaces } from './fonts.mjs';
 import { sameValue } from '../history/edits.mjs';
 import { placementPlan } from './placement.mjs';
 import { resultBinding } from '../calculation/values.mjs';
@@ -56,6 +57,7 @@ export function present(app) {
   const { items } = app.runtime;
   const title = items[0];
   const rules = readStyles(title.stylesheet);
+  loadFaces(app, title.stylesheet);
   const typeset = title.stylesheet || items.some(item => item.paragraph || item.level);
   const page = rules['@page'];
   const paper = paperSize(page);
@@ -64,6 +66,7 @@ export function present(app) {
   app.runtime.pageNumbers = [];
   app.data.solidCobaltPrintRule = printRule(page, title);
   app.data.solidCobaltPaper = {
+    'data-continuous': title.stylesheet && !paper ? '' : null,
     'data-typeset': typeset ? '' : null,
     'data-pages': paper ? '' : null,
     'data-running-view': paper && (title.headerCells || title.footerCells) ? '' : null,

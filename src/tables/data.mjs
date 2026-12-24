@@ -175,6 +175,7 @@ export function convertColumn(table, index, type) {
   const { columns, rows } = structuredClone(table);
   const incompatible = [];
   columns[index].type = type;
+  delete columns[index].choicesFrom;
   for (const [i, row] of rows.entries()) {
     if (type !== 'text') {
       setMarks(row, columns[index].id);

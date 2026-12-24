@@ -28,9 +28,53 @@ const buttons = {
   }
 };
 
+const studio = {
+  styleguide: {
+    id: 'urn:uuid:3805ec51-0987-42a0-adff-5e5a428105e1',
+    seed: 'urn:uuid:e4be7e9a-32e4-40ce-a799-b7c0cefa3192',
+    file: 'styleguide.ttl'
+  },
+  studio: {
+    id: 'urn:uuid:2b945260-fd18-4036-8bfb-70d3a2a996e7',
+    seed: 'urn:uuid:7141bd8a-939e-42fd-bf44-56f30eba9934',
+    file: 'studio.ttl'
+  },
+  muze: {
+    id: 'urn:uuid:8ebb3e00-4876-449b-b69d-f273f70b4f56',
+    seed: 'urn:uuid:4c9ebb0b-28a6-43e0-a25d-9ab32231b6ac',
+    file: 'muze.ttl'
+  }
+};
+
+// Only offer known examples at their exact seed. Navigation is explicit.
+export function exampleSource(target, at) {
+  for (const [name, example] of Object.entries(studio)) {
+    if (example.id === target && example.seed === at) {
+      return {
+        name: { styleguide: 'Style Guide', studio: 'The DS', muze: 'Muze' }[name],
+        href: '../' + name + '.html'
+      };
+    }
+  }
+}
+
+// A template can start a new design system without installing any
+// of the examples that already use it.
+const designExamples = {
+  styleguide: { styleguide: studio.styleguide },
+  studio: { styleguide: studio.styleguide, studio: studio.studio },
+  muze: studio,
+  invoice: { invoice: {
+    id: 'urn:uuid:87bb5f1f-da67-4779-beb3-a4eac0c7bd05',
+    seed: 'urn:uuid:563782f7-296b-424b-bdd3-f78bdc83d2d2',
+    file: 'invoice.ttl'
+  } }
+};
+
 export async function openPair(app, selected, example) {
   const pairedReader = example === 'linked';
-  const sources = pairedReader ? examples : buttons;
+  const pair = Object.hasOwn(designExamples, example) ? designExamples[example] : buttons;
+  const sources = pairedReader ? examples : pair;
   const { documents, host } = app.runtime;
   const copies = {};
   for (const [name, { id, seed, file }] of Object.entries(sources)) {

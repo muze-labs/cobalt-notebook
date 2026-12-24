@@ -76,3 +76,24 @@ test('style links follow selectors, nested fallbacks and reuse without running C
   assert.equal(css.targets[0].offset, c.value.css.indexOf('--ink'));
   assert.equal(css.targets[2].part, 'html');
 });
+
+test('CSS files keep their own names independently of HTML reuse', () => {
+  const section = { kind: 'heading', value: { text: 'Controls' } };
+  const button = {
+    id: 'button', kind: 'design', templateName: 'Invite',
+    value: { text: '<button class="action">Invite</button>', css: '' }
+  };
+  const rules = {
+    id: 'rules', kind: 'design', value: {
+      text: '', css: '/* buttons.css */\n.action { color: red }'
+    }
+  };
+  const all = styleBlocks([section, button, rules], [section, rules]);
+  assert.equal(all[0].label, 'Controls');
+  assert.equal(all[1].label, 'buttons.css');
+  assert.equal(all[2].label, 'Linked · buttons.css');
+  assert.equal(linksFor(all, all[0]).links.classes[0].label, 'buttons.css · CSS 2');
+  assert.equal(linksFor(all, all[1]).links.readers[0].label, 'Invite · HTML 1');
+  rules.value.css = '/* ../other.css */\n.action {}';
+  assert.equal(styleBlocks([section, rules], [])[0].label, 'Controls');
+});

@@ -154,6 +154,28 @@
     text-transform: none;
   }
   .solid-cobalt-options .solid-menu-item { text-transform: none }
+  .solid-cobalt-component-inspector .solid-cobalt-meta[role=status]:not(:empty) {
+    border-inline-start: .2rem solid var(--solid-error);
+    padding: .5rem;
+    margin-block-end: .5rem;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .solid-cobalt-component-note {
+    margin-block-end: 1px;
+    flex: none;
+  }
+  .solid-cobalt-component-note summary {
+    cursor: pointer;
+    list-style: none;
+    padding-inline: .5rem;
+    color: var(--solid-cobalt-blue);
+  }
+  .solid-cobalt-component-note summary::-webkit-details-marker { display: none }
+  .solid-cobalt-component-note textarea.solid-cobalt-source {
+    block-size: auto;
+    color: var(--solid-text, CanvasText);
+  }
   .solid-cobalt-design {
     container: solid-cobalt-code / inline-size;
     margin-block: .75rem;
@@ -183,10 +205,18 @@
   .solid-cobalt-expand-component[aria-expanded=true] svg:first-child,
   .solid-cobalt-component-inspector,
   .solid-cobalt-pocket-preview,
-  .solid-cobalt-inspector[data-component] :is(.solid-pivot-headers,
-      .solid-cobalt-inspector-split, .solid-cobalt-inspector-bar,
+  .solid-cobalt-inspector[data-component] :is(.solid-cobalt-inspector-split, .solid-cobalt-inspector-bar,
       [data-simply-command="solidCobaltToggleConsole"]) {
     display: none;
+  }
+  .solid-cobalt-inspector:not([data-component]) .solid-cobalt-component-panel {
+    display: none;
+  }
+  .solid-cobalt-inspector[data-component] .solid-cobalt-component-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
   }
   .solid-cobalt-inspector[data-component] .solid-cobalt-component-inspector {
     display: block;
@@ -212,11 +242,16 @@
     grid-auto-columns: minmax(0, 1fr);
     gap: 1px;
   }
+  .solid-cobalt-component-note,
   .solid-cobalt-design-editors section {
     min-width: 0;
     background: color-mix(in srgb, currentColor 4%, var(--solid-surface));
   }
-  .solid-cobalt-design-editors .solid-cobalt-panes:focus-within {
+  .solid-cobalt-design textarea.solid-cobalt-source::placeholder {
+    color: var(--solid-cobalt-muted);
+    opacity: 1;
+  }
+  .solid-cobalt-design .solid-cobalt-panes:focus-within {
     outline: 2px solid var(--solid-cobalt-blue);
     outline-offset: -2px;
   }
@@ -227,16 +262,20 @@
     text-transform: none;
     overflow-wrap: anywhere;
   }
-  .solid-cobalt-design-editors .solid-cobalt-source-heading strong {
+  .solid-cobalt-design .solid-cobalt-source-heading strong {
     display: block;
     padding: 0;
     font: 600 .75rem/1.5 system-ui;
     color: var(--solid-cobalt-muted);
   }
-  .solid-cobalt-sample-actions:not(:has(button:not([hidden]))) { display: none }
-  .solid-cobalt-sample-actions .solid-command {
+  .solid-cobalt-source-heading .solid-cobalt-fold-source[data-part=data] {
+    flex-basis: auto;
+  }
+  .solid-cobalt-source-heading .solid-cobalt-generate-data {
+    min-inline-size: var(--solid-target);
     color: var(--solid-cobalt-blue);
-    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .solid-cobalt-component-inspector .solid-cobalt-design-editors section:not([hidden]) {
     display: grid;
@@ -244,7 +283,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .solid-cobalt-design .solid-cobalt-panes textarea.solid-cobalt-source {
-    min-block-size: calc(2lh + 1.15rem);
+    min-block-size: max(var(--solid-target), 1lh + 1.15rem);
   }
   .solid-cobalt-design .solid-cobalt-panes {
     --solid-cobalt-gutter: 0px;
@@ -268,6 +307,7 @@
     align-items: center;
     justify-content: space-between;
   }
+  .solid-cobalt-component-note summary,
   .solid-cobalt-source-heading .solid-cobalt-fold-source {
     flex: 1;
     justify-content: start;
@@ -280,6 +320,7 @@
     border-inline-start: .45rem solid;
     border-block: .3rem solid transparent;
   }
+  .solid-cobalt-component-note[open] summary::before,
   .solid-cobalt-fold-source[aria-expanded=true]::before { rotate: 90deg }
   .solid-cobalt-source-heading strong {
     flex: 1;
@@ -365,8 +406,11 @@
     .solid-cobalt-panes { max-block-size: none }
   }
   .solid-cobalt-component-inspector .solid-cobalt-design:has(
-      .solid-cobalt-source-heading [data-source][aria-expanded=true]) section:has(.solid-cobalt-source-heading [data-source][aria-expanded=false]) {
-    display: none;
+      .solid-cobalt-source-heading [data-source][aria-expanded=true]) {
+    .solid-cobalt-component-note,
+    section:has(.solid-cobalt-source-heading [data-source][aria-expanded=false]) {
+      display: none;
+    }
   }
   .solid-cobalt-inspector:not([data-expanded]) .solid-cobalt-component-inspector:has(
       .solid-cobalt-source-heading [data-source][aria-expanded=true]) .solid-cobalt-pocket-preview {

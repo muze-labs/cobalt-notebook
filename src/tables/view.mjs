@@ -12,7 +12,7 @@ function cell(value, column, i, j, editable) {
     pick: { 'aria-label': 'Select ' + position['aria-label'], 'aria-pressed': 'false' },
     display: checkbox ? '' : String(value ?? ''),
     alignment: { 'data-numeric': checkbox || type === 'number' ? '' : null },
-    rich: editable && type === 'text' ? { ...position, hidden: null } : { hidden: '' },
+    rich: editable && type === 'text' ? { ...position, role: 'textbox', hidden: null } : { hidden: '' },
     textField: editable && type === 'number' ? {
       ...position, hidden: null, readonly: '', value: String(value ?? ''),
       inputmode: type === 'number' ? 'decimal' : null

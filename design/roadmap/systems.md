@@ -246,6 +246,149 @@ and every hint, manual conversion or change to either original. Repeat
 with independently made tools and a task chosen after they were built.
 The rehearsal alone would show that a known combination works.
 
+## Can Style Guide define the Component block?
+
+Research note, 24 December 2026. **The DS and Muze are both style
+guides.** Both need Component to author design elements. An actual
+invoice uses the resulting design. Can someone edit the invoice details
+and print it offline without installing the editor used to design it?
+
+### What happens today
+
+I tried two different failures on disposable copies of the native trial.
+They exercise different parts of the implementation.
+
+1. In two fresh Chrome contexts, open Muze. In the second, abort requests
+   for `**/blocks/design.min.js`, including the worker request. Two rendered
+   specimens become two unavailable blocks. The prose remains readable.
+   The [loader](../../src/notebook/writing.mjs) already tolerates a missing
+   editor. The preview currently lives inside that editor. The [demo
+   installer](../../src/notebook/linked-views.mjs) also fetches all three
+   notebooks for Muze. A pin alone does not demonstrate independence.
+2. In an isolated Node process using the prepared Workbench modules,
+   temporarily remove `design` from the [type registry](../../src/blocks/block-types.mjs).
+   Open each seed, edit a prose paragraph, call `revise`, restore the
+   registry and reopen. All original Component blocks compared equal,
+   including their data. This exercises a new revision in the same graph.
+   Deriving a different notebook without the registration failed in every
+   case. Unknown blocks can refer back to a parent in the current graph,
+   but [copying them into a new graph](../../src/blocks/blocks.mjs) is refused.
+   These probes did not test arbitrary unfamiliar RDF or history compaction.
+
+| Starting notebook | Component blocks | In a new notebook via Use as template | Reason |
+| --- | ---: | ---: | --- |
+| Style Guide | 2 | 2 | Cover and palette copied with the layout |
+| The DS | 27 | 1 | A new Component holds just the CSS import |
+| Muze | 2 | 2 | Page formats travel with the body |
+
+The [styles-only branch](../../src/blocks/blocks.mjs) creates the import
+block even before inserting an example. [Insert copy](../../demos/styleguide/design-editor.mjs)
+creates another Component for the HTML and sample data. The DS offers
+seven named examples. Hiding Component from the insert menu would leave
+both dependencies in place.
+
+### A boundary to try
+
+Treat the ability to **define a component** separately from the ability
+to **use a named result**. Start with the Muze signature on an invoice.
+
+| Owner | Responsibility |
+| --- | --- |
+| Cobalt | Read and preserve native data, identify blocks, resolve pinned references, host SimplyFlow views and commands, enforce execution permissions, provide the Inspector surface, focus, history, undo and recovery |
+| Style Guide | Define Component and its insert action, source fields, specimen, editing tools, rule navigation, diagnostics, template naming and publication of styles and examples |
+| The DS | Use a particular Component definition while editing. Offer the ordered public CSS, named HTML, supported data fields and required assets at a kept revision |
+| Muze | Use Component from Style Guide and the design elements from The DS. Author the Muze signature, brand overrides and invoice layout |
+| Invoice | Use the Muze invoice layout and rendered signature. Keep customer, line items and amounts editable as document data |
+
+Try two independent links into Muze. One selects the authoring tools
+from Style Guide. The other selects the design elements from The DS.
+This lets both guides use Component even if The DS never re-exports
+it. Muze can update its authoring tools independently of its design
+dependencies. A notebook's choice of paper size cannot determine which
+tools it needs.
+
+The existing Muze fixture is a proposal example. Deriving from it today
+copies **Muze signature**, **Proposal actions** and the pinned link to
+The DS. An invoice needs a chosen layout with placed results. Merely
+hiding the Component command would still leave those authoring blocks
+in the document.
+
+**Where to put the code.** Try an ordinary JavaScript module with
+SimplyFlow HTML, styles, named commands and actions, stored as editable
+sources in Style Guide. Let each guide refer to the providing notebook,
+definition identity and exact kept revision. Resolve names in the
+receiving notebook. Do not register Component globally just because
+Style Guide is open in another tab. Keep the module itself readable in
+ordinary source blocks. It must be possible to repair a broken Component
+without instantiating one.
+
+The existing [registration](../../src/blocks/block-types.mjs) combines
+storage and loading. [Insert](../../src/blocks/insert-menu.mjs), the
+[document body](../../src/notebook/writing.html), [Inspector](../../src/calculation/inspector.html),
+[dependency traversal](../../src/calculation/inspector.mjs), [history
+labels](../../src/history/map.mjs) and [template rules](../../src/pages/formats.mjs)
+also know about this type. Move each decision behind a contribution the
+host can apply to the active document. Test retiring the old built-in
+path as each part moves. Avoid handing a module the entire running app
+merely to register a field or propose an edit.
+
+**What travels.** At Keep, try producing a public description of the
+selected results from the same sources used by preview. Include the
+ordered CSS, licensed assets, named markup and field defaults. Omit
+guide-only material, Inspector code, private history and grants. Keep a
+native reference to the source revision for comparison and adoption.
+Store the imported result locally so reopening works without the source
+notebook. A source change should require rebuilding the offered result
+and explicit adoption. A byte-identical result should leave consumers
+untouched. Check that the generated result cannot silently get out of
+step with the revision it describes.
+
+A styles-only consumer needs a stylesheet reference at document level.
+A button can then be an ordinary placement of a named view with local
+values. Start with a label and no behaviour. Test static HTML and CSS
+before data-bound examples. Keep preview content isolated from the
+Workbench shell. A working command requires its own implementation and
+authority. If an example still needs Component to render, either declare
+that dependency for a deliberate import or explain why this example
+cannot be offered independently. Never silently include the authoring
+module. A visual snapshot alone would lose the ability to edit the label.
+
+**How far can we go?** Try having the host interpret the editable
+description first. Move a real operation next, such as finding the
+definition of a CSS property. List every special case still in the host.
+If direct native integration is necessary, compare an explicitly enabled
+[system notebook](#write-cobalt-in-cobalt). A privileged JavaScript
+module can access the host. Document scoping controls discovery and
+lifetime, not security. Reading, using a template or opening an example
+must never approve code. Test refusal, changed revisions, replacement,
+cleanup and recovery with the provider disabled.
+
+### Smallest decisive experiment
+
+1. In Muze, use Component to design a signature and place it on an
+   invoice layout. Create an invoice from that layout. Open it in a
+   fresh installation with the chosen design assets and no Component
+   provider. Edit a line item, undo, keep, reopen offline and print.
+   Verify the signature and branding survive with zero Component blocks
+   in the invoice, zero authoring modules in its package and no request
+   for Style Guide.
+2. Open Muze and the invoice side by side. Change an Inspector field
+   in Style Guide and let Muze adopt it independently of The DS. The
+   invoice should remain identical. Change a colour in The DS and let
+   Muze adopt it. Verify the existing invoice keeps its pinned design
+   while a new invoice can use the updated Muze revision.
+3. Disable the provider in a guide. Edit prose, inspect the raw block data, save and
+   restore the prior provider offline. Test a new copy, history recovery
+   and compaction separately. Ensure keyboard and phone editing work
+   throughout. Compare ordinary and privileged implementations on which
+   host changes they require.
+
+Two useful precedents are the separate editor and front-end assets in
+[WordPress block metadata](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-metadata/)
+and the independent startup path in [TiddlyWiki safe mode](https://tiddlywiki.com/static/SafeMode.html).
+The additional test for Cobalt is whether a second author can use and
+adapt the product of a tool without inheriting the tool.
+
 ## Can a notebook define the table view used by Notebook itself?
 
 [Roadmap discussion](../../.spiral/sources/SRC-20261220-THNM9-1.md#tables-defined-by-a-notebook).

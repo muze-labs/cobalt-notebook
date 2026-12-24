@@ -44,6 +44,7 @@
           <select class="solid-control" name="font-family">
             <option>serif</option><option>sans-serif</option><option>system-ui</option>
             <option>monospace</option><option>Georgia</option><option>Arial</option>
+            <option>Alegreya Sans</option><option>Quicksand</option>
             <option>Verdana</option><option>Times New Roman</option>
           </select>
         </label>
@@ -124,7 +125,7 @@
         Select the result to open the following heading and its section.</p>
       <details data-solid-cobalt-formats>
         <summary>Template formats</summary>
-        <p class="solid-cobalt-meta">Keep the first design to start a template. Then choosing a paper
+        <p class="solid-cobalt-meta">Keep the first design to start a template. Then choosing Continuous or a paper
           size opens its design or adds a new one. Changes save as you edit.</p>
         <button type="button" class="solid-command"
           data-simply-field="solidCobaltKeepDesign" data-simply-transform="attributes"
@@ -153,6 +154,16 @@
       id="solid-cobalt-layout-Formats" aria-labelledby="solid-cobalt-pivot-Formats"
       data-simply-field="solidCobaltLayoutFormats" data-simply-transform="attributes"
       data-simply-attributes="hidden">
+      <div hidden data-simply-field="solidCobaltComponentInfo"
+        data-simply-transform="attributes" data-simply-attributes="hidden">
+        <strong>Component Inspector</strong>
+        <p role="status" class="solid-cobalt-meta"
+          data-simply-field="solidCobaltComponentStatus" data-simply-transform="escape_html"></p>
+        <button type="button" class="solid-command" hidden
+          data-simply-field="solidCobaltComponentUpdate"
+          data-simply-transform="attributes" data-simply-attributes="hidden"
+          data-simply-command="solidCobaltAdoptCaption">Update Inspector label</button>
+      </div>
       <div hidden data-simply-field="solidCobaltTemplateInfo"
         data-simply-transform="attributes" data-simply-attributes="hidden">
         <strong data-simply-field="solidCobaltTemplateName"
@@ -179,7 +190,9 @@
           <template><option data-simply-field="text" data-simply-transform="escape_html"></option></template>
         </select>
       </label>
-      <p class="solid-cobalt-meta">Each format sets the paper, margins and typography together.</p>
+      <label class="solid-choice"><input type="checkbox" name="offerFormat">Offer this format to new notebooks</label>
+      <p class="solid-cobalt-meta" role="status" data-simply-field="solidCobaltOfferedFormats"
+        data-simply-transform="escape_html"></p>
       <label class="solid-choice"><input type="checkbox" name="fitFormat">Fit sheet to screen</label>
       <button type="button" class="solid-command"
         data-simply-field="solidCobaltDesignTools" data-simply-transform="attributes"

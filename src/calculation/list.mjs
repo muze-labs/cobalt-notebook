@@ -1,8 +1,16 @@
+import { pageSources, editPageSource } from '../pages/page-sources.mjs';
+import { exampleSource } from '../notebook/linked-views.mjs';
+import { localSource } from './records.mjs';
 import { isPassage } from '../blocks/sections.mjs';
 import { definitions, readers, forget, restore, synchronize, retainMissing, referenceCount } from './catalogue.mjs';
 import { inputKinds, linkLabel } from './plan.mjs';
 import { binding } from './values.mjs';
 import { providers } from './permissions.mjs';
+
+function tabsFor(state) {
+  const title = state.items[0];
+  return title?.sourceFiles || title?.stylesheet ? ['Sources', ...tabs] : tabs;
+}
 
 const tabs = ['Values', 'Computed', 'Functions', 'Notebooks'];
 
@@ -92,7 +100,23 @@ export const solidCobaltValueList = {
     definitions, readers, forget, restore, synchronize, retainMissing, referenceCount,
     definitionRows, occurrence, catalogueModel
   },
+  transformers: {
+    solidCobaltSourceText(context, next) {
+      const result = next(context);
+      const { element, value } = context;
+      if (value && element.value !== value.text) {
+        element.value = value.text;
+      }
+      return result;
+    }
+  },
   events: {
+    solidCobaltSourceInput: {
+      target() {
+        return this.container;
+      },
+      type: 'input', action: 'solidCobaltSourceInput'
+    },
     solidCobaltPivotKeys: {
       target() {
         return this.container;
@@ -118,6 +142,39 @@ export const solidCobaltValueList = {
     }
   },
   actions: {
+    solidCobaltSourceInput(event) {
+      const field = event.target;
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!field.matches?.('textarea[data-source-file]') || state.reader ||
+          state.busy || state.mounting || view?.list?.state.options.tab !== 'Sources') {
+        return;
+      }
+      const title = state.items[0];
+      const row = this.data.solidCobaltFiles[Number(field.dataset.sourceFile)];
+      const text = field.value;
+      if (!row || field.readOnly || row.field.text === text ||
+          (row.sheet !== undefined && title.templateTarget)) {
+        return;
+      }
+      // Validation updates the same binding as the textarea. Publish
+      // the edit first so changes to aria-invalid cannot restore old text.
+      row.field.text = text;
+      if (row.sheet !== undefined) {
+        editPageSource(this, row, text);
+      }
+      else {
+        const name = row.name;
+        const sourceFiles = title.sourceFiles.map(file => file.name === name
+          ? { name, text } : file);
+        this.actions.solidCobaltRecordLayout({ ...title, sourceFiles }, view.editing === name);
+        view.editing = name;
+      }
+      if (state.fileEditors && field.classList.contains('solid-cobalt-source')) {
+        row.mirror = text;
+        this.binding.whenIdle().then(() => state.fileEditors?.paint());
+      }
+    },
     solidCobaltPivotKey(event) {
       const button = event.target;
       if (!button.matches?.(':is(.solid-cobalt-inspector, .solid-cobalt-setup) [role=tab]') ||
@@ -139,10 +196,25 @@ export const solidCobaltValueList = {
     },
     solidCobaltPivot(tab) {
       const view = this.runtime.inspector;
-      if (!view || view.review || !tabs.includes(tab)) {
+      if (tab === 'Component' && view && !view.review) {
+        const state = this.runtime;
+        const item = state.items.find(row => row.id === view.block);
+        const editor = state.modules.get('design');
+        if (item?.kind === 'design' && !view.component && editor) {
+          // The editor clears the previous view before mounting its own.
+          // Keep the side column reserved throughout that handover.
+          view.switchingPivot = true;
+          return editor.inspect(this, item, view.element);
+        }
+        return;
+      }
+      if (!view || view.review || !tabsFor(this.runtime).includes(tab)) {
         return;
       }
       if (!view.list) {
+        if (view.component) {
+          this.runtime.componentSources?.remember();
+        }
         const id = view.current?.id ?? view.returning?.current?.id;
         return this.actions.solidCobaltCatalogue({ tab, id });
       }
@@ -165,7 +237,9 @@ export const solidCobaltValueList = {
       strip.scrollLeft += centre - (bounds.left + bounds.width / 2);
     },
     solidCobaltOrient(tab) {
-      if (!this.runtime.inspector.current) {
+      const state = this.runtime;
+      const view = state.inspector;
+      if (!view.current && !view.component) {
         this.actions.solidCobaltToolbar(tab);
       }
       if (tab === 'Review') {
@@ -173,9 +247,17 @@ export const solidCobaltValueList = {
         this.data.solidCobaltTabPanel = { role: null, 'aria-labelledby': null };
         return;
       }
-      if (!this.data.solidCobaltTabs.length) {
-        this.data.solidCobaltTabs = tabs.map(name => ({
-          name, attributes: { id: 'solid-cobalt-tab-' + name }
+      const component = view.component || (state.modules.get('design') &&
+        state.items.some(item => item.id === view.block && item.kind === 'design'));
+      const available = tabsFor(state);
+      const names = component ? ['Component', ...available] : available;
+      if (this.data.solidCobaltTabs.length !== names.length) {
+        this.data.solidCobaltTabs = names.map(name => ({
+          name, attributes: {
+            id: 'solid-cobalt-tab-' + name,
+            'aria-controls': name === 'Component'
+              ? 'solid-cobalt-component-panel' : 'solid-cobalt-tab-panel'
+          }
         }));
       }
       for (const header of this.data.solidCobaltTabs) {
@@ -234,6 +316,87 @@ export const solidCobaltValueList = {
       const target = entry ?? active ?? list.querySelector('p');
       target.focus();
     },
+    async solidCobaltDesignSources(view) {
+      const state = this.runtime;
+      const { documents, host, items } = state;
+      const current = () => state.inspector === view && documents === state.documents &&
+        documents.owner === host.selectedWebId && view.list.state.options.tab === 'Notebooks';
+      if (!current()) {
+        return;
+      }
+      const title = items[0];
+      const pins = new Map();
+      function add(target, at, role) {
+        if (!target || !at) {
+          return;
+        }
+        const key = target + '/' + at;
+        const prior = pins.get(key);
+        pins.set(key, { target, at, role: prior ? prior.role + ' · ' + role : role });
+      }
+      add(title.templateTarget, title.templateRevision, 'Template');
+      add(title.componentTarget, title.componentRevision, 'Component editor');
+      const parent = documents.book?.revisions.get(documents.parent);
+      for (const link of parent?.links ?? []) {
+        if (items.some(item => item.kind === 'design' &&
+            item.value.css.includes('@import "' + link.target + '"'))) {
+          add(link.target, link.at, 'Styles');
+        }
+      }
+      const sources = [];
+      for (const link of pins.values()) {
+        const { target, at, role } = link;
+        try {
+          const { copy, step } = await localSource(documents, link);
+          sources.push({ role, name: step.blocks?.[0]?.value.text || copy.title,
+            address: this.actions.solidCobaltSourceAddress(link, copy.id) });
+        }
+        catch {
+          const example = exampleSource(target, at);
+          const available = example && !documents.entries().some(entry => entry.notebook === target);
+          sources.push(available
+            ? { role, name: example.name, address: { href: example.href, title: 'Open example' } }
+            : { role, address: { hidden: '', href: null },
+              missing: (example?.name ?? target) + ' · No unique local copy' });
+        }
+        if (!current()) {
+          return;
+        }
+      }
+      this.data.solidCobaltDesignSources = sources;
+    },
+    solidCobaltReleaseFiles() {
+      const state = this.runtime;
+      state.fileRequest = null;
+      state.fileEditors?.destroy();
+      state.fileEditors = null;
+    },
+    async solidCobaltMountFiles() {
+      const state = this.runtime;
+      const request = state.fileRequest = {};
+      let module;
+      try {
+        module = await import('./source-files.mjs');
+      }
+      catch {
+        // Keep the native fields usable if offline before the first load.
+        return;
+      }
+      await this.binding.whenIdle();
+      if (state.fileRequest !== request) {
+        return;
+      }
+      state.fileEditors = module.mountFiles(this);
+      for (const row of this.data.solidCobaltFiles) {
+        if (row.field['data-language']) {
+          row.mirror = row.field.text;
+        }
+      }
+      await this.binding.whenIdle();
+      if (state.fileRequest === request) {
+        state.fileEditors.paint();
+      }
+    },
     solidCobaltListRefresh() {
       const { items, calculations, inspector } = this.runtime;
       const { local, notebooks } = this.api.definitionRows(items,
@@ -245,6 +408,28 @@ export const solidCobaltValueList = {
       model.state.data = local;
       const tab = model.state.options.tab;
       this.data.solidCobaltNotebookTab = { hidden: tab === 'Notebooks' ? null : '' };
+      const files = tab === 'Sources'
+        ? [...pageSources(this.runtime), ...(items[0].sourceFiles ?? [])] : [];
+      const fields = files.map(({ name, text, sheet, error = '', readOnly }, index) => {
+        const language = sheet !== undefined ? 'css' : name.match(/\.(mjs|html|css)$/)?.[1];
+        return {
+          name, sheet, error,
+          mirror: this.runtime.fileEditors && language ? text : '',
+          field: {
+            text, 'data-source-file': String(index), 'aria-label': name,
+            'data-language': language ?? null, 'aria-invalid': error ? 'true' : null,
+            rows: name === 'rename-label' ? '1' : '16',
+            readonly: this.runtime.reader || readOnly ? '' : null
+          }
+        };
+      });
+      if (!this.api.sameValue(fields, this.data.solidCobaltFiles)) {
+        this.actions.solidCobaltReleaseFiles();
+        this.data.solidCobaltFiles = fields;
+        if (fields.length) {
+          this.actions.solidCobaltMountFiles();
+        }
+      }
       const rows = model.view.current;
       const groups = this.data.solidCobaltProviders;
       if (!this.api.sameValue(groups, notebooks)) {
@@ -262,13 +447,25 @@ export const solidCobaltValueList = {
         }
       }
       const empty = {
+        Sources: items[0].templateTarget
+          ? 'Inherited page CSS. Open the template under Notebooks to edit its designs.'
+          : 'Edit @page and paragraph styles here. Choose a format in Document settings.' +
+            (items[0].sourceFiles ? ' Code changes need review and a new build.' : ''),
         Values: 'Choose Add value here, or select a number in a paragraph ' +
           'and choose Values → Name.',
         Computed: 'Place the cursor in a paragraph and choose Inline calculation.',
         Functions: 'Use the + beside a paragraph and choose Function.',
         Notebooks: 'Link a notebook to use its values and functions here.'
       };
-      const count = tab === 'Notebooks' ? notebooks.length : rows.length;
+      const title = items[0];
+      const linked = title.templateTarget || title.componentTarget;
+      if (tab === 'Notebooks') {
+        this.actions.solidCobaltDesignSources(inspector);
+      }
+      else {
+        this.data.solidCobaltDesignSources = [];
+      }
+      const count = tab === 'Notebooks' ? notebooks.length || linked : rows.length;
       this.data.solidCobaltValuesHelp = inspector.review
         ? 'Review the code before enabling all calculations, including hidden ones. ' +
           'Local calculations can read the draft.'

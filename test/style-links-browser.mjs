@@ -43,7 +43,7 @@ async function trial(width) {
     assert(await active.getByRole('button', { name: 'Show context' }).isHidden());
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.equal(await stations.count(), 2);
-    await link('Uses', /\.ds-button-primary Block/).tap();
+    await link('Uses', /\.ds-button-primary Buttons/).tap();
     await selected(css, '.ds-button-primary');
     assert.equal(await stations.count(), 2);
     assert(await original.evaluate(field => field.isConnected));
@@ -106,13 +106,14 @@ async function trial(width) {
     await link('CSS Used by', /\.ds-button Primary button/).tap();
     await selected(html, 'ds-button');
     assert.equal(await stations.count(), 2);
+    await active.getByRole('button', { name: 'Open CSS editor' }).press('Enter');
     await css.fill('.extra { color: var(--new) }');
     await group('CSS Uses').locator('summary').tap();
     await link('CSS Uses', /--new Missing/).waitFor();
     await css.fill(':root { --new: red } .extra { color: var(--new) }');
     await group('CSS Uses').waitFor({ state: 'hidden' });
     await css.fill('.extra { border-radius: var(--ds-button-radius) }');
-    await link('CSS Uses', /--ds-button-radius Block/).press('Enter');
+    await link('CSS Uses', /--ds-button-radius Buttons/).press('Enter');
     await selected(css, '--ds-button-radius');
     const long = '/* ' + 'extra wrapped text '.repeat(20) + ' */\n';
     await css.fill(long.repeat(12) + '.ds-button { color: red }\n.ds-button-primary { color: blue }\n' + long.repeat(12));

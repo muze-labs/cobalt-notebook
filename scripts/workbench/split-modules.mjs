@@ -13,12 +13,17 @@ export async function splitModules(root) {
   const rules = `
   if (id.endsWith('/apps/notebook/src/blocks/design-editor.mjs') ||
       id.endsWith('/apps/notebook/src/blocks/style-links.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/component-definition.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/component-defaults.mjs') ||
       id.endsWith('/apps/notebook/src/blocks/component-data.mjs') ||
       id.endsWith('/apps/notebook/src/blocks/component-commands.mjs') ||
-      id.endsWith('/apps/notebook/src/blocks/css-syntax.mjs') ||
+      id.endsWith('/apps/notebook/src/blocks/css-syntax.mjs')) {
+    return 'notebook/blocks/design';
+  }
+  if (id.endsWith('/apps/notebook/src/calculation/source-files.mjs') ||
       id.includes('/node_modules/@lezer/css/') ||
       id.includes('/node_modules/@lezer/html/')) {
-    return 'notebook/blocks/design';
+    return 'notebook/blocks/source-files';
   }
   if (id.endsWith('/apps/notebook/src/calculation/syntax.mjs') ||
       id.includes('/node_modules/@lezer/')) {

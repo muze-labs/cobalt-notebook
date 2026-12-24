@@ -2,6 +2,15 @@
 
 [Research roadmap](../research-roadmap.md) · [Research status](../cobalt-research-status.md)
 
+## When the editor uses a value
+
+**Open question for a later cycle.** In the Style Guide, the Component
+table defines the Inspector fields. The Type column draws its choices
+from Types.Name. Neither table has to appear on the page. A writer
+checking dependencies can miss both uses because the Inspector consumes
+these definitions. Should Cobalt show them? Where could a writer see
+which controls would change before editing or removing a definition?
+
 ## When a number gains a unit or type
 
 [Maintainer decision](../../.spiral/sources/SRC-20261223-8K23W-536.md).

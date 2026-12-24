@@ -2,6 +2,7 @@ import { mountTextEditor } from '../blocks/text-editor.mjs';
 import { render } from '@muze-labs/cobalt-rich-text-note';
 import { columnHeading } from './data.mjs';
 import { navigation } from './navigation.mjs';
+import { showChoices } from './choices.mjs';
 import { grid } from './view.mjs';
 
 export { navigation };
@@ -19,7 +20,8 @@ export function editTableText(field, fragment, reader) {
   return editor;
 }
 
-export function project({ name, columns, rows, caption }, mode, id, reader) {
+export function project(value, mode, id, reader, items = []) {
+  const { name, columns, rows, caption } = value;
   const view = grid(name, columns, rows, true);
   if (reader) {
     view.captionField.reading = render(caption);
@@ -34,6 +36,9 @@ export function project({ name, columns, rows, caption }, mode, id, reader) {
         }
       }
     }
+  }
+  else {
+    showChoices(view, value, items);
   }
   return view;
 }

@@ -1,7 +1,8 @@
 <div class="solid-cobalt-writing">
+  <style data-simply-field="solidCobaltFontFaces"></style>
   <style media="print" data-simply-field="solidCobaltPrintRule"></style>
   <div class="solid-cobalt-sheet" data-simply-field="solidCobaltPaper"
-    data-simply-transform="attributes" data-simply-attributes="style data-typeset data-pages data-running-view">
+    data-simply-transform="attributes" data-simply-attributes="style data-continuous data-typeset data-pages data-running-view">
     <div data-simply-list="solidCobaltSheets">
       <template>
         <div class="solid-cobalt-paper" data-simply-field="box"
@@ -44,6 +45,12 @@
       <template data-simply-field="passage" data-simply-match="true">
         <li data-simply-field="attributes" data-simply-transform="attributes"
           data-simply-attributes="data-block-id data-kind data-active data-change style data-paragraph data-page-break data-page-start data-folded">
+          <div data-simply-list="signature"><template>
+            <iframe sandbox="" title="Document signature" tabindex="-1"
+              style="width:100%;height:4rem;border:0;display:block"
+              data-simply-field="frame" data-simply-transform="attributes"
+              data-simply-attributes="srcdoc"></iframe>
+          </template></div>
           <button class="solid-tool solid-cobalt-add" popovertarget="solid-cobalt-insert"
             aria-label="Insert block below" title="Insert block below">
             <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
