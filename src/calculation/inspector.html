@@ -32,14 +32,17 @@
         </svg>
       </button>
     </header>
-    {{include:../blocks/component-inspector.html}}
     <div class="solid-pivot-headers" data-solid-cobalt-drag-scroll role="tablist" aria-label="Inspect"
       data-simply-list="solidCobaltTabs">
       <template><button class="solid-pivot-header" role="tab"
-        aria-controls="solid-cobalt-tab-panel" data-simply-command="solidCobaltChoosePivot"
+        data-simply-command="solidCobaltChoosePivot"
         data-simply-value=":value.name" data-simply-field="attributes"
-        data-simply-transform="attributes" data-simply-attributes="id aria-selected tabindex"><span
+        data-simply-transform="attributes" data-simply-attributes="id aria-controls aria-selected tabindex"><span
         data-simply-field="name" data-simply-transform="escape_html"></span></button></template>
+    </div>
+    <div class="solid-cobalt-component-panel" role="tabpanel"
+      aria-labelledby="solid-cobalt-tab-Component" id="solid-cobalt-component-panel">
+      {{include:../blocks/component-inspector.html}}
     </div>
     <div class="solid-cobalt-inspector-split">
       <div class="solid-side-content solid-cobalt-tab-panel" id="solid-cobalt-tab-panel" data-simply-field="solidCobaltTabPanel"

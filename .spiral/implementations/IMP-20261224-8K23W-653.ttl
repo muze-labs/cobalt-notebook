@@ -1,0 +1,52 @@
+@prefix sd: <https://muze.nl/ns/spiral-developer#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix project: <urn:muze-labs:cobalt-notebook:spiral:> .
+
+project:IMP-20261224-8K23W-653 a sd:Implementation ;
+    dcterms:identifier "IMP-20261224-8K23W-653" ;
+    sd:repositoryPath ".spiral/implementations/IMP-20261224-8K23W-653.md" ;
+    dcterms:isPartOf project:CYC-20261224-8K23W-652 ;
+    dcterms:references project:SRC-20261224-8K23W-651, project:SRC-20261224-8K23W-655, project:SRC-20261224-8K23W-656 ;
+    sd:implementationLocation "demos/studio.html", "demos/studio.ttl",
+        "demos/muze.html", "demos/muze.ttl", "demos/README.md", "design/roadmap/values.md",
+        "scripts/workbench/offline.mjs", "src/library.mjs",
+        "src/notebook/linked-views.mjs", "src/notebook/writing.mjs", "src/notebook/editor.css",
+        "demos/styleguide/design-editor.mjs", "demos/styleguide/component-inspector.html",
+        "experiments/views/build.mjs", "src/index.mjs", "demos/styleguide/design.html",
+        "src/pages/fonts.mjs", "src/pages/paper.mjs", "src/pages/setup.html",
+        "src/pages/styles.mjs", "src/notebook/writing.html",
+        "src/notebook/editor.html", "src/blocks/style-links.mjs",
+        "test/context.test.mjs", "test/style-links-browser.mjs", "test/buttons-browser.mjs",
+        "src/pages/formats.mjs", "src/pages/setup.mjs", "src/pages/storage.mjs",
+        "src/pages/template.mjs", "src/blocks/blocks.mjs", "src/notebook/editor.mjs",
+        "src/notebook/document.mjs", "test/formats.test.mjs",
+        "demos/styleguide.html", "demos/styleguide.ttl", "test/guide-template-browser.mjs",
+        "demos/styleguide/component-css.html", "demos/styleguide/component-html.html",
+        "demos/styleguide/style-link.html", "demos/invoice.html", "demos/invoice.ttl",
+        "scripts/workbench/prepare.mjs", "scripts/workbench/component.mjs",
+        "src/blocks/block-types.mjs", "src/blocks/insert-menu.mjs",
+        "src/blocks/placement.mjs", "src/history/map.mjs", "src/pages/component.mjs",
+        "test/invoice.test.mjs", "test/invoice-browser.mjs",
+        "test/component-provider-browser.mjs", "test/provider-recovery-browser.mjs",
+        "src/calculation/list.html", "src/calculation/list.mjs",
+        "src/calculation/inspector.html", "src/calculation/inspector.mjs",
+        "src/calculation/inspector.css", "src/pages/pages.css",
+        "src/notebook/writing.css", "test/guide-inspector-browser.mjs", "test/pivot-browser.mjs",
+        "test/guide-checkpoint.mjs", "src/notebook/checkpoint.mjs", "test/pages-browser.mjs",
+        "src/calculation/source-files.mjs", "src/syntax.css",
+        "scripts/workbench/split-modules.mjs", "test/sources-browser.mjs",
+        "src/pages/page-sources.mjs", "src/calculation/editor.mjs",
+        "src/blocks/component-definition.mjs", "src/tables/commands.mjs",
+        "test/component-definition.test.mjs", "test/component-table-browser.mjs",
+        "src/block-tools.html", "src/blocks/component-editors.mjs",
+        "src/tables/choices.mjs", "src/tables/choice-sources.mjs",
+        "src/tables/editor.mjs", "src/tables/toolbar.mjs", "src/tables/view.mjs",
+        "src/tables/grid.html", "src/tables/grid.css", "src/tables/picker.html",
+        "src/tables/data.mjs", "src/tables/storage.mjs", "src/notebook/formatting.mjs",
+         "src/blocks/component-data.mjs", "test/component-data-browser.mjs",
+        "design/notebook-views.md", "test/guide-values-browser.mjs", "test/table-choices-browser.mjs", "test/table-choices.test.mjs", "test/tables-browser.mjs",
+        "test/page-sources-browser.mjs", "test/studio-browser.mjs" ;
+    sd:implementationChangeKind sd:SemanticChange ;
+    sd:transforms [ a sd:ArtifactReference ; sd:artifact project:IMP-20261223-8K23W-568 ;
+        sd:gitCommit "88503b283847819518f5aa8ca421dee17f1b68a6" ] ;
+    sd:status sd:Active .

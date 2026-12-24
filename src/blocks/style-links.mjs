@@ -51,17 +51,32 @@ export function styleReferences(text, css) {
   return { definitions, uses };
 }
 
+// The DS keeps the original filename in the first CSS comment.
+// Accept a simple filename only. A path is never a download destination.
+export function styleFilename(css) {
+  return /^\s*\/\*\s*([a-z0-9_-][a-z0-9_.-]{0,100}\.css)\s*\*\//i.exec(css)?.[1];
+}
+
 function blocks(items, linked = false) {
   const result = [];
+  let section;
   for (const [index, item] of items.entries()) {
+    if (item.kind === 'heading' || item.kind === 'title') {
+      section = item.value.text.trim();
+    }
     if (item.kind !== 'design') {
       continue;
     }
-    const label = item.templateName || 'Block ' + index;
     const { text, css } = item.value;
+    const references = styleReferences(linked ? '' : text, css);
+    // A heading describes this part of the guide. Naming a template
+    // offers its HTML for copying and has no effect on stylesheet names.
+    const label = styleFilename(css) || section ||
+      references.definitions.keys().next().value ||
+      'Block ' + index;
     result.push({
       id: item.id, label: linked ? 'Linked · ' + label : label, linked, text, css,
-      ...styleReferences(linked ? '' : text, css)
+      htmlLabel: item.templateName || label, ...references
     });
   }
   return result;
@@ -78,7 +93,8 @@ export function linksFor(all, current, editable = false) {
     const target = String(targets.length);
     targets.push({ block, part, offset, name, reverse: list === links.readers });
     const line = (part === 'html' ? block.text : block.css).slice(0, offset).split('\n').length;
-    const label = block === current ? 'Here' : block.label;
+    const source = part === 'html' ? block.htmlLabel : block.label;
+    const label = block === current ? 'Here' : source;
     list.push({ name, target, attributes: { disabled: null }, label: label + ' · ' + part.toUpperCase() + ' ' + line });
   }
   for (const [name, use] of current.uses) {

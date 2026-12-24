@@ -1,3 +1,4 @@
+import { canUseTemplate } from '../pages/formats.mjs';
 import template from './editor.html?template' with { type: 'text' };
 import styles from './editor.css' with { type: 'text' };
 
@@ -141,7 +142,8 @@ export const solidCobaltEditor = {
       return this.actions.solidCobaltRun(docs => docs.branch(id), 'Continuing…');
     },
     async solidCobaltBorrow(element, id) {
-      const asTemplate = element.hasAttribute('data-solid-cobalt-template');
+      const asTemplate = element.hasAttribute('data-invoice') ? 'invoice' :
+        element.hasAttribute('data-solid-cobalt-template');
       // Reserve the tab while the user gesture is still active.
       const tab = window.open('', '_blank');
       if (!tab) {
@@ -162,7 +164,8 @@ export const solidCobaltEditor = {
         }));
       }, 'Opening a copy in a new tab…', {
         historyFocus: '[data-revision="' + CSS.escape(id) + '"] ' +
-          (asTemplate ? '[data-solid-cobalt-template]' :
+          (asTemplate === 'invoice' ? '[data-invoice]' :
+            asTemplate ? '[data-solid-cobalt-template]' :
             '[data-solid-cobalt-borrow]')
       });
       if (!opened && !tab.closed) {
@@ -679,7 +682,8 @@ export const solidCobaltEditor = {
         steps.push(...path.reverse());
       }
       this.runtime.revisionIndex = new Map(steps.map((step, i) => [step.id, {
-        hasDesigns: Boolean(step.blocks?.[0].formats),
+        hasDesigns: canUseTemplate(step.blocks),
+        hasInvoice: Boolean(step.blocks?.[0]?.invoiceStart),
         number: i + 1, parent: step.parent, author: step.author,
         description: step.description ?? '',
         excerpt: this.api.plainText(step.blocks ?? step.markdown).trim().slice(0, 100)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const base = new URL(process.argv[2] ?? 'http://127.0.0.1:4748/');
+const base = new URL(process.argv[2] ?? 'http://127.0.0.1:4700/');
 assert.equal(base.hostname, '127.0.0.1');
 const browser = await chromium.launch({ channel: 'chrome' });
 async function trial(width) {
@@ -39,7 +39,15 @@ async function trial(width) {
     assert(await data.isHidden());
     await markup.fill('<span data-simply-field="name"></span>');
     await generate.waitFor();
-    assert(await data.isHidden());
+    assert(await data.isVisible());
+    const foldData = button('Fold DATA editor');
+    const heading = await foldData.boundingBox();
+    const action = await generate.boundingBox();
+    assert(action.y < heading.y + heading.height && action.x + action.width <= width);
+    await foldData.press('Enter');
+    await data.waitFor({ state: 'hidden' });
+    await page.keyboard.press('Tab');
+    await generate.and(page.locator(':focus')).waitFor();
     await generate.press('Enter');
     await data.and(page.locator(':focus')).waitFor();
     assert.deepEqual(JSON.parse(await data.inputValue()), { name: '' });
@@ -58,23 +66,69 @@ async function trial(width) {
     await menu.getByRole('button', { name: 'Component', exact: true }).tap();
     await markup.and(page.locator(':focus')).waitFor();
     assert(await data.isHidden());
-    await insert.evaluate(node => node.scrollIntoView({ block: 'center' }));
-    await insert.tap({ trial: true });
-    const heading = await insert.boundingBox();
-    const draft = page.locator('.solid-cobalt-draft');
-    await draft.evaluate(node => { node.scrollTop = 180; });
-    const before = await draft.evaluate(node => node.scrollTop);
-    assert(before > 0);
-    await insert.tap();
+    await menu.waitFor({ state: 'hidden' });
+    assert.equal(await insert.count(), 0);
+    assert(await css.isHidden());
+    await button('Open CSS editor').tap();
+    await css.waitFor();
+    await css.fill('.test {}');
+    await css.fill('');
+    await css.and(page.locator(':focus')).waitFor();
+    for (const [editor, language] of [[markup, 'HTML'], [css, 'CSS']]) {
+      assert.equal(await editor.inputValue(), '');
+      assert.equal(await editor.getAttribute('placeholder'), 'Write ' + language + ' here');
+      const box = await editor.boundingBox();
+      assert(box.height >= 44 && box.height < 55);
+    }
+    await markup.fill('<p>data-simply-field</p>');
+    assert(await data.isHidden());
+    const map = '<ul data-simply-map="films"><template><li>' +
+      '<strong data-simply-field=":key"></strong>' +
+      '<span data-simply-field=":value"></span></li></template></ul>';
+    await markup.fill(map);
+    await data.waitFor();
+    assert.equal(await data.inputValue(), '');
+    assert.equal(await data.getAttribute('placeholder'), 'Write JSON here');
+    assert.equal((await data.boundingBox()).height, 44);
+    await button('Full DATA editor').tap();
+    await generate.tap();
+    await data.and(page.locator(':focus')).waitFor();
+    await button('Minimize DATA editor').tap();
+    assert.deepEqual(JSON.parse(await data.inputValue()), { films: { item: '' } });
+    const films = JSON.stringify({ films: { today: '<b>Arrival</b>' } });
+    await data.fill(films);
+    await sample.getByText('today').waitFor();
+    await sample.getByText('<b>Arrival</b>').waitFor();
+    assert.equal(await sample.locator('b').count(), 0);
+    await markup.fill('<p>Unbound</p>');
+    await data.waitFor({ state: 'hidden' });
+    await markup.fill(map);
+    await data.waitFor();
+    assert.equal(await data.inputValue(), films);
+    await data.fill('{"films":[]}');
+    await panel.getByText(/films needs a keyed object/).waitFor();
+    await data.fill('');
+    await data.and(page.locator(':focus')).waitFor();
+    await css.tap();
+    await css.fill('/* films.css */\n.films { color: #123456 }');
+    await markup.fill(`<table class="films">
+      <tbody data-simply-list="screenings">
+        <template><tr>
+          <td data-simply-field="film"></td>
+          <td data-simply-field="time"></td>
+        </tr></template>
+      </tbody>
+    </table>`);
+    await generate.tap();
+    await data.and(page.locator(':focus')).waitFor();
+    await data.fill(JSON.stringify({ screenings: [
+      { film: 'The General', time: '18:30' },
+      { film: 'City Lights', time: '20:15' }
+    ] }));
     await sample.getByText('City Lights').waitFor();
     assert.equal(await sample.locator('tbody tr').count(), 2);
-    await data.and(page.locator(':focus')).waitFor();
-    assert.equal(await draft.evaluate(node => node.scrollTop), before);
-    const after = await panel.getByText('Data · JSON', { exact: true }).boundingBox();
-    const bounds = await panel.locator('.solid-cobalt-component-inspector').boundingBox();
-    assert(after.y >= bounds.y && after.y < bounds.y + bounds.height - 44);
-    assert(after.y >= heading.y - 20 || after.y >= bounds.y + bounds.height - 100);
-    assert((await data.boundingBox()).y < 830);
+    assert.equal(await sample.locator('.films').evaluate(node =>
+      getComputedStyle(node).color), 'rgb(18, 52, 86)');
     await css.press('Control+End');
     await css.press('ArrowDown');
     await panel.getByRole('group', { name: 'CSS Used by' }).locator('summary')
@@ -159,12 +213,13 @@ async function trial(width) {
     await page.locator('.solid-cobalt-select-component:focus').waitFor();
     await page.keyboard.press('Enter');
     await data.and(page.locator(':focus')).waitFor();
+    assert(await css.isVisible());
     await page.evaluate(() => window.solidCobaltApp.runtime.documents.pending);
     await page.context().setOffline(true);
     await page.reload();
     await sample.getByText('Moon').waitFor();
     assert.deepEqual(errors, []);
-    console.log(width, 'Sample table, data editing, escaped text and offline reload passed');
+    console.log(width, 'Authored CSS, data editing, escaped text and offline reload passed');
   }
   catch (error) {
     console.error(errors, await panel.locator('[role=status]').allTextContents());

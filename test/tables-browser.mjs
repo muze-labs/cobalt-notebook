@@ -397,6 +397,7 @@ export async function trial({ page, button, insert, more, checkWidth, waitForDra
   await page.locator('.solid-cobalt-options:popover-open').getByText('Inspect').tap();
   const detail = inspector.locator('.solid-cobalt-detail');
   await detail.getByRole('heading', { name: 'large' }).waitFor();
+  await detail.getByRole('group', { name: 'Uses', exact: true }).locator('summary').tap();
   await detail.getByRole('button', { name: /^saturday/ }).tap();
   await detail.getByRole('table').getByText('<Design>').waitFor();
   assert.equal(await detail.locator('tbody tr').count(), 1);

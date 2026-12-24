@@ -363,6 +363,7 @@ export function describeSteps(timeline, reference, revisions, colours, base) {
       landmark: Boolean(active || kept || fork || !children || step.id === entries[0].id),
       description: kept ? revision.description : '',
       revision: kept ? step.revision : '',
+      invoiceAction: { hidden: kept && revision.hasInvoice ? null : '' },
       templateAction: { hidden: kept && revision.hasDesigns ? null : '' },
       tools: { hidden: kept ? null : '', title: kept ? revision.author : null,
         'data-revision': kept ? step.revision : null },

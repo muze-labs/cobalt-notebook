@@ -15,7 +15,8 @@ export const insertMenu = [
     when: ({ block }) => isPassage(block?.kind) },
   { command: 'solidCobaltAddExplanation', label: 'Add explanation', icon: 'message-square',
     when: ({ explain }) => explain },
-  { kind: 'design', label: 'Component', icon: 'layout' },
+  { kind: 'design', label: 'Component', icon: 'layout',
+    when: ({ component }) => component !== false },
   { command: 'solidCobaltBlock', label: 'Block settings', icon: 'settings',
     when: ({ editable }) => editable }
 ];

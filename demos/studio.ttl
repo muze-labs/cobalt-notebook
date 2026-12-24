@@ -1,0 +1,700 @@
+@base <urn:muze:solid-apps:state:root> .
+@prefix cn: <urn:muze:cobalt:trial:> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:035e60dc-df72-4906-8d40-0aa2c1c1a45c> rdf:value "<div class=\"guide-night\"><span class=\"ds-glow-small\">Studio</span>　<span class=\"ds-glow-large\">Gallery</span></div>"^^xsd:string ;
+    cn:css "/* glow.css */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-glow-1: rgb(from var(--ds-white) r g b / 0.2);\u000a    --ds-glow-2: rgb( from var(--ds-primary) r g b / 0.3);\u000a    --ds-glow-3: rgb(from var(--ds-grey-low) r g b / 0.1);\u000a    --ds-glow-support: rgb( from var(--ds-support) r g b / 0.3);\u000a  }\u000a}\u000a@layer base {\u000a  :root,\u000a  :host {\u000a    --ds-glow-large: \u000a        0 0 8px 2px var(--ds-glow-1),\u000a        0 0 15px 15px var(--ds-glow-2),\u000a        0 0 25px 25px var(--ds-glow-3);\u000a    --ds-glow-medium: \u000a        0 0 4px 2px var(--ds-glow-1),\u000a        0 0 7px 7px var(--ds-glow-2),\u000a        0 0 12px 12px var(--ds-glow-3);\u000a    --ds-glow-small: \u000a        0 0 2px 1px var(--ds-glow-1),\u000a        0 0 4px 4px var(--ds-glow-2),\u000a        0 0 6px 6px var(--ds-glow-3);\u000a  }\u000a  .ds-glow, .ds-glow-hover:hover, .ds-glow-focus:focus {\u000a    box-shadow: var(--ds-glow-medium);\u000a  }\u000a  .ds-glow-small, .ds-glow-small-hover:hover, .ds-glow-small-focus:focus {\u000a    box-shadow: var(--ds-glow-small);\u000a  }\u000a  .ds-glow-large, .ds-glow-large-hover:hover, .ds-glow-large-focus:focus {\u000a    box-shadow: var(--ds-glow-large);\u000a  }\u000a  .ds-glow-support {\u000a    --ds-glow-2: var(--ds-glow-support);\u000a    --ds-glow-large: \u000a        0 0 8px 2px var(--ds-glow-1),\u000a        0 0 15px 15px var(--ds-glow-2),\u000a        0 0 25px 25px var(--ds-glow-3);\u000a    --ds-glow-medium: \u000a        0 0 4px 2px var(--ds-glow-1),\u000a        0 0 7px 7px var(--ds-glow-2),\u000a        0 0 12px 12px var(--ds-glow-3);\u000a    --ds-glow-small: \u000a        0 0 2px 1px var(--ds-glow-1),\u000a        0 0 4px 4px var(--ds-glow-2),\u000a        0 0 6px 6px var(--ds-glow-3);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:e8af11a1-1435-4393-8955-32a009bea037> ;
+    cn:kind cn:design ;
+    cn:position "39"^^xsd:integer .
+<urn:uuid:0397202f-a457-4819-aab6-fa4576ec0567> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Group a short description with its title. A box contains the space around its children."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5ccc4942-e9d2-4e75-9a4a-d587c345d14c> ;
+    cn:kind cn:prose ;
+    cn:position "41"^^xsd:integer .
+<urn:uuid:03d12d71-9107-4f28-9277-8d23892c61e7> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "05   Utilities"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fcb23867-0128-4def-9a45-e9a2bfb13be3> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "65"^^xsd:integer .
+<urn:uuid:075e30d9-8deb-4eaa-a225-98df485726bf> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "These rules connect the guide to The DS. Change a mapping here to restyle the guide without changing the CSS that other notebooks receive."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:01167a0e-09d0-419b-991f-74bf89b2f0c7> ;
+    cn:kind cn:prose ;
+    cn:position "86"^^xsd:integer .
+<urn:uuid:0b07be69-ffdb-4946-b698-1f80b9691c22> rdf:first cn:colon ;
+    rdf:rest <urn:uuid:1e446ac8-44ea-4685-8799-a6c36638cc4c> .
+<urn:uuid:0d39f481-664f-4dd1-8761-01d5360b7787> rdf:value "<h2 class=\"ds-no-space\">Saturday at the cinema</h2>"^^xsd:string ;
+    cn:css "/* typography.css */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-font-weight: 300;\u000a    --ds-font-size: 1.25rem;\u000a    --ds-line-height: 1.6rem;\u000a    --ds-heading-weight: 400;\u000a    --ds-heading-multiplier: 1.27201965;\u000a  }\u000a}\u000a@layer base {\u000a  body {\u000a    font-family: var(--ds-font-body);\u000a    font-weight: var(--ds-font-weight);\u000a    font-size: var(--ds-font-size);\u000a    line-height: var(--ds-line-height);\u000a  }\u000a  h1 {\u000a      --ds-font-size: calc(1em * var(--ds-heading-multiplier) * var(--ds-heading-multiplier) * var(--ds-heading-multiplier));\u000a      line-height: calc(2 * var(--ds-line-height));\u000a  }\u000a  h2 {\u000a      --ds-font-size: calc(1em * var(--ds-heading-multiplier) * var(--ds-heading-multiplier));    \u000a      line-height: calc(2 * var(--ds-line-height));\u000a  }\u000a  h3 {\u000a      --ds-font-size: calc(1em * var(--ds-heading-multiplier));    \u000a  }\u000a  h1, h2, h3, h4, h5, h6 {\u000a      font-size: var(--ds-font-size);\u000a      font-weight: var(--ds-heading-weight);\u000a      font-family: var(--ds-font-heading);\u000a  }\u000a  h4, h5, h6 {\u000a      font-size: 1em;\u000a  }\u000a  h1, h2, h3, h4, h5, h6, p, ol, ul, dl {\u000a      margin: var(--ds-space) 0;\u000a  }\u000a  dd, li, blockquote {\u000a      margin-inline-start: var(--ds-space);\u000a  }\u000a}\u000a@layer utility {\u000a  .ds-margin-up {\u000a      margin-block-start: calc(-1 * var(--ds-line-height));\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:30b854dd-c8ff-4519-9fdf-36d884aa6abd> ;
+    cn:kind cn:design ;
+    cn:position "22"^^xsd:integer .
+<urn:uuid:0e994c9e-8f2d-439b-923e-625fed31a247> rdf:first "A working guide to colour, rhythm and components."^^cn:quotedText ;
+    rdf:rest <urn:uuid:f30a5f0c-c740-4832-b3aa-d1497f10d689> .
+<urn:uuid:1247b9f2-6074-4d6a-ae55-908cbefa28ff> rdf:value "<div class=\"ds-navbar\"><strong>Studio</strong><button class=\"ds-button ds-button-primary\">Invite</button></div>"^^xsd:string ;
+    cn:css "/* navigation.css */\u000a/* navigation */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-navbar-shadow: var(--ds-shadow-small);\u000a    --ds-navbar-space: var(--ds-space-d2);\u000a    --ds-navbar-line-height: var(--ds-line-height);\u000a    --ds-navbar-side-space: var(--ds-space-d4);\u000a  }\u000a}\u000a@layer component {\u000a  .ds-navbar {\u000a    display: flex;\u000a    box-shadow: var(--ds-navbar-shadow);\u000a  }\u000a  ul.ds-navbar {\u000a    list-style: none;\u000a    margin-left: 0;\u000a    padding-left: 0;\u000a  }\u000a  .ds-navbar .ds-button,\u000a  .ds-navbar input,\u000a  .ds-navbar select {\u000a    border-top: 0;\u000a    border-bottom: 0;\u000a    outline: 0;\u000a    margin-bottom: 0;\u000a  }\u000a  .ds-navbar-left {\u000a    padding-left: 1em;\u000a  }\u000a  .ds-navbar-right {\u000a    margin-left: auto;\u000a    margin-right: 1em;\u000a  }\u000a  .ds-navbar-center {\u000a    margin: 0 auto;\u000a  }\u000a  .ds-navbar-nav {\u000a    margin: 0;\u000a    padding: 0;\u000a    display: flex;\u000a  }\u000a  .ds-navbar-nav li {\u000a    margin: 0;\u000a    padding: 0;\u000a    list-style: none;\u000a  }\u000a  .ds-navbar-nav a {\u000a    text-decoration: none;\u000a    color: inherit;\u000a    padding: 0 var(--ds-navbar-space) 0 0;\u000a  }\u000a  .ds-navbar-nav .ds-button {\u000a    margin-bottom: 0;\u000a  }\u000a  .ds-navbar-nav .ds-button:last-child {\u000a    margin-right: 0;\u000a  }\u000a  /* sidebar */\u000a  .ds-navbar-side,\u000a  .ds-navbar-side .ds-navbar-nav {\u000a    flex-direction: column;\u000a  }\u000a  .ds-navbar-side .ds-nav {\u000a    display: block;\u000a    position: relative;\u000a    padding: calc(0.5 * var(--ds-navbar-line-height));\u000a    text-align: left;\u000a  }\u000a  .ds-navbar-side .ds-nav .ds-icon {\u000a    margin-right: var(--ds-navbar-side-space);\u000a  }\u000a  .ds-navbar-side .ds-selected,\u000a  .ds-navbar-side .ds-nav:hover,\u000a  .ds-navbar-side .ds-nav-hover {\u000a    background: rgba(0,0,0,0.2);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:f6cdbb20-16d4-412c-9c17-d8d12156fa70> ;
+    cn:kind cn:design ;
+    cn:position "58"^^xsd:integer ;
+    cn:templateName "Studio bar"^^xsd:string .
+<urn:uuid:178884da-dff9-41dd-a55f-4666561bc94b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "03   Composition"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:77ffa3ae-6dd8-49a1-a458-be5fb071f0aa> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "33"^^xsd:integer .
+<urn:uuid:1d44df7f-574f-4cd0-a163-ce7e9fd508f0> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Toast"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:bca7c3af-aaef-471e-a121-d3f0d87fb19a> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "62"^^xsd:integer .
+<urn:uuid:1e446ac8-44ea-4685-8799-a6c36638cc4c> rdf:first " "^^xsd:string ;
+    rdf:rest <urn:uuid:a5922e66-4f67-4b24-91bb-fd29c0d4bf6b> .
+<urn:uuid:2111d841-29cb-4674-b6e0-8778fed685c2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Earlier layers set the defaults. Later layers let a page make a different choice."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:2642b965-9fe5-4786-a4ee-91b8b6a462ed> ;
+    cn:kind cn:prose ;
+    cn:position "6"^^xsd:integer .
+<urn:uuid:218db454-5fc6-499a-8ea3-f09b8f5132ce> rdf:value "<div class=\"guide-cover\" data-cobalt-height=\"19rem\">\u000a  <div>\u000a    <strong data-simply-field=\"edition\"></strong>\u000a    <h1 data-simply-field=\"title\"></h1>\u000a    <p data-simply-field=\"intro\"></p>\u000a  </div>\u000a  <div class=\"guide-print\">\u000a    <span></span><span></span><span></span>\u000a    <span></span><span></span><span></span>\u000a  </div>\u000a</div>"^^xsd:string ;
+    cn:css "/* guide.css */\u000a:root {\u000a  --guide-primary: #98c833;\u000a  --guide-support: #00bddb;\u000a  --guide-mist: #eef1f8;\u000a  --guide-silver: #cdd7de;\u000a  --guide-slate: #727c88;\u000a  --guide-ink: #192b39;\u000a  --guide-font-heading: \"Alegreya Sans\", sans-serif;\u000a  --guide-font-body: \"Quicksand\", sans-serif;\u000a  --guide-space: 1.5rem;\u000a  --guide-quarter: calc(var(--guide-space) / 4);\u000a  --guide-half: calc(var(--guide-space) / 2);\u000a  --guide-double: calc(var(--guide-space) * 2);\u000a  --guide-triple: calc(var(--guide-space) * 3);\u000a  --guide-quadruple: calc(var(--guide-space) * 4);\u000a}\u000a\u000a.guide-cover, .guide-swatches { font-family: var(--guide-font-body); }\u000a.guide-cover {\u000a  display: grid;\u000a  grid-template-columns: 1fr 1fr;\u000a  align-items: center;\u000a  gap: 4vw;\u000a  min-height: 265px;\u000a  color: #192b39;\u000a}\u000a.guide-cover strong { color: #1e40cc; font-size: 12px; letter-spacing: .12em; }\u000a.guide-cover h1 {\u000a  font: bold clamp(64px, 13vw, 128px)/1 var(--guide-font-heading);\u000a  letter-spacing: -.05em;\u000a  margin: 8px 0;\u000a}\u000a.guide-cover p { font: 500 clamp(17px, 2.4vw, 23px)/1.3 var(--guide-font-body); margin: 0; }\u000a.guide-print {\u000a  display: grid;\u000a  grid-template-columns: repeat(3, 1fr);\u000a  grid-template-rows: 1fr 1fr;\u000a  width: 100%;\u000a  max-width: 440px;\u000a  aspect-ratio: 5/3;\u000a  background: linear-gradient(to right, #1e40cc 90%, #ff896d 90%);\u000a  padding-right: 10%;\u000a  box-sizing: border-box;\u000a  justify-self: end;\u000a}\u000a.guide-print span:first-child {\u000a  background: radial-gradient(circle, #b8e4ed 35%, transparent 36%),\u000a    radial-gradient(circle, #192b39 70%, transparent 71%),\u000a    linear-gradient(to right, #192b39 50%, #b8e4ed 50%);\u000a}\u000a.guide-print span:nth-child(2) { background: var(--guide-primary); border-bottom-right-radius: 100%; }\u000a.guide-print span:nth-child(3) {\u000a  background: repeating-linear-gradient(135deg, #192b39 0 6px, #fffef9 6px 12px);\u000a  border-top-left-radius: 100%;\u000a}\u000a.guide-print span:nth-child(4) {\u000a  background: radial-gradient(circle at bottom right, var(--guide-primary) 35%, #192b39 36% 70%, #ff896d 71%);\u000a}\u000a.guide-print span:nth-child(5) {\u000a  background: radial-gradient(circle, #1e40cc 30%, #fffef9 31% 70%, #b8e4ed 71%);\u000a}\u000a.guide-print span:last-child { background: linear-gradient(135deg, #192b39 50%, var(--guide-support) 50%); }\u000a@media (max-width: 490px) {\u000a  .guide-cover { grid-template-columns: 1fr; gap: 12px; }\u000a  .guide-cover h1 { font-size: 54px; margin: 0; }\u000a  .guide-print { width: 100%; max-width: none; height: 118px; }\u000a}\u000a.guide-inset { padding: var(--guide-half); }\u000a.guide-night { background: #192b39; color: white; padding: 1rem; }\u000a.guide-half { width: 50%; }\u000a.guide-toast { min-width: 0; padding: .5rem; margin: 0; float: none; }\u000a\u000a.guide-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\u000a.guide-fonts div { background: var(--guide-mist); padding: 14px; }\u000a.guide-fonts div:first-child { background: #192b39; color: white; }\u000a.guide-fonts h2, .guide-fonts p { font-size: clamp(24px, 5vw, 55px); margin: 0; line-height: 1.2; }\u000a.guide-fonts h2 { font-family: var(--guide-font-heading); }\u000a.guide-fonts p { font-family: var(--guide-font-body); }\u000a@media (max-width: 490px) { .guide-fonts { grid-template-columns: 1fr; } }\u000a\u000a.guide-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }\u000a.guide-swatches div::before { content: \"\"; display: block; height: 130px; margin-bottom: 6px; }\u000a.guide-swatches span { display: block; font: 12px/1.5 monospace; }\u000a@media (max-width: 680px) {\u000a  .guide-swatches { grid-template-columns: repeat(3, 1fr); gap: 8px; }\u000a  .guide-swatches div::before { height: 46px; }\u000a  .guide-swatches span { font-size: 10px; }\u000a}\u000a.guide-primary::before { background: var(--guide-primary); }\u000a.guide-support::before { background: var(--guide-support); }\u000a.guide-grey-0::before { background: var(--guide-mist); }\u000a.guide-grey-30::before { background: var(--guide-silver); }\u000a.guide-grey-70::before { background: var(--guide-slate); }\u000a.guide-grey-90::before { background: var(--guide-ink); }\u000a\u000a.guide-measure { display: flex; align-items: end; gap: 2%; }\u000a.guide-measure span { width: 15%; text-align: center; border-bottom: solid var(--guide-support); }\u000a.guide-measure span:nth-child(1) { border-width: var(--guide-quarter); }\u000a.guide-measure span:nth-child(2) { border-width: var(--guide-half); }\u000a.guide-measure span:nth-child(3) { border-width: var(--guide-space); }\u000a.guide-measure span:nth-child(4) { border-width: var(--guide-double); }\u000a.guide-measure span:nth-child(5) { border-width: var(--guide-triple); }\u000a.guide-measure span:nth-child(6) { border-width: var(--guide-quadruple); }\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:42eee71d-c8e8-4245-81db-e3713c552322> ;
+    cn:kind cn:design ;
+    cn:position "1"^^xsd:integer ;
+    cn:presentation "true"^^xsd:boolean ;
+    cn:sampleSource <urn:uuid:3084e9e7-c9a8-4fac-84e6-053e74537129> .
+<urn:uuid:2b945260-fd18-4036-8bfb-70d3a2a996e7> dcterms:creator <https://ada.example/profile#me> ;
+    a cn:Notebook ;
+    cn:current <urn:uuid:7141bd8a-939e-42fd-bf44-56f30eba9934> ;
+    cn:revision <urn:uuid:7141bd8a-939e-42fd-bf44-56f30eba9934> .
+<urn:uuid:3084e9e7-c9a8-4fac-84e6-053e74537129> rdf:first cn:openObject ;
+    rdf:rest <urn:uuid:fcf66af2-8bd9-41b2-afd3-5d2c8e9aa6fe> .
+<urn:uuid:308c3d0c-a62e-40cc-b041-47024fb3a0d1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A single line for the project name. This field is a specimen. Edit its markup in the Inspector."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6eab7b6c-05fa-4b10-b44e-1b89c735b785> ;
+    cn:kind cn:prose ;
+    cn:position "28"^^xsd:integer .
+<urn:uuid:38a1dc7d-7d05-416a-98a2-e501ea0e4694> rdf:value "<div class=\"ds-form-line\"><input disabled class=\"ds-input\" aria-label=\"Project\" value=\"Summer programme\"></div>"^^xsd:string ;
+    cn:css "/* forms.css */\u000a/* forms */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-input-border: var(--ds-grey-medium);\u000a    --ds-input-space: var(--ds-space);\u000a    --ds-input-font: var(--ds-font-body);\u000a    --ds-input-radio-space: 0.2em;\u000a    --ds-input-height: calc(var(--ds-line-height) * 1.5);\u000a    --ds-input-margin: calc(var(--ds-line-height) * 0.5);\u000a  }\u000a}\u000a@layer base {\u000a  .ds-form-group {\u000a    margin: var(--ds-input-space) 0;\u000a  }\u000a  .ds-form-line {\u000a    display: flex;\u000a  }\u000a  .ds-form-help {\u000a    margin-top: calc(-1 * var(--ds-input-margin));\u000a    height: var(--ds-input-margin);\u000a  }\u000a  .ds-form-buttons {\u000a    display: flex;\u000a  }\u000a  label {\u000a    display: block;\u000a    margin: var(--ds-input-space) 0;\u000a  }\u000a  .ds-input, \u000a  input:not([type=\"radio\"],[type=\"checkbox\"]), \u000a  select {\u000a    width: 100%;\u000a    display: block;\u000a    height: var(--ds-input-height);\u000a    margin: 0;\u000a    margin-bottom: var(--ds-input-margin);\u000a    box-sizing: border-box;\u000a    background: inherit;\u000a    color: inherit;\u000a    border: 0px;\u000a    outline: 1px solid var(--ds-input-border);\u000a    padding: 0 0.5em;\u000a    font-family: var(--ds-input-font);\u000a    font-size: inherit;\u000a    line-height: inherit;\u000a  }\u000a  select:not([multiple]) {\u000a    -webkit-appearance: none;\u000a    -moz-appearance: none;\u000a    appearance: none;\u000a    background: url('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJDYXBhXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB4bWw6c3BhY2U9InByZXNlcnZlIiB3aWR0aD0iMTBweCIgdmlld0JveD0iMCAwIDQwMS45OTggNDAxLjk5OCIgaGVpZ2h0PSIyMHB4Ij4KPHBhdGggZD0iTTczLjA5MiwxNjQuNDUyaDI1NS44MTNjNC45NDksMCw5LjIzMy0xLjgwNywxMi44NDgtNS40MjRjMy42MTMtMy42MTYsNS40MjctNy44OTgsNS40MjctMTIuODQ3ICAgIGMwLTQuOTQ5LTEuODEzLTkuMjI5LTUuNDI3LTEyLjg1TDIxMy44NDYsNS40MjRDMjEwLjIzMiwxLjgxMiwyMDUuOTUxLDAsMjAwLjk5OSwwcy05LjIzMywxLjgxMi0xMi44NSw1LjQyNEw2MC4yNDIsMTMzLjMzMSAgICBjLTMuNjE3LDMuNjE3LTUuNDI0LDcuOTAxLTUuNDI0LDEyLjg1YzAsNC45NDgsMS44MDcsOS4yMzEsNS40MjQsMTIuODQ3QzYzLjg2MywxNjIuNjQ1LDY4LjE0NCwxNjQuNDUyLDczLjA5MiwxNjQuNDUyeiIvPgo8cGF0aCBkPSJNMzI4LjkwNSwyMzcuNTQ5SDczLjA5MmMtNC45NTIsMC05LjIzMywxLjgwOC0xMi44NSw1LjQyMWMtMy42MTcsMy42MTctNS40MjQsNy44OTgtNS40MjQsMTIuODQ3ICAgIGMwLDQuOTQ5LDEuODA3LDkuMjMzLDUuNDI0LDEyLjg0OEwxODguMTQ5LDM5Ni41N2MzLjYyMSwzLjYxNyw3LjkwMiw1LjQyOCwxMi44NSw1LjQyOHM5LjIzMy0xLjgxMSwxMi44NDctNS40MjhsMTI3LjkwNy0xMjcuOTA2ICAgIGMzLjYxMy0zLjYxNCw1LjQyNy03Ljg5OCw1LjQyNy0xMi44NDhjMC00Ljk0OC0xLjgxMy05LjIyOS01LjQyNy0xMi44NDdDMzM4LjEzOSwyMzkuMzUzLDMzMy44NTQsMjM3LjU0OSwzMjguOTA1LDIzNy41NDl6Ii8+Cjwvc3ZnPg==');\u000a    background-repeat: no-repeat;\u000a    background-position: right 1em center;\u000a  }\u000a  select[multiple] {\u000a    height: auto; /* unset? */\u000a    -webkit-appearance: menulist;\u000a    -moz-appearance: menulist; \u000a    appearance: menulist; \u000a  }\u000a  .ds-textarea,\u000a  textarea {\u000a    width: 100%;\u000a    border: 0;\u000a    outline: 1px solid var(--ds-input-border);\u000a    padding: 0 0.5em;\u000a    font-family: var(--ds-input-font);\u000a    font-size: inherit;\u000a    line-height: inherit;\u000a    margin: 0;\u000a    height: calc(3 * var(--ds-input-height));\u000a    margin-bottom: var(--ds-input-margin);\u000a    display: block;\u000a  }\u000a  input[type=\"radio\"],\u000a  input[type=\"checkbox\"] {\u000a    width: auto;\u000a    height: auto;\u000a    padding: 0;\u000a  }\u000a  .ds-form-radio label {\u000a    margin: 0;\u000a  }\u000a\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:7046948f-59b6-4852-be12-61d231792c18> ;
+    cn:kind cn:design ;
+    cn:position "29"^^xsd:integer .
+<urn:uuid:3b7ba018-171a-4c8a-8dc0-035160d46aca> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Use a border to indicate which part of the programme is open."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:03bba2df-9f91-4981-a43d-9405772e3954> ;
+    cn:kind cn:prose ;
+    cn:position "51"^^xsd:integer .
+<urn:uuid:3de6a11f-c256-4d21-911b-c1ba06f691bc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Dialog"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:62e417d2-dc7b-48b2-84f0-3183e8a4f1a5> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "44"^^xsd:integer .
+<urn:uuid:4759193b-d32e-49d6-8367-23a16b2143c4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Badges"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:04805ed0-b060-40cc-a8a0-3e79c65815e6> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "53"^^xsd:integer .
+<urn:uuid:4a53875e-9ec0-4975-9b72-b5def15517c0> rdf:value "<div class=\"ds-dialog-header ds-bg-grey-low\">Leave the studio?</div><div class=\"ds-dialog-content\">Keep a copy of your work.</div>"^^xsd:string ;
+    cn:css "/* dialog.css */\u000a/* dialog */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-dialog-background: var(--ds-color-background);\u000a    --ds-dialog-color: var(--ds-color-contrast);\u000a    --ds-dialog-shadow: var(--ds-shadow-large);\u000a    --ds-dialog-radius: calc( 2 * var(--ds-box-radius));\u000a    --ds-dialog-size: calc( 50% - (1/2 * var(--ds-space)));\u000a    --ds-dialog-narrow: calc( 33% - (1/2 * var(--ds-space)));\u000a    --ds-dialog-min-width: 25em;\u000a    --ds-dialog-image-height: calc(var(--ds-line-height) * 6);\u000a  }\u000a  :host(.ds-darkmode),\u000a  .ds-darkmode {\u000a    --ds-dialog-background: var(--ds-color-background);\u000a    --ds-dialog-color: var(--ds-color-contrast);\u000a    --ds-dialog-shadow: var(--ds-glow-large);\u000a  }\u000a  @media (prefers-color-scheme: dark) {\u000a    :host(.ds-darkmode-auto),\u000a    .ds-darkmode-auto {\u000a      --ds-dialog-background: var(--ds-color-background);\u000a      --ds-dialog-color: var(--ds-color-contrast);\u000a      --ds-dialog-shadow: var(--ds-glow-large);      \u000a    }\u000a  }\u000a}\u000a@layer component {\u000a  .ds-dialog {\u000a    border: 0;\u000a    color: var(--ds-dialog-color);\u000a    background: var(--ds-dialog-background);\u000a    width: var(--ds-dialog-size);\u000a    min-width: min(100%, var(--ds-dialog-min-width));\u000a    max-width: 100%;\u000a    box-shadow: var(--ds-dialog-shadow);\u000a    padding: 0;\u000a    z-index: 101;\u000a    border-radius: calc(2px + var(--ds-dialog-radius));\u000a  }\u000a  @supports (display: flow-root) {\u000a    .ds-dialog {\u000a      display: flow-root;\u000a    }\u000a  }\u000a  @supports not (display: flow-root) {\u000a    .ds-dialog {\u000a      padding: 0.05px;\u000a    }\u000a  }\u000a  .ds-dialog-narrow {\u000a    width: var(--ds-dialog-narrow);\u000a  }\u000a  .ds-dialog-header,\u000a  .ds-dialog-header-image > img {\u000a    border-radius: var(--ds-dialog-radius) var(--ds-dialog-radius) 0 0;\u000a  }\u000a  .ds-dialog-footer,\u000a  .ds-dialog-footer-image > img {\u000a    border-radius: 0 0 var(--ds-dialog-radius) var(--ds-dialog-radius);\u000a  }\u000a  .ds-dialog-header,\u000a  .ds-dialog-footer {\u000a    flex-grow: 0;\u000a  }\u000a  .ds-dialog-header,\u000a  .ds-dialog-footer,\u000a  .ds-dialog-content {\u000a    position: relative;\u000a    padding: 0.05px; \u000a  }\u000a  .ds-dialog-header-image,\u000a  .ds-dialog-footer-image {\u000a    min-height: var(--ds-dialog-image-height);\u000a  }\u000a  .ds-dialog-content {\u000a    flex-grow: 1;\u000a  }\u000a  .ds-dialog::backdrop {\u000a    background-color: rgba(0,0,0,0.5);\u000a  }\u000a  @media (max-width: 480px)  {\u000a    .ds-dialog-narrow {\u000a      min-width: 100%;\u000a    }\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:5b432a6e-9db4-466d-a35f-2d4f9acbbea2> ;
+    cn:kind cn:design ;
+    cn:position "46"^^xsd:integer .
+<urn:uuid:4d95e0a6-22eb-4db6-ac42-b159ca958955> rdf:value "<div class=\"ds-toast ds-toast-info guide-toast\">Programme saved</div>"^^xsd:string ;
+    cn:css "/* toast.css */\u000a/* toast */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-toast-height: 60px;\u000a    --ds-toast-hide-delay: 3s; /* 5 seems better */\u000a    --ds-toast-show-duration: 0.3s;\u000a    --ds-toast-hide-duration: 0.5s;\u000a    --ds-toast-margin: 20px;\u000a    --ds-toast-shadow: var(--ds-shadow-medium);\u000a    --ds-toast-space: var(--ds-space);\u000a    --ds-toast-background: var(--ds-grey-80);\u000a    --ds-toast-font-color: var(--ds-white);\u000a    --ds-toast-default-color: var(--ds-grey-50);\u000a    --ds-toast-error-color: var(--ds-color-error);\u000a    --ds-toast-info-color: var(--ds-color-info);\u000a    --ds-toast-warning-color: var(--ds-color-warning);\u000a  }\u000a}\u000a@layer component {\u000a  ul.ds-toasts,\u000a  ol.ds-toasts,\u000a  .ds-toasts {\u000a    position: absolute;\u000a    right: 0;\u000a    top: 0;\u000a    z-index: 101;\u000a    display: block;\u000a    list-style: none;\u000a    margin: 0;\u000a    padding: 0;\u000a    max-width: 50%;\u000a    min-width: 300px;\u000a  }\u000a  .ds-toast,\u000a  li.ds-toast {\u000a    min-width: 300px;\u000a    float: right;\u000a    clear: both;\u000a    margin-top: var(--ds-toast-space);\u000a    margin-right: var(--ds-toast-space);\u000a    background: var(--ds-toast-background);\u000a    color: var(--ds-toast-font-color);\u000a    display: block;\u000a    border-left: 10px solid var(--ds-toast-default-color);\u000a    box-shadow: var(--ds-toast-shadow);\u000a  }\u000a  .ds-toast-error,\u000a  li.ds-toast-error {\u000a    border-color: var(--ds-toast-error-color);\u000a  }\u000a  .ds-toast-info,\u000a  li.ds-toast-info {\u000a    border-color: var(--ds-toast-info-color);\u000a  }\u000a  .ds-toast-warning,\u000a  li.ds-toast-warning {\u000a    border-color: var(--ds-toast-warning-color);\u000a  }\u000a\u000a  @keyframes ds-toast-show {\u000a    0% {\u000a      transform: scaleX(0);\u000a      transform-origin: right;\u000a      opacity: 0;\u000a    }\u000a    50% {\u000a      opacity: 1;\u000a    }\u000a    100% {\u000a      transform: scaleX(1);\u000a      transform-origin: right;\u000a      opacity: 1;\u000a    }\u000a  }\u000a  @keyframes ds-toast-hide {\u000a    0% {\u000a      transform: scaleX(1);\u000a      transform-origin: right;\u000a      opacity: 1;\u000a    }\u000a    50% {\u000a      opacity: 1;\u000a    }\u000a    100% {\u000a      transform: scaleX(0);\u000a      transform-origin: right;\u000a      opacity: 0;\u000a    }\u000a  }\u000a  @keyframes ds-toast-move {\u000a    0% {\u000a      transform: translateY(-80px); /* toast-height + toast-margin */\u000a    }\u000a    100% {\u000a      transform: translateY(0px);\u000a    }\u000a  }\u000a  .ds-toast[data-state=\"new\"] {\u000a    animation: ds-toast-show var(--ds-toast-show-duration) forwards;\u000a  }\u000a  .ds-toast-autohide[data-state=\"new\"] {\u000a    animation: ds-toast-show var(--ds-toast-show-duration);\u000a    animation-delay: 0s;\u000a  }\u000a  .ds-toast-autohide.ds-toast-animated[data-state=\"shown\"] {\u000a    animation: ds-toast-hide var(--ds-toast-hide-duration) forwards;\u000a    animation-delay: calc(var(--ds-toast-hide-delay) - var(--ds-toast-show-duration));\u000a  }\u000a  .ds-toast-autohide:not(.ds-toast-animated)[data-state=\"shown\"] {\u000a    animation: ds-toast-move var(--ds-toast-show-duration), ds-toast-hide var(--ds-toast-hide-duration) forwards;\u000a    animation-delay: 0s, var(--ds-toast-hide-delay);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:4a22edaf-4824-41b4-959f-52fc185345cc> ;
+    cn:kind cn:design ;
+    cn:position "64"^^xsd:integer .
+<urn:uuid:4e58ce4a-2844-40a2-80ad-db2971371e61> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "04   Interaction"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b773c4f2-ffe6-42c4-9071-56de62693a8c> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "43"^^xsd:integer .
+<urn:uuid:4fbf1664-af41-4e90-acc4-b868ce820dc7> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Change --ds-primary here. Compare the first swatch, the button group and the navigation bar."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8bf61bce-a3cc-4b5b-90a8-141d77920207> ;
+    cn:kind cn:prose ;
+    cn:position "15"^^xsd:integer .
+<urn:uuid:537e6f1e-5317-43da-ba1c-04549c986da5> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Align actions with the end of a line."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:983b1ae8-b6bb-4c9a-b174-ea6fd62929c8> ;
+    cn:kind cn:prose ;
+    cn:position "67"^^xsd:integer .
+<urn:uuid:5abdba3c-668f-464d-8dc9-f78346c8cf4c> rdf:value "<button class=\"ds-button ds-button-primary\">New project</button>\u000a<button class=\"ds-button ds-button-default\">Open</button>\u000a<button class=\"ds-button ds-button-naked\">Cancel</button>"^^xsd:string ;
+    cn:css "/* buttons.css */\u000a/* buttons */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-button-space: calc(0.5 * var(--ds-input-space));\u000a    --ds-button-bg-color: var(--ds-grey-low);\u000a    --ds-button-default-bg-color: var(--ds-white);\u000a    --ds-button-border: 1px solid var(--ds-grey-low);\u000a    --ds-button-disabled-color: var(--ds-grey-medium);\u000a    --ds-button-disabled-bg-color: var(--ds-white);\u000a    --ds-button-primary-bg-color: var(--ds-primary);\u000a    --ds-button-primary-color: var(--ds-primary-contrast);\u000a    --ds-button-primary-border-color: transparent;\u000a    --ds-button-support-bg-color: var(--ds-support);\u000a    --ds-button-support-color: var(--ds-support-contrast);\u000a    --ds-button-support-border-color: transparent;\u000a    --ds-button-line-height: calc(var(--ds-line-height) * 1.5);\u000a    --ds-button-shadow: 0;\u000a    --ds-button-shadow-hover: var(--ds-shadow-small);\u000a    --ds-button-glow: 0;\u000a    --ds-button-glow-hover: var(--ds-glow-small);\u000a    --ds-button-radius: 2px;\u000a    --ds-button-padding: calc(0.5 * var(--ds-line-height));\u000a    --ds-button-font-size: calc(0.875 * var(--ds-font-size));\u000a  }\u000a}\u000a@layer base {\u000a  :host(.ds-darkmode),\u000a  :host(.ds-dark-background),\u000a  .ds-darkmode,\u000a  .ds-dark-background {\u000a    --ds-button-shadow: var(--ds-button-glow);\u000a    --ds-button-shadow-hover: var(--ds-button-glow-hover);\u000a  }\u000a  @media (prefers-color-scheme: dark) {\u000a    :host(.ds-darkmode-auto),\u000a    .ds-darkmode-auto {\u000a      --ds-button-shadow: var(--ds-button-glow);\u000a      --ds-button-shadow-hover: var(--ds-button-glow-hover);\u000a    }\u000a  }\u000a  :root .ds-button,\u000a  :host .ds-button {\u000a    line-height: var(--ds-button-line-height);\u000a    min-height: var(--ds-button-line-height);\u000a  }\u000a  .ds-button {\u000a    margin: 0 var(--ds-button-space) var(--ds-button-space) 0;\u000a    overflow: visible;\u000a    font: inherit;\u000a    color: inherit;\u000a    display: inline-block;\u000a    box-sizing: border-box;\u000a    padding: 0 var(--ds-button-padding);\u000a    font-size: var(--ds-button-font-size);\u000a    text-align: center;\u000a    text-decoration: none;\u000a    text-transform: uppercase;\u000a    background-color: var(--ds-button-bg-color);\u000a    outline: var(--ds-button-border);\u000a    border: 0;\u000a    white-space: nowrap;\u000a    box-shadow: var(--ds-button-shadow);\u000a    border-radius: var(--ds-button-radius);\u000a  }\u000a  .ds-button::-moz-focus-inner {\u000a    border: 0;\u000a  }\u000a  .ds-button:hover,\u000a  .ds-button:focus {\u000a    cursor: pointer;\u000a    text-decoration: none;\u000a    color: inherit;\u000a    box-shadow: var(--ds-button-shadow-hover);\u000a  }\u000a  a.ds-button,\u000a  a.ds-button:hover,\u000a  a.ds-button:active,\u000a  a.ds-button:visited {\u000a    color: inherit;\u000a  }\u000a  .ds-button-default {\u000a    background-color: var(--ds-button-default-bg-color);\u000a  }\u000a  a.ds-button-primary, a.ds-button-primary:hover,\u000a  a.ds-button-primary:active, a.ds-button-primary:visited,\u000a  .ds-button-primary, .ds-button-primary:hover {\u000a    background-color: var(--ds-button-primary-bg-color);\u000a    color: var(--ds-button-primary-color);\u000a    border-color: var(--ds-button-primary-border-color);\u000a    text-shadow: #666 0 0 1px;\u000a  }\u000a  a.ds-button-support, a.ds-button-support:hover,\u000a  a.ds-button-support:active, a.ds-button-support:visited,\u000a  .ds-button-support, .ds-button-support:hover {\u000a    background-color: var(--ds-button-support-bg-color);\u000a    color: var(--ds-button-support-color);\u000a    border-color: var(--ds-button-support-border-color);\u000a  }\u000a  .ds-button:disabled {\u000a    background-color: var(--ds-button-disabled-bg-color);\u000a    color: var(--ds-button-disabled-color);\u000a  }\u000a  .ds-button:disabled:hover {\u000a    cursor: not-allowed;\u000a    box-shadow: 0 0 0;\u000a  }\u000a  .ds-button-group {\u000a    display: flex;\u000a    flex-wrap: wrap;\u000a  }\u000a  .ds-button-light {\u000a    background: none;\u000a    outline: 0;\u000a    padding: 0;\u000a  }\u000a  .ds-button-naked {\u000a    background: none;\u000a    outline: none;\u000a  }\u000a  .ds-button-close {\u000a    position: absolute;\u000a    right: var(--ds-button-space);\u000a    margin: 0;\u000a  }\u000a  .ds-button-grow {\u000a    display: block;\u000a    width: 100%;\u000a  }\u000a  /* icon buttons */\u000a  .ds-button .ds-icon {\u000a    height: var(--ds-button-line-height);\u000a  }\u000a  .ds-button-bar .ds-button:not(:last-child):not(:only-child) {\u000a    margin-right: 0;\u000a    border-right: 0;\u000a  }\u000a  /* icon buttons with state */\u000a  .ds-button[data-simply-state] {\u000a    height: var(--ds-button-line-height);\u000a    overflow: hidden;\u000a    width: 1em;\u000a    box-sizing: content-box;\u000a    white-space: normal;\u000a  }\u000a  .ds-button[data-simply-state] .ds-icon {\u000a    width: 1em;\u000a    height: var(--ds-button-line-height);\u000a    transform: translateY(calc(-1 * var(--ds-button-line-height)));\u000a    transition: transform 0.2s ease;\u000a    display: block;\u000a    margin: 0;\u000a  }\u000a  .ds-button[data-simply-state=\"alt\"] .ds-icon {\u000a    transform: translateY(0);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:7ca29b2d-097f-4221-93ae-3a9fb87b7674> ;
+    cn:kind cn:design ;
+    cn:position "32"^^xsd:integer ;
+    cn:templateName "Project actions"^^xsd:string .
+<urn:uuid:5b35224e-74c5-493b-b37c-40bc397a67e3> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Backgrounds"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:53ac734c-fb4f-43c8-a77a-8e7256e6fd37> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "78"^^xsd:integer .
+<urn:uuid:5dd5a332-3c81-46cd-88e2-1c58f878af5a> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Start from a common edge. These two divisions meet without a margin."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d2b2cca8-269e-44d4-8ccf-4f18276b158a> ;
+    cn:kind cn:prose ;
+    cn:position "9"^^xsd:integer .
+<urn:uuid:5e2a45e9-8cb3-4c2b-8eab-1392a5abd745> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Compare two strengths against a dark surface."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:fd303ff1-2ab7-4155-8a82-c3c0905418c4> ;
+    cn:kind cn:prose ;
+    cn:position "38"^^xsd:integer .
+<urn:uuid:5f6eadeb-bf03-49c5-b89e-d178b1d9907f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A Cobalt addition to the guide. Compare two evenings using the same numeric alignment."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e8354244-e14f-4708-9f50-e351c29a71ed> ;
+    cn:kind cn:prose ;
+    cn:position "83"^^xsd:integer .
+<urn:uuid:611bdddd-bd62-4ca5-85b2-7f6926f5f7fd> rdf:value "<div class=\"ds-box ds-bg-grey-low\"><div class=\"guide-inset\"><strong>Studio 02</strong>　 Seats 60</div></div>"^^xsd:string ;
+    cn:css "/* box.css */\u000a/* box */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-box-radius: 3px;\u000a    --ds-box-shadow: var(--ds-shadow-small);\u000a  }\u000a}\u000a@layer base {\u000a  .ds-box {\u000a    border-radius: var(--ds-box-radius);\u000a    box-shadow: var(--ds-box-shadow);\u000a    position: relative;\u000a    break-inside: avoid;\u000a  }\u000a  @supports (display: flow-root) {\u000a    .ds-box {\u000a      display: flow-root;\u000a      padding: 0;\u000a    }\u000a  }\u000a  .ds-box-top {\u000a    border-top-left-radius: var(--ds-box-radius);\u000a    border-top-right-radius: var(--ds-box-radius);\u000a  }\u000a  .ds-box-bottom {\u000a    border-bottom-left-radius: var(--ds-box-radius);\u000a    border-bottom-right-radius: var(--ds-box-radius);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:31c98383-20f8-46b1-9ee2-96e89f1ce0da> ;
+    cn:kind cn:design ;
+    cn:position "42"^^xsd:integer ;
+    cn:templateName "Room"^^xsd:string .
+<urn:uuid:6370876d-985b-44cb-863c-420173033874> rdf:value "<div class=\"ds-panels-panes\"><div class=\"ds-panels-pane ds-bg-grey-low guide-half\">People</div><div class=\"ds-panels-pane ds-bg-support guide-half\">Details</div></div>"^^xsd:string ;
+    cn:css "/* panels.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a    \u0009--ds-panels-list-width: 20em;\u000a    \u0009--ds-panels-padding: var(--ds-space-d4);\u000a    }\u000a}\u000a@layer component {\u000a\u0009.ds-panels-container {\u000a\u0009\u0009height: 100%;\u000a\u0009\u0009width: 100%;\u000a\u0009\u0009overflow: hidden;\u000a\u0009\u0009overflow-x: scroll;\u000a\u0009}\u000a    .ds-panels-panes {\u000a        display: flex;\u000a        flex-wrap: nowrap;\u000a    }\u000a    .ds-panels-pane {\u000a        scroll-snap-align: start;\u000a        width: 100%;\u000a        flex-shrink: 0;\u000a        padding: var(--ds-panels-padding);  \u000a    }\u000a    .ds-panels-list-details {\u000a        height: 100%;\u000a        width: 100%;\u000a        overflow: auto;\u000a        scroll-snap-type: x mandatory;\u000a        @media (prefers-reduced-motion: no-preference) {\u000a            scroll-behavior: smooth;\u000a        }\u000a    }\u000a    .ds-panels-heading {\u000a        width: 100%;\u000a        overflow: hidden;\u000a        z-index: 10;\u000a        padding: var(--ds-panels-padding);\u000a    }\u000a    .ds-panels-heading::after {\u000a        background: var(--ds-color-background);\u000a        width: var(--ds-panels-list-width);\u000a        height: calc((var(--ds-line-height) * 1.5) + var(--ds-space-d2));\u000a        display: block;\u000a        content: \"\";\u000a        position: absolute;\u000a        top: calc(-1 * var(--ds-space-d2));\u000a        z-index: -1;\u000a    }\u000a    @media screen and (min-width: 720px) {\u000a        .ds-panels-list-details {\u000a            scroll-snap-type: none;\u000a        }\u000a        .ds-panels-list-details .ds-panels-panes {\u000a            display: grid;\u000a            grid-template-areas: \"list details\";\u000a            grid-template-columns: var(--ds-panels-list-width) 1fr;\u000a        }\u000a        .ds-panels-list-details .ds-panels-pane {\u000a            width: auto;\u000a        }\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:8f633a0c-eef5-43f1-a9f3-3874546ee92d> ;
+    cn:kind cn:design ;
+    cn:position "77"^^xsd:integer .
+<urn:uuid:64053b7a-1178-4f05-9dc9-71ffed082c6b> rdf:value "<div class=\"guide-swatches\" data-cobalt-height=\"15rem\">\u000a  <div class=\"guide-primary\"><strong>Primary</strong><span>--guide-primary</span></div>\u000a  <div class=\"guide-support\"><strong>Support</strong><span>--guide-support</span></div>\u000a</div>"^^xsd:string ;
+    cn:css "/* guide-theme.css */\u000a:root {\u000a  --guide-primary: var(--ds-primary);\u000a  --guide-support: var(--ds-support);\u000a  --guide-mist: var(--ds-grey-0);\u000a  --guide-silver: var(--ds-grey-30);\u000a  --guide-slate: var(--ds-grey-70);\u000a  --guide-ink: var(--ds-grey-90);\u000a  --guide-font-heading: var(--ds-font-heading);\u000a  --guide-font-body: var(--ds-font-body);\u000a  --guide-space: var(--ds-space);\u000a  --guide-quarter: var(--ds-space-d4);\u000a  --guide-half: var(--ds-space-d2);\u000a  --guide-double: var(--ds-space-x2);\u000a  --guide-triple: var(--ds-space-x3);\u000a  --guide-quadruple: var(--ds-space-x4);\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:fe7c76ff-a4d5-412e-b3e6-7a8cf3985744> ;
+    cn:kind cn:design ;
+    cn:position "87"^^xsd:integer ;
+    cn:presentation "true"^^xsd:boolean .
+<urn:uuid:64788d3a-7598-42b4-8f22-98e37d1b7538> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Compare the edge of a resting surface with a raised one."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:455f4b1b-6cdc-46f4-9a93-4d6d9c2dd80d> ;
+    cn:kind cn:prose ;
+    cn:position "70"^^xsd:integer .
+<urn:uuid:64f259ac-3998-419f-b259-06108434ee98> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Typography"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b719bd75-14b8-493f-bfcd-e159ef95a06b> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "20"^^xsd:integer .
+<urn:uuid:663c0c93-b493-422a-be8b-0da30b270836> rdf:value "<span class=\"ds-badge\"><span class=\"ds-badge-label\">Seats</span>48</span> <span class=\"ds-badge ds-badge-inverted\">12 free</span>"^^xsd:string ;
+    cn:css "/* badge.css */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-badge-color: var(--ds-grey-50);\u000a    --ds-badge-font-color: var(--ds-white);\u000a    --ds-badge-label-color: var(--ds-primary);\u000a    --ds-badge-label-contrast-color: var(--ds-primary-contrast);\u000a    --ds-badge-font-size: 0.66em;\u000a    --ds-badge-height: 2em;\u000a  }\u000a}\u000a@layer component {\u000a  .ds-badge {\u000a    font-size: var(--ds-badge-font-size);\u000a    display: inline-block;\u000a    align-items: center;\u000a    background: var(--ds-badge-color);\u000a    color: var(--ds-badge-font-color);\u000a    border-radius: 0.3em;\u000a    padding: 0 0.6em;\u000a    text-align: center;   \u000a    margin: 0.05em 0;\u000a    margin-right: 0.3em;\u000a    line-height: var(--ds-badge-height);\u000a    max-height: var(--ds-badge-height);\u000a    position: relative;\u000a  }\u000a  .ds-badge-label,\u000a  .ds-badge > label {\u000a    display: inline-flex;\u000a    margin: 0;\u000a    margin-left: -0.6em;\u000a    margin-right: 0.6em;\u000a    padding: 0 0.5em;\u000a    background: var(--ds-badge-label-color);\u000a    color: var(--ds-badge-label-contrast-color);\u000a    float: left;\u000a    min-height: var(--ds-badge-height);\u000a    align-items: center;\u000a    border-radius: 0.3em 0 0 0.3em;\u000a  }\u000a  a.ds-badge {\u000a    color: inherit;\u000a  }\u000a  .ds-badge label .ds-icon,\u000a  .ds-badge-label .ds-icon {\u000a    margin-top: 0;\u000a    height: var(--ds-badge-height);\u000a  }\u000a  .ds-badge-inline {\u000a    display: inline;\u000a  }\u000a  .ds-badge-inverted {\u000a    background: var(--ds-badge-label-color);\u000a    color: var(--ds-badge-label-contrast-color);\u000a  }\u000a  .ds-badge-inverted .ds-badge-label {\u000a    background: var(--ds-badge-color);\u000a    color: var(--ds-badge-font-color);\u000a  }\u000a  .ds-badge-tag {\u000a    position: relative;\u000a    border-radius: 0.3em 0 0 0.3em;\u000a    padding-right: 0.2em;\u000a    margin-right: 0.6em;\u000a  }\u000a  .ds-badge-tag::after {\u000a    content: \"\";\u000a    display: block;\u000a    border: calc(0.5 * var(--ds-badge-height)) solid transparent;\u000a    border-left: 0.8em solid var(--ds-badge-color); \u000a    position: absolute;\u000a    top: 0;\u000a    left: 100%;\u000a  }\u000a  .ds-badge-tag-reverse {\u000a    position: relative;\u000a    border-radius: 0 5px 5px 0;\u000a    padding-left: 0.2em;\u000a    margin-left: 0.6em;\u000a  }\u000a  .ds-badge-tag-reverse::before {\u000a    content: \"\";\u000a    display: block;\u000a    border: calc(0.5 * var(--ds-badge-height)) solid transparent;\u000a    border-right: 0.8em solid var(--ds-badge-color); \u000a    position: absolute;\u000a    top: 0;\u000a    right: 100%;\u000a  }\u000a  .ds-badge-inverted.ds-badge-tag::after {\u000a    border-left-color: var(--ds-badge-label-color);\u000a  }\u000a  .ds-badge-inverted.ds-badge-tag-reverse::before {\u000a    border-right-color: var(--ds-badge-label-color);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:c5e30700-cfd1-42dc-aab0-d98cecc2900c> ;
+    cn:kind cn:design ;
+    cn:position "55"^^xsd:integer ;
+    cn:templateName "Seat count"^^xsd:string .
+<urn:uuid:66de0267-3b76-4814-804b-d0b3adf87de3> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Navigation"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:7789eb21-2846-46b0-a709-23d5633aa1e4> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "56"^^xsd:integer .
+<urn:uuid:67d6820f-6e1f-4cef-b5e4-cf3dde3f0791> rdf:first cn:closeObject ;
+    rdf:rest rdf:nil .
+<urn:uuid:67f2cc10-1493-4f35-a319-2d200407df86> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The same symbol scales with surrounding text. Supply the drawing inside the icon box."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:3edb73af-457d-4a5a-b5f1-110a528e45ef> ;
+    cn:kind cn:prose ;
+    cn:position "24"^^xsd:integer .
+<urn:uuid:6964398b-b449-45d3-b8e1-ce60f7cea76e> rdf:value "<div class=\"ds-alert ds-alert-info\"><div class=\"guide-inset\">The matinee moves to Studio 02.</div></div>"^^xsd:string ;
+    cn:css "/* alert.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a        --ds-alert-error-color: var(--ds-color-error);\u000a        --ds-alert-warning-color: var(--ds-color-warning);\u000a        --ds-alert-info-color: var(--ds-color-info);\u000a        --ds-alert-background-color: var(--ds-grey-30);\u000a    }\u000a}\u000a@layer component {\u000a    .ds-alert {\u000a        padding: 0.05px; /* contain child margins */\u000a    }\u000a    @supports (display: flow-root) {\u000a        .ds-alert {\u000a            display: flow-root;\u000a            padding: 0;\u000a        }\u000a    }\u000a    .ds-alert {\u000a        border-left: 10px solid var(--ds-alert-info-color);\u000a    }\u000a    .ds-alert-error {\u000a        border-color: var(--ds-alert-error-color);\u000a    }\u000a    .ds-alert-warning {\u000a        border-color: var(--ds-alert-warning-color);\u000a    }\u000a    .ds-alert-info {\u000a        border-color: var(--ds-alert-info-color);\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:b65ad2e8-01f9-4371-ac4d-bc02d0483918> ;
+    cn:kind cn:design ;
+    cn:position "61"^^xsd:integer ;
+    cn:templateName "Notice"^^xsd:string .
+<urn:uuid:6d0249dd-7ee9-4248-87fc-8da49d17ad1b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Try a different heading multiplier. Keep the line height in view as the text grows."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b73c567e-5420-48c3-863e-1b79042a1c0d> ;
+    cn:kind cn:prose ;
+    cn:position "21"^^xsd:integer .
+<urn:uuid:6e6ce745-e868-4695-a32b-2062500bc3cd> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Fonts"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:a0f36ee4-2328-4d91-a357-c769249bda9e> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "11"^^xsd:integer .
+<urn:uuid:7141bd8a-939e-42fd-bf44-56f30eba9934> dcterms:creator <https://ada.example/profile#me> ;
+    cn:block <urn:uuid:035e60dc-df72-4906-8d40-0aa2c1c1a45c> ;
+    cn:block <urn:uuid:0397202f-a457-4819-aab6-fa4576ec0567> ;
+    cn:block <urn:uuid:03d12d71-9107-4f28-9277-8d23892c61e7> ;
+    cn:block <urn:uuid:075e30d9-8deb-4eaa-a225-98df485726bf> ;
+    cn:block <urn:uuid:0d39f481-664f-4dd1-8761-01d5360b7787> ;
+    cn:block <urn:uuid:1247b9f2-6074-4d6a-ae55-908cbefa28ff> ;
+    cn:block <urn:uuid:178884da-dff9-41dd-a55f-4666561bc94b> ;
+    cn:block <urn:uuid:1d44df7f-574f-4cd0-a163-ce7e9fd508f0> ;
+    cn:block <urn:uuid:2111d841-29cb-4674-b6e0-8778fed685c2> ;
+    cn:block <urn:uuid:218db454-5fc6-499a-8ea3-f09b8f5132ce> ;
+    cn:block <urn:uuid:308c3d0c-a62e-40cc-b041-47024fb3a0d1> ;
+    cn:block <urn:uuid:38a1dc7d-7d05-416a-98a2-e501ea0e4694> ;
+    cn:block <urn:uuid:3b7ba018-171a-4c8a-8dc0-035160d46aca> ;
+    cn:block <urn:uuid:3de6a11f-c256-4d21-911b-c1ba06f691bc> ;
+    cn:block <urn:uuid:4759193b-d32e-49d6-8367-23a16b2143c4> ;
+    cn:block <urn:uuid:4a53875e-9ec0-4975-9b72-b5def15517c0> ;
+    cn:block <urn:uuid:4d95e0a6-22eb-4db6-ac42-b159ca958955> ;
+    cn:block <urn:uuid:4e58ce4a-2844-40a2-80ad-db2971371e61> ;
+    cn:block <urn:uuid:4fbf1664-af41-4e90-acc4-b868ce820dc7> ;
+    cn:block <urn:uuid:537e6f1e-5317-43da-ba1c-04549c986da5> ;
+    cn:block <urn:uuid:5abdba3c-668f-464d-8dc9-f78346c8cf4c> ;
+    cn:block <urn:uuid:5b35224e-74c5-493b-b37c-40bc397a67e3> ;
+    cn:block <urn:uuid:5dd5a332-3c81-46cd-88e2-1c58f878af5a> ;
+    cn:block <urn:uuid:5e2a45e9-8cb3-4c2b-8eab-1392a5abd745> ;
+    cn:block <urn:uuid:5f6eadeb-bf03-49c5-b89e-d178b1d9907f> ;
+    cn:block <urn:uuid:611bdddd-bd62-4ca5-85b2-7f6926f5f7fd> ;
+    cn:block <urn:uuid:6370876d-985b-44cb-863c-420173033874> ;
+    cn:block <urn:uuid:64053b7a-1178-4f05-9dc9-71ffed082c6b> ;
+    cn:block <urn:uuid:64788d3a-7598-42b4-8f22-98e37d1b7538> ;
+    cn:block <urn:uuid:64f259ac-3998-419f-b259-06108434ee98> ;
+    cn:block <urn:uuid:663c0c93-b493-422a-be8b-0da30b270836> ;
+    cn:block <urn:uuid:66de0267-3b76-4814-804b-d0b3adf87de3> ;
+    cn:block <urn:uuid:67f2cc10-1493-4f35-a319-2d200407df86> ;
+    cn:block <urn:uuid:6964398b-b449-45d3-b8e1-ce60f7cea76e> ;
+    cn:block <urn:uuid:6d0249dd-7ee9-4248-87fc-8da49d17ad1b> ;
+    cn:block <urn:uuid:6e6ce745-e868-4695-a32b-2062500bc3cd> ;
+    cn:block <urn:uuid:763a4519-c049-4e46-9b2d-c010dde13d4e> ;
+    cn:block <urn:uuid:77eb7923-dc20-4327-9a4e-5e0a4470c080> ;
+    cn:block <urn:uuid:79b16a01-477f-41be-82e9-7cdebcabcb5b> ;
+    cn:block <urn:uuid:79fec6d5-05d7-434a-8f33-faeb8dfad15d> ;
+    cn:block <urn:uuid:7ad634f7-7ddb-446b-9c88-33d62b64b7c2> ;
+    cn:block <urn:uuid:7da49674-3896-4aa2-891a-f375bcd64afb> ;
+    cn:block <urn:uuid:7fbef381-e4bb-407d-bb37-d30b9d5b5512> ;
+    cn:block <urn:uuid:85872032-d789-4e27-b162-8b1e106368b3> ;
+    cn:block <urn:uuid:8742d6d4-6b05-459c-b57a-ac88baef9acf> ;
+    cn:block <urn:uuid:88ca135c-1c78-41b7-9895-0628f8a4fb3e> ;
+    cn:block <urn:uuid:89367f47-fdee-48ef-8b86-7ec1933a68ad> ;
+    cn:block <urn:uuid:8a74c860-0360-47db-85fb-06637e62122e> ;
+    cn:block <urn:uuid:8d8e7221-fd2e-4fe0-bff8-aa1a39324353> ;
+    cn:block <urn:uuid:8e4d0f43-82b1-442a-9a7f-17eeb2059865> ;
+    cn:block <urn:uuid:9412f905-a9eb-4099-b77b-4acd10c3ad6a> ;
+    cn:block <urn:uuid:961a714f-9354-48fd-871d-9b5a96fda20f> ;
+    cn:block <urn:uuid:96c5d5cf-ddb5-4fbf-ae2a-fb3ce9580d98> ;
+    cn:block <urn:uuid:9b3e8789-9633-4d91-ad3a-9cb9fd51e576> ;
+    cn:block <urn:uuid:9e8065ec-dd01-4ecd-81fc-3b5d12253cad> ;
+    cn:block <urn:uuid:9f1c4cef-206b-4181-b53b-88991aa0dd30> ;
+    cn:block <urn:uuid:a28a0bb5-bf46-44da-b637-a586036593bf> ;
+    cn:block <urn:uuid:a530c4c5-fa65-4bf5-97ab-f48ee8c37d6d> ;
+    cn:block <urn:uuid:a7095ce2-851e-4097-aa50-7307deac7b0f> ;
+    cn:block <urn:uuid:a72c209e-0d05-434b-baab-1e829cad8118> ;
+    cn:block <urn:uuid:a7abf00d-ac39-405b-b51f-6736c6a8edb2> ;
+    cn:block <urn:uuid:a9095cc1-0ece-461c-a1a2-a195eff73f6a> ;
+    cn:block <urn:uuid:a9a5159b-a0a4-4b80-92d8-e8d88b60ce39> ;
+    cn:block <urn:uuid:ae139fb1-5b56-4585-8493-6b6ef5e9bf1e> ;
+    cn:block <urn:uuid:af2a2f9f-4af1-46e9-96e4-757ecd0a86b2> ;
+    cn:block <urn:uuid:b0252dce-424d-4cde-9115-8d239022e82b> ;
+    cn:block <urn:uuid:b195880c-be47-4c47-8c7a-699f47f9ec1b> ;
+    cn:block <urn:uuid:b6763fbc-9c75-4e91-a98d-c481506293c0> ;
+    cn:block <urn:uuid:b703de93-52b2-4af8-9a92-b10514a07edc> ;
+    cn:block <urn:uuid:baa5b337-3aa4-403d-9156-96e0a4ed5b22> ;
+    cn:block <urn:uuid:bc2f3591-670b-49d9-bbed-35b77d836d02> ;
+    cn:block <urn:uuid:bdfba76f-9ae2-4c8c-a9fe-ed2403f9a519> ;
+    cn:block <urn:uuid:bebea028-8de9-40ac-8cc7-1c7e677e21de> ;
+    cn:block <urn:uuid:c0469d92-9a2f-472c-ac13-83622f85e0fa> ;
+    cn:block <urn:uuid:c0861807-d574-4e72-b828-e6fa34a13323> ;
+    cn:block <urn:uuid:c1aecd14-0100-464b-bab6-4fcfff4fc86c> ;
+    cn:block <urn:uuid:c2c4c868-f94a-4544-b40a-9fde58364e19> ;
+    cn:block <urn:uuid:c75c62fa-7d35-4b75-b275-84639339edb6> ;
+    cn:block <urn:uuid:c8886de8-7642-4abd-8a21-b807cac0575b> ;
+    cn:block <urn:uuid:cc9ec948-aa7a-4ae4-8849-61f86886c3f9> ;
+    cn:block <urn:uuid:d5361b57-ffd1-4c5f-a2b5-63102cf7f4a1> ;
+    cn:block <urn:uuid:dbe11f1b-85d4-45d6-87ad-58b31f09ccd1> ;
+    cn:block <urn:uuid:e85ba41d-8cda-4d23-8162-e45a24060c09> ;
+    cn:block <urn:uuid:f5f7b5b8-d98b-4deb-a284-6ec208c2c2b4> ;
+    cn:block <urn:uuid:f6cc3a69-ef87-4c83-b027-3824a3aa1cdc> ;
+    cn:block <urn:uuid:f741b68e-38e1-4f50-a938-0fb897dd77a0> ;
+    cn:block <urn:uuid:fa3b0f95-0b12-42ec-a7df-14879051c65a> ;
+    cn:block <urn:uuid:fa41eee7-c651-434e-924b-4023dc3f0886> ;
+    cn:block <urn:uuid:ffe2ca57-fb56-4634-9a7b-59c03093808c> ;
+    cn:sequence "1"^^xsd:integer .
+<urn:uuid:763a4519-c049-4e46-9b2d-c010dde13d4e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Dropdown"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:9c4c6b3b-8be4-4f03-98e6-d988e17fface> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "47"^^xsd:integer .
+<urn:uuid:77eb7923-dc20-4327-9a4e-5e0a4470c080> rdf:value "<table class=\"cn-accounts\"><tbody><tr><th>Friday</th><td>60 seats</td><td>€300</td></tr><tr><th>Saturday</th><td>48 seats</td><td>€240</td></tr></tbody></table>"^^xsd:string ;
+    cn:css "/* tables.css */\u000a.cn-accounts {\u000a  border-collapse: collapse;\u000a  width: 100%;\u000a  font-variant-numeric: tabular-nums;\u000a}\u000a.cn-accounts caption { text-align: left; padding-block: 1rem; color: var(--ds-grey-80) }\u000a.cn-accounts :is(td,th) { padding: .8rem .35rem; text-align: right; border-bottom: 1px solid var(--ds-grey-30) }\u000a.cn-accounts th:first-child { text-align: left }\u000a.cn-accounts tfoot { font-weight: 700; color: var(--ds-grey-90) }\u000a/* MIT License\u000a\u000aCopyright (c) 2026 muze\u000a\u000aPermission is hereby granted, free of charge, to any person obtaining a copy\u000aof this software and associated documentation files (the \"Software\"), to deal\u000ain the Software without restriction, including without limitation the rights\u000ato use, copy, modify, merge, publish, distribute, sublicense, and/or sell\u000acopies of the Software, and to permit persons to whom the Software is\u000afurnished to do so, subject to the following conditions:\u000a\u000aThe above copyright notice and this permission notice shall be included in all\u000acopies or substantial portions of the Software.\u000a\u000aTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\u000aIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\u000aFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\u000aAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\u000aLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\u000aOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\u000aSOFTWARE. */"^^xsd:string ;
+    cn:identity <urn:uuid:c5ce1448-8b74-40bd-97ca-597a5e5a4bc4> ;
+    cn:kind cn:design ;
+    cn:position "84"^^xsd:integer ;
+    cn:templateName "Accounts"^^xsd:string .
+<urn:uuid:79b16a01-477f-41be-82e9-7cdebcabcb5b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Accounts"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:071fcde0-aa46-4105-84c4-56972e0d614b> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "82"^^xsd:integer .
+<urn:uuid:79fec6d5-05d7-434a-8f33-faeb8dfad15d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Shadows"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:32c149c5-f766-43de-8572-670a5beeb680> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "69"^^xsd:integer .
+<urn:uuid:7ad634f7-7ddb-446b-9c88-33d62b64b7c2> rdf:value "<div class=\"ds-bg-primary\">First line</div><div class=\"ds-bg-support\">Next line</div>"^^xsd:string ;
+    cn:css "/* reset.css */\u000a@layer reset {\u000a    body,div,dl,dt,dd,ul,ol,li,h1,h2,h3,h4,h5,h6,pre,form,fieldset,p,blockquote,th,td {\u000a        margin:0; \u000a        padding:0; \u000a    }\u000a    body {\u000a        display: flow-root;\u000a    }\u000a    img {\u000a        max-width: 100%;\u000a        display: block;\u000a    }\u000a    * {\u000a        box-sizing: border-box;\u000a    }\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:1c66d26f-6af9-4e47-af54-3d0daaeb8a81> ;
+    cn:kind cn:design ;
+    cn:position "10"^^xsd:integer .
+<urn:uuid:7da49674-3896-4aa2-891a-f375bcd64afb> rdf:value "<div class=\"ds-align-right\"><button class=\"ds-button\">Next day →</button></div>"^^xsd:string ;
+    cn:css "/* alignment.css */\u000a@layer utility {\u000a    .ds-center {\u000a        text-align: center;\u000a        margin-left: auto;\u000a        margin-right: auto;\u000a    }\u000a    .ds-center-middle {\u000a        display: flex;\u000a        align-items: center;\u000a        justify-content: center;\u000a        margin: auto;\u000a    }\u000a    .ds-align-right {\u000a        float: right;\u000a        margin-left: auto;\u000a    }\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:491d1803-6eeb-4a66-9cb8-658013781347> ;
+    cn:kind cn:design ;
+    cn:position "68"^^xsd:integer .
+<urn:uuid:7fbef381-e4bb-407d-bb37-d30b9d5b5512> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Layers"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:a2e8838e-b9d5-4568-a892-f7168cc2e4e4> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "5"^^xsd:integer .
+<urn:uuid:84fe2f6a-7a9d-4e0c-8327-61ea1ffad4a1> rdf:first cn:comma ;
+    rdf:rest <urn:uuid:ec13f3e0-168b-4763-ae60-ceb71c0603bc> .
+<urn:uuid:85872032-d789-4e27-b162-8b1e106368b3> rdf:value "<div data-cobalt-height=\"14rem\" class=\"guide-fonts\">\u000a  <div><small>Alegreya Sans</small><h2>Aa Bb Gg 23</h2></div>\u000a  <div><small>Quicksand</small><p>Aa Bb Gg 23</p></div>\u000a</div>"^^xsd:string ;
+    cn:css "/* fonts.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a        --ds-font-heading: 'Alegreya Sans', sans-serif;\u000a        --ds-font-body: 'Quicksand', Helvetica, sans-serif;\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:1de25ce1-2c6b-4900-a708-916e5d2ecd3f> ;
+    cn:kind cn:design ;
+    cn:position "13"^^xsd:integer .
+<urn:uuid:8742d6d4-6b05-459c-b57a-ac88baef9acf> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Select a specimen and choose Inspect or press Enter to edit its HTML and CSS. Change a rule once and watch it travel through the guide."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:b43b1c56-3730-44a4-b1a7-48a2e458a535> ;
+    cn:kind cn:prose ;
+    cn:position "2"^^xsd:integer .
+<urn:uuid:88ca135c-1c78-41b7-9895-0628f8a4fb3e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Keep an orientation label at the top of a scrolling region."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:21c345d7-0cb6-4831-b782-4e28f658ca2e> ;
+    cn:kind cn:prose ;
+    cn:position "73"^^xsd:integer .
+<urn:uuid:89367f47-fdee-48ef-8b86-7ec1933a68ad> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "01   Foundations"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:47388a43-4f85-4793-a3cb-707dbf45c5a0> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "4"^^xsd:integer .
+<urn:uuid:8a74c860-0360-47db-85fb-06637e62122e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Try Colour, Buttons and Navigation. Escape returns to the page. Keep a revision to offer your changes to the Muze proposal."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e343e6af-9a09-4bf5-a567-80e0e150e334> ;
+    cn:kind cn:prose ;
+    cn:position "3"^^xsd:integer .
+<urn:uuid:8b7d872b-a106-4109-b494-cd977702131f> rdf:first "\u000a  "^^xsd:string ;
+    rdf:rest <urn:uuid:bd83e9d7-d2ec-411b-8119-b444b735e7b3> .
+<urn:uuid:8d8e7221-fd2e-4fe0-bff8-aa1a39324353> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Keep the meaning beside the count."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:3b690a8c-e9e6-4e2a-8eee-ab02a2fe3db7> ;
+    cn:kind cn:prose ;
+    cn:position "54"^^xsd:integer .
+<urn:uuid:8e4d0f43-82b1-442a-9a7f-17eeb2059865> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Colour"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:3b4c5341-f20d-48c5-90bf-ce0258503c41> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "14"^^xsd:integer .
+<urn:uuid:926f22d0-cab5-4458-9b0f-5dafe857cf09> rdf:first cn:colon ;
+    rdf:rest <urn:uuid:9c95b4bb-69ca-400a-b28a-f2518e9d859a> .
+<urn:uuid:9412f905-a9eb-4099-b77b-4acd10c3ad6a> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Guide theme"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:d0553079-8e73-4f7d-8b67-c93361227fe5> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "85"^^xsd:integer .
+<urn:uuid:960a4191-37a3-4554-a3b5-74957541dcd7> rdf:first "edition"^^cn:quotedText ;
+    rdf:rest <urn:uuid:0b07be69-ffdb-4946-b698-1f80b9691c22> .
+<urn:uuid:961a714f-9354-48fd-871d-9b5a96fda20f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Alegreya Sans sets the headings. Quicksand carries the text. Both are available offline."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:49f00c9f-359c-4e7c-b37b-5316e61581b6> ;
+    cn:kind cn:prose ;
+    cn:position "12"^^xsd:integer .
+<urn:uuid:96c5d5cf-ddb5-4fbf-ae2a-fb3ce9580d98> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Buttons"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:432161ac-88ed-42e9-b26e-0fabfb139991> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "30"^^xsd:integer .
+<urn:uuid:97ff75f5-90fc-4dbd-9151-f4133c63e910> rdf:first " "^^xsd:string ;
+    rdf:rest <urn:uuid:d309d249-b6cd-4d71-80d5-ec9beb70c470> .
+<urn:uuid:9b3e8789-9633-4d91-ad3a-9cb9fd51e576> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Put the title and its main action on one line. The action uses the same primary button as above."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:6ea6a68c-bf62-4ca6-af7f-1e5996f12165> ;
+    cn:kind cn:prose ;
+    cn:position "57"^^xsd:integer .
+<urn:uuid:9c95b4bb-69ca-400a-b28a-f2518e9d859a> rdf:first " "^^xsd:string ;
+    rdf:rest <urn:uuid:0e994c9e-8f2d-439b-923e-625fed31a247> .
+<urn:uuid:9e8065ec-dd01-4ecd-81fc-3b5d12253cad> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Reset"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:f4d94207-52ce-4f52-a903-6768e71c22cc> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "8"^^xsd:integer .
+<urn:uuid:9f1c4cef-206b-4181-b53b-88991aa0dd30> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The DS · 0.2.9 · Muze · MIT licence. Includes a Cobalt table and guide examples."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:9a5b348e-4e1d-4276-9c5f-dbcd5adcdbf7> ;
+    cn:kind cn:prose ;
+    cn:paragraph "caption"^^xsd:string ;
+    cn:position "88"^^xsd:integer .
+<urn:uuid:a0e7455a-9048-4d4b-8b23-324440213df5> rdf:first "title"^^cn:quotedText ;
+    rdf:rest <urn:uuid:f3488da8-cf68-4a63-b485-f51dafa455b3> .
+<urn:uuid:a28a0bb5-bf46-44da-b637-a586036593bf> rdf:value "<div class=\"ds-sticky-top ds-bg-grey-low\">Friday　 /　 Studio 02</div>"^^xsd:string ;
+    cn:css "/* sticky.css */\u000a@layer theme {\u000a\u0009:root,\u000a\u0009:host {\u000a\u0009  --ds-top: 0;\u000a\u0009  --ds-left: 0;\u000a\u0009  --ds-bottom: 0;\u000a\u0009  --ds-right: 0;\u000a\u0009}\u000a}\u000a@layer component {\u000a\u0009.ds-sticky-top {\u000a\u0009  position: sticky;\u000a\u0009  top: var(--ds-top);\u000a\u0009  z-index: 2;\u000a\u0009}\u000a\u0009.ds-sticky-bottom {\u000a\u0009  position: sticky;\u000a\u0009  bottom: var(--ds-bottom);\u000a\u0009  z-index: 2;\u000a\u0009}\u000a\u0009.ds-sticky-left {  \u000a\u0009  position: sticky;\u000a\u0009  left: var(--ds-left);\u000a\u0009  display: inline-block;\u000a\u0009  z-index: 2;\u000a\u0009}\u000a\u0009.ds-sticky-right {  \u000a\u0009  position: sticky;\u000a\u0009  right: var(--ds-right);\u000a\u0009  display: inline-block;\u000a\u0009  z-index: 2;\u000a\u0009}\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:2aaf037e-a8cf-4de9-a3fd-faa2b4b420b0> ;
+    cn:kind cn:design ;
+    cn:position "74"^^xsd:integer .
+<urn:uuid:a530c4c5-fa65-4bf5-97ab-f48ee8c37d6d> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "The DS"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:componentRevision <urn:uuid:e4be7e9a-32e4-40ce-a799-b7c0cefa3192> ;
+    cn:componentTarget <urn:uuid:3805ec51-0987-42a0-adff-5e5a428105e1> ;
+    cn:identity <urn:uuid:e21c636c-2884-45f9-9ccb-926ad275da21> ;
+    cn:kind cn:title ;
+    cn:localFormat "A4"^^xsd:string ;
+    cn:localFormat "Continuous"^^xsd:string ;
+    cn:pageDesign "@page {\u000a  size: A4 portrait;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: Quicksand;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 34pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #1e40cc;\u000a  text-align: start;\u000a  margin-bottom: 6pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 21pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: Quicksand;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  letter-spacing: 1pt;\u000a}"^^xsd:string ;
+    cn:pageDesign "@page {\u000a  size: auto;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: Quicksand;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 34pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #1e40cc;\u000a  text-align: start;\u000a  margin-bottom: 6pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 21pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: Quicksand;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  letter-spacing: 1pt;\u000a}"^^xsd:string ;
+    cn:position "0"^^xsd:integer ;
+    cn:stylesheet "@page {\u000a  size: auto;\u000a  margin: 20mm;\u000a}\u000a\u000a.body {\u000a  font-family: Quicksand;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.heading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 34pt;\u000a  line-height: 1.2;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #1e40cc;\u000a  text-align: start;\u000a  margin-bottom: 6pt;\u000a}\u000a\u000a.subheading {\u000a  font-family: Alegreya Sans;\u000a  font-size: 21pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h3 {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h4 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h5 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.h6 {\u000a  font-family: serif;\u000a  font-size: 12pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.quote {\u000a  font-family: serif;\u000a  font-size: 14pt;\u000a  line-height: 1.45;\u000a  font-weight: normal;\u000a  font-style: italic;\u000a  color: #202733;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a}\u000a\u000a.caption {\u000a  font-family: Quicksand;\u000a  font-size: 10pt;\u000a  line-height: 1.45;\u000a  font-weight: bold;\u000a  font-style: normal;\u000a  color: #192b39;\u000a  text-align: start;\u000a  margin-bottom: 8pt;\u000a  letter-spacing: 1pt;\u000a}"^^xsd:string ;
+    cn:templateRevision <urn:uuid:e4be7e9a-32e4-40ce-a799-b7c0cefa3192> ;
+    cn:templateTarget <urn:uuid:3805ec51-0987-42a0-adff-5e5a428105e1> .
+<urn:uuid:a5922e66-4f67-4b24-91bb-fd29c0d4bf6b> rdf:first "DESIGN SYSTEM　/　0.2.9"^^cn:quotedText ;
+    rdf:rest <urn:uuid:84fe2f6a-7a9d-4e0c-8327-61ea1ffad4a1> .
+<urn:uuid:a7095ce2-851e-4097-aa50-7307deac7b0f> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Glow"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:a2abe30b-96ac-436a-9089-733442b02c45> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "37"^^xsd:integer .
+<urn:uuid:a72c209e-0d05-434b-baab-1e829cad8118> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A menu trigger with a visible hint that more choices follow."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:4b301a63-fba6-4357-b821-98a1bb68181a> ;
+    cn:kind cn:prose ;
+    cn:position "48"^^xsd:integer .
+<urn:uuid:a7abf00d-ac39-405b-b51f-6736c6a8edb2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Place related panels next to each other. Each panel keeps its own padding."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:daece6f3-9ab3-4b43-82fb-41236238b2d2> ;
+    cn:kind cn:prose ;
+    cn:position "76"^^xsd:integer .
+<urn:uuid:a9095cc1-0ece-461c-a1a2-a195eff73f6a> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Sticky edges"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ac6a54c5-76a8-4fdd-a2d4-7f590e1b57bb> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "72"^^xsd:integer .
+<urn:uuid:a9a5159b-a0a4-4b80-92d8-e8d88b60ce39> rdf:value "<ul class=\"ds-tabs ds-tabs-border ds-no-space\"><li class=\"ds-tabs-tab-selected\"><span class=\"ds-tabs-tab\">Today</span></li><li><span class=\"ds-tabs-tab\">Tomorrow</span></li></ul>"^^xsd:string ;
+    cn:css "/* tabs.css */\u000a/* tabs */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-tabs-space: var(--ds-button-space);\u000a    --ds-tabs-bg-color: var(--ds-color-background);\u000a    --ds-tabs-color: var(--ds-color);\u000a    --ds-tabs-default-bg-color: transparent;\u000a    --ds-tabs-primary-bg-color: var(--ds-primary);\u000a    --ds-tabs-primary-color: var(--ds-primary-contrast);\u000a    --ds-tabs-line-height: var(--ds-button-line-height);\u000a    --ds-tabs-border-color: var(--ds-primary);\u000a    --ds-tabs-direction: row;\u000a    --ds-tabs-border-alignment: top;\u000a    --ds-tabs-radius: var(--ds-button-radius);\u000a    --ds-tabs-font-size: calc(0.875 * var(--ds-font-size));\u000a    --ds-tabs-unselected-background: var(--ds-grey-20);\u000a  }\u000a}\u000a@layer component {\u000a  .ds-tabs {\u000a    display: flex;\u000a    flex-direction: var(--ds-tabs-direction);\u000a    margin: 0;\u000a    list-style: none;\u000a    padding: 0 0 1px 0;\u000a    flex-wrap: wrap;\u000a    justify-content: center;\u000a  }\u000a  .ds-tabs li {\u000a    margin: 0;\u000a    padding: 0;\u000a  }\u000a  :root .ds-tabs-tab,\u000a  :host .ds-tabs-tab {\u000a    line-height: var(--ds-tabs-line-height);\u000a    min-height: var(--ds-tabs-line-height);\u000a  }\u000a\u000a  .ds-tabs-tab {\u000a    display: block;\u000a    margin: 0;\u000a    overflow: visible;\u000a    box-sizing: border-box;\u000a    margin: 0 var(--ds-tabs-space) 0 0;\u000a    padding: 0 calc(0.5 * var(--ds-tabs-line-height));\u000a    vertical-align: middle;\u000a    font-size: var(--ds-tabs-font-size);\u000a    text-align: center;\u000a    text-decoration: none;\u000a    background-color: transparent;\u000a    border: 0;\u000a    white-space: nowrap;\u000a    border-radius: var(--ds-tabs-radius) var(--ds-tabs-radius) 0 0;\u000a  }\u000a  .ds-tabs-tab:hover,\u000a  .ds-tabs-tab:focus {\u000a    cursor: pointer;\u000a    text-decoration: none;\u000a  }\u000a  a.ds-tabs-tab,\u000a  a.ds-tabs-tab:hover,\u000a  a.ds-tabs-tab:active,\u000a  a.ds-tabs-tab:visited {\u000a    color: inherit;\u000a  }\u000a  .ds-tabs-support {\u000a    --ds-tabs-border-color: var(--ds-support);\u000a  }\u000a  .ds-tabs-primary {\u000a    --ds-tabs-border-color: var(--ds-primary);\u000a  }\u000a  .ds-tabs-primary .ds-tabs-tab,\u000a  .ds-tabs a.ds-tabs-primary, .ds-tabs a.ds-tabs-primary:hover,\u000a  .ds-tabs a.ds-tabs-primary:active, .ds-tabs a.ds-tabs-primary:visited {\u000a    background-color: var(--ds-primary);\u000a    color: var(--ds-primary-contrast);\u000a    border-color: var(--ds-tabs-border-color);\u000a  }\u000a  .ds-tabs-support .ds-tabs-tab,\u000a  .ds-tabs a.ds-tabs-support, .ds-tabs a.ds-tabs-support:hover,\u000a  .ds-tabs a.ds-tabs-support:active, .ds-tabs a.ds-tabs-support:visited {\u000a    background-color: var(--ds-support);\u000a    color: var(--ds-support-contrast);\u000a    border-color: var(--ds-tabs-border-color);\u000a  }\u000a  .ds-tabs-border li {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-border-color) 0px, var(--ds-tabs-border-color) 1px, transparent 1px);\u000a    padding-bottom: 1px;\u000a  }\u000a  .ds-tabs-border .ds-tabs-tab-selected {\u000a    border: 1px solid var(--ds-tabs-border-color);\u000a    border-bottom: 0;\u000a    position: relative;\u000a    top: 1px;\u000a    line-height: calc(var(--ds-tabs-line-height) - 1px);\u000a    background: var(--ds-tabs-bg-color);\u000a  }\u000a  .ds-tabs-border .ds-tabs-tab-selected {\u000a    position: relative;\u000a    top: 1px;\u000a    line-height: calc(var(--ds-tabs-line-height) - 1px);\u000a  }\u000a  .ds-tabs-border-bottom li {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-border-color) 0px, var(--ds-tabs-border-color) 1px, transparent 1px);\u000a  }\u000a  .ds-tabs-border-bottom .ds-tabs-tab-selected {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-border-color) 0px, var(--ds-tabs-border-color) 2px, transparent 2px);\u000a  }\u000a  .ds-tabs-border-color li {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-unselected-background) 0px, var(--ds-tabs-unselected-background) 1px, transparent 1px);\u000a  }\u000a  .ds-tabs-border-color .ds-tabs-tab-selected {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-border-color) 0px, var(--ds-tabs-border-color) 1px, transparent 1px);\u000a  }\u000a\u000a  .ds-tabs-vertical {\u000a    --ds-tabs-direction: column;\u000a    --ds-tabs-border-alignment: right;\u000a    flex-direction: var(--ds-tabs-direction);\u000a  }\u000a  .ds-tabs-vertical .ds-tabs-tab {\u000a    text-align: left;\u000a  }\u000a  .ds-tabs-vertical.ds-tabs-border-color li {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-unselected-background) 0px, var(--ds-tabs-unselected-background) 1px, transparent 1px);\u000a  }\u000a  .ds-tabs-vertical.ds-tabs-border-color .ds-tabs-tab-selected {\u000a    background: linear-gradient(to var(--ds-tabs-border-alignment), var(--ds-tabs-border-color) 0px, var(--ds-tabs-border-color) 1px, transparent 1px);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:e5dab76f-78df-427a-a225-c6fae03725ef> ;
+    cn:kind cn:design ;
+    cn:position "52"^^xsd:integer .
+<urn:uuid:ae139fb1-5b56-4585-8493-6b6ef5e9bf1e> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Alerts"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:649282f1-5213-4e2f-9e9a-c747cdb1b51f> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "59"^^xsd:integer .
+<urn:uuid:af2a2f9f-4af1-46e9-96e4-757ecd0a86b2> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Choose text for the surface it sits on. The words stay editable."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8bb95e06-9d01-4a48-9878-b61dc08721f7> ;
+    cn:kind cn:prose ;
+    cn:position "79"^^xsd:integer .
+<urn:uuid:b0252dce-424d-4cde-9115-8d239022e82b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Box"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8b0eda2a-3f15-41b0-9081-ee72aa7561d3> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "40"^^xsd:integer .
+<urn:uuid:b195880c-be47-4c47-8c7a-699f47f9ec1b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Grid"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:09ec3d09-0f47-4297-8e90-790d7ba33d72> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "34"^^xsd:integer .
+<urn:uuid:b6763fbc-9c75-4e91-a98d-c481506293c0> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Icons"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e4f3a0b2-ed13-484c-a5a5-ff5b76297366> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "23"^^xsd:integer .
+<urn:uuid:b703de93-52b2-4af8-9a92-b10514a07edc> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Tabs"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:812b7a79-127b-4258-93e5-c55ffd4cc553> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "50"^^xsd:integer .
+<urn:uuid:baa5b337-3aa4-403d-9156-96e0a4ed5b22> rdf:value "<strong>Reset → Setup → Theme → Base → Component → Page → Utility</strong>"^^xsd:string ;
+    cn:css "/* layers.css */\u000a@layer reset, setup, theme, base, component, page, utility;\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:b76ff25f-920d-4d3a-8b0a-eee513e2be29> ;
+    cn:kind cn:design ;
+    cn:position "7"^^xsd:integer .
+<urn:uuid:bc2f3591-670b-49d9-bbed-35b77d836d02> rdf:value "<div class=\"ds-dropdown\"><button class=\"ds-button ds-dropdown-button\">More dates ▾</button></div>"^^xsd:string ;
+    cn:css "/* dropdown.css */\u000a/* dropdown */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-dropdown-background: var(--ds-color-background);\u000a    --ds-dropdown-color: var(--ds-color-contrast);\u000a    --ds-dropdown-width: 200px;\u000a    --ds-dropdown-focus: var(--ds-grey-40);\u000a    --ds-dropdown-shadow: var(--ds-shadow-medium);\u000a    --ds-dropdown-radius: var(--ds-box-radius);\u000a    --ds-dropdown-padding: var(--ds-space-d4) var(--ds-space-d2);\u000a    --ds-dropdown-anchor: --ds-dropdown;\u000a  }\u000a  :host(.ds-darkmode),\u000a  :host(.ds-darkmode-auto),\u000a  .ds-darkmode,\u000a  .ds-darkmode-auto {\u000a    --ds-dropdown-background: var(--ds-color-background);\u000a    --ds-dropdown-color: var(--ds-color-contrast);\u000a    --ds-dropdown-shadow: var(--ds-glow-small);    \u000a  }\u000a}\u000a@layer component {\u000a  .ds-dropdown {\u000a    anchor-name: var(--ds-dropdown-anchor);\u000a    position: relative;\u000a  }\u000a  .ds-dropdown-icon {\u000a    padding: 0 0.25em;\u000a    width: 1.5em;\u000a    border-radius: 2px;\u000a  }\u000a  .ds-dropdown-icon:hover {\u000a    background: var(--ds-dropdown-focus);\u000a  }\u000a  .ds-dropdown-state {\u000a    display: none;\u000a  }\u000a  .ds-dropdown-button {\u000a    margin: 0;\u000a  }\u000a  .ds-dropdown-nav {\u000a    position-anchor: var(--ds-dropdown-anchor);\u000a    position-area: bottom span-left;\u000a    width: var(--ds-dropdown-width);\u000a    background: var(--ds-dropdown-background);\u000a    color: var(--ds-dropdown-color);\u000a    box-shadow: var(--ds-dropdown-shadow);\u000a    border-radius: var(--ds-dropdown-radius);\u000a    border: none;\u000a    margin: 0;\u000a    inset: unset;\u000a    overflow: visible;\u000a    --ds-dropdown-marker-position: -0.2rem 0.5rem auto auto;\u000a    --ds-dropdown-marker-transform: rotate(45deg);\u000a  }\u000a  .ds-dropdown-nav::before {\u000a    content: \"\";\u000a    display: block;\u000a    width: 0.5rem; \u000a    height: 0.5rem;\u000a    background: var(--ds-dropdown-background);\u000a    position: absolute;\u000a    inset: var(--ds-dropdown-marker-position);\u000a    transform: var(--ds-dropdown-marker-transform);\u000a    filter: drop-shadow(-1px -1px 2px #DDD);\u000a    clip-path: polygon(-2px 0.6rem, -2px -2px, 0.6rem -2px);\u000a  }\u000a  .ds-dropdown-up {\u000a    position-area: top;\u000a  }\u000a  .ds-dropdown-up::before {\u000a    transform: rotate(-135deg);\u000a    top: auto;\u000a    bottom: -0.2rem;\u000a    filter: drop-shadow(1px 1px 2px #000);\u000a  }\u000a  .ds-dropdown-left {\u000a    position-try-fallbacks: --ds-dropdown-left, --ds-dropdown-center, --ds-dropdown-right;\u000a  }\u000a  .ds-dropdown-right {\u000a    position-try-fallbacks: --ds-dropdown-right, --ds-dropdown-center, --ds-dropdown-left;\u000a  }\u000a  .ds-dropdown-center {\u000a    position-try-fallbacks: --ds-dropdown-center, --ds-dropdown-left, --ds-dropdown-right;\u000a  }\u000a  @position-try --ds-dropdown-left {\u000a    --ds-dropdown-marker-position: -0.2rem auto auto 0.75rem;\u000a    left: anchor(left);\u000a  }\u000a  @position-try --ds-dropdown-right {\u000a    right: anchor(right);\u000a    --ds-dropdown-marker-position: -0.2rem 0.5rem auto auto;\u000a  }\u000a  @position-try --ds-dropdown-center {\u000a    justify-self: anchor-center;\u000a    --ds-dropdown-marker-position: -0.2rem auto auto calc(50% - 0.25rem);\u000a  }\u000a  \u000a  .ds-dropdown-nav a:link,\u000a  .ds-dropdown-nav a:visited,\u000a  .ds-dropdown-nav a:hover,\u000a  .ds-dropdown-nav a:active {\u000a    color: var(--ds-dropdown-color);\u000a    text-decoration: none;\u000a  }\u000a  .ds-dropdown-list {\u000a    list-style: none;\u000a    margin: 0;\u000a    padding: var(--ds-dropdown-padding);\u000a  }\u000a  .ds-dropdown-item {\u000a    list-style: none;\u000a    margin: 0;\u000a    padding: 0;\u000a  }\u000a\u000a  .ds-dropdown-nav:not([popover]) {\u000a    display: none;\u000a    z-index: 101;\u000a    position:absolute;\u000a\u000a    &:where(.ds-dropdown-state:checked ~ .ds-dropdown-nav) {\u000a      display: block;\u000a    }\u000a  }\u000a  @supports (not (position-try-fallbacks)) {\u000a    .ds-dropdown-right {\u000a      left: auto;\u000a      right: 0;\u000a    }\u000a    .ds-dropdown-right::before {\u000a      left: auto;\u000a      right: 0.5rem;\u000a      top: -0.15rem;\u000a    }\u000a\u000a    .ds-dropdown-up {\u000a      bottom: 1.5em\u000a    }\u000a    .ds-dropdown-up::before {\u000a      transform: rotate(-135deg);\u000a      top: auto;\u000a      bottom: -0.2rem;\u000a      filter: drop-shadow(1px 1px 2px #000);\u000a    }\u000a\u000a    .ds-dropdown-center {\u000a      margin-left: calc(-0.5 * var(--ds-dropdown-width) + 50%);\u000a    }\u000a    .ds-dropdown-center::before {\u000a      left: calc(50% - 0.25rem);\u000a    }\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:23a00c3a-dc6c-4f46-8833-1c3df2ae1611> ;
+    cn:kind cn:design ;
+    cn:position "49"^^xsd:integer .
+<urn:uuid:bd83e9d7-d2ec-411b-8119-b444b735e7b3> rdf:first "intro"^^cn:quotedText ;
+    rdf:rest <urn:uuid:926f22d0-cab5-4458-9b0f-5dafe857cf09> .
+<urn:uuid:bdfba76f-9ae2-4c8c-a9fe-ed2403f9a519> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Spacing"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:5efd54fb-6a87-4f7e-ad68-e557f35b3b7a> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "17"^^xsd:integer .
+<urn:uuid:bebea028-8de9-40ac-8cc7-1c7e677e21de> rdf:value "<div class=\"ds-grid-fixed ds-grid-3\"><div class=\"ds-bg-primary\">One</div><div class=\"ds-bg-support\">Two</div><div class=\"ds-bg-grey-low\">Three</div></div>"^^xsd:string ;
+    cn:css "/* grid.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a        --ds-grid-space: var(--ds-space);\u000a        --ds-grid-space-column: var(--ds-grid-space);\u000a        --ds-grid-space-row: var(--ds-grid-space);\u000a        --ds-grid-columns: 1;\u000a        --ds-grid-min-colwidth: 15rem;\u000a        --ds-screen-size: small;\u000a    }\u000a    :root,\u000a    :host,\u000a    .ds-grid-2,\u000a    .ds-grid-3,\u000a    .ds-grid-4,\u000a    .ds-grid-6,\u000a    .ds-grid-12 {\u000a        --ds-grid-columns: 2;\u000a    }\u000a    @container (width >= 640px) {\u000a        :root,\u000a        :host {\u000a            --ds-screen-size: tablet;\u000a        }\u000a        :root,\u000a        :host,\u000a        .ds-grid-4,\u000a        .ds-grid-6,\u000a        .ds-grid-12 {\u000a            --ds-grid-columns: 4;\u000a        }\u000a        .ds-grid-3 {\u000a            --ds-grid-columns: 3;\u000a        }\u000a    }\u000a    @container (width >= 992px) {\u000a        :root,\u000a        :host {\u000a            --ds-screen-size: medium;\u000a        }\u000a        :root,\u000a        :host,\u000a        .ds-grid-6,\u000a        .ds-grid-12 {\u000a            --ds-grid-columns: 6;\u000a        }\u000a        .ds-grid-6,\u000a        .ds-grid-12 {\u000a            --ds-grid-columns: 6;\u000a        }\u000a    }\u000a    @container (width >= 1200px) {\u000a        :root,\u000a        :host {\u000a            --ds-screen-size: large;\u000a        }\u000a        .ds-grid-12 {\u000a            --ds-grid-columns: 12;\u000a        }\u000a    }\u000a    @container (width >= 1800px) {\u000a        :root,\u000a        :host {\u000a            --ds-screen-size: extra-large;\u000a        }\u000a    }\u000a}\u000a\u000a@layer base {\u000a    .ds-grid-fixed {\u000a        display: grid;\u000a        grid-column-gap: var(--ds-grid-space-column);\u000a        grid-row-gap: var(--ds-grid-space-row);\u000a        /* add row-gap/column-gap or gap */\u000a        grid-auto-flow: row;\u000a        grid-template-rows: repeat(1, auto);\u000a        grid-template-columns: repeat(var(--ds-grid-columns), 1fr);\u000a    }\u000a    .ds-grid-dense {\u000a        grid-auto-flow: dense;\u000a    }\u000a    .ds-grid-fixed > * { /* FIXME: only target grid items */\u000a        max-width: 100%;\u000a        overflow: hidden; /* FIXME: better alternative? */\u000a    }\u000a    .ds-grid-span-2 {\u000a        grid-column: auto / span 2;\u000a    }\u000a    .ds-grid-span-3 {\u000a        grid-column: auto / span 3;\u000a    }\u000a    .ds-grid-span-4 {\u000a        grid-column: auto / span 4;\u000a    }\u000a    .ds-grid-span-5 {\u000a        grid-column: auto / span 5;\u000a    }\u000a    .ds-grid-span-6 {\u000a        grid-column: auto / span 6;\u000a    }\u000a    .ds-grid-span-7 {\u000a        grid-column: auto / span 7;\u000a    }\u000a    .ds-grid-span-8 {\u000a        grid-column: auto / span 8;\u000a    }\u000a    .ds-grid-span-9 {\u000a        grid-column: auto / span 9;\u000a    }\u000a    .ds-grid-span-10 {\u000a        grid-column: auto / span 10;\u000a    }\u000a    .ds-grid-span-11 {\u000a        grid-column: auto / span 11;\u000a    }\u000a    .ds-grid-span-12 {\u000a        grid-column: auto / span 12;\u000a    }\u000a    .ds-grid-span-all {\u000a        grid-column: 1 / -1;\u000a    }\u000a    .ds-grid-row-2 {\u000a        grid-row: auto / span 2;\u000a    }\u000a    .ds-grid-row-3 {\u000a        grid-row: auto / span 3;\u000a    }\u000a    .ds-grid-row-4 {\u000a        grid-row: auto / span 4;\u000a    }\u000a    .ds-grid-row-5 {\u000a        grid-row: auto / span 5;\u000a    }\u000a    .ds-grid-row-6 {\u000a        grid-row: auto / span 6;\u000a    }\u000a    .ds-grid-row-7 {\u000a        grid-row: auto / span 7;\u000a    }\u000a    .ds-grid-row-8 {\u000a        grid-row: auto / span 8;\u000a    }\u000a    .ds-grid-row-9 {\u000a        grid-row: auto / span 9;\u000a    }\u000a    .ds-grid-row-10 {\u000a        grid-row: auto / span 10;\u000a    }\u000a\u000a    /* flexible grid */\u000a    .ds-grid {\u000a        --ds-grid-space-column: var(--ds-grid-space);\u000a        --ds-grid-space-row: var(--ds-grid-space);\u000a        display: grid;\u000a        grid-column-gap: var(--ds-grid-space-column);\u000a        grid-row-gap: var(--ds-grid-space-row);\u000a        grid-template-columns: repeat(auto-fit, minmax(var(--ds-grid-min-colwidth), 1fr));\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:66d82c9a-a86c-4a5c-9a0f-2d5d29d91ed2> ;
+    cn:kind cn:design ;
+    cn:position "36"^^xsd:integer ;
+    cn:templateName "Three columns"^^xsd:string .
+<urn:uuid:c0469d92-9a2f-472c-ac13-83622f85e0fa> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Three equal columns share the available width. Open the Inspector to narrow the page."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:4e55c766-acbc-4f29-87cf-0bd388280fd9> ;
+    cn:kind cn:prose ;
+    cn:position "35"^^xsd:integer .
+<urn:uuid:c0861807-d574-4e72-b828-e6fa34a13323> rdf:value "<div data-cobalt-height=\"16rem\" class=\"guide-swatches\">\u000a  <div class=\"guide-primary\"><strong>Primary</strong><span>--ds-primary</span></div>\u000a  <div class=\"guide-support\"><strong>Support</strong><span>--ds-support</span></div>\u000a  <div class=\"guide-grey-0\"><strong>Mist</strong><span>--ds-grey-0</span></div>\u000a  <div class=\"guide-grey-30\"><strong>Silver</strong><span>--ds-grey-30</span></div>\u000a  <div class=\"guide-grey-70\"><strong>Slate</strong><span>--ds-grey-70</span></div>\u000a  <div class=\"guide-grey-90\"><strong>Ink</strong><span>--ds-grey-90</span></div>\u000a</div>"^^xsd:string ;
+    cn:css "/* colors.css */\u000a/* colors */\u000a@layer setup {\u000a  :root,\u000a  :host {\u000a    --ds-black: #000;\u000a    --ds-white: #FFF;\u000a    --ds-primary: oklch(0.7388 0.1792 126.69);\u000a    --ds-support: oklch(0.7388 0.1792 216.69);\u000a    /* http://www.colorbox.io/#steps=11#hue_start=198#hue_end=198#hue_curve=linear#sat_start=15#sat_end=15#sat_curve=linear#sat_rate=130#lum_start=98#lum_end=0#lum_curve=easeOutQuad#lock_hex=eef1f8#minor_steps_map=0 */\u000a    --ds-grey-0: #eef1f8;\u000a    --ds-grey-5: #e9edf6;\u000a    --ds-grey-10: #e4eaf4;\u000a    --ds-grey-20: #dae2ed;\u000a    --ds-grey-30: #cdd7e3;\u000a    --ds-grey-40: #bdc8d4;\u000a    --ds-grey-50: #a8b4c0;\u000a    --ds-grey-60: #8f9ba6;\u000a    --ds-grey-70: #707c84;\u000a    --ds-grey-80: #4d565c;\u000a    --ds-grey-90: #262c2f;\u000a    --ds-grey-100: #000000;\u000a\u000a    --ds-color-error: rgb(253, 143, 143);\u000a    --ds-color-warning: #FFFFCC;\u000a    --ds-color-info: rgb(140, 180, 250);\u000a  }\u000a}\u000a@layer base {\u000a  @property --channel {\u000a    syntax: \"*\";\u000a    inherits: false;\u000a    initial-value: clamp(0, (\u000a      (\u000a        (r * .299) + (g * .587) + (b * .114)\u000a      ) - 128\u000a    ) * -1000, 255);\u000a  }\u000a\u000a  :root,\u000a  :host {\u000a    --ds-primary-10: oklch( from var(--ds-primary) calc(l + 0.3) c h);\u000a    --ds-primary-90: oklch( from var(--ds-primary) calc(l - 0.3) c h);\u000a    --ds-primary-high: var(--ds-primary-90);\u000a    --ds-primary-low: var(--ds-primary-10);\u000a    --ds-primary-contrast: white;\u000a\u000a    --ds-support-10: oklch( from var(--ds-support) calc(l + 0.3) c h);\u000a    --ds-support-90: oklch( from var(--ds-support) calc(l - 0.3) c h);\u000a    --ds-support-high: var(--ds-support-90);\u000a    --ds-support-low: var(--ds-support-10);\u000a    --ds-support-contrast: white;\u000a\u000a    --ds-link-color: var(--ds-primary-high);\u000a    --ds-link-color-visited: var(--ds-primary);\u000a    --ds-link-color-hover: var(--ds-support);\u000a    --ds-link-color-active: var(--ds-support);\u000a\u000a    --ds-grey-high: var(--ds-grey-90);\u000a    --ds-grey-medium: var(--ds-grey-60);\u000a    --ds-grey-low: var(--ds-grey-10);\u000a\u000a    --ds-light-color: var(--ds-black);\u000a    --ds-light-color-background: var(--ds-white);\u000a\u000a    --ds-dark-color: var(--ds-white);\u000a    --ds-dark-color-background: var(--ds-grey-90);\u000a  }\u000a  \u000a  :root,\u000a  :host,\u000a  :host(.ds-lightmode),\u000a  .ds-lightmode {\u000a    --ds-color: var(--ds-light-color);\u000a    --ds-color-background: var(--ds-light-color-background);\u000a  }\u000a  :host(.ds-darkmode),\u000a  :host(.ds-dark-background),\u000a  .ds-darkmode,\u000a  .ds-dark-background {\u000a    --ds-color: var(--ds-dark-color);\u000a    --ds-color-background: var(--ds-dark-color-background);\u000a    --ds-grey-high: var(--ds-grey-10);\u000a    --ds-grey-medium: var(--ds-grey-60);\u000a    --ds-grey-low: var(--ds-grey-90);\u000a    --ds-support-high: var(--ds-support-10);\u000a    --ds-support-low: var(--ds-support-90);\u000a    --ds-primary-high: var(--ds-primary-10);\u000a    --ds-primary-low: var(--ds-primary-90);\u000a    --ds-link-color: var(--ds-primary-high);\u000a    --ds-link-color-visited: var(--ds-grey-high);\u000a    --ds-link-color-hover: var(--ds-support);\u000a    --ds-link-color-active: var(--ds-support);\u000a  }\u000a  @media (prefers-color-scheme: dark) {\u000a    :host(.ds-darkmode-auto),\u000a    .ds-darkmode-auto {\u000a      --ds-color: var(--ds-dark-color);\u000a      --ds-color-background: var(--ds-dark-color-background);\u000a      --ds-grey-high: var(--ds-grey-10);\u000a      --ds-grey-medium: var(--ds-grey-60);\u000a      --ds-grey-low: var(--ds-grey-90);\u000a      --ds-support-high: var(--ds-support-10);\u000a      --ds-support-low: var(--ds-support-90);\u000a      --ds-primary-high: var(--ds-primary-10);\u000a      --ds-primary-low: var(--ds-primary-90);\u000a      --ds-link-color: var(--ds-primary-high);\u000a      --ds-link-color-visited: var(--ds-grey-high);\u000a      --ds-link-color-hover: var(--ds-support);\u000a      --ds-link-color-active: var(--ds-support);\u000a    }\u000a  }\u000a  :root,\u000a  :host,\u000a  :host(.ds-darkmode),\u000a  :host(.ds-lightmode),\u000a  :host(.ds-darkmode-auto),\u000a  .ds-darkmode,\u000a  .ds-lightmode,\u000a  .ds-darkmode-auto {\u000a    --ds-color-contrast: rgb(from var(--ds-color-background) var(--channel) var(--channel) var(--channel));\u000a    --ds-primary-gradient: linear-gradient( to bottom, var(--ds-primary-low), var(--ds-primary-high) );\u000a    --ds-support-gradient: linear-gradient( to bottom, var(--ds-support-low), var(--ds-support-high) );\u000a    color: var(--ds-color-contrast);\u000a    background-color: var(--ds-color-background);\u000a  }\u000a}\u000a\u000a@layer base {\u000a  a:link {\u000a    color: var(--ds-link-color);\u000a  }\u000a  a:visited {\u000a    color: var(--ds-link-color-visited);\u000a  }\u000a  a.ds-link-hover,\u000a  a:hover {\u000a    color: var(--ds-link-color-hover);\u000a  }\u000a  a.ds-link-active,\u000a  a:active {\u000a    color: var(--ds-link-color-active);\u000a  }\u000a}\u000a\u000a@layer utility {\u000a  .ds-bg-primary, .ds-bg-primary-gradient {\u000a      --ds-color-background: var(--ds-primary);\u000a  }\u000a  .ds-bg-support, .ds-bg-support-gradient {\u000a      --ds-color-background: var(--ds-support);\u000a  }\u000a  .ds-bg-grey-low {\u000a      --ds-color-background: var(--ds-grey-low);\u000a  }\u000a  .ds-bg-grey-medium {\u000a      --ds-color-background: var(--ds-grey-medium);\u000a  }\u000a  .ds-bg-grey-high {\u000a      --ds-color-background: var(--ds-grey-high);\u000a  }\u000a  .ds-bg-black {\u000a      --ds-color-background: var(--ds-black);\u000a  }\u000a  .ds-bg-primary, .ds-bg-primary-gradient, \u000a  .ds-bg-support, .ds-bg-support-gradient,\u000a  .ds-bg-grey-high, .ds-bg-grey-medium, .ds-bg-grey-low,\u000a  .ds-black, .ds-bg-default {\u000a      --ds-color-contrast: rgb(from var(--ds-color-background) var(--channel) var(--channel) var(--channel));\u000a      background: var(--ds-color-background);\u000a      color: var(--ds-color-contrast);\u000a  }\u000a  .ds-bg-primary-gradient {\u000a      background: var(--ds-primary-gradient);\u000a  }\u000a  .ds-bg-support-gradient {\u000a      background: var(--ds-support-gradient);\u000a  }\u000a  .ds-color-default {\u000a    color: var(--ds-color-contrast);\u000a  }\u000a  .ds-color-primary {\u000a      color: var(--ds-primary);\u000a  }\u000a  .ds-color-primary-high {\u000a      color: var(--ds-primary-high);\u000a  }\u000a  .ds-color-support {\u000a      color: var(--ds-support);\u000a  }\u000a  .ds-color-grey-low {\u000a      color: var(--ds-grey-low);\u000a  }\u000a  .ds-color-grey-medium {\u000a      color: var(--ds-grey-medium);\u000a  }\u000a  .ds-color-grey-high {\u000a      color: var(--ds-grey-high);\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:b701fb7b-a258-458d-b1ff-ddabfc3f8dfa> ;
+    cn:kind cn:design ;
+    cn:position "16"^^xsd:integer .
+<urn:uuid:c1aecd14-0100-464b-bab6-4fcfff4fc86c> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Panels"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:829170ef-6f4a-4c00-9c74-62350920edd9> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "75"^^xsd:integer .
+<urn:uuid:c2c4c868-f94a-4544-b40a-9fde58364e19> rdf:value "<span class=\"ds-icon\">★</span> Featured　 <span class=\"ds-icon\">✓</span> Ready"^^xsd:string ;
+    cn:css "/* icons.css */\u000a/* icons */\u000a@layer theme {\u000a  :root,\u000a  :host {\u000a    --ds-icon-height: var(--ds-line-height);\u000a  }\u000a}\u000a@layer base {\u000a  .ds-icon {\u000a    display: inline-block;\u000a    height: var(--ds-icon-height);\u000a    width: 1em;\u000a    vertical-align: bottom;\u000a  }\u000a  .ds-icon-feather {\u000a    stroke: currentColor;\u000a    stroke-width: 2;\u000a    stroke-linecap: square;\u000a    stroke-linejoin: square;\u000a    fill: none;\u000a  }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:efad156c-d955-4890-8a08-ad8ca0c7d9cc> ;
+    cn:kind cn:design ;
+    cn:position "25"^^xsd:integer .
+<urn:uuid:c75c62fa-7d35-4b75-b275-84639339edb6> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Write what the reader needs to know, even when colour is unavailable."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ed2366db-5ff3-4aba-9453-5fd219195c14> ;
+    cn:kind cn:prose ;
+    cn:position "60"^^xsd:integer .
+<urn:uuid:c8886de8-7642-4abd-8a21-b807cac0575b> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A brief acknowledgement. The specimen stays visible for inspection."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:546e4695-9b8a-4a91-8bf5-6be5b60ef367> ;
+    cn:kind cn:prose ;
+    cn:position "63"^^xsd:integer .
+<urn:uuid:cc9ec948-aa7a-4ae4-8849-61f86886c3f9> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Alignment"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ba36e91b-d03e-4b3a-bb40-35ba93ed24c1> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "66"^^xsd:integer .
+<urn:uuid:d309d249-b6cd-4d71-80d5-ec9beb70c470> rdf:first "The DS"^^cn:quotedText ;
+    rdf:rest <urn:uuid:e292ab0b-e99b-472c-88da-cc7b8fc6fbeb> .
+<urn:uuid:d5361b57-ffd1-4c5f-a2b5-63102cf7f4a1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Forms"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:2824b6fc-e6ed-40ea-a533-c306fa5fefd2> ;
+    cn:kind cn:heading ;
+    cn:level "2"^^xsd:integer ;
+    cn:position "27"^^xsd:integer .
+<urn:uuid:dbe11f1b-85d4-45d6-87ad-58b31f09ccd1> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "02   Controls"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:e6742eb1-1897-4e79-a32a-70c6cdbb8e6e> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "26"^^xsd:integer .
+<urn:uuid:e292ab0b-e99b-472c-88da-cc7b8fc6fbeb> rdf:first cn:comma ;
+    rdf:rest <urn:uuid:8b7d872b-a106-4109-b494-cd977702131f> .
+<urn:uuid:e85ba41d-8cda-4d23-8162-e45a24060c09> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "One line sets the rhythm. Compare a quarter line with four full lines."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:8e2b683a-e145-4455-83bf-42e2964c5dcb> ;
+    cn:kind cn:prose ;
+    cn:position "18"^^xsd:integer .
+<urn:uuid:ec13f3e0-168b-4763-ae60-ceb71c0603bc> rdf:first "\u000a  "^^xsd:string ;
+    rdf:rest <urn:uuid:a0e7455a-9048-4d4b-8b23-324440213df5> .
+<urn:uuid:f30a5f0c-c740-4832-b3aa-d1497f10d689> rdf:first "\u000a"^^xsd:string ;
+    rdf:rest <urn:uuid:67d6820f-6e1f-4cef-b5e4-cf3dde3f0791> .
+<urn:uuid:f3488da8-cf68-4a63-b485-f51dafa455b3> rdf:first cn:colon ;
+    rdf:rest <urn:uuid:97ff75f5-90fc-4dbd-9151-f4133c63e910> .
+<urn:uuid:f5f7b5b8-d98b-4deb-a284-6ec208c2c2b4> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "A static detail of the header and the question that follows it."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:38e192db-d9da-427b-acf4-71aace8dcc93> ;
+    cn:kind cn:prose ;
+    cn:position "45"^^xsd:integer .
+<urn:uuid:f6cc3a69-ef87-4c83-b027-3824a3aa1cdc> rdf:value "<div class=\"guide-night ds-dark-background\">The last screening　 /　 21.30</div>"^^xsd:string ;
+    cn:css "/* background.css */\u000a@layer utility {\u000a  .ds-background-image {\u000a    position: absolute;\u000a    top: 0;\u000a    left: 0;\u000a    width: 100%;\u000a    height: 100%;\u000a    object-fit: cover;\u000a    z-index: -1;\u000a  }\u000a  .ds-dark-background {\u000a    color: white;\u000a    text-shadow: 0 0 2px var(--ds-black);\u000a  }\u000a  .ds-light-background {\u000a    color: var(--ds-color);\u000a    text-shadow: 0 0 3px white;\u000a  }\u000a}"^^xsd:string ;
+    cn:identity <urn:uuid:2a22aa9c-4c73-49e5-97e5-3104a535b37f> ;
+    cn:kind cn:design ;
+    cn:position "80"^^xsd:integer .
+<urn:uuid:f741b68e-38e1-4f50-a938-0fb897dd77a0> rdf:value "<div class=\"guide-inset\"><span class=\"ds-shadow-tiny\">Resting</span>　　　 <span class=\"ds-shadow-large\">Raised</span></div>"^^xsd:string ;
+    cn:css "/* shadow.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a        --ds-shadow-light: rgba(0,0,0,0.07);\u000a        --ds-shadow-middle: rgba(0,0,0,0.09);\u000a        --ds-shadow-dark: rgba(0,0,0,0.11);\u000a        --ds-shadow-tiny: \u000a            0 1px 1px var(--ds-shadow-dark)\u000a        ;\u000a        --ds-shadow-small: \u000a            0 1px 1px var(--ds-shadow-dark),\u000a            0 2px 2px var(--ds-shadow-middle),\u000a            0 4px 4px var(--ds-shadow-light)\u000a        ;\u000a        --ds-shadow-medium: \u000a            0 1px 1px var(--ds-shadow-middle),\u000a            0 2px 2px var(--ds-shadow-middle),\u000a            0 4px 4px var(--ds-shadow-middle),\u000a            0 6px 8px var(--ds-shadow-middle),\u000a            0 8px 16px var(--ds-shadow-middle)\u000a        ;\u000a        --ds-shadow-large: \u000a            0 -2px 2px var(--ds-shadow-light), \u000a            0 4px 2px var(--ds-shadow-light), \u000a            0 8px 4px var(--ds-shadow-light), \u000a            0 16px 8px var(--ds-shadow-light), \u000a            0 32px 16px var(--ds-shadow-light);\u000a    }\u000a}\u000a@layer utility {\u000a    .ds-shadow-tiny {\u000a        box-shadow: var(--ds-shadow-tiny);\u000a    }\u000a    .ds-shadow-small {\u000a        box-shadow: var(--ds-shadow-small);\u000a    }\u000a    .ds-shadow-medium {\u000a        box-shadow: var(--ds-shadow-medium);\u000a    }\u000a    .ds-shadow-large {\u000a        box-shadow: var(--ds-shadow-large);\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:fb4efb31-3aae-4556-afe2-eac6ee6c15d9> ;
+    cn:kind cn:design ;
+    cn:position "71"^^xsd:integer .
+<urn:uuid:fa3b0f95-0b12-42ec-a7df-14879051c65a> rdf:value "<div data-cobalt-height=\"12rem\" class=\"guide-measure\"><span>¼</span><span>½</span><span>1</span><span>2</span><span>3</span><span>4</span></div>"^^xsd:string ;
+    cn:css "/* space.css */\u000a/* space */\u000a/* --ds-line-height is defined in typography.css */\u000a@layer theme {\u000a    :root,\u000a    :host {\u000a        --ds-space: var(--ds-line-height);\u000a    }\u000a}\u000a@layer base {\u000a    :root,\u000a    :host {\u000a        --ds-space-d4: calc(var(--ds-space) / 4);\u000a        --ds-space-d3: calc(var(--ds-space) / 3);\u000a        --ds-space-d2: calc(var(--ds-space) / 2);\u000a        --ds-space-x2: calc(2 * var(--ds-space));\u000a        --ds-space-x3: calc(3 * var(--ds-space));\u000a        --ds-space-x4: calc(4 * var(--ds-space));\u000a    }\u000a}\u000a@layer utility {\u000a    @supports (display: flow-root) {\u000a        .ds-space-contain {\u000a            display: flow-root;\u000a        }\u000a    }\u000a    @supports not (display: flow-root) {\u000a        .ds-space-contain {\u000a            padding: 0.05px;\u000a        }\u000a    }\u000a    .ds-no-space {\u000a        margin: 0;\u000a    }\u000a    .ds-space {\u000a        margin: var(--ds-space);\u000a    }\u000a    .ds-space-vertical {\u000a        margin: var(--ds-space) 0;\u000a    }\u000a    .ds-space-horizontal {\u000a        margin-inline-start: var(--ds-space);\u000a        margin-inline-end: var(--ds-space);\u000a    }\u000a    .ds-space-left {\u000a        margin-inline-start: var(--ds-space);\u000a    }\u000a    .ds-space-right {\u000a        margin-inline-end: var(--ds-space);\u000a    }\u000a    .ds-space-top {\u000a        margin-block-start: var(--ds-space);\u000a    }\u000a    .ds-space-bottom {\u000a        margin-block-end: var(--ds-space);\u000a    }\u000a\u000a    .ds-space-inside-horizontal,\u000a    .ds-space-inside {\u000a      padding: 0 var(--ds-space);\u000a    }\u000a\u000a    /* FIXME: this seems broken check out why */\u000a    .ds-space-inside-vertical::before,\u000a    .ds-space-inside-vertical::after,\u000a    .ds-space-inside::before,\u000a    .ds-space-inside::after {\u000a      content: \"\";\u000a      display: block;\u000a      height: 0;\u000a    }\u000a    .ds-space-inside-vertical::before,\u000a    .ds-space-inside::before {\u000a      margin-block-end: var(--ds-space);\u000a    }\u000a    .ds-space-inside-vertical::after,\u000a    .ds-space-inside::after {\u000a      margin-block-start: var(--ds-space);\u000a    }\u000a}\u000a"^^xsd:string ;
+    cn:identity <urn:uuid:dc64c795-375c-4495-a2ef-c1450a5d1b33> ;
+    cn:kind cn:design ;
+    cn:position "19"^^xsd:integer .
+<urn:uuid:fa41eee7-c651-434e-924b-4023dc3f0886> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "Try changing --ds-button-radius from 2px to 16px. Follow Uses in CSS to find the colours."^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:9e0dfdc8-aad0-4f08-bf6a-e5ce95f67d59> ;
+    cn:kind cn:prose ;
+    cn:position "31"^^xsd:integer .
+<urn:uuid:fcf66af2-8bd9-41b2-afd3-5d2c8e9aa6fe> rdf:first "\u000a  "^^xsd:string ;
+    rdf:rest <urn:uuid:960a4191-37a3-4554-a3b5-74957541dcd7> .
+<urn:uuid:ffe2ca57-fb56-4634-9a7b-59c03093808c> a <https://vocab.muze.nl/cobalt#Fragment> ;
+    rdf:value "06   In use"^^xsd:string ;
+    <https://vocab.muze.nl/cobalt#annotations> rdf:nil ;
+    cn:identity <urn:uuid:ddb314a6-ab1f-42d1-b956-02494d61264d> ;
+    cn:kind cn:heading ;
+    cn:level "1"^^xsd:integer ;
+    cn:position "81"^^xsd:integer .

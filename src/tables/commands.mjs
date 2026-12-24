@@ -1,3 +1,6 @@
+import {
+  choiceCommands, dismissSuggestions, refreshChoices, suggest, suggestionKey
+} from './choices.mjs';
 import { columnCommands, inspectStep, editLabel } from './computed.mjs';
 import { inspectorTools, updateInspectorTools } from './toolbar.mjs';
 import { inInspector, tableId, tableView, tableItem, tableEditor,
@@ -185,10 +188,16 @@ function updateGrid(state, view, change, peer) {
 export const tableEvents = {
   solidCobaltGridInput: {
     subscribe(notify) {
-      const types = ['input', 'change', 'keydown', 'focusin', 'focusout',
+      const types = ['mousedown', 'input', 'change', 'keydown', 'focusin', 'focusout',
         'click', 'pointerdown',
         'pointermove', 'pointerup', 'pointercancel'];
       const handle = event => {
+        if (event.type === 'mousedown') {
+          if (event.target.closest?.('#solid-cobalt-suggestions')) {
+            event.preventDefault();
+          }
+          return;
+        }
         if (event.type === 'pointermove' && !event.buttons &&
             !event.target.closest?.('.solid-cobalt-size-grid')) {
           return;
@@ -294,9 +303,14 @@ export const tableActions = {
       }
     }
     if ((part === 'cell' || part === 'column') && event.type === 'click') {
-      return navigation?.edit(field);
+      navigation?.edit(field);
+      if (part === 'cell' && !item.value.rows[i].cells[j]) {
+        suggest(this, field, item, i, j, true);
+      }
+      return;
     }
     if (event.type === 'focusout') {
+      dismissSuggestions(this);
       if (part === 'column') {
         const editor = gridEditor.cell;
         const saved = columnHeading(item.value.columns[j]);
@@ -308,6 +322,9 @@ export const tableActions = {
       return navigation?.finish(field);
     }
     if (event.type === 'keydown') {
+      if (part === 'cell' && suggestionKey(this, event, field, item, i, j)) {
+        return;
+      }
       keydown(this, event, item, part, i, j);
       if (event.defaultPrevented && field.matches('[contenteditable][data-part]')) {
         event.stopPropagation();
@@ -397,6 +414,11 @@ export const tableActions = {
         updateGrid(state, tableView(this, block.id), change, peer);
       }
     }
+    refreshChoices(this);
+    if (part === 'cell' && fragment && !gridEditor.isComposing()) {
+      suggest(this, field, item, i, j);
+    }
+    state.inspector?.tableChanged?.(item.definition ?? item.id);
     if (placements > 1) {
       state.timeline.recordDocument(this.api.snapshot(state.items), item.id, typing);
     }
@@ -413,6 +435,7 @@ export const tableActions = {
 };
 
 export const tableCommands = {
+  ...choiceCommands,
   ...columnCommands,
   solidCobaltInspectorTool(element, key) {
     const state = this.runtime;
@@ -466,7 +489,7 @@ export const tableCommands = {
     }
     const column = view.targetColumns[0];
     const row = view.targetRows[0] ?? 0;
-    if (item.value.columns[column].type === type) {
+    if (item.value.columns[column].type === type && !item.value.columns[column].choicesFrom) {
       return;
     }
     const { value, incompatible } = convertColumn(item.value, column, type);

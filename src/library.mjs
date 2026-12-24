@@ -444,7 +444,7 @@ export const solidCobaltLibrary = {
       if (webId && webId !== documents.owner) {
         throw new Error('library: Switch to the linked account to open this address.');
       }
-      if (!resource && ['linked', 'buttons', 'club'].includes(values.example)) {
+      if (!resource && ['linked', 'buttons', 'club', 'studio', 'muze', 'styleguide', 'invoice'].includes(values.example)) {
         await openPair(this, values.draft, values.example);
         return;
       }

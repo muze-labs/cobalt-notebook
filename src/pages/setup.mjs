@@ -1,9 +1,10 @@
+import { checkComponent } from './component.mjs';
 import { explanationCommands, showExplanations } from './explanations.mjs';
 import { needsPlacements } from './placement.mjs';
 import { validName } from '../calculation/plan.mjs';
 import { marginCommands, marginActions, marginEvents } from './margins.mjs';
 import { templateActions, templateCommands } from './template.mjs';
-import { checkFormats, pageFormat, rememberFormat } from './formats.mjs';
+import { canUseTemplate, checkFormats, offeredFormats, pageFormat, rememberFormat } from './formats.mjs';
 import template from './setup.html?template' with { type: 'text' };
 import css from './pages.css' with { type: 'text' };
 import { blockCommands, blockOptions } from './block.mjs';
@@ -108,6 +109,16 @@ export const solidCobaltPages = {
     ...blockCommands,
     ...marginCommands,
     ...templateCommands,
+    solidCobaltAdoptCaption() {
+      const state = this.runtime;
+      const caption = state.layoutEdit?.caption;
+      if (!caption || state.busy || state.mounting || state.composing) {
+        return;
+      }
+      this.actions.solidCobaltRecordLayout({ ...state.items[0], ...caption }, false);
+      this.actions.solidCobaltCloseLayout();
+      state.editors.get(state.active)?.focus();
+    },
     async solidCobaltSetup() {
       const state = this.runtime;
       if (!state.items || state.mounting || state.busy) {
@@ -125,6 +136,7 @@ export const solidCobaltPages = {
         const rules = this.api.readStyles(title.stylesheet);
         const formats = title.formats ?? [];
         state.layoutEdit = { rules, formats };
+        checkComponent(this, title);
         this.actions.solidCobaltShowFormats(formats);
         const linked = Boolean(title.templateTarget);
         this.data.solidCobaltDesignTools = { hidden: linked ? '' : null };
@@ -167,6 +179,7 @@ export const solidCobaltPages = {
       const index = state.layoutEdit.formats.indexOf(state.items[0].stylesheet);
       await this.actions.solidCobaltShowLayoutTab(index < 0 ? 'Typography' : 'Formats');
       fields.format.selectedIndex = index;
+      this.actions.solidCobaltOfferSummary(form);
       form.querySelector('[aria-selected=true]').focus();
       state.editors.get(state.active)?.element.scrollIntoView({ block: 'nearest' });
     },
@@ -183,12 +196,7 @@ export const solidCobaltPages = {
           !button.form.reportValidity()) {
         return;
       }
-      if (draft.rules['@page'].size === 'auto') {
-        this.data.solidCobaltFormatSummary = 'Choose a paper size first.';
-        button.form.elements.paper.focus();
-        return;
-      }
-      const sheet = this.runtime.items[0].stylesheet;
+      const sheet = this.runtime.items[0].stylesheet || this.api.writeStyles(draft.rules);
       this.actions.solidCobaltChangeLayout(button.form, button, sheet, [sheet]);
       button.closest('details').querySelector('summary').focus();
     },
@@ -260,6 +268,16 @@ export const solidCobaltPages = {
   actions: {
     ...templateActions,
     ...marginActions,
+    solidCobaltOfferSummary(form) {
+      const items = this.runtime.items;
+      const title = items[0];
+      const offered = offeredFormats(title);
+      form.elements.offerFormat.checked = offered.includes(title.stylesheet);
+      this.data.solidCobaltOfferedFormats = offered.length
+        ? 'New notebooks · ' + offered.map(pageFormat).join(', ')
+        : canUseTemplate(items) ? 'New notebooks · shared styles and named examples only'
+          : 'No formats or styles offered';
+    },
     solidCobaltShowFormats(formats) {
       this.data.solidCobaltFormatSummary = formatSummary(formats);
       this.data.solidCobaltKeepDesign = { hidden: formats.length ? '' : null };
@@ -371,6 +389,26 @@ export const solidCobaltPages = {
         return;
       }
       const fields = form.elements;
+      if (target === fields.offerFormat) {
+        const title = { ...state.items[0] };
+        const size = pageFormat(title.stylesheet);
+        const local = new Set(title.localFormats);
+        if (target.checked) {
+          local.delete(size);
+        }
+        else {
+          local.add(size);
+        }
+        if (local.size) {
+          title.localFormats = [...local].sort();
+        }
+        else {
+          delete title.localFormats;
+        }
+        this.actions.solidCobaltRecordLayout(title, false);
+        this.actions.solidCobaltOfferSummary(form);
+        return;
+      }
       if (target === fields.fit || target === fields.fitFormat) {
         state.fitPaper = target.checked;
         fields.fitFormat.checked = state.fitPaper;
@@ -418,11 +456,8 @@ export const solidCobaltPages = {
         }
         if (target === fields.paper && draft.formats.length) {
           // Revisit a saved size without overwriting it with the old margins.
-          if (target.value === 'auto') {
-            this.api.showRule(form, draft.rules);
-            throw new Error('pages: Clear designs before choosing Continuous.');
-          }
-          const size = target.value === 'letter' ? 'Letter' : target.value;
+          const size = target.value === 'auto' ? 'Continuous'
+            : target.value === 'letter' ? 'Letter' : target.value;
           sheet = draft.formats.find(value => pageFormat(value) === size);
         }
         if (target === fields.css || sheet) {
@@ -495,14 +530,25 @@ export const solidCobaltPages = {
       }
       else {
         delete title.formats;
+        delete title.localFormats;
       }
       if (draft.link) {
         title.templateRevision = draft.link.at;
       }
       draft.formats = formats;
       this.actions.solidCobaltShowFormats(formats);
+      if (draft.presentation) {
+        const items = draft.presentation;
+        items[0] = title;
+        delete draft.presentation;
+        // A single undo restores both the previous pin and its framing.
+        this.actions.solidCobaltCloseLayout();
+        this.actions.solidCobaltStructure(items, state.active);
+        return;
+      }
       const continuous = target.matches('textarea, input:not([type=checkbox])');
       this.actions.solidCobaltRecordLayout(title, continuous && draft.group === target);
+      this.actions.solidCobaltOfferSummary(form);
       draft.group = continuous ? target : null;
     },
     solidCobaltRecordLayout(title, combine, marginOnly = false) {

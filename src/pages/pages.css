@@ -222,6 +222,12 @@
       zoom: var(--solid-paper-zoom, 1);
     }
   }
+  /* Authored ink and specimen canvases share the same paper. */
+  .solid-cobalt-sheet[data-continuous] {
+    color-scheme: light;
+    color: #202733;
+    background: white;
+  }
   .solid-cobalt-sheet[data-pages] {
     color-scheme: light;
     color: #202733;

@@ -1,10 +1,25 @@
-# Now · 23 December 2026
+# Now · 24 December 2026
 
 [Accepted cycle 514](../../.spiral/cycles/CYC-20261222-8K23W-514.md) ·
 [Try the standalone files](../../demos/README.md#try-a-standalone-html-file).
 [Accepted cycle 519](../../.spiral/cycles/CYC-20261222-8K23W-519.md) · [Try the figure toolbar](../../demos/README.md#add-an-explanation).
 
 ## Demo priority
+
+[Accepted cycle 652](../../.spiral/cycles/CYC-20261224-8K23W-652.md) ·
+[Edit The DS and make a proposal](../../demos/README.md#edit-the-ds-and-make-a-proposal).
+The guide, The DS, Muze and the documents now exercise different
+choices about which layouts and tools to pass on. Auke deferred
+[editor system notebooks](systems.md#editors-supplied-by-system-notebooks).
+One question for discussion is what a CSS download should contain
+when Muze selects only one component.
+
+[Auke’s priority](../../.spiral/sources/SRC-20261224-8K23W-649.md) is
+[The DS as a complete, editable notebook](../notebook-views.md#alter-fork-and-adopt-the-ds).
+Keep the first demo’s visual quality. Show a film club forking the guide,
+altering it and adopting its edition in the weekend report. Start with
+one button and follow its rule through the whole exchange.
+
 
 [Accepted cycle 551](../../.spiral/cycles/CYC-20261223-8K23W-551.md) ·
 [Try The DS and the ticket report](../../demos/README.md#the-ds-and-the-ticket-report).

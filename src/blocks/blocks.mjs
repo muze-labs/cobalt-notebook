@@ -1,6 +1,7 @@
+import { invoice } from './placement.mjs';
 import { bySubject } from './subjects.mjs';
 import { readActions, writeActions } from './command.mjs';
-import { checkFormats } from '../pages/formats.mjs';
+import { canUseTemplate, checkFormats, offeredFormats } from '../pages/formats.mjs';
 import { validLayout } from '../pages/styles.mjs';
 import { readLayout, writeLayout } from '../pages/storage.mjs';
 import { readRetained, writeRetained } from '../calculation/storage.mjs';
@@ -10,7 +11,7 @@ import { definitions } from '../calculation/catalogue.mjs';
 import {
   StateGraph, named, literal, xsd
 } from '@muze-labs/solid-app-data/state-rdf.mjs';
-import { types } from './block-types.mjs';
+import { types, provider } from './block-types.mjs';
 import { validId } from '../notebook/identity.mjs';
 
 const cn = 'urn:muze:cobalt:trial:';
@@ -213,6 +214,37 @@ export function readBlocks(graph, subject, { singleChange = false } = {}) {
 }
 
 export const blockFormat = {
+  fromTemplate(blocks, target, at, links, choice) {
+    if (choice === 'invoice') {
+      return invoice(blocks, target, at);
+    }
+    if (!canUseTemplate(blocks)) {
+      throw new Error('blocks: This revision offers no designs or styles.');
+    }
+    const formats = offeredFormats(blocks[0]);
+    if (!formats.length) {
+      // Only the stylesheet travels. The author chooses their own pages.
+      const styles = block('design');
+      styles.value.css = '@import "' + target + '";';
+      return { blocks: [block('title', 'Untitled notebook'), styles, block('prose')],
+        links: [{ target, at }] };
+    }
+    const title = { ...blocks[0], formats, templateTarget: target, templateRevision: at };
+    if (target === provider.target && at === provider.at) {
+      title.componentTarget = target;
+      title.componentRevision = at;
+    }
+    delete title.localFormats;
+    if (!formats.includes(title.stylesheet)) {
+      title.stylesheet = formats[0];
+    }
+    const end = blocks.findIndex(item => item.id === title.invoiceStart);
+    delete title.invoiceStart;
+    delete title.signatureBlock;
+    delete title.sourceFiles;
+    const body = blocks.slice(1, end > 0 ? end : undefined);
+    return { blocks: [title, ...body], links };
+  },
   reader(source) {
     const graph = bySubject(new StateGraph(source));
     return id => readBlocks(graph, named(id));

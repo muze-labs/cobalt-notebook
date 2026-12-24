@@ -1,3 +1,4 @@
+import { installComponent } from './component.mjs';
 import { notebookSettings } from './notebook-settings.mjs';
 import { notebookCorner } from './notebook-corner.mjs';
 import { selectCollectionTemplate } from './collection-template.mjs';
@@ -48,6 +49,7 @@ run('npm', 'update', '--ignore-scripts', '--no-audit', '--no-fund',
   '@lezer/css', '@lezer/html');
 
 await cp(appSource, cwd + '/apps/notebook/src', { recursive: true });
+await installComponent(root, cwd);
 await cp(cwd + '/packages/solid-design/src/confirm.html',
   cwd + '/apps/notebook/src/confirm.html');
 await cp(root + '/test/workbench', cwd + '/test', { recursive: true });

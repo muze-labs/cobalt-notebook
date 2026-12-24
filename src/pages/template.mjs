@@ -1,5 +1,5 @@
 import { marginFunctions } from './placement.mjs';
-import { pageFormat } from './formats.mjs';
+import { offeredFormats, pageFormat } from './formats.mjs';
 import { localSource } from '../calculation/records.mjs';
 
 // A newer sibling is a different proposal. Only offer the current
@@ -14,6 +14,38 @@ export function newerDesign(book, pinned) {
   if (step && latest.id !== pinned) {
     return latest;
   }
+}
+
+// A derived notebook retains block identities. Follow only presentation
+// sources already present in all three revisions. Data belongs to the guide.
+export function updatePresentation(items, original, incoming) {
+  const sources = blocks => new Map(blocks.filter(item =>
+    item.kind === 'design' && item.presentation).map(item => [item.id, item]));
+  const before = sources(original);
+  const after = sources(incoming);
+  let result;
+  for (const [index, item] of items.entries()) {
+    const prior = before.get(item.id);
+    const next = after.get(item.id);
+    if (!item.presentation || !prior || !next) {
+      continue;
+    }
+    for (const part of ['text', 'css']) {
+      const proposed = next.value[part];
+      if (proposed === prior.value[part] || proposed === item.value[part]) {
+        continue;
+      }
+      if (item.value[part] !== prior.value[part]) {
+        const field = part === 'text' ? 'HTML' : 'CSS';
+        throw new Error('Both guides changed the presentation ' + field +
+          '. Review the template before updating. Your edits are unchanged.');
+      }
+      result ??= items.slice();
+      const value = { ...result[index].value, [part]: proposed };
+      result[index] = { ...item, value };
+    }
+  }
+  return result;
 }
 
 function revisionLabel(step) {
@@ -58,18 +90,19 @@ export const templateActions = {
     }
     const { copy, book, step } = source;
     layoutEdit.copy = copy.id;
+    layoutEdit.original = step;
     data.solidCobaltTemplateAddress =
       this.actions.solidCobaltSourceAddress(link, copy.id);
     const title = step.blocks?.[0].value.text || copy.title;
     data.solidCobaltTemplateName = title + ' · ' + revisionLabel(step);
     const next = newerDesign(book, step.id);
-    const available = next?.blocks?.[0].formats;
+    const available = offeredFormats(next?.blocks?.[0]).length;
     layoutEdit.candidate = available ? next : null;
     data.solidCobaltTemplateUpdate = { hidden: available ? null : '' };
     data.solidCobaltTemplateStatus = available
       ? 'Template update available · ' + revisionLabel(next) +
         (next.description ? ' · ' + next.description : '')
-      : next ? 'The newer revision has no saved designs.' : '';
+      : next ? 'The newer revision offers no page designs.' : '';
   }
 };
 
@@ -77,15 +110,16 @@ export const templateCommands = {
   async solidCobaltUpdateTemplate(button) {
     const draft = this.runtime.layoutEdit;
     const next = draft?.candidate;
-    if (!next || this.runtime.busy || this.runtime.mounting) {
+    if (!next || this.runtime.busy || this.runtime.mounting || this.runtime.composing) {
       return;
     }
     const title = next.blocks[0];
     const fields = button.form.elements;
     const size = pageFormat(draft.formats[fields.format.selectedIndex]);
-    const sheet = title.formats.find(value => pageFormat(value) === size)
-      ?? title.stylesheet;
-    if (!title.formats.includes(sheet)) {
+    const formats = offeredFormats(title);
+    const sheet = formats.find(value => pageFormat(value) === size)
+      ?? (formats.includes(title.stylesheet) ? title.stylesheet : formats[0]);
+    if (!sheet) {
       this.data.solidCobaltTemplateStatus = 'No matching design in this revision.';
       return;
     }
@@ -97,18 +131,29 @@ export const templateCommands = {
         'This design is missing a style used here · ' + missing.paragraph;
       return;
     }
+    try {
+      draft.presentation = updatePresentation(this.runtime.items,
+        draft.original.blocks, next.blocks);
+    }
+    catch (error) {
+      this.data.solidCobaltTemplateStatus = error.message;
+      return;
+    }
     // Change the pin and layout together. Placement functions resolve at
     // that pin. The client's body, values and local definitions stay intact.
     draft.request = null;
     draft.candidate = null;
     draft.link.at = next.id;
-    draft.formats = title.formats;
+    draft.formats = formats;
     draft.rules = rules;
     draft.running = title;
     fields.numbered.checked = Boolean(title.numbered);
     this.data.solidCobaltTemplateStatus = '';
     this.data.solidCobaltTemplateUpdate = { hidden: '' };
     this.actions.solidCobaltChangeLayout(button.form, button, sheet);
+    if (draft !== this.runtime.layoutEdit) {
+      return;
+    }
     this.actions.solidCobaltCheckTemplate();
     await this.actions.solidCobaltFormatChoices(draft.formats);
     if (draft !== this.runtime.layoutEdit) {

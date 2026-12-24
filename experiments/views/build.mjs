@@ -19,12 +19,16 @@ export async function designSheet() {
   if (!css || /@import|<\/style/i.test(css)) {
     throw new Error('views: Expected the reviewed offline stylesheet.');
   }
-  const styles = [css];
+  return css + '\n' + await notebookFonts();
+}
+
+export async function notebookFonts() {
+  const styles = [];
   const licences = new Set();
   for (const [pkg, file, family, weight] of fonts) {
-    const root = 'node_modules/' + pkg;
-    licences.add(await readFile(root + '/LICENSE', 'utf8'));
-    const bytes = await readFile(root + '/files/' + file + '.woff2');
+    const root = new URL('../../node_modules/' + pkg + '/', import.meta.url);
+    licences.add(await readFile(new URL('LICENSE', root), 'utf8'));
+    const bytes = await readFile(new URL('files/' + file + '.woff2', root));
     styles.push(`@font-face{font-family:"${family}";font-weight:${weight};
       font-display:swap;src:url(data:font/woff2;base64,${bytes.toString('base64')})}`);
   }

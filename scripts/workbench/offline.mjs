@@ -1,3 +1,4 @@
+import { notebookFonts } from '../../experiments/views/build.mjs';
 import { buildCalculations } from './calculations.mjs';
 // Package only this trial's public, static assets. Verify bytes on install
 // so a partially updated distribution cannot mix two builds.
@@ -15,15 +16,22 @@ await writeFile(root + '/demo-reader.ttl',
       throw error;
     }
   });
-const examples = ['guide-cobalt.ttl', 'weekend-cobalt.ttl', 'buttons.ttl', 'film-club.ttl'];
+const examples = ['guide-cobalt', 'weekend-cobalt', 'buttons', 'film-club',
+  'studio', 'muze', 'styleguide', 'invoice'];
 for (const name of examples) {
-  await copyFile(new URL('../../demos/' + name, import.meta.url), root + '/notebook/' + name);
+  await copyFile(new URL('../../demos/' + name + '.ttl', import.meta.url),
+    root + '/notebook/' + name + '.ttl');
 }
-for (const name of ['linked.html', 'buttons.html', 'film-club.html']) {
-  await copyFile(new URL('../../demos/' + name, import.meta.url), root + '/' + name);
+for (const name of ['linked', 'buttons', 'film-club', 'studio', 'muze', 'styleguide', 'invoice']) {
+  await copyFile(new URL('../../demos/' + name + '.html', import.meta.url),
+    root + '/' + name + '.html');
 }
 await copyFile(new URL('../../dist/views.html', import.meta.url), root + '/notebook/views.html');
+// The page and its opaque-origin specimens share the same licensed faces.
+await writeFile(root + '/notebook/fonts.js',
+  'export default ' + JSON.stringify(await notebookFonts()) + ';\n');
 const files = [
+  'notebook/fonts.js',
   'notebook/views.html',
   'notebook/calculate.js', 'notebook/emscripten-module.wasm',
   'notebook/index.html', 'assets/theds.css', 'assets/solid-design.css',
@@ -40,7 +48,8 @@ for (const path of files) {
 const manifest = JSON.stringify(assets, null, 2);
 const modules = Object.keys(assets).filter(path =>
   path.startsWith('../assets/notebook/blocks/') ||
-  path.endsWith('/views.html') || path.endsWith('/calculate.js') || path.endsWith('.wasm'));
+  path.endsWith('/fonts.js') || path.endsWith('/views.html') ||
+  path.endsWith('/calculate.js') || path.endsWith('.wasm'));
 if (!modules.includes('../assets/notebook/blocks/markdown.min.js')) {
   throw new Error('offline: Expected a separate Markdown module.');
 }

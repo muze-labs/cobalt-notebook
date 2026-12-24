@@ -220,6 +220,24 @@
   .solid-cobalt-inspector .solid-cobalt-expand {
     display: none;
   }
+  .solid-cobalt-files .solid-cobalt-panes {
+    --solid-cobalt-gutter: 0px;
+    max-block-size: 55dvh;
+    overflow: auto;
+    background: color-mix(in srgb, currentColor 4%, var(--solid-surface));
+  }
+  .solid-cobalt-files .solid-cobalt-panes:focus-within {
+    outline: 2px solid var(--solid-cobalt-blue);
+    outline-offset: -2px;
+  }
+  .solid-cobalt-files .solid-cobalt-ink:has(span:empty) { display: none }
+  .solid-cobalt-files textarea.solid-control {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-block-size: 55dvh;
+    font-family: monospace;
+  }
+  .solid-cobalt-files summary,
   .solid-cobalt-providers summary {
     cursor: pointer;
     padding: .75rem .25rem;
@@ -585,7 +603,7 @@
   textarea[readonly] ~ .solid-cobalt-issue {
     display: none;
   }
-  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) .solid-cobalt-panes
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure, .solid-cobalt-files) .solid-cobalt-panes
       :is(.solid-cobalt-source, .solid-cobalt-ink, .solid-cobalt-example) {
     grid-area: 1 / 1;
     box-sizing: border-box;
@@ -603,13 +621,13 @@
     resize: none;
     background: transparent;
   }
-  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure) textarea.solid-cobalt-source {
+  :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure, .solid-cobalt-files) textarea.solid-cobalt-source {
     field-sizing: content;
     box-shadow: none;
     outline: none;
   }
   @media (forced-colors: active), (prefers-contrast: more) {
-    :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure)
+    :is([data-kind="calculation"], .solid-cobalt-design, .solid-cobalt-procedure, .solid-cobalt-files)
         textarea.solid-cobalt-source:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: -2px;
@@ -653,6 +671,12 @@
   :is(.solid-cobalt-ink, .solid-cobalt-path, .solid-cobalt-console-code) :is([data-token~="tok-string"], [data-token~="tok-comment"]) {
     color: var(--solid-cobalt-literal);
   }
+  .solid-cobalt ::highlight(solid-cobalt-file-tag) { color: var(--solid-syntax-tag) }
+  .solid-cobalt ::highlight(solid-cobalt-file-name) { color: var(--solid-syntax-name) }
+  .solid-cobalt ::highlight(solid-cobalt-file-key) { color: var(--solid-syntax-key) }
+  .solid-cobalt ::highlight(solid-cobalt-file-value) { color: var(--solid-syntax-value) }
+  .solid-cobalt ::highlight(solid-cobalt-file-string) { color: var(--solid-syntax-string) }
+  .solid-cobalt-files .solid-cobalt-ink:has(span:not(:empty)) ~ textarea,
   .solid-cobalt-ink:has([data-token]) ~ textarea {
     caret-color: var(--solid-text, CanvasText);
     color: transparent;
@@ -669,6 +693,7 @@
     .solid-cobalt-issue::before {
       content: "!";
     }
+    .solid-cobalt-files .solid-cobalt-ink:has(span:not(:empty)) ~ textarea,
     .solid-cobalt-ink:has([data-token]) ~ textarea {
       color: inherit;
     }

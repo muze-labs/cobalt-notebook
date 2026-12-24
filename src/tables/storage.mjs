@@ -1,3 +1,4 @@
+import { componentEditors } from '../blocks/component-editors.mjs';
 import { literal, named, rdf, xsd } from '@muze-labs/solid-app-data/state-rdf.mjs';
 import { validId } from '../notebook/identity.mjs';
 import { validName } from '../calculation/plan.mjs';
@@ -46,6 +47,9 @@ function write(graph, item, { name, columns, rows, automaticName, caption }) {
     graph.set(node, cn + 'key', literal(column.key));
     writeText(graph, node, cn + 'heading', columnHeading(column));
     graph.set(node, cn + 'cellType', literal(column.type));
+    if (column.choicesFrom) {
+      graph.set(node, cn + 'choicesFrom', named(column.choicesFrom));
+    }
   }
   for (const [i, row] of rows.entries()) {
     const node = append(graph, item, 'row', i, row.id);
@@ -92,6 +96,12 @@ function read(graph, item) {
     check(key.trim() && !keys.has(key) && ['number', 'text', 'boolean'].includes(type));
     keys.add(key);
     const column = { key, type };
+    const source = graph.one(node, cn + 'choicesFrom', 'iri');
+    if (source) {
+      check(type === 'text' && (source.id === componentEditors.id ||
+        (source.id.startsWith('urn:uuid:') && validId(source.id.slice(9)))));
+      column.choicesFrom = source.id;
+    }
     const fragment = graph.one(node, cn + 'heading', 'iri');
     // Earlier drafts only stored a key. Infer their default letters by position.
     if (!fragment) {

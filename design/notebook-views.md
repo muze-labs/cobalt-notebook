@@ -89,10 +89,16 @@ Values in text fields are escaped. Preview scripts never run. Use at most
 source and values. The shared example retains even unfinished source as
 ordered RDF terms. Keep private material out of it.
 
-Start with HTML and CSS. An empty Data editor stays hidden. When a field
-or list needs data, **Create sample data** below HTML uses those bindings
-to open a populated JSON editor. A component with data opens all three.
-Clearing data while editing leaves the field open for replacement.
+CSS starts folded when empty. Open its heading to add rules. Clearing
+the editor leaves it open while you work. Empty editors show a placeholder
+and grow as you type. A valid field, list or map binding reveals Data.
+Type JSON directly or choose **Create sample data** in the Data heading. Removing
+the last binding hides Data and preserves the JSON. Restoring the binding
+brings the editor back. Clearing JSON alone keeps the editor visible.
+
+A map such as `data-simply-map="films"` expects a keyed object. In its
+template, `:key` is the property name and `:value` is the entry. Generated
+examples start with one key named `item`.
 A dotted field creates nested objects. A list creates an array with one
 example row. A field bound to `:value` makes that row a scalar. Unknown
 scalar values start as empty strings. Multiple references to a path share
@@ -121,8 +127,7 @@ stays mounted. A local component keeps its editors. Pinned CSS and command
 source appear along the same tracks. Unapproved linked source remains
 unavailable. Dynamic inputs can be incomplete without an observed run.
 
-Insert sample table is a shortcut on blank components. It inserts a separate component
-with its own HTML, CSS and JSON and focuses Data. Inserting a named template
+Inserting a named template
 from a linked guide copies the HTML and sample data and keeps using the
 guide's styles.
 
@@ -226,6 +231,64 @@ draft of the guide. Preview the specimen and the weekend’s real button.
 An existing pinned report keeps its appearance until its author adopts
 the revision. Undo restores the previous link.
 
+Keep the source filename separate from the HTML template name. For
+upstream review, compare each edited file with the same file at the
+recorded revision and the proposed upstream revision. Preserve local
+changes and show conflicts before adopting anything. The current trial
+offers individual files for manual comparison. Automatic updates remain
+future work.
+
+### A template for presenting a design system
+
+[Proposal from the guide trial](../.spiral/sources/SRC-20261224-8K23W-656.md).
+Can the author of another design system use the same style-guide notebook
+without first removing The DS? Try four documents with distinct roles.
+
+- **Style guide** owns the cover layout, section index, swatch and type
+  layouts, specimen framing and `guide.css`. It can be opened, edited,
+  forked and used as a template in its own right.
+- **The DS** uses that presentation. It supplies the title, ordered
+  headings, prose, colour names and property references, original CSS
+  sources and actual examples. The guide can render a swatch from a
+  name and a property reference. The value stays in `colors.css`.
+- **Muze** is itself a style guide. It uses Component from Style Guide
+  and design elements from The DS to author branding and page layouts.
+- **Invoice** uses a Muze layout and the design elements placed on it.
+  The author edits invoice data without needing Component. See the
+  [proposed trial](roadmap/systems.md#can-style-guide-define-the-component-block).
+
+Use the existing Inspector on every example. Opening the example should
+reach its source. Following the presentation back to the template should
+explain the surrounding frame. Keep navigation outside the inert specimen.
+Apply the full system inside it, including the reset. Keep presentation
+selectors out of downstream CSS. Avoid deciding what travels by filename
+or class prefix.
+
+The [native trial](../demos/README.md#edit-the-ds-and-make-a-proposal)
+separates the selected format from the formats offered to new notebooks.
+With a format offered, **Use as template** copies body blocks and pins
+the retained page designs. Adopting a kept revision also updates HTML
+and CSS for matching guide-only blocks. Data stays local. With all
+formats excluded and shared CSS available, the new notebook starts
+with a pinned stylesheet link. The guide-only blocks stay behind.
+Nested CSS imports, automated upstream updates and the section index
+remain open.
+
+Test with a swatch and a button. Change the swatch layout once in the
+template, adopt it in two guides and compare the results. Both guides
+should keep their local colours and source edits. Their public CSS and
+the Muze proposal should be byte-for-byte unchanged. Change a colour
+in The DS and verify that Muze changes only upon adopting those styles.
+Try another system with different token names before generalising.
+
+**Follow-up for navigation.** Try the grouped component index from
+solid-design’s `www/index.html`, including its “One section at a time”
+option. Derive groups and entries from notebook headings. Jump to the
+editable specimen and keep the Inspector usable. When reading one section,
+keep the full stylesheet active so filtering the guide cannot alter a
+component’s appearance. Check keyboard navigation, returning to the
+previous location and the phone layout with the index closed.
+
 The distribution includes a reset, global element rules and a remote
 font import. Keep notebook styles within the document surface, away
 from host controls and other notebooks. Use local fonts or fallbacks
@@ -234,6 +297,43 @@ phone layout, print and two adjacent notebooks with conflicting themes.
 Test isolation before allowing arbitrary linked CSS. Decide how to
 package the approved CSS and assets for standalone use without loading
 the guide’s editor, examples or commands.
+
+### Alter, fork and adopt The DS
+
+[24 December direction](../.spiral/sources/SRC-20261224-8K23W-649.md) ·
+[First demo feedback](../.spiral/sources/SRC-20261223-8K23W-553.md)
+
+Use the [standalone study](../demos/README.md#open-the-standalone-study)
+as the visual reference. Its [reader](../experiments/views/views.html)
+owns the geometric poster, numbered sections, colour swatches, type
+samples, spacing scale and live controls. The [linked guide](../demos/guide-cobalt.ttl)
+already carries the CSS. The [Buttons article](../demos/README.md#author-the-buttons-article-in-cobalt)
+demonstrates editing a rendered example in Cobalt. Can an author change
+the whole guide, including those examples and their arrangement, from
+inside the notebook?
+
+Try this short scene first. The names and controls are proposals.
+
+1. Open the weekend’s invitation button and follow its style to Buttons
+   in The DS. Keep the report in sight. Show which edition it uses.
+2. Fork the whole guide as *Film club*. Change the specimen’s wording
+   and round the corners. The wording belongs to the specimen. Show the
+   radius rule and preview its effect on the report’s own button.
+   Check the original guide and the saved report are untouched.
+3. Adopt the club edition in the report. Reopen offline and follow the
+   button back to the club’s rule. Change the fork again. The report
+   keeps the chosen revision. Undo adoption and recover its former link.
+
+Compare Read and Edit with the first demo on a phone and a wide screen.
+Check the artwork, type, line breaks, spacing, focus and scroll position.
+Ask an author to repeat the exchange without coaching and identify which
+copy will change before acting.
+
+Buttons is the first test. For the full guide, check every layer of the
+distribution against the notebook. Give authors editable examples for
+the remaining components and layouts, including forms, navigation,
+dialogs and tables. Keep shared rules inspectable at their source.
+Finally try adoption from a notebook outside this pair.
 
 ## Proposed sequence
 

@@ -254,7 +254,9 @@ export const solidCobaltFormatting = {
       if (table) {
         this.data.solidCobaltSelectToggle = { hidden: null, disabled: null, ...view.selectMode };
         const target = !view.selecting && view.targetColumns.length === 1;
-        const key = target && view.gridColumns[view.targetColumns[0] + 1].label;
+        const header = target && view.gridColumns[view.targetColumns[0] + 1];
+        const key = header?.label;
+        this.data.solidCobaltColumnLabel = header?.choiceLabel ?? 'Type';
         this.data.solidCobaltTypeToggle = {
           hidden: null, disabled: target ? null : '',
           title: target ? 'Type of ' + key : 'Choose a column first',
@@ -295,7 +297,7 @@ export const solidCobaltFormatting = {
             controls.push(row);
           }
           else if (table && tableToolbar.tools.some(tool => tool.id === row.id)) {
-            const type = ['TextColumn', 'NumberColumn', 'BooleanColumn'].includes(row.id);
+            const type = ['TextColumn', 'NumberColumn', 'BooleanColumn', 'ChoiceColumn'].includes(row.id);
             (type ? typeTools : tableTools).push(row);
           }
           else if (Object.hasOwn(valueLabels, row.id)) {

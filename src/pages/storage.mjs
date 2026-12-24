@@ -5,9 +5,16 @@ import { readStyles, customStyle, styles } from './styles.mjs';
 
 const cn = 'urn:muze:cobalt:trial:';
 export const layoutFields = {
-  title: { explanationStyle: 'string', tableLabel: 'string', stylesheet: 'string', header: 'string', footer: 'string',
+  title: {
+    componentDefinition: 'iri',
+    componentEnabled: 'boolean', renameCaption: 'string', captionRevision: 'iri',
+    componentTarget: 'iri', componentRevision: 'iri',
+    invoiceStart: 'iri', signatureBlock: 'iri',
+    signatureHTML: 'string', signatureCSS: 'string',
+    explanationStyle: 'string', tableLabel: 'string', stylesheet: 'string', header: 'string', footer: 'string',
     headerFields: 'boolean', footerFields: 'boolean',
     numbered: 'boolean', templateTarget: 'iri', templateRevision: 'iri' },
+  design: { presentation: 'boolean' },
   markdown: { pageBreak: 'boolean' },
   calculation: { pageBreak: 'boolean' },
   heading: { explanationTarget: 'iri', noExplanation: 'boolean',
@@ -85,6 +92,15 @@ function readCells(graph, node, item) {
 export function writeLayout(graph, node, item) {
   if (item.kind === 'title') {
     writeCells(graph, node, item);
+    for (const { name, text } of item.sourceFiles ?? []) {
+      const file = named('urn:uuid:' + crypto.randomUUID());
+      graph.add(node, cn + 'sourceFile', file);
+      graph.set(file, cn + 'filename', literal(name));
+      graph.set(file, cn + 'sourceText', literal(text));
+    }
+    for (const name of item.localFormats ?? []) {
+      graph.add(node, cn + 'localFormat', literal(name, xsd + 'string'));
+    }
     for (const sheet of item.formats ?? []) {
       graph.add(node, cn + 'pageDesign', literal(sheet, xsd + 'string'));
     }
@@ -101,6 +117,28 @@ export function writeLayout(graph, node, item) {
 export function readLayout(graph, node, item) {
   if (item.kind === 'title') {
     readCells(graph, node, item);
+    const files = graph.values(node, cn + 'sourceFile');
+    if (files.length) {
+      const seen = new Set();
+      item.sourceFiles = files.map(file => {
+        const name = graph.one(file, cn + 'filename', 'string', true).value;
+        const text = graph.one(file, cn + 'sourceText', 'string', true).value;
+        if (!name || seen.has(name)) {
+          throw new Error('pages: Expected unique source names.');
+        }
+        seen.add(name);
+        return { name, text };
+      }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    }
+    const local = graph.values(node, cn + 'localFormat');
+    if (local.length) {
+      item.localFormats = local.map(term => {
+        if (term.termType !== 'Literal' || term.datatype?.id !== xsd + 'string') {
+          throw new Error('pages: Expected a local format name.');
+        }
+        return term.value;
+      }).sort();
+    }
     const designs = graph.values(node, cn + 'pageDesign');
     if (designs.length) {
       item.formats = designs.map(term => {

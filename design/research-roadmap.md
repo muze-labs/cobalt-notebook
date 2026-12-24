@@ -7,6 +7,14 @@
 > At every point along the way, can you stop learning and still have
 > useful, complete software?
 
+## Lessons learned
+
+[What can the writer understand after making a change?](../.spiral/lessons/LES-20261224-8K23W-650.md)
+· Exploring alternatives in short films, naming and renaming, and
+making the rules behind a change visible and editable.
+
+## Design direction
+
 **[Learning to ask questions](roadmap/direction.md#learning-to-ask-questions)** ·
 When a writer’s intentions conflict with a tool’s assumptions, can the
 writer see what follows and decide what to do, even if the tool itself
@@ -341,6 +349,8 @@ a decision, with a link to the source.
 #### [What can we learn from Glamorous Toolkit?](roadmap/systems.md#what-can-we-learn-from-glamorous-toolkit)
 
 #### [Discover a third use](roadmap/systems.md#discover-a-third-use)
+
+#### [Can Style Guide define the Component block?](roadmap/systems.md#can-style-guide-define-the-component-block)
 
 #### [Can a notebook define the table view used by Notebook itself?](roadmap/systems.md#can-a-notebook-define-the-table-view-used-by-notebook-itself)
 

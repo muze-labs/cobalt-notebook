@@ -1,3 +1,29 @@
+/* Resolve palette colours on the editor before painting native highlights. */
+@property --solid-syntax-tag {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #202733;
+}
+@property --solid-syntax-name {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #202733;
+}
+@property --solid-syntax-value {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #202733;
+}
+@property --solid-syntax-key {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #202733;
+}
+@property --solid-syntax-string {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #202733;
+}
 @layer page {
   .solid-cobalt-settings { min-inline-size: 0 }
   .solid-cobalt-settings .solid-cobalt-ink {

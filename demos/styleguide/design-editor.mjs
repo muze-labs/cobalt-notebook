@@ -1,11 +1,13 @@
+import { componentDefinition, changeNote } from './component-definition.mjs';
+import { installed } from './component-defaults.mjs';
+import { loadFaces } from '../pages/fonts.mjs';
 import { arrange, moreContext, revealStep, toggleStep, pathHeading } from '../calculation/path.mjs';
 import { expandUses } from '../calculation/context.mjs';
-import { linksFor, styleBlocks } from './style-links.mjs';
+import { linksFor, styleBlocks, styleFilename } from './style-links.mjs';
 import { commandLinks, commandNames } from './component-commands.mjs';
 export { openCommand } from './component-commands.mjs';
 import { sampleTokens } from './sample-source.mjs';
 import { sampleTemplate, parseSample } from './component-data.mjs';
-export { example } from './component-data.mjs';
 import { parser as html } from '@lezer/html';
 import { classHighlighter, highlightTree } from '@lezer/highlight';
 import { parseStyle, validate } from './css-syntax.mjs';
@@ -77,7 +79,7 @@ function revealSelection(field) {
   const pane = field.parentElement;
   pane.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const ink = field.previousElementSibling;
-  if (ink.textContent !== field.value || !ink.getClientRects().length) {
+  if (!ink || ink.textContent !== field.value || !ink.getClientRects().length) {
     return;
   }
   const start = sourcePoint(ink, field.selectionStart);
@@ -173,7 +175,9 @@ function mountSources(panel, item, app, place) {
     const field = (editors[place.active] ?? markup).element;
     const target = field.getClientRects().length ? field :
       field.closest('section').querySelector('.solid-cobalt-fold-source');
-    target.focus({ preventScroll: true });
+    const visible = target.getClientRects().length ? target :
+      panel.querySelector('section:not([hidden]) .solid-cobalt-fold-source, .solid-cobalt-component-note summary');
+    visible?.focus({ preventScroll: true });
   }
   return {
     focus,
@@ -190,15 +194,7 @@ function mountSources(panel, item, app, place) {
         field.parentElement.scrollTop = saved?.top ?? 0;
         field.scrollLeft = saved?.left ?? 0;
       }
-      if (active && place.dataHeading !== undefined) {
-        // The inserted example has taller HTML and CSS. Anchor the Data
-        // heading, leaving at least the first line of JSON in view.
-        const heading = data.element.closest('section').querySelector('.solid-cobalt-source-heading');
-        const top = heading.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-        scroller.scrollTop += top - Math.min(place.dataHeading, scroller.clientHeight - 100);
-        delete place.dataHeading;
-      }
-      else if (active && place.top !== undefined) {
+      if (active && place.top !== undefined) {
         scroller.scrollTop = place.top;
       }
     },
@@ -208,8 +204,11 @@ function mountSources(panel, item, app, place) {
       data.fit();
     },
     getSelection: () => (editors[place.active] ?? markup).getSelection(),
-    getValue() {
+    getValue(target) {
       const current = state.items.find(entry => entry.id === item.id);
+      if (target?.dataset.componentField) {
+        return changeNote(current.value, target.dataset.componentField, target.value);
+      }
       const value = { ...current.value, text: markup.element.value, css: styles.element.value };
       if (data.element.value) {
         value.data = data.element.value;
@@ -318,10 +317,20 @@ export async function inspect(app, item, element) {
     state.inspector?.sources?.focus();
     return;
   }
+  // Opening the side panel can make every preceding specimen taller.
+  // Keep the selected example in place while focus moves to its source.
+  const sample = state.editors.get(item.id)?.element;
+  const draft = sample?.closest('.solid-cobalt-draft');
+  const top = sample?.getBoundingClientRect().top;
   state.timeline.finish();
   app.actions.solidCobaltClearInspector();
   const view = app.api.inspectorPosition(state, element, { id: item.id });
   view.component = true;
+  view.tableChanged = () => {
+    if (state.items[0].componentDefinition) {
+      renderDesign(app);
+    }
+  };
   state.inspector = view;
   app.actions.solidCobaltInspectorVisible(true);
   app.data.solidCobaltComponentSize = {
@@ -343,6 +352,13 @@ export async function inspect(app, item, element) {
     }
   };
   await showComponents(app, item.id);
+  if (draft && state.inspector === view && sample.isConnected) {
+    const viewport = draft.getBoundingClientRect();
+    const box = sample.getBoundingClientRect();
+    const last = viewport.bottom - box.height;
+    const target = Math.max(viewport.top, Math.min(top, last));
+    draft.scrollTop += box.top - target;
+  }
 }
 
 function selectComponent(app, id) {
@@ -389,7 +405,10 @@ export async function expandComponent(app) {
   for (const block of pending) {
     const parent = styleId(block);
     view.visits.get(parent).closed = false;
-    const inputs = linksFor(all, block).targets.filter(link => !link.reverse);
+    // A CSS dependency supplies rules. Its example markup and commands
+    // belong to a separate use of those rules.
+    const inputs = linksFor(all, block).targets.filter(link =>
+      !link.reverse && (block === current || link.name.startsWith('--')));
     for (const { block: input } of inputs) {
       const id = styleId(input);
       if (!view.visits.has(id)) {
@@ -397,7 +416,7 @@ export async function expandComponent(app) {
       }
       pending.add(input);
     }
-    if (!block.linked) {
+    if (block === current && !block.linked) {
       for (const name of state.design.valid.get(block.id)?.commands ?? []) {
         const target = entries.find(item => item.value.isCommand && item.value.name === name);
         if (target) {
@@ -414,9 +433,12 @@ function resolveComponents(app) {
   const state = app.runtime;
   const view = state.inspector;
   const resolved = new Map();
-  for (const [index, item] of state.items.entries()) {
+  for (const item of state.items) {
     if (item.kind === 'design' && view.visits.has(item.id)) {
-      resolved.set(item.id, { path: item.templateName || 'Block ' + index, item });
+      // The first station has no heading until a second source opens.
+      const block = view.styles?.all.find(entry => !entry.linked && entry.id === item.id);
+      const path = block?.label || 'Component';
+      resolved.set(item.id, { path, item });
     }
   }
   for (const visit of view.visits.values()) {
@@ -446,11 +468,11 @@ function updateContext(app, sources) {
   const links = new Map();
   for (const [id, pane] of view.panes) {
     const uses = pane.styles.targets.filter(link => !link.reverse)
-      .map(link => ({ id: styleId(link.block) }));
+      .map(link => ({ id: styleId(link.block), example: link.name.startsWith('.') }));
     for (const name of state.design.valid.get(id)?.commands ?? []) {
       const command = entries.find(item => item.value.isCommand && item.value.name === name);
       if (command) {
-        uses.push({ id: command.id });
+        uses.push({ id: command.id, example: true });
       }
     }
     links.set(id, uses);
@@ -465,8 +487,11 @@ function updateContext(app, sources) {
       }
     }
   }
-  const inputs = id => links.get(id) ?? sources?.get(id)?.links ?? [];
   for (const id of view.panes.keys()) {
+    const inputs = key => {
+      const uses = links.get(key) ?? sources?.get(key)?.links ?? [];
+      return key === id ? uses : uses.filter(link => !link.example);
+    };
     const show = moreContext(view, id, inputs);
     componentDetail(app, id).contextButton = { hidden: show ? null : '' };
   }
@@ -488,6 +513,10 @@ export function refreshReferences(app) {
       }
     }
   }
+}
+
+function sourceRelation(from, reverse) {
+  return !from ? 'Starting point' : from + (reverse ? ' is used by' : ' uses');
 }
 
 async function showComponents(app, id) {
@@ -513,7 +542,12 @@ async function showComponents(app, id) {
         const key = state.workingCopy + '/' + row.id;
         const place = places.get(key) ?? {};
         places.set(key, place);
-        if (!source.item.value.data && (place.active === 'data' || place.full === 'data')) {
+        const emptyCSS = !source.item.value.css.trim();
+        if (emptyCSS && place.full === 'css') {
+          place.full = null;
+        }
+        if (!state.design.valid.get(row.id)?.template &&
+            (place.active === 'data' || place.full === 'data')) {
           place.active = 'html';
           place.full = null;
         }
@@ -521,7 +555,7 @@ async function showComponents(app, id) {
         editors.push({
           id: row.id,
           htmlFold: foldButton('html', false),
-          cssFold: foldButton('css', false),
+          cssFold: foldButton('css', emptyCSS),
           dataFold: foldButton('data', false),
           htmlSize: sizeButton('html', place.full === 'html'),
           cssSize: sizeButton('css', place.full === 'css'),
@@ -532,7 +566,7 @@ async function showComponents(app, id) {
     }
     details[i].excerpt = source.tokens ? [{ tokens: source.tokens }] : [];
     const from = resolved.get(row.parent)?.path;
-    const relation = !from ? 'Starting point' : from + (row.reverse ? ' is used by' : ' uses');
+    const relation = sourceRelation(from, row.reverse);
     const heading = pathHeading(row, i, resolved.get(row.id).path,
       relation, row.id === id, view.visits.size);
     if (!source.item && (row.linked || state.reader || row.steps?.length !== 1)) {
@@ -622,6 +656,9 @@ export function componentAction(app, item, element, action) {
   if (action === 'duplicate') {
     const instance = app.api.block('design');
     instance.value = structuredClone(item.value);
+    if (item.presentation) {
+      instance.presentation = true;
+    }
     const items = state.items.slice();
     items.splice(items.indexOf(item) + 1, 0, instance);
     app.actions.solidCobaltStructure(items, instance.id);
@@ -662,15 +699,19 @@ function ink(text, parser) {
 }
 
 const elements = new Set(['div', 'span', 'button', 'p', 'strong', 'em', 'small', 'br',
+  'h1', 'h2', 'h3', 'nav', 'input',
   'table', 'thead', 'tbody', 'tfoot', 'caption', 'tr', 'td', 'th', 'template', 'ul', 'ol', 'li']);
+const bindings = new Set(['data-simply-field', 'data-simply-map', 'data-simply-list']);
 const attributes = new Set(['class', 'type', 'title', 'disabled', 'aria-label', 'role',
-  'scope', 'data-simply-command', 'data-simply-list', 'data-simply-field', 'data-simply-transform']);
+  'scope', 'value', 'data-cobalt-height', 'data-simply-command',
+  ...bindings, 'data-simply-transform']);
 
 function checkTemplate(text) {
   // A cleared note is a valid empty example, including after Undo.
   if (!text.trim()) {
     return;
   }
+  let hasBindings = false;
   html.parse(text).iterate({
     enter(node) {
       if (!node.type.isError &&
@@ -682,7 +723,20 @@ function checkTemplate(text) {
       if (node.type.isError || node.name === 'IncompleteTag') {
         throw new Error('Line ' + line() + ' · Check the HTML syntax.');
       }
-      if (node.name === 'TagName' && value !== 'br' &&
+      if (node.name === 'AttributeName' && bindings.has(value)) {
+        hasBindings = true;
+      }
+      if (node.name === 'TagName' && value === 'input') {
+        // Only a static text specimen. Do not expose file pickers or
+        // dynamic input types in an imported example.
+        const attributes = node.node.parent.getChildren('Attribute');
+        const names = attributes.map(attr =>
+          text.slice(attr.from, attr.firstChild.to).toLowerCase());
+        if (!names.includes('disabled') || names.includes('type')) {
+          throw new Error('Use a disabled text input without a type.');
+        }
+      }
+      if (node.name === 'TagName' && value !== 'br' && value !== 'input' &&
           node.node.parent.name === 'OpenTag' &&
           !node.node.parent.parent.getChild('CloseTag')) {
         throw new Error('Line ' + line() + ' · Close the ' + value + ' element.');
@@ -693,14 +747,16 @@ function checkTemplate(text) {
       }
     }
   });
+  return hasBindings;
 }
 
 // srcdoc is bound by SimplyFlow on a sandboxed, opaque-origin iframe.
 // The preview has no scripts, host handlers, forms, or remote assets.
 const start = '<!doctype html><meta charset="utf-8">' +
   '<meta http-equiv="Content-Security-Policy" ' +
-  'content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
-  '<style>body{margin:0;padding:16px;font:16px system-ui}button{font:inherit}</style>';
+  'content="default-src \'none\'; style-src \'unsafe-inline\'; font-src data:; base-uri \'none\'; form-action \'none\'">' +
+  '<style>@layer reset{body{margin:0;padding:16px;font:16px system-ui}' +
+  'button{font:inherit}}</style>';
 
 function specimen(styles, text) {
   return start + '<style>' + styles + '</style><body>' + text;
@@ -709,7 +765,7 @@ function specimen(styles, text) {
 const localImport = /^\s*@import\s+"(urn:uuid:[a-f0-9-]+)"\s*;/;
 
 function styleText(blocks) {
-  return blocks.filter(item => item.kind === 'design')
+  return blocks.filter(item => item.kind === 'design' && !item.presentation)
     .map(item => item.value.css).join('\n');
 }
 
@@ -726,7 +782,7 @@ async function linkedStyles(documents, link) {
   const sheet = styleText(pinned.blocks);
   validate(sheet);
   const templates = pinned.blocks.filter(item => {
-    if (item.kind !== 'design' || !item.templateName?.trim() || !item.value.text.trim()) {
+    if (item.kind !== 'design' || item.presentation || !item.templateName?.trim() || !item.value.text.trim()) {
       return false;
     }
     try {
@@ -738,7 +794,8 @@ async function linkedStyles(documents, link) {
       return false;
     }
   });
-  return { sheet, templates, blocks: pinned.blocks, latest: book.working ? null : book.current };
+  const blocks = pinned.blocks.filter(item => !item.presentation);
+  return { sheet, templates, blocks, latest: book.working ? null : book.current };
 }
 
 function resolveStyles(app, design, target) {
@@ -773,6 +830,17 @@ function resolveStyles(app, design, target) {
   return design.library;
 }
 
+export function selectedStyle(item) {
+  const css = item?.kind === 'design' ? item.value.css : '';
+  const name = styleFilename(css);
+  if (name) {
+    // The leading filename belongs to the notebook. Preserve every byte
+    // of the author's source after it, including any final newline.
+    const source = css.slice(css.indexOf('*/') + 2).replace(/^\r?\n/, '');
+    return { name, source };
+  }
+}
+
 export function renderDesign(app, edited) {
   const state = app.runtime;
   const rows = app.data.solidCobaltBody;
@@ -782,11 +850,15 @@ export function renderDesign(app, edited) {
     app.actions.solidCobaltClearInspector();
   }
   if (!state.items.some(item => state.modules.get(item.kind)?.renderDesign)) {
+    app.data.solidCobaltDownload = { hidden: '' };
     return;
   }
+  const definition = componentDefinition(state.items, installed);
   const design = state.design ??= { valid: new Map() };
   const sheets = [];
+  const shared = [];
   const examples = [];
+  let complete = true;
   let imported = false;
   let linkedBlocks = [];
   for (const [index, item] of state.items.entries()) {
@@ -796,7 +868,7 @@ export function renderDesign(app, edited) {
     }
     const { text, css: rules } = item.value;
     if (!edited || item.id === edited) {
-      const name = item.templateName || 'component';
+      const name = item.templateName || styleFilename(rules) || 'component';
       const label = (state.reader ? 'Inspect ' : 'Select ') + name;
       row.selectComponent = {
         'aria-label': label,
@@ -814,9 +886,9 @@ export function renderDesign(app, edited) {
       issues.push(part + ' · ' + error.message + hint);
     }
     try {
-      checkTemplate(text);
+      const hasBindings = checkTemplate(text);
       valid.commands = commandNames(text);
-      if (/data-simply-(list|field|transform)/i.test(text)) {
+      if (hasBindings) {
         const source = item.value.data ?? '';
         if (valid.template !== text || valid.source !== source) {
           const template = sampleTemplate(text);
@@ -888,6 +960,7 @@ export function renderDesign(app, edited) {
       valid.css = sheet;
     }
     catch (error) {
+      complete = false;
       report('CSS', error, valid.css);
     }
     row.issue = issues.join(' ');
@@ -896,13 +969,28 @@ export function renderDesign(app, edited) {
       !state.documents.url && !state.documents.target ? null : '' };
     if (valid.css) {
       sheets.push(valid.css);
+      if (!item.presentation) {
+        shared.push(valid.css);
+      }
     }
     examples.push({ row, item, valid: valid.html });
   }
   let allStyles;
   const styles = sheets.join('\n');
+  // The preview may keep the last valid rules during an incomplete
+  // edit. Only offer the current, fully resolved sheet for download.
+  const faces = loadFaces(app, styles);
+  const previewStyles = faces ? faces + '\n' + styles : styles;
+  const exported = shared.join('\n');
+  const publicFaces = loadFaces(app, exported);
+  design.stylesheet = complete && publicFaces !== null
+    ? (publicFaces ? publicFaces + '\n' + exported : exported) : null;
+  app.data.solidCobaltDownload = {
+    hidden: exported.trim() || !complete ? null : '',
+    disabled: design.stylesheet?.trim() ? null : ''
+  };
   for (const { row, item, valid } of examples) {
-    const preview = valid?.trim() ? specimen(styles, valid) : undefined;
+    const preview = valid?.trim() ? specimen(previewStyles, valid) : undefined;
     const srcdoc = preview;
     row.emptyLabel = srcdoc || state.reader ? '' : item.templateName || 'Edit component';
     const pane = view?.panes?.get(item.id);
@@ -928,7 +1016,10 @@ export function renderDesign(app, edited) {
       detail.variablesCount = pane.styles.links.variables.length;
       detail.readersCount = pane.styles.links.readers.length;
       detail.name = item.templateName || '';
-      detail.nameAction = item.templateName ? 'Rename' : 'Name template';
+      detail.filename = styleFilename(item.value.css) || '';
+      detail.scope = item.presentation ? 'Guide only' : '';
+      detail.nameAction = item.templateName
+        ? state.items[0].renameCaption ?? 'Rename' : 'Name template';
       detail.naming = { hidden: state.reader ? '' : null };
       detail.actions = { hidden: state.reader ? '' : null };
       detail.issue = row.issue;
@@ -940,23 +1031,78 @@ export function renderDesign(app, edited) {
       detail.tokens = ink(item.value.text, html);
       detail.cssTokens = ink(item.value.css);
       detail.dataTokens = [...sampleTokens(item.value.data ?? '')];
-      // A writer may clear the source before typing its replacement.
-      // Keep that field mounted and visible for the rest of this visit.
-      pane.showData ||= Boolean(item.value.data);
-      detail.dataSection = { hidden: pane.showData ? null : '' };
-      const blank = !item.value.text.trim() && !item.value.css.trim() && !pane.showData;
-      const generate = design.valid.get(item.id).template && !item.value.data?.trim();
-      detail.generateButton = { hidden: !state.reader && generate ? null : '' };
-      detail.sampleButton = { hidden: !state.reader && blank ? null : '' };
+      const { sources, notes, warning } = definition;
+      const hidden = item.value.fields?.some(field =>
+        !notes.some(note => note.id === field.id));
+      detail.definitionWarning = hidden
+        ? (warning + ' Some text fields are hidden. Their values are kept.').trim()
+        : warning;
+      detail.htmlLabel = sources.get('HTML') ?? '';
+      detail.cssLabel = sources.get('CSS') ?? '';
+      detail.dataLabel = sources.get('JSON') ?? '';
+      detail.htmlSection = { hidden: sources.has('HTML') ? null : '' };
+      detail.cssSection = { hidden: sources.has('CSS') ? null : '' };
+      const template = design.valid.get(item.id).template;
+      detail.dataSection = { hidden: sources.has('JSON') && template ? null : '' };
+      const fields = notes.map(({ id, name }) => {
+        const text = item.value.fields?.find(field => field.id === id)?.text ?? '';
+        return {
+          name, disclosure: { open: text.trim() ? '' : null },
+          field: {
+            'aria-label': name, 'data-component-field': id,
+            readonly: state.reader ? '' : null, placeholder: 'Write ' + name + ' here',
+            text
+          }
+        };
+      });
+      // Update the binding in place while typing to keep focus and selection.
+      if (detail.notes?.length === fields.length && fields.every(({ name, field }, i) =>
+          detail.notes[i].name === name &&
+          detail.notes[i].field['data-component-field'] === field['data-component-field'])) {
+        fields.forEach(({ field }, i) => {
+          detail.notes[i].field.text = field.text;
+        });
+      }
+      else {
+        detail.notes = fields;
+      }
+      const generate = template && !item.value.data?.trim();
+      detail.generateButton = { hidden: !state.reader && sources.has('JSON') && generate ? null : '' };
       detail.available = row.available.map(entry => ({ ...entry }));
       detail.adopt = { ...row.adopt };
       pane.sources?.sync(item.value);
     }
     if (row.samples?.[0]?.frame.srcdoc !== srcdoc) {
-      row.samples = srcdoc ? [{ frame: { srcdoc } }] : [];
+      // Sandboxed documents cannot report their intrinsic height.
+      // Let the author reserve more space locally, in whole rem only.
+      const size = /\sdata-cobalt-height=["'](\d{1,2})rem["']/i.exec(valid);
+      const style = size ? 'min-block-size: ' + Math.min(40, Number(size[1])) + 'rem' : null;
+      row.samples = srcdoc ? [{ frame: { srcdoc, style } }] : [];
     }
   }
   if (state.inspector === view && view?.component) {
+    if (edited && view.routes.length > 1) {
+      // Refresh names in place so changing a filename keeps the caret.
+      const sources = resolveComponents(app);
+      for (const [index, visit] of view.routes.entries()) {
+        const heading = app.data.solidCobaltComponent[index].heading[0];
+        const name = sources.get(visit.id)?.path;
+        if (!heading || !name) {
+          continue;
+        }
+        const from = sources.get(visit.parent)?.path;
+        const relation = sourceRelation(from, visit.reverse);
+        if (heading.name !== name || heading.relation !== relation) {
+          const updated = pathHeading(visit, index, name, relation,
+            visit.id === view.block, view.visits.size);
+          heading.name = updated.name;
+          heading.relation = updated.relation;
+          heading.toggle = updated.toggle;
+          heading.selection = updated.selection;
+          heading.start['aria-label'] = updated.start['aria-label'];
+        }
+      }
+    }
     updateContext(app, view.routes.some(row => row.steps) ? resolveComponents(app) : null);
   }
 }
@@ -1077,12 +1223,7 @@ export async function generateData(app, button) {
   }
   const source = sampleTemplate(template).generate();
   const detail = componentDetail(app, view.block);
-  if (view.place.full) {
-    detail[view.place.full + 'Size'] = sizeButton(view.place.full, false);
-    view.place.full = null;
-  }
   openSource(detail, 'data');
-  detail.dataSection = { hidden: null };
   await app.binding.whenIdle();
   if (state.inspector !== view || !field.isConnected || field.value.trim()) {
     return;
