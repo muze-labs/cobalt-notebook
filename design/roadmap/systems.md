@@ -132,6 +132,17 @@ added and any special cases left behind. Measure cold loading separately.
 Can a second notebook use the same operations without changing the host?
 Check the [independent review’s reuse test](../independent-design-review.md#the-programmers-task).
 
+## Editors supplied by system notebooks
+
+[Auke deferred this to a later cycle](../../.spiral/sources/SRC-20261224-8K23W-657.md).
+An author should be able to change an existing editor in a system
+notebook or supply another editor from a separate system notebook.
+Today Types chooses among HTML, CSS, JSON and Text in Cobalt.
+
+A possible first trial is to use the same source with two editors.
+How does the author decide to trust an editor? If it disappears,
+can the author still read and edit the original source safely?
+
 ## Programming with system notebooks
 
 **Can I try a calculation someone sends me without giving their code

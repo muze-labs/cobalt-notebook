@@ -6,12 +6,13 @@
 
 ## Demo priority
 
-[Active cycle 652](../../.spiral/cycles/CYC-20261224-8K23W-652.md) ·
+[Accepted cycle 652](../../.spiral/cycles/CYC-20261224-8K23W-652.md) ·
 [Edit The DS and make a proposal](../../demos/README.md#edit-the-ds-and-make-a-proposal).
-Try Continuous in the guide while offering no layouts downstream.
-Can Auke maintain a component in the full guide, recognise what Muze
-overrides and use its page designs in an independent document? Check
-what should travel in a customised CSS file after the first author trial.
+The guide, The DS, Muze and the documents now exercise different
+choices about which layouts and tools to pass on. Auke deferred
+[editor system notebooks](systems.md#editors-supplied-by-system-notebooks).
+One question for discussion is what a CSS download should contain
+when Muze selects only one component.
 
 [Auke’s priority](../../.spiral/sources/SRC-20261224-8K23W-649.md) is
 [The DS as a complete, editable notebook](../notebook-views.md#alter-fork-and-adopt-the-ds).
